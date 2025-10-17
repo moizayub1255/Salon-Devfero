@@ -1,9 +1,13 @@
 import React from "react";
 import Header from "../components/Header";
 import Navigation from "../components/Navigation";
-import HeroCarousel from "../components/HeroCarousel";
+import HeroCarousel from "./HomeComp/HeroCarousel";
 import Footer from "../components/Footer";
-import ExpertsSection from "./ExpertsSection";
+import ExpertsSection from "./HomeComp/ExpertsSection";
+import FindUs from "./HomeComp/FindUs";
+import ServicesGrid from "./HomeComp/ServicesGrid";
+import SafeHandsSection from "./HomeComp/SafeHandsSection";
+import ReviewsSection from "./HomeComp/ReviewsSection";
 
 const Home = () => {
   return (
@@ -13,6 +17,10 @@ const Home = () => {
       <main >
         <HeroCarousel />
         <ExpertsSection/>
+        <FindUs/>
+        <ServicesGrid/>
+        <SafeHandsSection/>
+        <ReviewsSection/>
       </main>
       <Footer/>
     </div>

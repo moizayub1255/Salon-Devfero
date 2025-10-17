@@ -54,16 +54,16 @@ const HeroCarousel = () => {
           }`}
         >
           <div
-            className="w-full h-full bg-cover bg-center"
+            className="w-full h-full bg-cover bg-center relative"
             style={{
               backgroundImage: `url(${slide.image})`,
               backgroundColor: "#F7E9E3", 
             }}
           >
-            {/* <div className="absolute inset-0 bg-black bg-opacity-30"></div> */}
-
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4">
-              <h2 className="text-4xl lg:text-6xl font-bold mb-8">
+            <div className="absolute inset-0 bg-black opacity-70"></div>
+            
+            <div className="relative z-10 h-full flex flex-col items-center justify-center text-white text-center px-4">
+              <h2 className="text-4xl lg:text-7xl font-bold mb-8">
                 {slide.title}
               </h2>
               <button className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-full font-semibold text-lg hover:bg-amber-600 transition-colors">
