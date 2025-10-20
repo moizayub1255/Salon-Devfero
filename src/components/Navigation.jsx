@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const navigate = useNavigate();
+  const mobileMenuRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
 
   const navItems = [
@@ -11,11 +13,9 @@ const Navigation = () => {
       name: "SHOP",
       path: "/shop",
       dropdown: [
-        { name: "Hair Care", path: "/shop/hair-care" },
-        { name: "Skin Care", path: "/shop/skin-care" },
-        { name: "Styling Tools", path: "/shop/styling-tools" },
-        { name: "Accessories", path: "/shop/accessories" },
-        { name: "Gift Sets", path: "/shop/gift-sets" },
+        { name: "Book Services", path: "/shop/book-services" },
+        { name: "Shop", path: "/shop" },
+        { name: "Gift Cards", path: "/shop/gift-cards" },
       ],
     },
     {
@@ -36,76 +36,91 @@ const Navigation = () => {
       name: "LOOKBOOK",
       path: "/lookbook",
       dropdown: [
-        { name: "Latest Trends", path: "/lookbook/trends" },
-        { name: "Seasonal Styles", path: "/lookbook/seasonal" },
-        { name: "Celebrity Looks", path: "/lookbook/celebrity" },
-        { name: "Tutorials", path: "/lookbook/tutorials" },
+        { name: "Nail Art LookBook", path: "/lookbook/nailart" },
+        { name: "Color Library", path: "/lookbook/color-library" },
       ],
     },
     {
       name: "GROUPS & EVENTS",
       path: "/groups-events",
       dropdown: [
+        { name: "Group Packages", path: "/groups-events/group-packages" },
         { name: "Private Events", path: "/groups-events/private" },
-        { name: "Corporate Bookings", path: "/groups-events/corporate" },
-        { name: "Bridal Parties", path: "/groups-events/bridal" },
-        { name: "Special Occasions", path: "/groups-events/special" },
+        { name: "External Events", path: "/groups-events/external" },
       ],
     },
     {
       name: "ABOUT US",
       path: "/about",
       dropdown: [
-        { name: "Our Story", path: "/about/story" },
-        { name: "Our Team", path: "/about/team" },
+        { name: "About Us", path: "/about" },
+        { name: "Gallery", path: "/about/gallery" },
         { name: "Careers", path: "/about/careers" },
-        { name: "Press", path: "/about/press" },
       ],
     },
     {
       name: "HELP",
       path: "/help",
-      dropdown: [
-        { name: "FAQ", path: "/help/faq" },
-        { name: "Contact Us", path: "/help/contact" },
-        { name: "Support", path: "/help/support" },
-        { name: "Shipping Info", path: "/help/shipping" },
-      ],
     },
   ];
 
-  const handleMouseEnter = (index) => {
+  const handleDesktopMouseEnter = (index) => {
     if (dropdownTimeoutRef.current) {
       clearTimeout(dropdownTimeoutRef.current);
     }
     setActiveDropdown(index);
   };
 
-  const handleMouseLeave = () => {
+  const handleDesktopMouseLeave = () => {
     dropdownTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
-    }, 300);
+    }, 500);
   };
 
-  const handleDropdownClick = (index) => {
+  const openMobileMenu = () => {
+    setIsMenuOpen(true);
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeMobileMenu = () => {
+    setIsMenuOpen(false);
+    setActiveDropdown(null);
+    document.body.style.overflow = "auto";
+  };
+
+  const toggleMobileDropdown = (index) => {
     setActiveDropdown(activeDropdown === index ? null : index);
   };
 
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-    setActiveDropdown(null);
+  const handleMobileNavigation = (path) => {
+    closeMobileMenu();
+    setTimeout(() => {
+      navigate(path);
+    }, 10);
   };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest(".dropdown-container")) {
-        setActiveDropdown(null);
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(event.target)
+      ) {
+        closeMobileMenu();
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    if (isMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = "auto";
       if (dropdownTimeoutRef.current) {
         clearTimeout(dropdownTimeoutRef.current);
       }
@@ -114,22 +129,22 @@ const Navigation = () => {
 
   return (
     <>
-      <nav className="bg-[#F7E9E3] py-4 relative dropdown-container">
+      <nav className="bg-[#F7E9E3] py-4 hidden lg:block">
         <div className="container mx-auto px-4">
-          <ul className="hidden lg:flex justify-center space-x-8 relative">
+          <ul className="flex justify-center space-x-8">
             {navItems.map((item, index) => (
               <li
                 key={index}
                 className="relative"
-                onMouseEnter={() => handleMouseEnter(index)}
-                onMouseLeave={handleMouseLeave}
+                onMouseEnter={() => handleDesktopMouseEnter(index)}
+                onMouseLeave={handleDesktopMouseLeave}
               >
                 {item.dropdown ? (
                   <div className="relative">
-                    <button className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors flex items-center">
+                    <button className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300 flex items-center">
                       {item.name}
                       <svg
-                        className={`w-4 h-4 ml-1 transition-transform ${
+                        className={`w-4 h-4 ml-1 transition-transform duration-300 ${
                           activeDropdown === index ? "rotate-180" : ""
                         }`}
                         fill="none"
@@ -146,13 +161,16 @@ const Navigation = () => {
                     </button>
 
                     {activeDropdown === index && (
-                      <div className="absolute top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
+                      <div
+                        className="absolute top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200 transition-all duration-300 transform origin-top"
+                        onMouseEnter={() => handleDesktopMouseEnter(index)}
+                        onMouseLeave={handleDesktopMouseLeave}
+                      >
                         {item.dropdown.map((dropdownItem, dropdownIndex) => (
                           <Link
                             key={dropdownIndex}
                             to={dropdownItem.path}
-                            className="block px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors"
-                            onClick={() => setActiveDropdown(null)}
+                            className="block px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
                           >
                             {dropdownItem.name}
                           </Link>
@@ -163,7 +181,7 @@ const Navigation = () => {
                 ) : (
                   <Link
                     to={item.path}
-                    className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors"
+                    className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300"
                   >
                     {item.name}
                   </Link>
@@ -171,11 +189,15 @@ const Navigation = () => {
               </li>
             ))}
           </ul>
+        </div>
+      </nav>
 
-          <div className="lg:hidden flex items-center">
+      <nav className="bg-[#F7E9E3] py-4 lg:hidden">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center">
             <button
-              onClick={() => setIsMenuOpen(true)}
-              className="text-[#3D3D3D] p-2 transition-transform hover:scale-110"
+              onClick={openMobileMenu}
+              className="text-[#3D3D3D] p-2 transition-all duration-300 hover:scale-110 hover:text-[#C59D5F]"
             >
               <svg
                 className="w-6 h-6"
@@ -196,24 +218,30 @@ const Navigation = () => {
       </nav>
 
       <div
-        className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ease-in-out ${
+        className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ${
           isMenuOpen
-            ? "bg-black bg-opacity-50 pointer-events-auto"
-            : "bg-transparent pointer-events-none"
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
         }`}
-        onClick={closeMenu}
       >
         <div
-          className={`fixed top-0 left-0 h-full w-3/4 max-w-sm bg-white transform transition-transform duration-300 ease-in-out ${
+          className={`absolute inset-0 bg-black transition-all duration-300 ${
+            isMenuOpen ? "bg-opacity-50" : "bg-opacity-0"
+          }`}
+          onClick={closeMobileMenu}
+        />
+
+        <div
+          ref={mobileMenuRef}
+          className={`absolute top-0 left-0 h-full w-3/4 max-w-sm bg-white shadow-xl transform transition-transform duration-300 ease-in-out ${
             isMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
-          onClick={(e) => e.stopPropagation()}
         >
-          <div className="p-6 h-full flex flex-col overflow-y-auto">
-            <div className="flex justify-end mb-8">
+          <div className="p-6 h-full flex flex-col">
+            <div className="flex justify-end items-center mb-8">
               <button
-                onClick={closeMenu}
-                className="text-[#3D3D3D] p-2 hover:bg-gray-100 rounded-full transition-colors"
+                onClick={closeMobileMenu}
+                className="text-[#3D3D3D] p-2 hover:bg-gray-100 rounded-full transition-all duration-300 hover:scale-110"
               >
                 <svg
                   className="w-6 h-6"
@@ -231,87 +259,90 @@ const Navigation = () => {
               </button>
             </div>
 
-            <ul className="space-y-2 flex-1">
-              {navItems.map((item, index) => (
-                <li
-                  key={index}
-                  className="border-b border-gray-100 last:border-b-0"
-                >
-                  {item.dropdown ? (
-                    <div className="py-2">
+            <div className="flex-1 overflow-y-auto">
+              <ul className="space-y-1">
+                {navItems.map((item, index) => (
+                  <li
+                    key={index}
+                    className="border-b border-gray-100 last:border-b-0"
+                  >
+                    {item.dropdown ? (
+                      <div className="py-2">
+                        <button
+                          onClick={() => toggleMobileDropdown(index)}
+                          className="flex justify-between items-center w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg hover:bg-[#F7E9E3] transition-all duration-300 hover:text-[#C59D5F]"
+                        >
+                          <span>{item.name}</span>
+                          <svg
+                            className={`w-4 h-4 transition-transform duration-300 ${
+                              activeDropdown === index ? "rotate-180" : ""
+                            }`}
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
+                          </svg>
+                        </button>
+
+                        <div
+                          className={`transition-all duration-300 overflow-hidden ${
+                            activeDropdown === index
+                              ? "max-h-96 opacity-100"
+                              : "max-h-0 opacity-0"
+                          }`}
+                        >
+                          {activeDropdown === index && (
+                            <div className="ml-4 mt-1 space-y-1">
+                              {item.dropdown.map(
+                                (dropdownItem, dropdownIndex) => (
+                                  <button
+                                    key={dropdownIndex}
+                                    onClick={() =>
+                                      handleMobileNavigation(dropdownItem.path)
+                                    }
+                                    className="block w-full text-left py-2 px-4 text-[#3D3D3D] hover:text-[#C59D5F] transition-all duration-300 border-l-2 border-[#F7E9E3] hover:border-[#C59D5F] rounded-r-lg hover:bg-[#F7E9E3] transform hover:translate-x-1"
+                                  >
+                                    {dropdownItem.name}
+                                  </button>
+                                )
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
                       <button
-                        onClick={() => handleDropdownClick(index)}
-                        className="flex justify-between items-center w-full text-left text-[#3D3D3D] text-lg font-medium hover:text-[#C59D5F] transition-colors py-3 px-2 rounded-lg"
+                        onClick={() => handleMobileNavigation(item.path)}
+                        className="block w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-all duration-300 transform hover:translate-x-2"
                       >
                         {item.name}
-                        <svg
-                          className={`w-4 h-4 transition-transform ${
-                            activeDropdown === index ? "rotate-180" : ""
-                          }`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 9l-7 7-7-7"
-                          />
-                        </svg>
                       </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-                      {activeDropdown === index && (
-                        <div className="ml-4 mt-2 space-y-1">
-                          {item.dropdown.map((dropdownItem, dropdownIndex) => (
-                            <Link
-                              key={dropdownIndex}
-                              to={dropdownItem.path}
-                              className="block py-2 px-4 text-[#3D3D3D] hover:text-[#C59D5F] transition-colors border-l-2 border-[#F7E9E3] hover:border-[#C59D5F]"
-                              onClick={closeMenu}
-                            >
-                              {dropdownItem.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <Link
-                      to={item.path}
-                      className="block text-[#3D3D3D] text-lg font-medium hover:text-[#C59D5F] transition-colors py-3 px-2 rounded-lg hover:bg-[#F7E9E3]"
-                      onClick={closeMenu}
-                    >
-                      {item.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            <div className="pt-8 border-t border-gray-200 mt-4">
+            <div className="pt-6 border-t border-gray-200 mt-4">
               <div className="text-center text-sm text-gray-500">
                 <p className="font-semibold">40+ SALONS GLOBALLY</p>
-                <Link
-                  to="/find-salon"
-                  className="text-[#C59D5F] font-medium hover:underline mt-2 inline-block"
-                  onClick={closeMenu}
+                <button
+                  onClick={() => handleMobileNavigation("/find-salon")}
+                  className="text-[#C59D5F] font-medium hover:underline mt-2 transition-all duration-300 hover:scale-105"
                 >
                   FIND YOUR SALON
-                </Link>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {isMenuOpen && (
-        <style jsx global>{`
-          body {
-            overflow: hidden;
-          }
-        `}</style>
-      )}
     </>
   );
 };

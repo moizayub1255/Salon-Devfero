@@ -25,10 +25,10 @@ const SafeHandsSection = () => {
           <div className="order-1 lg:order-2">
             <div className="text-center lg:text-left">
               <div className="mb-8 lg:mb-12">
-                <h2 className="text-2xl lg:text-4xl font-bold text-[#3D3D3D] tracking-[0.1em] mb-4">
+                <h2 className="text-2xl lg:text-4xl font-bold text-[#3D3D3D]  mb-4">
                   You're in
                 </h2>
-                <h3 className="text-3xl lg:text-5xl font-bold text-[#C59D5F] tracking-[0.2em]">
+                <h3 className="text-3xl lg:text-5xl font-bold text-[#C59D5F] ">
                   SAFEHANDS
                 </h3>
               </div>
