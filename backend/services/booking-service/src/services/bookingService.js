@@ -1,0 +1,322 @@
+import Booking from '../models/Booking.js';
+import AvailabilityService from './availabilityService.js';
+import NotificationService from '../utils/sendNotification.js';
+
+class BookingService {
+  // Create a new booking
+  static async createBooking(bookingData) {
+    try {
+      const { userId, staffId, serviceId, date, timeSlot, notes } = bookingData;
+
+      // Validate service and staff
+      const validation = AvailabilityService.validateServiceStaff(serviceId, staffId);
+      if (!validation.valid) {
+        throw new Error(validation.message);
+      }
+
+      // Check availability
+      const isAvailable = await AvailabilityService.checkAvailability(staffId, date, timeSlot);
+      if (!isAvailable) {
+        throw new Error('Selected time slot is not available');
+      }
+
+      // Calculate price
+      const price = AvailabilityService.getServicePrice(serviceId);
+
+      // Create booking
+      const booking = new Booking({
+        userId,
+        staffId,
+        serviceId,
+        date: new Date(date),
+        timeSlot,
+        price,
+        notes: notes || '',
+        status: 'Pending'
+      });
+
+      const savedBooking = await booking.save();
+
+      // Send confirmation notification
+      await NotificationService.sendBookingConfirmation(savedBooking);
+
+      return {
+        success: true,
+        data: savedBooking,
+        message: 'Booking created successfully'
+      };
+    } catch (error) {
+      console.error('Error creating booking:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+
+  // Get all bookings with filters
+  static async getBookings(filters = {}) {
+    try {
+      const {
+        userId,
+        staffId,
+        status,
+        dateFrom,
+        dateTo,
+        page = 1,
+        limit = 10
+      } = filters;
+
+      const query = {};
+
+      if (userId) query.userId = userId;
+      if (staffId) query.staffId = staffId;
+      if (status) query.status = status;
+
+      // Date range filter
+      if (dateFrom || dateTo) {
+        query.date = {};
+        if (dateFrom) query.date.$gte = new Date(dateFrom);
+        if (dateTo) query.date.$lte = new Date(dateTo);
+      }
+
+      const skip = (page - 1) * limit;
+
+      const bookings = await Booking.find(query)
+        .sort({ date: 1, timeSlot: 1 })
+        .skip(skip)
+        .limit(parseInt(limit));
+
+      const total = await Booking.countDocuments(query);
+
+      return {
+        success: true,
+        data: {
+          bookings,
+          pagination: {
+            page: parseInt(page),
+            limit: parseInt(limit),
+            total,
+            pages: Math.ceil(total / limit)
+          }
+        }
+      };
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+
+  // Get single booking by ID
+  static async getBookingById(bookingId) {
+    try {
+      const booking = await Booking.findById(bookingId);
+      
+      if (!booking) {
+        throw new Error('Booking not found');
+      }
+
+      return {
+        success: true,
+        data: booking
+      };
+    } catch (error) {
+      console.error('Error fetching booking:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+
+  // Update booking
+  static async updateBooking(bookingId, updateData) {
+    try {
+      const booking = await Booking.findById(bookingId);
+      
+      if (!booking) {
+        throw new Error('Booking not found');
+      }
+
+      // Check if booking can be modified
+      if (booking.status === 'Completed' || booking.status === 'Cancelled') {
+        throw new Error('Cannot modify completed or cancelled booking');
+      }
+
+      const changes = {};
+
+      // Handle rescheduling
+      if (updateData.date || updateData.timeSlot) {
+        const newDate = updateData.date ? new Date(updateData.date) : booking.date;
+        const newTimeSlot = updateData.timeSlot || booking.timeSlot;
+
+        // Check new availability
+        const isAvailable = await AvailabilityService.checkAvailability(
+          booking.staffId, 
+          newDate, 
+          newTimeSlot
+        );
+
+        if (!isAvailable) {
+          throw new Error('New time slot is not available');
+        }
+
+        changes.date = newDate;
+        changes.timeSlot = newTimeSlot;
+      }
+
+      // Handle status updates
+      if (updateData.status && updateData.status !== booking.status) {
+        // Validate status transition
+        const validTransitions = {
+          'Pending': ['Confirmed', 'Cancelled'],
+          'Confirmed': ['Checked-In', 'Cancelled'],
+          'Checked-In': ['In-Service', 'Cancelled'],
+          'In-Service': ['Completed', 'Cancelled'],
+          'Completed': [],
+          'Cancelled': [],
+          'No-Show': []
+        };
+
+        if (!validTransitions[booking.status].includes(updateData.status)) {
+          throw new Error(`Invalid status transition from ${booking.status} to ${updateData.status}`);
+        }
+
+        changes.status = updateData.status;
+      }
+
+      // Update notes if provided
+      if (updateData.notes !== undefined) {
+        changes.notes = updateData.notes;
+      }
+
+      // Update payment status if provided
+      if (updateData.paymentStatus) {
+        changes.paymentStatus = updateData.paymentStatus;
+      }
+
+      const updatedBooking = await Booking.findByIdAndUpdate(
+        bookingId,
+        { $set: changes },
+        { new: true, runValidators: true }
+      );
+
+      // Send update notification
+      if (Object.keys(changes).length > 0) {
+        await NotificationService.sendBookingUpdate(updatedBooking, changes);
+      }
+
+      return {
+        success: true,
+        data: updatedBooking,
+        message: 'Booking updated successfully'
+      };
+    } catch (error) {
+      console.error('Error updating booking:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+
+  // Cancel booking
+  static async cancelBooking(bookingId, reason = '') {
+    try {
+      const booking = await Booking.findById(bookingId);
+      
+      if (!booking) {
+        throw new Error('Booking not found');
+      }
+
+      // Check cancellation rules
+      if (!booking.canBeCancelled) {
+        throw new Error('Booking cannot be cancelled (must be cancelled at least 12 hours before appointment)');
+      }
+
+      const updatedBooking = await Booking.findByIdAndUpdate(
+        bookingId,
+        { 
+          $set: { 
+            status: 'Cancelled',
+            notes: booking.notes + `\nCancellation reason: ${reason}`
+          }
+        },
+        { new: true }
+      );
+
+      // Mock refund process
+      console.log(`💳 Mock: Processing refund for booking ${bookingId}`);
+      console.log(`   Amount: $${booking.price}`);
+      console.log('✅ Mock: Refund processed successfully');
+
+      // Send cancellation notification
+      await NotificationService.sendCancellationNotification(updatedBooking, reason);
+
+      return {
+        success: true,
+        data: updatedBooking,
+        message: 'Booking cancelled successfully'
+      };
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+
+  // Get booking statistics
+  static async getBookingStats(dateFrom, dateTo) {
+    try {
+      const matchStage = {};
+      
+      if (dateFrom || dateTo) {
+        matchStage.createdAt = {};
+        if (dateFrom) matchStage.createdAt.$gte = new Date(dateFrom);
+        if (dateTo) matchStage.createdAt.$lte = new Date(dateTo);
+      }
+
+      const stats = await Booking.aggregate([
+        { $match: matchStage },
+        {
+          $group: {
+            _id: '$status',
+            count: { $sum: 1 },
+            totalRevenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'Paid'] }, '$price', 0] } }
+          }
+        }
+      ]);
+
+      const totalBookings = await Booking.countDocuments(matchStage);
+      const totalRevenue = stats.reduce((sum, stat) => sum + stat.totalRevenue, 0);
+
+      return {
+        success: true,
+        data: {
+          stats,
+          totalBookings,
+          totalRevenue
+        }
+      };
+    } catch (error) {
+      console.error('Error fetching booking stats:', error);
+      return {
+        success: false,
+        message: error.message,
+        data: null
+      };
+    }
+  }
+}
+
+export default BookingService;
