@@ -1,0 +1,166 @@
+const UserService = require('../services/userService');
+
+const getAllUsers = async (req, res) => {
+  try {
+    const { role, membership, status, search, page = 1, limit = 10 } = req.query;
+    
+    const filters = { role, membership, status, search };
+    const result = await UserService.getAllUsers(filters, parseInt(page), parseInt(limit));
+    
+    res.status(200).json({
+      success: true,
+      data: result
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const getUserById = async (req, res) => {
+  try {
+    const user = await UserService.getUserById(req.params.id);
+    
+    res.status(200).json({
+      success: true,
+      data: user
+    });
+  } catch (error) {
+    res.status(404).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const updateUser = async (req, res) => {
+  try {
+    const user = await UserService.updateUser(req.params.id, req.body);
+    
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      data: user
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    const result = await UserService.deleteUser(req.params.id);
+    
+    res.status(200).json({
+      success: true,
+      message: result.message
+    });
+  } catch (error) {
+    res.status(404).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const updateLoyaltyPoints = async (req, res) => {
+  try {
+    const { points, action = 'add' } = req.body;
+    const user = await UserService.updateLoyaltyPoints(req.params.id, points, action);
+    
+    res.status(200).json({
+      success: true,
+      message: `Loyalty points ${action}ed successfully`,
+      data: user
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const updateMembership = async (req, res) => {
+  try {
+    const { membership } = req.body;
+    const user = await UserService.updateMembership(req.params.id, membership);
+    
+    res.status(200).json({
+      success: true,
+      message: 'Membership updated successfully',
+      data: user
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// Mock integration endpoints
+const getUserBookings = async (req, res) => {
+  try {
+    const bookings = await UserService.getUserBookings(req.params.id);
+    
+    res.status(200).json({
+      success: true,
+      data: bookings
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const getUserPayments = async (req, res) => {
+  try {
+    const payments = await UserService.getUserPayments(req.params.id);
+    
+    res.status(200).json({
+      success: true,
+      data: payments
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+const getUserReviews = async (req, res) => {
+  try {
+    const reviews = await UserService.getUserReviews(req.params.id);
+    
+    res.status(200).json({
+      success: true,
+      data: reviews
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+module.exports = {
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
+  updateLoyaltyPoints,
+  updateMembership,
+  getUserBookings,
+  getUserPayments,
+  getUserReviews
+};
