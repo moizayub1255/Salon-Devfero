@@ -1,61 +1,64 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
-const BookingSchema = new mongoose.Schema({
-  userId: {
-    type: String,
-    required: true,
-    trim: true
+const BookingSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    staffId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    serviceId: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    date: {
+      type: Date,
+      required: true,
+    },
+    timeSlot: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: [
+        "Pending",
+        "Confirmed",
+        "Checked-In",
+        "In-Service",
+        "Completed",
+        "Cancelled",
+        "No-Show",
+      ],
+      default: "Pending",
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["Unpaid", "Paid"],
+      default: "Unpaid",
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
   },
-  staffId: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  serviceId: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  date: {
-    type: Date,
-    required: true
-  },
-  timeSlot: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  status: {
-    type: String,
-    enum: [
-      "Pending",
-      "Confirmed",
-      "Checked-In",
-      "In-Service",
-      "Completed",
-      "Cancelled",
-      "No-Show",
-    ],
-    default: "Pending",
-  },
-  notes: {
-    type: String,
-    trim: true,
-    default: ""
-  },
-  paymentStatus: {
-    type: String,
-    enum: ["Unpaid", "Paid"],
-    default: "Unpaid",
-  },
-  price: {
-    type: Number,
-    required: true,
-    min: 0
+  {
+    timestamps: true,
   }
-}, {
-  timestamps: true
-});
+);
 
 // Index for efficient queries
 BookingSchema.index({ date: 1, staffId: 1 });
@@ -63,13 +66,17 @@ BookingSchema.index({ userId: 1, date: 1 });
 BookingSchema.index({ status: 1 });
 
 // Virtual for checking if booking can be cancelled
-BookingSchema.virtual('canBeCancelled').get(function() {
+BookingSchema.virtual("canBeCancelled").get(function () {
   const bookingTime = new Date(`${this.date.toDateString()} ${this.timeSlot}`);
   const now = new Date();
   const hoursDifference = (bookingTime - now) / (1000 * 60 * 60);
-  return hoursDifference > 12 && this.status !== 'Completed' && this.status !== 'Cancelled';
+  return (
+    hoursDifference > 12 &&
+    this.status !== "Completed" &&
+    this.status !== "Cancelled"
+  );
 });
 
-const Booking = mongoose.model('Booking', BookingSchema);
+const Booking = mongoose.model("Booking", BookingSchema);
 
 export default Booking;

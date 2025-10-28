@@ -1,6 +1,6 @@
-import Booking from '../models/Booking.js';
-import AvailabilityService from './availabilityService.js';
-import NotificationService from '../utils/sendNotification.js';
+import Booking from "../models/Booking.js";
+import AvailabilityService from "./availabilityService.js";
+import NotificationService from "../utils/sendNotification.js";
 
 class BookingService {
   // Create a new booking
@@ -9,15 +9,22 @@ class BookingService {
       const { userId, staffId, serviceId, date, timeSlot, notes } = bookingData;
 
       // Validate service and staff
-      const validation = AvailabilityService.validateServiceStaff(serviceId, staffId);
+      const validation = AvailabilityService.validateServiceStaff(
+        serviceId,
+        staffId
+      );
       if (!validation.valid) {
         throw new Error(validation.message);
       }
 
       // Check availability
-      const isAvailable = await AvailabilityService.checkAvailability(staffId, date, timeSlot);
+      const isAvailable = await AvailabilityService.checkAvailability(
+        staffId,
+        date,
+        timeSlot
+      );
       if (!isAvailable) {
-        throw new Error('Selected time slot is not available');
+        throw new Error("Selected time slot is not available");
       }
 
       // Calculate price
@@ -31,8 +38,8 @@ class BookingService {
         date: new Date(date),
         timeSlot,
         price,
-        notes: notes || '',
-        status: 'Pending'
+        notes: notes || "",
+        status: "Pending",
       });
 
       const savedBooking = await booking.save();
@@ -43,14 +50,14 @@ class BookingService {
       return {
         success: true,
         data: savedBooking,
-        message: 'Booking created successfully'
+        message: "Booking created successfully",
       };
     } catch (error) {
-      console.error('Error creating booking:', error);
+      console.error("Error creating booking:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
@@ -65,7 +72,7 @@ class BookingService {
         dateFrom,
         dateTo,
         page = 1,
-        limit = 10
+        limit = 10,
       } = filters;
 
       const query = {};
@@ -98,16 +105,16 @@ class BookingService {
             page: parseInt(page),
             limit: parseInt(limit),
             total,
-            pages: Math.ceil(total / limit)
-          }
-        }
+            pages: Math.ceil(total / limit),
+          },
+        },
       };
     } catch (error) {
-      console.error('Error fetching bookings:', error);
+      console.error("Error fetching bookings:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
@@ -116,21 +123,21 @@ class BookingService {
   static async getBookingById(bookingId) {
     try {
       const booking = await Booking.findById(bookingId);
-      
+
       if (!booking) {
-        throw new Error('Booking not found');
+        throw new Error("Booking not found");
       }
 
       return {
         success: true,
-        data: booking
+        data: booking,
       };
     } catch (error) {
-      console.error('Error fetching booking:', error);
+      console.error("Error fetching booking:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
@@ -139,32 +146,34 @@ class BookingService {
   static async updateBooking(bookingId, updateData) {
     try {
       const booking = await Booking.findById(bookingId);
-      
+
       if (!booking) {
-        throw new Error('Booking not found');
+        throw new Error("Booking not found");
       }
 
       // Check if booking can be modified
-      if (booking.status === 'Completed' || booking.status === 'Cancelled') {
-        throw new Error('Cannot modify completed or cancelled booking');
+      if (booking.status === "Completed" || booking.status === "Cancelled") {
+        throw new Error("Cannot modify completed or cancelled booking");
       }
 
       const changes = {};
 
       // Handle rescheduling
       if (updateData.date || updateData.timeSlot) {
-        const newDate = updateData.date ? new Date(updateData.date) : booking.date;
+        const newDate = updateData.date
+          ? new Date(updateData.date)
+          : booking.date;
         const newTimeSlot = updateData.timeSlot || booking.timeSlot;
 
         // Check new availability
         const isAvailable = await AvailabilityService.checkAvailability(
-          booking.staffId, 
-          newDate, 
+          booking.staffId,
+          newDate,
           newTimeSlot
         );
 
         if (!isAvailable) {
-          throw new Error('New time slot is not available');
+          throw new Error("New time slot is not available");
         }
 
         changes.date = newDate;
@@ -175,17 +184,19 @@ class BookingService {
       if (updateData.status && updateData.status !== booking.status) {
         // Validate status transition
         const validTransitions = {
-          'Pending': ['Confirmed', 'Cancelled'],
-          'Confirmed': ['Checked-In', 'Cancelled'],
-          'Checked-In': ['In-Service', 'Cancelled'],
-          'In-Service': ['Completed', 'Cancelled'],
-          'Completed': [],
-          'Cancelled': [],
-          'No-Show': []
+          Pending: ["Confirmed", "Cancelled"],
+          Confirmed: ["Checked-In", "Cancelled"],
+          "Checked-In": ["In-Service", "Cancelled"],
+          "In-Service": ["Completed", "Cancelled"],
+          Completed: [],
+          Cancelled: [],
+          "No-Show": [],
         };
 
         if (!validTransitions[booking.status].includes(updateData.status)) {
-          throw new Error(`Invalid status transition from ${booking.status} to ${updateData.status}`);
+          throw new Error(
+            `Invalid status transition from ${booking.status} to ${updateData.status}`
+          );
         }
 
         changes.status = updateData.status;
@@ -215,39 +226,41 @@ class BookingService {
       return {
         success: true,
         data: updatedBooking,
-        message: 'Booking updated successfully'
+        message: "Booking updated successfully",
       };
     } catch (error) {
-      console.error('Error updating booking:', error);
+      console.error("Error updating booking:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
 
   // Cancel booking
-  static async cancelBooking(bookingId, reason = '') {
+  static async cancelBooking(bookingId, reason = "") {
     try {
       const booking = await Booking.findById(bookingId);
-      
+
       if (!booking) {
-        throw new Error('Booking not found');
+        throw new Error("Booking not found");
       }
 
       // Check cancellation rules
       if (!booking.canBeCancelled) {
-        throw new Error('Booking cannot be cancelled (must be cancelled at least 12 hours before appointment)');
+        throw new Error(
+          "Booking cannot be cancelled (must be cancelled at least 12 hours before appointment)"
+        );
       }
 
       const updatedBooking = await Booking.findByIdAndUpdate(
         bookingId,
-        { 
-          $set: { 
-            status: 'Cancelled',
-            notes: booking.notes + `\nCancellation reason: ${reason}`
-          }
+        {
+          $set: {
+            status: "Cancelled",
+            notes: booking.notes + `\nCancellation reason: ${reason}`,
+          },
         },
         { new: true }
       );
@@ -255,22 +268,25 @@ class BookingService {
       // Mock refund process
       console.log(`💳 Mock: Processing refund for booking ${bookingId}`);
       console.log(`   Amount: $${booking.price}`);
-      console.log('✅ Mock: Refund processed successfully');
+      console.log("✅ Mock: Refund processed successfully");
 
       // Send cancellation notification
-      await NotificationService.sendCancellationNotification(updatedBooking, reason);
+      await NotificationService.sendCancellationNotification(
+        updatedBooking,
+        reason
+      );
 
       return {
         success: true,
         data: updatedBooking,
-        message: 'Booking cancelled successfully'
+        message: "Booking cancelled successfully",
       };
     } catch (error) {
-      console.error('Error cancelling booking:', error);
+      console.error("Error cancelling booking:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
@@ -279,7 +295,7 @@ class BookingService {
   static async getBookingStats(dateFrom, dateTo) {
     try {
       const matchStage = {};
-      
+
       if (dateFrom || dateTo) {
         matchStage.createdAt = {};
         if (dateFrom) matchStage.createdAt.$gte = new Date(dateFrom);
@@ -290,30 +306,37 @@ class BookingService {
         { $match: matchStage },
         {
           $group: {
-            _id: '$status',
+            _id: "$status",
             count: { $sum: 1 },
-            totalRevenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'Paid'] }, '$price', 0] } }
-          }
-        }
+            totalRevenue: {
+              $sum: {
+                $cond: [{ $eq: ["$paymentStatus", "Paid"] }, "$price", 0],
+              },
+            },
+          },
+        },
       ]);
 
       const totalBookings = await Booking.countDocuments(matchStage);
-      const totalRevenue = stats.reduce((sum, stat) => sum + stat.totalRevenue, 0);
+      const totalRevenue = stats.reduce(
+        (sum, stat) => sum + stat.totalRevenue,
+        0
+      );
 
       return {
         success: true,
         data: {
           stats,
           totalBookings,
-          totalRevenue
-        }
+          totalRevenue,
+        },
       };
     } catch (error) {
-      console.error('Error fetching booking stats:', error);
+      console.error("Error fetching booking stats:", error);
       return {
         success: false,
         message: error.message,
-        data: null
+        data: null,
       };
     }
   }
