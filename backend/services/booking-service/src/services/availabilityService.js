@@ -1,4 +1,6 @@
 import Booking from "../models/Booking.js";
+import ServiceModel from "../models/Service.js";
+import StaffModel from "../models/Staff.js";
 
 class AvailabilityService {
   // Mock service catalog data
@@ -118,30 +120,65 @@ class AvailabilityService {
 
   // Validate service and staff compatibility
   static validateServiceStaff(serviceId, staffId) {
-    const staff = this.staffMembers[staffId];
-    const service = this.serviceCatalog[serviceId];
+    // Prefer DB-backed staff/services if available
+    return (async () => {
+      try {
+        const [staff, service] = await Promise.all([
+          StaffModel.findOne({ staffId }),
+          ServiceModel.findOne({ key: serviceId }),
+        ]);
 
-    if (!staff) {
-      return { valid: false, message: "Invalid staff ID" };
-    }
+        if (staff && service) {
+          if (!staff.services.includes(serviceId)) {
+            return {
+              valid: false,
+              message: "Staff member does not provide this service",
+            };
+          }
+          return {
+            valid: true,
+            service: {
+              duration: service.duration,
+              price: service.price,
+              name: service.name,
+            },
+            staff,
+          };
+        }
 
-    if (!service) {
-      return { valid: false, message: "Invalid service ID" };
-    }
+        // Fallback to static catalog
+        const fallbackStaff = this.staffMembers[staffId];
+        const fallbackService = this.serviceCatalog[serviceId];
 
-    if (!staff.services.includes(serviceId)) {
-      return {
-        valid: false,
-        message: "Staff member does not provide this service",
-      };
-    }
+        if (!fallbackStaff)
+          return { valid: false, message: "Invalid staff ID" };
+        if (!fallbackService)
+          return { valid: false, message: "Invalid service ID" };
+        if (!fallbackStaff.services.includes(serviceId)) {
+          return {
+            valid: false,
+            message: "Staff member does not provide this service",
+          };
+        }
 
-    return { valid: true, service, staff };
+        return { valid: true, service: fallbackService, staff: fallbackStaff };
+      } catch (err) {
+        console.error("validateServiceStaff error", err);
+        return { valid: false, message: "Error validating service/staff" };
+      }
+    })();
   }
 
   // Get service price
-  static getServicePrice(serviceId) {
-    return this.serviceCatalog[serviceId]?.price || 0;
+  static async getServicePrice(serviceId) {
+    try {
+      const service = await ServiceModel.findOne({ key: serviceId }).lean();
+      if (service) return service.price || 0;
+      return this.serviceCatalog[serviceId]?.price || 0;
+    } catch (err) {
+      console.error("getServicePrice error", err);
+      return this.serviceCatalog[serviceId]?.price || 0;
+    }
   }
 }
 

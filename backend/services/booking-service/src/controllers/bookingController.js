@@ -1,5 +1,7 @@
 import BookingService from "../services/bookingService.js";
 import AvailabilityService from "../services/availabilityService.js";
+import ServiceModel from "../models/Service.js";
+import StaffModel from "../models/Staff.js";
 
 export const createBooking = async (req, res) => {
   try {
@@ -156,6 +158,21 @@ export const getAvailability = async (req, res) => {
 
 export const getServiceCatalog = async (req, res) => {
   try {
+    // Try to read persisted services and staff from DB; fall back to static catalog
+    const servicesFromDb = await ServiceModel.find({}).lean();
+    const staffFromDb = await StaffModel.find({}).lean();
+
+    if (servicesFromDb.length || staffFromDb.length) {
+      res.status(200).json({
+        success: true,
+        data: {
+          services: servicesFromDb,
+          staff: staffFromDb,
+        },
+      });
+      return;
+    }
+
     res.status(200).json({
       success: true,
       data: {
@@ -168,6 +185,136 @@ export const getServiceCatalog = async (req, res) => {
       success: false,
       message: "Internal server error",
     });
+  }
+};
+
+// Admin: create a new service
+export const createService = async (req, res) => {
+  try {
+    const { key, name, duration, price } = req.body;
+
+    if (!key || !name || !duration || !price) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing fields" });
+    }
+
+    const existing = await ServiceModel.findOne({ key });
+    if (existing) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Service key already exists" });
+    }
+
+    const service = await ServiceModel.create({ key, name, duration, price });
+    res.status(201).json({ success: true, data: service });
+  } catch (error) {
+    console.error("createService error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Admin: update a service by id
+export const updateService = async (req, res) => {
+  try {
+    const updates = req.body;
+    const service = await ServiceModel.findByIdAndUpdate(
+      req.params.id,
+      updates,
+      {
+        new: true,
+      }
+    );
+    if (!service) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Service not found" });
+    }
+    res.status(200).json({ success: true, data: service });
+  } catch (error) {
+    console.error("updateService error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Admin: delete a service by id
+export const deleteService = async (req, res) => {
+  try {
+    const service = await ServiceModel.findByIdAndDelete(req.params.id);
+    if (!service) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Service not found" });
+    }
+    // Optionally, we could remove references from staff or bookings here
+    res.status(200).json({ success: true, message: "Service deleted" });
+  } catch (error) {
+    console.error("deleteService error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Admin: create staff member
+export const createStaff = async (req, res) => {
+  try {
+    const { staffId, name, services } = req.body;
+    if (!staffId || !name) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing fields" });
+    }
+
+    const existing = await StaffModel.findOne({ staffId });
+    if (existing) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Staff ID already exists" });
+    }
+
+    const staff = await StaffModel.create({
+      staffId,
+      name,
+      services: services || [],
+    });
+    res.status(201).json({ success: true, data: staff });
+  } catch (error) {
+    console.error("createStaff error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Admin: update staff by id
+export const updateStaff = async (req, res) => {
+  try {
+    const updates = req.body;
+    const staff = await StaffModel.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+    });
+    if (!staff) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Staff not found" });
+    }
+    res.status(200).json({ success: true, data: staff });
+  } catch (error) {
+    console.error("updateStaff error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Admin: delete staff by id
+export const deleteStaff = async (req, res) => {
+  try {
+    const staff = await StaffModel.findByIdAndDelete(req.params.id);
+    if (!staff) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Staff not found" });
+    }
+    res.status(200).json({ success: true, message: "Staff deleted" });
+  } catch (error) {
+    console.error("deleteStaff error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 

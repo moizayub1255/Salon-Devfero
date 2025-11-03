@@ -1,0 +1,598 @@
+import React, { useEffect, useState } from "react";
+import Layout from "../components/Layout";
+import { useToast } from "../components/Toast";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
+
+const AdminDashboard = () => {
+  const [bookings, setBookings] = useState([]);
+  const [svcForm, setSvcForm] = useState({
+    key: "",
+    name: "",
+    duration: 60,
+    price: 0,
+  });
+  const [staffForm, setStaffForm] = useState({
+    staffId: "",
+    name: "",
+    services: "",
+  });
+  const [services, setServices] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [editingServiceId, setEditingServiceId] = useState(null);
+  const [editingService, setEditingService] = useState(null);
+  const [editingStaffId, setEditingStaffId] = useState(null);
+  const [editingStaff, setEditingStaff] = useState(null);
+  const toast = useToast();
+  const STATUSES = [
+    "Pending",
+    "Confirmed",
+    "Checked-In",
+    "In-Service",
+    "Completed",
+    "Cancelled",
+    "No-Show",
+  ];
+
+  const loadBookings = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/bookings`);
+      const data = await res.json();
+      if (data.success) setBookings(data.data.bookings || []);
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to load bookings", "error");
+    }
+  };
+
+  const handleUpdateService = async (id, updates) => {
+    try {
+      const res = await fetch(`${API_BASE}/admin/services/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Service updated", "success");
+        setEditingServiceId(null);
+        setEditingService(null);
+        loadCatalog();
+      } else toast.push(data.message || "Failed to update service", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to update service", "error");
+    }
+  };
+
+  const handleDeleteService = async (id) => {
+    if (!confirm("Delete this service? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`${API_BASE}/admin/services/${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Service deleted", "success");
+        loadCatalog();
+      } else toast.push(data.message || "Failed to delete service", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to delete service", "error");
+    }
+  };
+
+  const loadCatalog = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/services`);
+      const data = await res.json();
+      if (data.success && data.data) {
+        setServices(
+          Array.isArray(data.data.services) ? data.data.services : []
+        );
+        setStaff(Array.isArray(data.data.staff) ? data.data.staff : []);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to load catalog", "error");
+    }
+  };
+
+  const handleUpdateStaff = async (id, updates) => {
+    try {
+      const res = await fetch(`${API_BASE}/admin/staff/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Staff updated", "success");
+        setEditingStaffId(null);
+        setEditingStaff(null);
+        loadCatalog();
+      } else toast.push(data.message || "Failed to update staff", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to update staff", "error");
+    }
+  };
+
+  const handleDeleteStaff = async (id) => {
+    if (!confirm("Delete this staff member? This cannot be undone.")) return;
+    try {
+      const res = await fetch(`${API_BASE}/admin/staff/${id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Staff deleted", "success");
+        loadCatalog();
+      } else toast.push(data.message || "Failed to delete staff", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to delete staff", "error");
+    }
+  };
+
+  const handleUpdateBookingStatus = async (id, status) => {
+    try {
+      const res = await fetch(`${API_BASE}/bookings/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Booking status updated", "success");
+        loadBookings();
+      } else toast.push(data.message || "Failed to update booking", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to update booking", "error");
+    }
+  };
+
+  useEffect(() => {
+    loadBookings();
+    loadCatalog();
+  }, []);
+
+  const handleCreateService = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`${API_BASE}/admin/services`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(svcForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Service created", "success");
+        setSvcForm({ key: "", name: "", duration: 60, price: 0 });
+        loadCatalog();
+      } else toast.push(data.message || "Failed", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to create service", "error");
+    }
+  };
+
+  const handleCreateStaff = async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        staffId: staffForm.staffId,
+        name: staffForm.name,
+        services: staffForm.services
+          ? staffForm.services.split(",").map((s) => s.trim())
+          : [],
+      };
+      const res = await fetch(`${API_BASE}/admin/staff`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Staff created", "success");
+        setStaffForm({ staffId: "", name: "", services: "" });
+        loadCatalog();
+      } else toast.push(data.message || "Failed", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to create staff", "error");
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="max-w-6xl mx-auto p-6">
+        <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
+        <section className="mb-8">
+          <h3 className="font-semibold mb-2">Create Service</h3>
+          <form
+            onSubmit={handleCreateService}
+            className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end"
+          >
+            <input
+              placeholder="Key"
+              value={svcForm.key}
+              onChange={(e) =>
+                setSvcForm((s) => ({ ...s, key: e.target.value }))
+              }
+              className="border p-2"
+            />
+            <input
+              placeholder="Name"
+              value={svcForm.name}
+              onChange={(e) =>
+                setSvcForm((s) => ({ ...s, name: e.target.value }))
+              }
+              className="border p-2"
+            />
+            <input
+              placeholder="Duration (min)"
+              type="number"
+              value={svcForm.duration}
+              onChange={(e) =>
+                setSvcForm((s) => ({
+                  ...s,
+                  duration: parseInt(e.target.value || 0),
+                }))
+              }
+              className="border p-2"
+            />
+            <input
+              placeholder="Price"
+              type="number"
+              value={svcForm.price}
+              onChange={(e) =>
+                setSvcForm((s) => ({
+                  ...s,
+                  price: parseFloat(e.target.value || 0),
+                }))
+              }
+              className="border p-2"
+            />
+            <div className="md:col-span-4 text-right">
+              <button
+                type="submit"
+                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+              >
+                Create Service
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section className="mb-8">
+          <h3 className="font-semibold mb-2">Create Staff</h3>
+          <form
+            onSubmit={handleCreateStaff}
+            className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end"
+          >
+            <input
+              placeholder="Staff ID"
+              value={staffForm.staffId}
+              onChange={(e) =>
+                setStaffForm((s) => ({ ...s, staffId: e.target.value }))
+              }
+              className="border p-2"
+            />
+            <input
+              placeholder="Name"
+              value={staffForm.name}
+              onChange={(e) =>
+                setStaffForm((s) => ({ ...s, name: e.target.value }))
+              }
+              className="border p-2"
+            />
+            <input
+              placeholder="Services (comma separated keys)"
+              value={staffForm.services}
+              onChange={(e) =>
+                setStaffForm((s) => ({ ...s, services: e.target.value }))
+              }
+              className="border p-2 md:col-span-2"
+            />
+            <div className="md:col-span-4 text-right">
+              <button
+                type="submit"
+                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+              >
+                Create Staff
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section className="mb-8">
+          <h3 className="font-semibold mb-2">All Services</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full border text-sm">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border px-2 py-1">Key</th>
+                  <th className="border px-2 py-1">Name</th>
+                  <th className="border px-2 py-1">Duration</th>
+                  <th className="border px-2 py-1">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {services.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="text-center text-gray-400">
+                      No services
+                    </td>
+                  </tr>
+                )}
+                {services.map((s) => {
+                  const id = s._id || s.key;
+                  const isEditing = editingServiceId === id;
+                  return (
+                    <tr key={id}>
+                      <td className="border px-2 py-1 font-mono">{s.key}</td>
+                      <td className="border px-2 py-1">
+                        {isEditing ? (
+                          <input
+                            className="border p-1"
+                            value={editingService?.name || ""}
+                            onChange={(e) =>
+                              setEditingService((st) => ({
+                                ...st,
+                                name: e.target.value,
+                              }))
+                            }
+                          />
+                        ) : (
+                          s.name
+                        )}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {isEditing ? (
+                          <input
+                            className="border p-1 w-20"
+                            type="number"
+                            value={editingService?.duration || 0}
+                            onChange={(e) =>
+                              setEditingService((st) => ({
+                                ...st,
+                                duration: parseInt(e.target.value || 0),
+                              }))
+                            }
+                          />
+                        ) : (
+                          `${s.duration} min`
+                        )}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {isEditing ? (
+                          <input
+                            className="border p-1 w-24"
+                            type="number"
+                            value={editingService?.price || 0}
+                            onChange={(e) =>
+                              setEditingService((st) => ({
+                                ...st,
+                                price: parseFloat(e.target.value || 0),
+                              }))
+                            }
+                          />
+                        ) : (
+                          `$${s.price}`
+                        )}
+                      </td>
+                      <td className="border px-2 py-1 text-right space-x-2">
+                        {isEditing ? (
+                          <>
+                            <button
+                              className="bg-green-500 text-white px-3 py-1 rounded"
+                              onClick={() =>
+                                handleUpdateService(id, editingService)
+                              }
+                            >
+                              Save
+                            </button>
+                            <button
+                              className="bg-gray-300 px-3 py-1 rounded"
+                              onClick={() => {
+                                setEditingServiceId(null);
+                                setEditingService(null);
+                              }}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              className="bg-[#C59D5F] text-white px-3 py-1 rounded mr-2"
+                              onClick={() => {
+                                setEditingServiceId(id);
+                                setEditingService({
+                                  name: s.name,
+                                  duration: s.duration,
+                                  price: s.price,
+                                  key: s.key,
+                                });
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="bg-red-500 text-white px-3 py-1 rounded"
+                              onClick={() => handleDeleteService(id)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mb-8">
+          <h3 className="font-semibold mb-2">All Staff</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full border text-sm">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border px-2 py-1">Staff ID</th>
+                  <th className="border px-2 py-1">Name</th>
+                  <th className="border px-2 py-1">Services</th>
+                </tr>
+              </thead>
+              <tbody>
+                {staff.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="text-center text-gray-400">
+                      No staff
+                    </td>
+                  </tr>
+                )}
+                {staff.map((st) => {
+                  const id = st._id || st.staffId;
+                  const isEditing = editingStaffId === id;
+                  return (
+                    <tr key={id}>
+                      <td className="border px-2 py-1 font-mono">
+                        {st.staffId}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {isEditing ? (
+                          <input
+                            className="border p-1"
+                            value={editingStaff?.name || ""}
+                            onChange={(e) =>
+                              setEditingStaff((s) => ({
+                                ...s,
+                                name: e.target.value,
+                              }))
+                            }
+                          />
+                        ) : (
+                          st.name
+                        )}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {isEditing ? (
+                          <input
+                            className="border p-1"
+                            value={(editingStaff?.services || []).join(", ")}
+                            onChange={(e) =>
+                              setEditingStaff((s) => ({
+                                ...s,
+                                services: e.target.value
+                                  .split(",")
+                                  .map((x) => x.trim()),
+                              }))
+                            }
+                          />
+                        ) : (
+                          (st.services || []).join(", ")
+                        )}
+                      </td>
+                      <td className="border px-2 py-1 text-right space-x-2">
+                        {isEditing ? (
+                          <>
+                            <button
+                              className="bg-green-500 text-white px-3 py-1 rounded"
+                              onClick={() =>
+                                handleUpdateStaff(id, editingStaff)
+                              }
+                            >
+                              Save
+                            </button>
+                            <button
+                              className="bg-gray-300 px-3 py-1 rounded"
+                              onClick={() => {
+                                setEditingStaffId(null);
+                                setEditingStaff(null);
+                              }}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              className="bg-[#C59D5F] text-white px-3 py-1 rounded mr-2"
+                              onClick={() => {
+                                setEditingStaffId(id);
+                                setEditingStaff({
+                                  name: st.name,
+                                  services: st.services || [],
+                                  staffId: st.staffId,
+                                });
+                              }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="bg-red-500 text-white px-3 py-1 rounded"
+                              onClick={() => handleDeleteStaff(id)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h3 className="font-semibold mb-2">Bookings</h3>
+          <div className="space-y-2">
+            {bookings.length === 0 && (
+              <div className="text-gray-500">No bookings yet</div>
+            )}
+            {bookings.map((b) => (
+              <div
+                key={b._id}
+                className="border rounded p-3 flex justify-between items-center"
+              >
+                <div>
+                  <div className="font-semibold">
+                    {b.serviceId} — {b.timeSlot} on{" "}
+                    {new Date(b.date).toLocaleDateString()}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    By: {b.userId || "Guest"}
+                  </div>
+                </div>
+                <div className="text-sm text-gray-700">
+                  <select
+                    value={b.status}
+                    onChange={(e) =>
+                      handleUpdateBookingStatus(b._id, e.target.value)
+                    }
+                    className="border p-1 rounded"
+                  >
+                    {STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </Layout>
+  );
+};
+// ...existing code...
+export default AdminDashboard;

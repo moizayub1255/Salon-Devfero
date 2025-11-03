@@ -17,9 +17,9 @@ const Header = () => {
 
           <div className="flex items-center space-x-4">
             <div className="hidden lg:flex space-x-3">
-              <button className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors">
+              <Link to="/booking" className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors">
                 BOOK
-              </button>
+              </Link>
               <button className="border-2 cursor-pointer border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors">
                 SHOP
               </button>

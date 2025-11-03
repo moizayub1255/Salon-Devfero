@@ -13,7 +13,7 @@ const Navigation = () => {
       name: "SHOP",
       path: "/shop",
       dropdown: [
-        { name: "Book Services", path: "/shop/book-services" },
+        { name: "Book Services", path: "/booking" },
         { name: "Shop", path: "/shop" },
         { name: "Gift Cards", path: "/shop/gift-cards" },
       ],

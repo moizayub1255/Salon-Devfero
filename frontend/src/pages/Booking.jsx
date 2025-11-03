@@ -1,0 +1,305 @@
+import React, { useEffect, useState } from "react";
+import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../components/Toast";
+
+const API_BASE =
+  import.meta.env.VITE_BOOKING_API || "http://localhost:4001/api";
+
+const Booking = () => {
+  const [services, setServices] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [form, setForm] = useState({
+    serviceId: "",
+    staffId: "",
+    date: "",
+    timeSlot: "",
+    name: "",
+    email: "",
+    phone: "",
+    notes: "",
+  });
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const toast = useToast();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch(`${API_BASE}/services`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && res.data) {
+          // Normalize response
+          const svcData = res.data.services;
+          const staffData = res.data.staff;
+          const normalizedServices = Array.isArray(svcData)
+            ? svcData.map((s) => ({
+                key: s.key,
+                name: s.name || s.key,
+                duration: s.duration,
+                price: s.price,
+              }))
+            : Object.keys(svcData || {}).map((k) => ({
+                key: k,
+                name: svcData[k].name || k,
+                duration: svcData[k].duration,
+                price: svcData[k].price,
+              }));
+
+          const normalizedStaff = Array.isArray(staffData)
+            ? staffData.map((s) => ({
+                staffId: s.staffId || s._id,
+                name: s.name,
+                services: s.services || [],
+              }))
+            : Object.keys(staffData || {}).map((k) => ({
+                staffId: k,
+                name: staffData[k].name,
+                services: staffData[k].services,
+              }));
+
+          setServices(normalizedServices);
+          setStaff(normalizedStaff);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        toast.push("Failed to load services", "error");
+      });
+  }, []);
+
+  useEffect(() => {
+    // If user is logged in, try to prefill contact and set userId
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      try {
+        const u = JSON.parse(stored);
+        setForm((f) => ({
+          ...f,
+          name: u.name || "",
+          email: u.email || "",
+          phone: u.phone || "",
+        }));
+      } catch {}
+    }
+  }, []);
+
+  const handleCheck = async () => {
+    if (!form.staffId || !form.date)
+      return toast.push("Please pick staff and date first", "error");
+    const res = await fetch(
+      `${API_BASE}/availability?staffId=${encodeURIComponent(
+        form.staffId
+      )}&date=${encodeURIComponent(form.date)}`
+    );
+    const payload = await res.json();
+    if (payload.success) setAvailableSlots(payload.data.availableSlots || []);
+    else toast.push(payload.message || "Failed to fetch availability", "error");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.serviceId || !form.staffId || !form.date || !form.timeSlot)
+      return toast.push("Please complete the booking form", "error");
+
+    const user = localStorage.getItem("user")
+      ? JSON.parse(localStorage.getItem("user"))
+      : null;
+
+    const payload = {
+      userId: user?.id || undefined,
+      staffId: form.staffId,
+      serviceId: form.serviceId,
+      date: form.date,
+      timeSlot: form.timeSlot,
+      notes: form.notes,
+    };
+
+    try {
+      const res = await fetch(`${API_BASE}/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Booking created successfully", "success");
+        if (user) {
+          navigate("/user-dashboard");
+        } else {
+          // keep on page and show booking id
+          setForm({
+            serviceId: "",
+            staffId: "",
+            date: "",
+            timeSlot: "",
+            name: "",
+            email: "",
+            phone: "",
+            notes: "",
+          });
+        }
+      } else {
+        toast.push(data.message || "Failed to create booking", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to create booking", "error");
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="max-w-4xl mx-auto p-6">
+        <h2 className="text-2xl font-bold mb-4">Make a Booking</h2>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 bg-white p-6 rounded shadow"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Service
+              </label>
+              <select
+                value={form.serviceId}
+                onChange={(e) => {
+                  setForm((f) => ({
+                    ...f,
+                    serviceId: e.target.value,
+                    timeSlot: "",
+                  }));
+                }}
+                className="mt-1 block w-full border rounded p-2"
+              >
+                <option value="">Select service</option>
+                {services.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.name} — ${s.price}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Staff
+              </label>
+              <select
+                value={form.staffId}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    staffId: e.target.value,
+                    timeSlot: "",
+                  }))
+                }
+                className="mt-1 block w-full border rounded p-2"
+              >
+                <option value="">Select staff</option>
+                {staff
+                  .filter(
+                    (s) =>
+                      !form.serviceId || s.services.includes(form.serviceId)
+                  )
+                  .map((s) => (
+                    <option key={s.staffId} value={s.staffId}>
+                      {s.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Date
+              </label>
+              <input
+                type="date"
+                value={form.date}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, date: e.target.value }))
+                }
+                className="mt-1 block w-full border rounded p-2"
+              />
+            </div>
+            <div className="md:col-span-2 flex items-end gap-2">
+              <button
+                type="button"
+                onClick={handleCheck}
+                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+              >
+                Check Availability
+              </button>
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700">
+                  Time slot
+                </label>
+                <select
+                  value={form.timeSlot}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, timeSlot: e.target.value }))
+                  }
+                  className="mt-1 block w-full border rounded p-2"
+                >
+                  <option value="">Select a slot</option>
+                  {availableSlots.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input
+              placeholder="Full name"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              className="col-span-1 md:col-span-3 border rounded p-2"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input
+              placeholder="Email"
+              value={form.email}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, email: e.target.value }))
+              }
+              className="border rounded p-2"
+            />
+            <input
+              placeholder="Phone"
+              value={form.phone}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, phone: e.target.value }))
+              }
+              className="border rounded p-2"
+            />
+          </div>
+
+          <textarea
+            placeholder="Notes (optional)"
+            value={form.notes}
+            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+            className="w-full border rounded p-2"
+          />
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="bg-gray-800 text-white px-6 py-2 rounded"
+            >
+              Complete Booking
+            </button>
+          </div>
+        </form>
+      </div>
+    </Layout>
+  );
+};
+
+export default Booking;

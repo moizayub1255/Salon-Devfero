@@ -1,5 +1,6 @@
 import React from "react";
 import Layout from "../components/Layout";
+import { Link } from "react-router-dom";
 
 const Services = () => {
   const services = [
@@ -218,9 +219,12 @@ const Services = () => {
                       </li>
                     ))}
                   </ul>
-                  <button className="w-full bg-[#C59D5F] cursor-pointer text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors duration-300">
+                  <Link
+                    to="/booking"
+                    className="w-full inline-block bg-[#C59D5F] cursor-pointer text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors duration-300 text-center"
+                  >
                     Book Now
-                  </button>
+                  </Link>
                 </div>
               </div>
             ))}
@@ -272,15 +276,16 @@ const Services = () => {
                   ))}
                 </ul>
                 <p className="text-sm mb-6 opacity-80">{pkg.description}</p>
-                <button
-                  className={`w-full py-3 rounded-lg cursor-pointer font-semibold transition-colors duration-300 ${
+                <Link
+                  to="/booking"
+                  className={`w-full inline-block py-3 rounded-lg cursor-pointer font-semibold transition-colors duration-300 ${
                     index === 1
                       ? "bg-[#C59D5F] text-white hover:bg-[#b38d4f]"
                       : "bg-gray-800 text-white hover:bg-gray-700"
-                  }`}
+                  } text-center`}
                 >
                   Book Package
-                </button>
+                </Link>
               </div>
             ))}
           </div>
@@ -297,9 +302,12 @@ const Services = () => {
             services
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300">
+            <Link
+              to="/booking"
+              className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300"
+            >
               Book Appointment
-            </button>
+            </Link>
             <button className="bg-transparent cursor-pointer border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-gray-800 transition-colors duration-300">
               Contact Us
             </button>

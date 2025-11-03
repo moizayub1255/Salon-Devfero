@@ -8,21 +8,40 @@ import Shop from "./pages/Shop";
 import Services from "./pages/Services";
 import AboutUs from "./pages/AboutUS";
 import Help from "./pages/Help";
-
+import Booking from "./pages/Booking";
+import AdminDashboard from "./admin-dashoard/AdminDashboard";
+import AdminLogin from "./admin-dashoard/AdminLogin";
+import UserDashboard from "./user-dashboard/UserDashboard";
 
 function App() {
+  // Protect /admin route: only allow if user is admin
+  const isAdmin = (() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      return user && user.role && user.role.toLowerCase() === "admin";
+    } catch {
+      return false;
+    }
+  })();
   return (
     <Router>
-      <ScrollTop/>
+      <ScrollTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/services" element={<Services />} />
+        <Route path="/booking" element={<Booking />} />
+        <Route
+          path="/admin"
+          element={isAdmin ? <AdminDashboard /> : <AdminLogin />}
+        />
+        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/user-dashboard" element={<UserDashboard />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/help" element={<Help />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <ScrollToTop/>
+      <ScrollToTop />
     </Router>
   );
 }

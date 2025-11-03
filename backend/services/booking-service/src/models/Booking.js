@@ -4,8 +4,9 @@ const BookingSchema = new mongoose.Schema(
   {
     userId: {
       type: String,
-      required: true,
+      required: false,
       trim: true,
+      default: null,
     },
     staffId: {
       type: String,

@@ -8,6 +8,12 @@ import {
   getAvailability,
   getServiceCatalog,
   getBookingStats,
+  createService,
+  updateService,
+  deleteService,
+  createStaff,
+  updateStaff,
+  deleteStaff,
 } from "../controllers/bookingController.js";
 import {
   validateCreateBooking,
@@ -32,6 +38,14 @@ router.delete("/bookings/:id", validateBookingId, cancelBooking);
 // Availability routes
 router.get("/availability", getAvailability);
 router.get("/services", getServiceCatalog);
+
+// Admin management endpoints (unprotected for now - add auth in future)
+router.post("/admin/services", createService);
+router.put("/admin/services/:id", updateService);
+router.delete("/admin/services/:id", deleteService);
+router.post("/admin/staff", createStaff);
+router.put("/admin/staff/:id", updateStaff);
+router.delete("/admin/staff/:id", deleteStaff);
 
 // Stats route
 router.get("/stats", getBookingStats);

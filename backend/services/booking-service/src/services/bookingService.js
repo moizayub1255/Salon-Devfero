@@ -9,7 +9,8 @@ class BookingService {
       const { userId, staffId, serviceId, date, timeSlot, notes } = bookingData;
 
       // Validate service and staff
-      const validation = AvailabilityService.validateServiceStaff(
+      // validateServiceStaff may be async now (DB-backed), await it
+      const validation = await AvailabilityService.validateServiceStaff(
         serviceId,
         staffId
       );
@@ -28,7 +29,7 @@ class BookingService {
       }
 
       // Calculate price
-      const price = AvailabilityService.getServicePrice(serviceId);
+      const price = await AvailabilityService.getServicePrice(serviceId);
 
       // Create booking
       const booking = new Booking({
