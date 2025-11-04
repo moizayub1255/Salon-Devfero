@@ -28,12 +28,14 @@ class AvailabilityService {
     },
   };
 
-  // Generate time slots (9 AM to 6 PM, 1-hour slots)
-  static generateTimeSlots() {
+  // Generate time slots between working hours by step minutes (default 60)
+  static generateTimeSlots(stepMinutes = 60, openHour = 9, closeHour = 18) {
     const slots = [];
-    for (let hour = 9; hour < 18; hour++) {
-      const startTime = `${hour.toString().padStart(2, "0")}:00`;
-      const endTime = `${(hour + 1).toString().padStart(2, "0")}:00`;
+    const dayStart = openHour * 60;
+    const dayEnd = closeHour * 60;
+    for (let m = dayStart; m + stepMinutes <= dayEnd; m += stepMinutes) {
+      const startTime = this.minutesToTime(m);
+      const endTime = this.minutesToTime(m + stepMinutes);
       slots.push(`${startTime}-${endTime}`);
     }
     return slots;
@@ -42,7 +44,7 @@ class AvailabilityService {
   // Check if a staff member is available for a given date and time slot
   static async checkAvailability(staffId, date, timeSlot) {
     try {
-      // Check for existing bookings
+      // Only block if exact same timeSlot exists on that date for that staff
       const existingBooking = await Booking.findOne({
         staffId,
         date: {
@@ -52,7 +54,6 @@ class AvailabilityService {
         timeSlot,
         status: { $in: ["Pending", "Confirmed", "Checked-In", "In-Service"] },
       });
-
       return !existingBooking;
     } catch (error) {
       console.error("Error checking availability:", error);
@@ -61,10 +62,10 @@ class AvailabilityService {
   }
 
   // Get available time slots for a staff member on a specific date
-  static async getAvailableSlots(staffId, date) {
+  static async getAvailableSlots(staffId, date, durationMinutes = 60, bufferMinutes = 15) {
     try {
-      const allSlots = this.generateTimeSlots();
-      const availableSlots = [];
+      const step = Math.max(5, parseInt(durationMinutes) || 60); // minimal step 5 to avoid zero
+      const allSlots = this.generateTimeSlots(step);
 
       // Get existing bookings for the staff on the given date
       const existingBookings = await Booking.find({
@@ -76,34 +77,22 @@ class AvailabilityService {
         status: { $in: ["Pending", "Confirmed", "Checked-In", "In-Service"] },
       });
 
-      const bookedSlots = existingBookings.map((booking) => booking.timeSlot);
+      // Build blocked intervals in minutes, extending by buffer after each booking
+      const blocked = existingBookings.map((b) => {
+        const [start, end] = (b.timeSlot || "").split("-");
+        return {
+          start: this.timeToMinutes(start),
+          end: this.timeToMinutes(end) + bufferMinutes,
+        };
+      });
 
-      // Check each slot for availability with buffer time
-      for (const slot of allSlots) {
-        if (!bookedSlots.includes(slot)) {
-          // Check buffer time (15 minutes before and after)
-          const [startTime] = slot.split("-");
-          const slotStartMinutes = this.timeToMinutes(startTime);
-
-          // Check if there's a booking ending within 15 minutes before this slot
-          const hasConflictBefore = existingBookings.some((booking) => {
-            const [_, bookingEndTime] = booking.timeSlot.split("-");
-            const bookingEndMinutes = this.timeToMinutes(bookingEndTime);
-            return slotStartMinutes - bookingEndMinutes < 15;
-          });
-
-          // Check if there's a booking starting within 15 minutes after this slot
-          const hasConflictAfter = existingBookings.some((booking) => {
-            const [bookingStartTime] = booking.timeSlot.split("-");
-            const bookingStartMinutes = this.timeToMinutes(bookingStartTime);
-            return bookingStartMinutes - slotStartMinutes - 60 < 15;
-          });
-
-          if (!hasConflictBefore && !hasConflictAfter) {
-            availableSlots.push(slot);
-          }
-        }
-      }
+      // Filter out overlapping slots: overlap if slotStart < blockEnd && blockStart < slotEnd
+      const availableSlots = allSlots.filter((slot) => {
+        const [s, e] = slot.split("-");
+        const sMin = this.timeToMinutes(s);
+        const eMin = this.timeToMinutes(e);
+        return !blocked.some((blk) => sMin < blk.end && blk.start < eMin);
+      });
 
       return availableSlots;
     } catch (error) {
@@ -114,8 +103,17 @@ class AvailabilityService {
 
   // Helper: Convert time string to minutes
   static timeToMinutes(timeStr) {
-    const [hours, minutes] = timeStr.split(":").map(Number);
+    const [hours, minutes] = (timeStr || "00:00").split(":").map(Number);
     return hours * 60 + minutes;
+  }
+
+  // Helper: Convert minutes to HH:MM
+  static minutesToTime(totalMinutes) {
+    const h = Math.floor(totalMinutes / 60)
+      .toString()
+      .padStart(2, "0");
+    const m = (totalMinutes % 60).toString().padStart(2, "0");
+    return `${h}:${m}`;
   }
 
   // Validate service and staff compatibility

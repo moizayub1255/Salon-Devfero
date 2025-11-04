@@ -86,11 +86,11 @@ const Booking = () => {
   const handleCheck = async () => {
     if (!form.staffId || !form.date)
       return toast.push("Please pick staff and date first", "error");
-    const res = await fetch(
-      `${API_BASE}/availability?staffId=${encodeURIComponent(
-        form.staffId
-      )}&date=${encodeURIComponent(form.date)}`
-    );
+    const url = new URL(`${API_BASE}/availability`);
+    url.searchParams.set("staffId", form.staffId);
+    url.searchParams.set("date", form.date);
+    if (form.serviceId) url.searchParams.set("serviceId", form.serviceId);
+    const res = await fetch(url.toString());
     const payload = await res.json();
     if (payload.success) setAvailableSlots(payload.data.availableSlots || []);
     else toast.push(payload.message || "Failed to fetch availability", "error");
@@ -249,6 +249,11 @@ const Booking = () => {
                     </option>
                   ))}
                 </select>
+                {!form.serviceId && (
+                  <div className="text-xs text-gray-500 mt-1">
+                    {/* Select a service to load slots by its duration. */}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -3,9 +3,11 @@ import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
+const USER_API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4000/api";
 
 const AdminDashboard = () => {
   const [bookings, setBookings] = useState([]);
+  const [usersById, setUsersById] = useState({});
   const [svcForm, setSvcForm] = useState({
     key: "",
     name: "",
@@ -38,7 +40,28 @@ const AdminDashboard = () => {
     try {
       const res = await fetch(`${API_BASE}/bookings`);
       const data = await res.json();
-      if (data.success) setBookings(data.data.bookings || []);
+      if (data.success) {
+        const list = data.data.bookings || [];
+        setBookings(list);
+        // fetch distinct userIds to map names
+        const ids = Array.from(new Set(list.map((b) => b.userId).filter(Boolean)));
+        if (ids.length) {
+          try {
+            const ures = await fetch(`${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`);
+            const udata = await ures.json();
+            if (udata.success && Array.isArray(udata.data?.users)) {
+              const map = {};
+              udata.data.users.forEach((u) => {
+                map[u._id] = u.name || `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.email || u._id;
+                map[u.id] = map[u._id];
+              });
+              setUsersById(map);
+            }
+          } catch (e) {
+            console.warn("Failed to load users for bookings", e);
+          }
+        }
+      }
     } catch (err) {
       console.error(err);
       toast.push("Failed to load bookings", "error");
@@ -181,12 +204,17 @@ const AdminDashboard = () => {
   const handleCreateStaff = async (e) => {
     e.preventDefault();
     try {
+      // services input now accepts names; map them to keys using current services list
+      const nameToKey = Object.fromEntries(services.map((s) => [s.name.toLowerCase(), s.key]));
+      const selected = staffForm.services
+        ? staffForm.services.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+      const serviceKeys = selected.map((n) => nameToKey[n.toLowerCase()] || n);
+
       const payload = {
         staffId: staffForm.staffId,
         name: staffForm.name,
-        services: staffForm.services
-          ? staffForm.services.split(",").map((s) => s.trim())
-          : [],
+        services: serviceKeys,
       };
       const res = await fetch(`${API_BASE}/admin/staff`, {
         method: "POST",
@@ -289,13 +317,19 @@ const AdminDashboard = () => {
               className="border p-2"
             />
             <input
-              placeholder="Services (comma separated keys)"
+              placeholder="Services (comma separated names)"
               value={staffForm.services}
+              list="service-names"
               onChange={(e) =>
                 setStaffForm((s) => ({ ...s, services: e.target.value }))
               }
               className="border p-2 md:col-span-2"
             />
+            <datalist id="service-names">
+              {services.map((s) => (
+                <option key={s.key} value={s.name} />
+              ))}
+            </datalist>
             <div className="md:col-span-4 text-right">
               <button
                 type="submit"
@@ -459,6 +493,8 @@ const AdminDashboard = () => {
                 {staff.map((st) => {
                   const id = st._id || st.staffId;
                   const isEditing = editingStaffId === id;
+                  const serviceNameByKey = Object.fromEntries(services.map((s) => [s.key, s.name]));
+                  const serviceNames = (st.services || []).map((k) => serviceNameByKey[k] || k);
                   return (
                     <tr key={id}>
                       <td className="border px-2 py-1 font-mono">
@@ -493,9 +529,11 @@ const AdminDashboard = () => {
                                   .map((x) => x.trim()),
                               }))
                             }
+                            placeholder="Services (comma separated names)"
+                            list="service-names"
                           />
                         ) : (
-                          (st.services || []).join(", ")
+                          serviceNames.join(", ")
                         )}
                       </td>
                       <td className="border px-2 py-1 text-right space-x-2">
@@ -503,9 +541,12 @@ const AdminDashboard = () => {
                           <>
                             <button
                               className="bg-green-500 text-white px-3 py-1 rounded"
-                              onClick={() =>
-                                handleUpdateStaff(id, editingStaff)
-                              }
+                              onClick={() => {
+                                // map names back to keys before saving
+                                const nameToKey = Object.fromEntries(services.map((s) => [s.name.toLowerCase(), s.key]));
+                                const normalized = (editingStaff.services || []).map((n) => nameToKey[n.toLowerCase()] || n);
+                                handleUpdateStaff(id, { ...editingStaff, services: normalized });
+                              }}
                             >
                               Save
                             </button>
@@ -527,7 +568,8 @@ const AdminDashboard = () => {
                                 setEditingStaffId(id);
                                 setEditingStaff({
                                   name: st.name,
-                                  services: st.services || [],
+                                  // prefill with names for editing UX
+                                  services: serviceNames,
                                   staffId: st.staffId,
                                 });
                               }}
@@ -557,37 +599,37 @@ const AdminDashboard = () => {
             {bookings.length === 0 && (
               <div className="text-gray-500">No bookings yet</div>
             )}
-            {bookings.map((b) => (
-              <div
-                key={b._id}
-                className="border rounded p-3 flex justify-between items-center"
-              >
-                <div>
-                  <div className="font-semibold">
-                    {b.serviceId} — {b.timeSlot} on{" "}
-                    {new Date(b.date).toLocaleDateString()}
+            {bookings.map((b) => {
+              const serviceNameByKey = Object.fromEntries(services.map((s) => [s.key, s.name]));
+              const svcName = serviceNameByKey[b.serviceId] || b.serviceName || b.serviceId;
+              const userName = usersById[b.userId] || b.userName || b.userId || "Guest";
+              return (
+                <div
+                  key={b._id}
+                  className="border rounded p-3 flex justify-between items-center"
+                >
+                  <div>
+                    <div className="font-semibold">
+                      {svcName} — {b.timeSlot} on {new Date(b.date).toLocaleDateString()}
+                    </div>
+                    <div className="text-sm text-gray-600">By: {userName}</div>
                   </div>
-                  <div className="text-sm text-gray-600">
-                    By: {b.userId || "Guest"}
+                  <div className="text-sm text-gray-700">
+                    <select
+                      value={b.status}
+                      onChange={(e) => handleUpdateBookingStatus(b._id, e.target.value)}
+                      className="border p-1 rounded"
+                    >
+                      {STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
-                <div className="text-sm text-gray-700">
-                  <select
-                    value={b.status}
-                    onChange={(e) =>
-                      handleUpdateBookingStatus(b._id, e.target.value)
-                    }
-                    className="border p-1 rounded"
-                  >
-                    {STATUSES.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>

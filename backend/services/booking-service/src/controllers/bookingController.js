@@ -126,7 +126,7 @@ export const cancelBooking = async (req, res) => {
 
 export const getAvailability = async (req, res) => {
   try {
-    const { staffId, date } = req.query;
+    const { staffId, date, serviceId, duration } = req.query;
 
     if (!staffId || !date) {
       return res.status(400).json({
@@ -135,9 +135,19 @@ export const getAvailability = async (req, res) => {
       });
     }
 
+    // Determine duration: prefer serviceId, fallback to duration param, default 60
+    let durationMinutes = parseInt(duration) || 60;
+    if (serviceId) {
+      try {
+        const svc = await ServiceModel.findOne({ key: serviceId }).lean();
+        if (svc?.duration) durationMinutes = svc.duration;
+      } catch {}
+    }
+
     const availableSlots = await AvailabilityService.getAvailableSlots(
       staffId,
-      date
+      date,
+      durationMinutes
     );
 
     res.status(200).json({

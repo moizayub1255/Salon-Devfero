@@ -9,7 +9,6 @@ class BookingService {
       const { userId, staffId, serviceId, date, timeSlot, notes } = bookingData;
 
       // Validate service and staff
-      // validateServiceStaff may be async now (DB-backed), await it
       const validation = await AvailabilityService.validateServiceStaff(
         serviceId,
         staffId
@@ -26,6 +25,16 @@ class BookingService {
       );
       if (!isAvailable) {
         throw new Error("Selected time slot is not available");
+      }
+
+      // Race-safe guard: ensure no existing booking with same staff/date/slot
+      const conflict = await Booking.findOne({
+        staffId,
+        date: new Date(date),
+        timeSlot,
+      });
+      if (conflict) {
+        throw new Error("This staff already has a booking at the selected time");
       }
 
       // Calculate price
@@ -177,6 +186,17 @@ class BookingService {
           throw new Error("New time slot is not available");
         }
 
+        // Prevent conflicts with other bookings for the same staff/date/slot
+        const clash = await Booking.findOne({
+          _id: { $ne: booking._id },
+          staffId: booking.staffId,
+          date: newDate,
+          timeSlot: newTimeSlot,
+        });
+        if (clash) {
+          throw new Error("This staff already has a booking at the selected time");
+        }
+
         changes.date = newDate;
         changes.timeSlot = newTimeSlot;
       }
@@ -248,11 +268,13 @@ class BookingService {
         throw new Error("Booking not found");
       }
 
-      // Check cancellation rules
-      if (!booking.canBeCancelled) {
-        throw new Error(
-          "Booking cannot be cancelled (must be cancelled at least 12 hours before appointment)"
-        );
+      // Enforce 3-hour cancellation policy
+      const baseDate = new Date(booking.date);
+      const appointment = new Date(`${baseDate.toDateString()} ${booking.timeSlot}`);
+      const now = new Date();
+      const hoursDiff = (appointment.getTime() - now.getTime()) / (1000 * 60 * 60);
+      if (hoursDiff < 3) {
+        throw new Error("Bookings can only be cancelled at least 3 hours before the appointment time");
       }
 
       const updatedBooking = await Booking.findByIdAndUpdate(
@@ -268,7 +290,7 @@ class BookingService {
 
       // Mock refund process
       console.log(`💳 Mock: Processing refund for booking ${bookingId}`);
-      console.log(`   Amount: $${booking.price}`);
+      console.log(`   Amount: ${booking.price}`);
       console.log("✅ Mock: Refund processed successfully");
 
       // Send cancellation notification
