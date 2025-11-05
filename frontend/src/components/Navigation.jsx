@@ -28,8 +28,8 @@ const Navigation = () => {
       dropdown: [
         { name: "Salons Near Me", path: "/find-salon/near-me" },
         { name: "All Locations", path: "/find-salon/all-locations" },
-        { name: "Book Appointment", path: "/find-salon/book-appointment" },
-        { name: "Salon Services", path: "/find-salon/services" },
+        { name: "Book Appointment", path: "/booking" },
+        { name: "Salon Services", path: "/services" },
       ],
     },
     {

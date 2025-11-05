@@ -22,7 +22,7 @@ const Footer = () => {
         { name: "Hair Treatments", path: "/services/hair-treatments" },
         { name: "Skin Care", path: "/services/skin-care" },
         { name: "Bridal Packages", path: "/services/bridal" },
-        { name: "Book Appointment", path: "/book" },
+        { name: "Book Appointment", path: "/booking" },
       ],
     },
     {

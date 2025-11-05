@@ -42,5 +42,4 @@ export const useToast = () => {
   return ctx;
 };
 
-// minimal animation class (can be customized in index.css)
 export default ToastProvider;

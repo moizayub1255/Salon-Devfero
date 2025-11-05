@@ -12,6 +12,8 @@ import Booking from "./pages/Booking";
 import AdminDashboard from "./admin-dashoard/AdminDashboard";
 import AdminLogin from "./admin-dashoard/AdminLogin";
 import UserDashboard from "./user-dashboard/UserDashboard";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
 
 function App() {
   // Protect /admin route: only allow if user is admin
@@ -31,6 +33,8 @@ function App() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
         <Route
           path="/admin"
           element={isAdmin ? <AdminDashboard /> : <AdminLogin />}

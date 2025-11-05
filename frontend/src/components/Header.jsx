@@ -1,7 +1,8 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Header = () => {
+  const navigate = useNavigate();
   return (
     <header className="bg-white shadow-sm">
       <div className="container mx-auto px-4 py-4">
@@ -17,15 +18,21 @@ const Header = () => {
 
           <div className="flex items-center space-x-4">
             <div className="hidden lg:flex space-x-3">
-              <Link to="/booking" className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors">
+              <Link
+                to="/booking"
+                className="bg-[#C59D5F] cursor-pointer flex content-center items-center text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors"
+              >
                 BOOK
               </Link>
-              <button className="border-2 cursor-pointer border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors">
+              <Link
+                to="/shop"
+                className="border-2 cursor-pointer border-[#3D3D3D] flex content-center items-center text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors"
+              >
                 SHOP
-              </button>
+              </Link>
             </div>
 
-            <div className="cursor-pointer">
+            <div className="cursor-pointer" onClick={() => navigate("/signin")}>
               <svg
                 className="w-6 h-6 text-[#3D3D3D]"
                 fill="none"
@@ -45,12 +52,12 @@ const Header = () => {
 
         <div className="lg:hidden flex justify-center items-center mt-4 w-full">
           <div className="flex justify-center items-center gap-4 w-full max-w-xs">
-            <button className="bg-[#C59D5F] text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors flex-1 text-center">
+            <Link to="/booking" className="bg-[#C59D5F] text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors flex-1 text-center">
               BOOK
-            </button>
-            <button className="border-2 border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors flex-1 text-center">
+            </Link>
+            <Link to="/shop" className="border-2 border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors flex-1 text-center">
               SHOP
-            </button>
+            </Link>
           </div>
         </div>
       </div>
