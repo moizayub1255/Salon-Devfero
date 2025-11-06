@@ -98,12 +98,15 @@ const Booking = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.serviceId || !form.staffId || !form.date || !form.timeSlot)
+    if (!form.serviceId || !form.staffId || !form.date || !form.timeSlot) {
       return toast.push("Please complete the booking form", "error");
+    }
 
     const user = localStorage.getItem("user")
       ? JSON.parse(localStorage.getItem("user"))
       : null;
+
+    
 
     const payload = {
       userId: user?.id || undefined,
@@ -112,6 +115,14 @@ const Booking = () => {
       date: form.date,
       timeSlot: form.timeSlot,
       notes: form.notes,
+      ...(user
+        ? {}
+        : {
+            guest: true,
+            name: form.name,
+            email: form.email,
+            phone: form.phone,
+          }),
     };
 
     try {

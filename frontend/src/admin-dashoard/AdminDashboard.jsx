@@ -3,7 +3,8 @@ import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
-const USER_API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4000/api";
+const USER_API_BASE =
+  import.meta.env.VITE_USER_API || "http://localhost:4000/api";
 
 const AdminDashboard = () => {
   const [bookings, setBookings] = useState([]);
@@ -36,37 +37,82 @@ const AdminDashboard = () => {
     "No-Show",
   ];
 
+  // Updated: build users map first, then set bookings once with names
   const loadBookings = async () => {
     try {
       const res = await fetch(`${API_BASE}/bookings`);
       const data = await res.json();
-      if (data.success) {
-        const list = data.data.bookings || [];
-        setBookings(list);
-        // fetch distinct userIds to map names
-        const ids = Array.from(new Set(list.map((b) => b.userId).filter(Boolean)));
-        if (ids.length) {
-          try {
-            const ures = await fetch(`${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`);
-            const udata = await ures.json();
-            if (udata.success && Array.isArray(udata.data?.users)) {
-              const map = {};
-              udata.data.users.forEach((u) => {
-                map[u._id] = u.name || `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.email || u._id;
-                map[u.id] = map[u._id];
-              });
-              setUsersById(map);
-            }
-          } catch (e) {
-            console.warn("Failed to load users for bookings", e);
+
+      if (!data.success) {
+        toast.push("Failed to load bookings", "error");
+        return;
+      }
+
+      const list = data.data?.bookings || [];
+
+      // Gather distinct userIds
+      const ids = Array.from(
+        new Set(list.map((b) => b.userId).filter(Boolean))
+      );
+
+      // Build a local map for names
+      let localUsersById = {};
+      if (ids.length) {
+        try {
+          const ures = await fetch(
+            `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`
+          );
+          const udata = await ures.json();
+          if (udata.success && Array.isArray(udata.data?.users)) {
+            udata.data.users.forEach((u) => {
+              const name =
+                u.name ||
+                `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+                u.email ||
+                u._id ||
+                u.id;
+              if (u._id) localUsersById[u._id] = name;
+              if (u.id) localUsersById[u.id] = name;
+            });
           }
+        } catch (e) {
+          console.warn("Failed to load users for bookings", e);
         }
       }
+
+      // Keep usersById in state for other UI parts
+      if (Object.keys(localUsersById).length) {
+        setUsersById(localUsersById);
+      }
+
+      // Now set bookings with resolved userName
+      setBookings(
+        list.map((b) => ({
+          ...b,
+          userName:
+            localUsersById[b.userId] ||
+            usersById[b.userId] || // fall back to existing state map if any
+            b.userName ||
+            b.userId ||
+            "Guest",
+          // userPhone: usersByPhone[b.userId] || b.userPhone || "N/A",
+        }))
+      );
     } catch (err) {
       console.error(err);
       toast.push("Failed to load bookings", "error");
     }
   };
+
+  useEffect(() => {
+    if (!bookings.length) return;
+    setBookings((prev) =>
+      prev.map((b) => ({
+        ...b,
+        userName: usersById[b.userId] || b.userName || b.userId || "Guest",
+      }))
+    );
+  }, [usersById]);
 
   const handleUpdateService = async (id, updates) => {
     try {
@@ -205,9 +251,14 @@ const AdminDashboard = () => {
     e.preventDefault();
     try {
       // services input now accepts names; map them to keys using current services list
-      const nameToKey = Object.fromEntries(services.map((s) => [s.name.toLowerCase(), s.key]));
+      const nameToKey = Object.fromEntries(
+        services.map((s) => [s.name.toLowerCase(), s.key])
+      );
       const selected = staffForm.services
-        ? staffForm.services.split(",").map((s) => s.trim()).filter(Boolean)
+        ? staffForm.services
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
         : [];
       const serviceKeys = selected.map((n) => nameToKey[n.toLowerCase()] || n);
 
@@ -238,29 +289,43 @@ const AdminDashboard = () => {
       <div className="max-w-6xl mx-auto p-6">
         <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
         <section className="mb-8">
-          <h3 className="font-semibold mb-2">Create Service</h3>
-          <form
-            onSubmit={handleCreateService}
-            className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end"
-          >
+  <h3 className="font-semibold mb-2">Create Service</h3>
+  <form onSubmit={handleCreateService}>
+    <table className="w-full border border-gray-300 text-left">
+      <thead>
+        <tr className="bg-gray-100">
+          <th className="border p-2">Key</th>
+          <th className="border p-2">Name</th>
+          <th className="border p-2">Duration (min)</th>
+          <th className="border p-2">Cost</th>
+          <th className="border p-2 text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td className="border p-2">
             <input
               placeholder="Key"
               value={svcForm.key}
               onChange={(e) =>
                 setSvcForm((s) => ({ ...s, key: e.target.value }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
+          </td>
+          <td className="border p-2">
             <input
               placeholder="Name"
               value={svcForm.name}
               onChange={(e) =>
                 setSvcForm((s) => ({ ...s, name: e.target.value }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
+          </td>
+          <td className="border p-2">
             <input
-              placeholder="Duration (min)"
+              placeholder="Duration"
               type="number"
               value={svcForm.duration}
               onChange={(e) =>
@@ -269,8 +334,10 @@ const AdminDashboard = () => {
                   duration: parseInt(e.target.value || 0),
                 }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
+          </td>
+          <td className="border p-2">
             <input
               placeholder="Price"
               type="number"
@@ -281,41 +348,58 @@ const AdminDashboard = () => {
                   price: parseFloat(e.target.value || 0),
                 }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
-            <div className="md:col-span-4 text-right">
-              <button
-                type="submit"
-                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-              >
-                Create Service
-              </button>
-            </div>
-          </form>
-        </section>
+          </td>
+          <td className="border p-2 text-center">
+            <button
+              type="submit"
+              className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+            >
+              Create
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+</section>
 
         <section className="mb-8">
-          <h3 className="font-semibold mb-2">Create Staff</h3>
-          <form
-            onSubmit={handleCreateStaff}
-            className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end"
-          >
+  <h3 className="font-semibold mb-2">Create Staff</h3>
+  <form onSubmit={handleCreateStaff}>
+    <table className="w-full border border-gray-300 text-left">
+      <thead>
+        <tr className="bg-gray-100">
+          <th className="border p-2">Staff ID</th>
+          <th className="border p-2">Name</th>
+          <th className="border p-2">Services (comma separated)</th>
+          <th className="border p-2 text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td className="border p-2">
             <input
               placeholder="Staff ID"
               value={staffForm.staffId}
               onChange={(e) =>
                 setStaffForm((s) => ({ ...s, staffId: e.target.value }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
+          </td>
+          <td className="border p-2">
             <input
               placeholder="Name"
               value={staffForm.name}
               onChange={(e) =>
                 setStaffForm((s) => ({ ...s, name: e.target.value }))
               }
-              className="border p-2"
+              className=" p-2 w-full"
             />
+          </td>
+          <td className="border p-2">
             <input
               placeholder="Services (comma separated names)"
               value={staffForm.services}
@@ -323,23 +407,28 @@ const AdminDashboard = () => {
               onChange={(e) =>
                 setStaffForm((s) => ({ ...s, services: e.target.value }))
               }
-              className="border p-2 md:col-span-2"
+              className=" p-2 w-full"
             />
             <datalist id="service-names">
               {services.map((s) => (
                 <option key={s.key} value={s.name} />
               ))}
             </datalist>
-            <div className="md:col-span-4 text-right">
-              <button
-                type="submit"
-                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-              >
-                Create Staff
-              </button>
-            </div>
-          </form>
-        </section>
+          </td>
+          <td className="border p-2 text-center">
+            <button
+              type="submit"
+              className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+            >
+              Create
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+</section>
+
 
         <section className="mb-8">
           <h3 className="font-semibold mb-2">All Services</h3>
@@ -493,8 +582,12 @@ const AdminDashboard = () => {
                 {staff.map((st) => {
                   const id = st._id || st.staffId;
                   const isEditing = editingStaffId === id;
-                  const serviceNameByKey = Object.fromEntries(services.map((s) => [s.key, s.name]));
-                  const serviceNames = (st.services || []).map((k) => serviceNameByKey[k] || k);
+                  const serviceNameByKey = Object.fromEntries(
+                    services.map((s) => [s.key, s.name])
+                  );
+                  const serviceNames = (st.services || []).map(
+                    (k) => serviceNameByKey[k] || k
+                  );
                   return (
                     <tr key={id}>
                       <td className="border px-2 py-1 font-mono">
@@ -543,9 +636,19 @@ const AdminDashboard = () => {
                               className="bg-green-500 text-white px-3 py-1 rounded"
                               onClick={() => {
                                 // map names back to keys before saving
-                                const nameToKey = Object.fromEntries(services.map((s) => [s.name.toLowerCase(), s.key]));
-                                const normalized = (editingStaff.services || []).map((n) => nameToKey[n.toLowerCase()] || n);
-                                handleUpdateStaff(id, { ...editingStaff, services: normalized });
+                                const nameToKey = Object.fromEntries(
+                                  services.map((s) => [
+                                    s.name.toLowerCase(),
+                                    s.key,
+                                  ])
+                                );
+                                const normalized = (
+                                  editingStaff.services || []
+                                ).map((n) => nameToKey[n.toLowerCase()] || n);
+                                handleUpdateStaff(id, {
+                                  ...editingStaff,
+                                  services: normalized,
+                                });
                               }}
                             >
                               Save
@@ -600,9 +703,18 @@ const AdminDashboard = () => {
               <div className="text-gray-500">No bookings yet</div>
             )}
             {bookings.map((b) => {
-              const serviceNameByKey = Object.fromEntries(services.map((s) => [s.key, s.name]));
-              const svcName = serviceNameByKey[b.serviceId] || b.serviceName || b.serviceId;
-              const userName = usersById[b.userId] || b.userName || b.userId || "Guest";
+              const serviceNameByKey = Object.fromEntries(
+                services.map((s) => [s.key, s.name])
+              );
+              const svcName =
+                serviceNameByKey[b.serviceId] || b.serviceName || b.serviceId;
+              let userDisplay;
+              if (b.guest || !b.userId) {
+                userDisplay = `Guest${b.name ? ` (${b.name})` : ""}`;
+              } else {
+                userDisplay =
+                  usersById[b.userId] || b.userName || b.userId || "Guest";
+              }
               return (
                 <div
                   key={b._id}
@@ -610,14 +722,29 @@ const AdminDashboard = () => {
                 >
                   <div>
                     <div className="font-semibold">
-                      {svcName} — {b.timeSlot} on {new Date(b.date).toLocaleDateString()}
+                      {svcName} — {b.timeSlot} on{" "}
+                      {new Date(b.date).toLocaleDateString()}
                     </div>
-                    <div className="text-sm text-gray-600">By: {userName}</div>
+                    <div className="text-sm text-gray-600">
+                      By: {userDisplay}
+                    </div>
+                    {b.guest && (
+                      <div className="text-xs text-gray-500">
+                        {b.email && (
+                          <>
+                            Email: {b.email} <br />
+                          </>
+                        )}
+                        {b.phone && <>Phone: {b.phone}</>}
+                      </div>
+                    )}
                   </div>
                   <div className="text-sm text-gray-700">
                     <select
                       value={b.status}
-                      onChange={(e) => handleUpdateBookingStatus(b._id, e.target.value)}
+                      onChange={(e) =>
+                        handleUpdateBookingStatus(b._id, e.target.value)
+                      }
                       className="border p-1 rounded"
                     >
                       {STATUSES.map((st) => (
@@ -636,5 +763,5 @@ const AdminDashboard = () => {
     </Layout>
   );
 };
-// ...existing code...
+
 export default AdminDashboard;

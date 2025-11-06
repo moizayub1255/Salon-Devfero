@@ -1,0 +1,81 @@
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "./Toast";
+
+const UserDropdown = ({ user }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    toast.push("Logged out successfully", "success");
+    navigate("/");
+    setIsOpen(false);
+  };
+
+  const handleDashboard = () => {
+    const path =
+      user.role.toLowerCase() === "admin" ? "/admin" : "/user-dashboard";
+    navigate(path);
+    setIsOpen(false);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center space-x-2 text-[#3D3D3D] hover:text-[#C59D5F] transition-colors duration-300"
+      >
+        <span className="font-medium">{user.name}</span>
+        <svg
+          className={`w-4 h-4 transition-transform duration-300 ${
+            isOpen ? "rotate-180" : ""
+          }`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
+          <button
+            onClick={handleDashboard}
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+          >
+            {user.role === "Admin" ? "Admin Dashboard" : "Dashboard"}
+          </button>
+          <button
+            onClick={handleLogout}
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+          >
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default UserDropdown;

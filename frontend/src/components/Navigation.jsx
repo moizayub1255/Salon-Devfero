@@ -131,70 +131,77 @@ const Navigation = () => {
     <>
       <nav className="bg-[#F7E9E3] py-4 hidden lg:block">
         <div className="container mx-auto px-4">
-          <ul className="flex justify-center space-x-8">
-            {navItems.map((item, index) => (
-              <li
-                key={index}
-                className="relative"
-                onMouseEnter={() => handleDesktopMouseEnter(index)}
-                onMouseLeave={handleDesktopMouseLeave}
-              >
-                {item.dropdown ? (
-                  <div className="relative">
-                    <button className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300 flex items-center">
-                      {item.name}
-                      <svg
-                        className={`w-4 h-4 ml-1 transition-transform duration-300 ${
-                          activeDropdown === index ? "rotate-180" : ""
-                        }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 9l-7 7-7-7"
-                        />
-                      </svg>
-                    </button>
+          <div className="flex justify-between items-center">
+            {/* Left side - main navigation */}
+            <ul className="flex space-x-8 flex-1 justify-center">
+              {navItems.map((item, index) => (
+                <li
+                  key={index}
+                  className="relative"
+                  onMouseEnter={() => handleDesktopMouseEnter(index)}
+                  onMouseLeave={handleDesktopMouseLeave}
+                >
+                  {item.dropdown ? (
+                    <div className="relative">
+                      <button className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300 flex items-center">
+                        {item.name}
+                        <svg
+                          className={`w-4 h-4 ml-1 transition-transform duration-300 ${
+                            activeDropdown === index ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
 
-                    {activeDropdown === index && (
-                      <div
-                        className="absolute top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200 transition-all duration-300 transform origin-top"
-                        onMouseEnter={() => handleDesktopMouseEnter(index)}
-                        onMouseLeave={handleDesktopMouseLeave}
-                      >
-                        {item.dropdown.map((dropdownItem, dropdownIndex) => (
-                          <Link
-                            key={dropdownIndex}
-                            to={dropdownItem.path}
-                            className="block px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
-                          >
-                            {dropdownItem.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <Link
-                    to={item.path}
-                    className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300"
-                  >
-                    {item.name}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
+                      {activeDropdown === index && (
+                        <div
+                          className="absolute top-full left-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200"
+                          onMouseEnter={() => handleDesktopMouseEnter(index)}
+                          onMouseLeave={handleDesktopMouseLeave}
+                        >
+                          {item.dropdown.map((dropdownItem, dropdownIndex) => (
+                            <Link
+                              key={dropdownIndex}
+                              to={dropdownItem.path}
+                              className="block px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+                            >
+                              {dropdownItem.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Link
+                      to={item.path}
+                      className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300"
+                    >
+                      {item.name}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            {/* Right side spacer for layout balance */}
+            <div className="ml-8"></div>
+          </div>
         </div>
       </nav>
 
+      {/* Mobile Navigation */}
       <nav className="bg-[#F7E9E3] py-4 lg:hidden">
         <div className="container mx-auto px-4">
-          <div className="flex items-center">
+          <div className="flex justify-between items-center">
             <button
               onClick={openMobileMenu}
               className="text-[#3D3D3D] p-2 transition-all duration-300 hover:scale-110 hover:text-[#C59D5F]"
@@ -213,10 +220,14 @@ const Navigation = () => {
                 />
               </svg>
             </button>
+
+            {/* Right side spacer for mobile layout */}
+            <div className="flex items-center"></div>
           </div>
         </div>
       </nav>
 
+      {/* Mobile Menu */}
       <div
         className={`fixed inset-0 z-50 lg:hidden transition-all duration-300 ${
           isMenuOpen
@@ -259,6 +270,7 @@ const Navigation = () => {
               </button>
             </div>
 
+            {/* Mobile menu content */}
             <div className="flex-1 overflow-y-auto">
               <ul className="space-y-1">
                 {navItems.map((item, index) => (

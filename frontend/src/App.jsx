@@ -1,5 +1,10 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import Home from "./pages/Home";
 import NotFoundPage from "./components/NotFoundPage";
 import ScrollToTop from "./components/ScrollToTop";
@@ -37,7 +42,9 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route
           path="/admin"
-          element={isAdmin ? <AdminDashboard /> : <AdminLogin />}
+          element={
+            isAdmin ? <AdminDashboard /> : <Navigate to="/signin" replace />
+          }
         />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/user-dashboard" element={<UserDashboard />} />

@@ -1,20 +1,72 @@
-import React from "react";
+import React, { useState } from "react";
 import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../components/Toast";
+
+const API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const SignIn = () => {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        const user = data.user;
+        // store user and token
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            _id: user._id,
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            role: user.role,
+            token: data.token,
+          })
+        );
+
+        toast.push("Signed in successfully", "success");
+        if (user.role && user.role.toLowerCase() === "admin") {
+          navigate("/admin");
+        } else {
+          navigate("/");
+        }
+      } else {
+        toast.push(data.message || "Invalid credentials", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.push("Sign in failed", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Layout>
       <div className="flex min-h-screen bg-white">
         <div className="w-full md:w-1/2 flex items-center justify-center p-8 ">
           <div className="max-w-md w-full">
             <h2 className="text-3xl font-semibold text-[#3D3D3D] mb-6">
-              Welcome Back 
+              Welcome Back
             </h2>
             <p className="text-[#3D3D3D] mb-8">
               Sign in to continue your journey with us.
             </p>
 
-            <form className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="block text-[#3D3D3D] font-medium mb-2">
                   Email
@@ -22,7 +74,12 @@ const SignIn = () => {
                 <input
                   type="email"
                   placeholder="Enter your email"
+                  value={form.email}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, email: e.target.value }))
+                  }
                   className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
                 />
               </div>
 
@@ -33,15 +90,21 @@ const SignIn = () => {
                 <input
                   type="password"
                   placeholder="Enter your password"
+                  value={form.password}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, password: e.target.value }))
+                  }
                   className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
                 />
               </div>
 
               <button
                 type="submit"
                 className="w-full py-2 bg-[#C59D5F] text-white font-medium rounded-md hover:bg-[#b48c52] transition-all"
+                disabled={loading}
               >
-                Sign In
+                {loading ? "Signing in..." : "Sign In"}
               </button>
             </form>
 

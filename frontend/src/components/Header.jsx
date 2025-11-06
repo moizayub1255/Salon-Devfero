@@ -1,8 +1,21 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import UserDropdown from "./UserDropdown";
 
 const Header = () => {
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user"));
+      if (savedUser) {
+        setUser(savedUser);
+      }
+    } catch (error) {
+      console.error("Error loading user:", error);
+    }
+  }, []);
   return (
     <header className="bg-white shadow-sm">
       <div className="container mx-auto px-4 py-4">
@@ -32,30 +45,43 @@ const Header = () => {
               </Link>
             </div>
 
-            <div className="cursor-pointer" onClick={() => navigate("/signin")}>
-              <svg
-                className="w-6 h-6 text-[#3D3D3D]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            {user ? (
+              <UserDropdown user={user} />
+            ) : (
+              <div
+                className="cursor-pointer"
+                onClick={() => navigate("/signin")}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
-            </div>
+                <svg
+                  className="w-6 h-6 text-[#3D3D3D]"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="lg:hidden flex justify-center items-center mt-4 w-full">
           <div className="flex justify-center items-center gap-4 w-full max-w-xs">
-            <Link to="/booking" className="bg-[#C59D5F] text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors flex-1 text-center">
+            <Link
+              to="/booking"
+              className="bg-[#C59D5F] text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors flex-1 text-center"
+            >
               BOOK
             </Link>
-            <Link to="/shop" className="border-2 border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors flex-1 text-center">
+            <Link
+              to="/shop"
+              className="border-2 border-[#3D3D3D] text-[#3D3D3D] px-6 py-2 rounded-full font-semibold hover:bg-[#3D3D3D] hover:text-white transition-colors flex-1 text-center"
+            >
               SHOP
             </Link>
           </div>
