@@ -6,7 +6,18 @@ class BookingService {
   // Create a new booking
   static async createBooking(bookingData) {
     try {
-      const { userId, staffId, serviceId, date, timeSlot, notes } = bookingData;
+      const {
+        userId,
+        staffId,
+        serviceId,
+        date,
+        timeSlot,
+        notes,
+        guest,
+        name,
+        email,
+        phone,
+      } = bookingData;
 
       // Validate service and staff
       const validation = await AvailabilityService.validateServiceStaff(
@@ -34,7 +45,9 @@ class BookingService {
         timeSlot,
       });
       if (conflict) {
-        throw new Error("This staff already has a booking at the selected time");
+        throw new Error(
+          "This staff already has a booking at the selected time"
+        );
       }
 
       // Calculate price
@@ -42,7 +55,11 @@ class BookingService {
 
       // Create booking
       const booking = new Booking({
-        userId,
+        userId: userId || null,
+        guest: !!guest,
+        name: guest ? name : undefined,
+        email: guest ? email : undefined,
+        phone: guest ? phone : undefined,
         staffId,
         serviceId,
         date: new Date(date),
@@ -194,7 +211,9 @@ class BookingService {
           timeSlot: newTimeSlot,
         });
         if (clash) {
-          throw new Error("This staff already has a booking at the selected time");
+          throw new Error(
+            "This staff already has a booking at the selected time"
+          );
         }
 
         changes.date = newDate;
@@ -270,11 +289,16 @@ class BookingService {
 
       // Enforce 3-hour cancellation policy
       const baseDate = new Date(booking.date);
-      const appointment = new Date(`${baseDate.toDateString()} ${booking.timeSlot}`);
+      const appointment = new Date(
+        `${baseDate.toDateString()} ${booking.timeSlot}`
+      );
       const now = new Date();
-      const hoursDiff = (appointment.getTime() - now.getTime()) / (1000 * 60 * 60);
+      const hoursDiff =
+        (appointment.getTime() - now.getTime()) / (1000 * 60 * 60);
       if (hoursDiff < 3) {
-        throw new Error("Bookings can only be cancelled at least 3 hours before the appointment time");
+        throw new Error(
+          "Bookings can only be cancelled at least 3 hours before the appointment time"
+        );
       }
 
       const updatedBooking = await Booking.findByIdAndUpdate(

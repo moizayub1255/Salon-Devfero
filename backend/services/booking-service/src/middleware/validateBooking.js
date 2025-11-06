@@ -2,13 +2,9 @@ import mongoose from "mongoose";
 
 // Validation middleware for booking creation
 export const validateCreateBooking = (req, res, next) => {
-  const { userId, staffId, serviceId, date, timeSlot } = req.body;
+  const { staffId, serviceId, date, timeSlot } = req.body;
 
   const errors = [];
-
-  if (!userId || typeof userId !== "string") {
-    errors.push("Valid userId is required");
-  }
 
   if (!staffId || typeof staffId !== "string") {
     errors.push("Valid staffId is required");

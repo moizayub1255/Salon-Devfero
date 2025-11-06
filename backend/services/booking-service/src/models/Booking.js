@@ -8,6 +8,28 @@ const BookingSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    guest: {
+      type: Boolean,
+      default: false,
+    },
+    name: {
+      type: String,
+      required: false,
+      trim: true,
+      default: "",
+    },
+    email: {
+      type: String,
+      required: false,
+      trim: true,
+      default: "",
+    },
+    phone: {
+      type: String,
+      required: false,
+      trim: true,
+      default: "",
+    },
     staffId: {
       type: String,
       required: true,
