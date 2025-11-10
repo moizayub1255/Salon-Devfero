@@ -289,146 +289,148 @@ const AdminDashboard = () => {
       <div className="max-w-6xl mx-auto p-6">
         <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
         <section className="mb-8">
-  <h3 className="font-semibold mb-2">Create Service</h3>
-  <form onSubmit={handleCreateService}>
-    <table className="w-full border border-gray-300 text-left">
-      <thead>
-        <tr className="bg-gray-100">
-          <th className="border p-2">Key</th>
-          <th className="border p-2">Name</th>
-          <th className="border p-2">Duration (min)</th>
-          <th className="border p-2">Cost</th>
-          <th className="border p-2 text-center">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td className="border p-2">
-            <input
-              placeholder="Key"
-              value={svcForm.key}
-              onChange={(e) =>
-                setSvcForm((s) => ({ ...s, key: e.target.value }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2">
-            <input
-              placeholder="Name"
-              value={svcForm.name}
-              onChange={(e) =>
-                setSvcForm((s) => ({ ...s, name: e.target.value }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2">
-            <input
-              placeholder="Duration"
-              type="number"
-              value={svcForm.duration}
-              onChange={(e) =>
-                setSvcForm((s) => ({
-                  ...s,
-                  duration: parseInt(e.target.value || 0),
-                }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2">
-            <input
-              placeholder="Price"
-              type="number"
-              value={svcForm.price}
-              onChange={(e) =>
-                setSvcForm((s) => ({
-                  ...s,
-                  price: parseFloat(e.target.value || 0),
-                }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2 text-center">
-            <button
-              type="submit"
-              className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-            >
-              Create
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </form>
-</section>
+          <h3 className="font-semibold mb-2">Create Service</h3>
+          <form onSubmit={handleCreateService}>
+            <table className="w-full border border-gray-300 text-left">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border p-2">Key</th>
+                  <th className="border p-2">Name</th>
+                  <th className="border p-2">Duration (min)</th>
+                  <th className="border p-2">Cost</th>
+                  <th className="border p-2 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Key"
+                      value={svcForm.key}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({ ...s, key: e.target.value }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Name"
+                      value={svcForm.name}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({ ...s, name: e.target.value }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Duration"
+                      type="number"
+                      value={svcForm.duration}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({
+                          ...s,
+                          duration: parseInt(e.target.value || 0),
+                        }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Price"
+                      type="number"
+                      value={svcForm.price}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({
+                          ...s,
+                          price: parseFloat(e.target.value || 0),
+                        }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2 text-center">
+                    <button
+                      type="submit"
+                      className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+                    >
+                      Create
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+        </section>
 
         <section className="mb-8">
-  <h3 className="font-semibold mb-2">Create Staff</h3>
-  <form onSubmit={handleCreateStaff}>
-    <table className="w-full border border-gray-300 text-left">
-      <thead>
-        <tr className="bg-gray-100">
-          <th className="border p-2">Staff ID</th>
-          <th className="border p-2">Name</th>
-          <th className="border p-2">Services (comma separated)</th>
-          <th className="border p-2 text-center">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td className="border p-2">
-            <input
-              placeholder="Staff ID"
-              value={staffForm.staffId}
-              onChange={(e) =>
-                setStaffForm((s) => ({ ...s, staffId: e.target.value }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2">
-            <input
-              placeholder="Name"
-              value={staffForm.name}
-              onChange={(e) =>
-                setStaffForm((s) => ({ ...s, name: e.target.value }))
-              }
-              className=" p-2 w-full"
-            />
-          </td>
-          <td className="border p-2">
-            <input
-              placeholder="Services (comma separated names)"
-              value={staffForm.services}
-              list="service-names"
-              onChange={(e) =>
-                setStaffForm((s) => ({ ...s, services: e.target.value }))
-              }
-              className=" p-2 w-full"
-            />
-            <datalist id="service-names">
-              {services.map((s) => (
-                <option key={s.key} value={s.name} />
-              ))}
-            </datalist>
-          </td>
-          <td className="border p-2 text-center">
-            <button
-              type="submit"
-              className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-            >
-              Create
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </form>
-</section>
-
+          <h3 className="font-semibold mb-2">Create Staff</h3>
+          <form onSubmit={handleCreateStaff}>
+            <table className="w-full border border-gray-300 text-left">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border p-2">Staff ID</th>
+                  <th className="border p-2">Name</th>
+                  <th className="border p-2">Services (comma separated)</th>
+                  <th className="border p-2 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Staff ID"
+                      value={staffForm.staffId}
+                      onChange={(e) =>
+                        setStaffForm((s) => ({ ...s, staffId: e.target.value }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Name"
+                      value={staffForm.name}
+                      onChange={(e) =>
+                        setStaffForm((s) => ({ ...s, name: e.target.value }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Services (comma separated names)"
+                      value={staffForm.services}
+                      list="service-names"
+                      onChange={(e) =>
+                        setStaffForm((s) => ({
+                          ...s,
+                          services: e.target.value,
+                        }))
+                      }
+                      className=" p-2 w-full"
+                    />
+                    <datalist id="service-names">
+                      {services.map((s) => (
+                        <option key={s.key} value={s.name} />
+                      ))}
+                    </datalist>
+                  </td>
+                  <td className="border p-2 text-center">
+                    <button
+                      type="submit"
+                      className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+                    >
+                      Create
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+        </section>
 
         <section className="mb-8">
           <h3 className="font-semibold mb-2">All Services</h3>

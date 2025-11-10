@@ -1,4 +1,4 @@
-import React from "react";
+import { useState, useEffect } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -22,14 +22,28 @@ import SignUp from "./pages/SignUp";
 
 function App() {
   // Protect /admin route: only allow if user is admin
-  const isAdmin = (() => {
+   const [isAdmin, setIsAdmin] = useState(() => {
     try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      return user && user.role && user.role.toLowerCase() === "admin";
+      const user = JSON.parse(localStorage.getItem('user'));
+      return user && user.role && user.role.toLowerCase() === 'admin';
     } catch {
       return false;
     }
-  })();
+  });
+
+  useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const user = await fetch('/api/user').then((res) => res.json());
+        setIsAdmin(user.role === 'admin');
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    checkUser();
+  }, []);
+  
   return (
     <Router>
       <ScrollTop />
