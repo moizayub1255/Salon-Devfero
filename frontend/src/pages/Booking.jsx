@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 
 const API_BASE =
-  import.meta.env.VITE_BOOKING_API || "http://localhost:4001/api";
+  import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const Booking = () => {
   const [services, setServices] = useState([]);
