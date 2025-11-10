@@ -25,7 +25,7 @@ const Header = () => {
               to="/"
               className="text-3xl flex justify-center items-center font-bold text-[#3D3D3D] cursor-pointer"
             >
-              TOWNHOUSE
+              DEVFERO SALON
             </Link>
           </div>
 
@@ -35,7 +35,7 @@ const Header = () => {
                 to="/booking"
                 className="bg-[#C59D5F] cursor-pointer flex content-center items-center text-white px-6 py-2 rounded-full font-semibold hover:bg-amber-600 transition-colors"
               >
-                BOOK
+                BOOK SERVICE
               </Link>
               <Link
                 to="/shop"
