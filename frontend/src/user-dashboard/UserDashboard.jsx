@@ -3,7 +3,7 @@ import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
 
 const API_BASE =
-  import.meta.env.VITE_BOOKING_API || "http://localhost:4001/api";
+  import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const UserDashboard = () => {
   const [bookings, setBookings] = useState([]);
