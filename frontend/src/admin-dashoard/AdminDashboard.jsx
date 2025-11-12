@@ -9,6 +9,8 @@ const USER_API_BASE =
 const AdminDashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [usersById, setUsersById] = useState({});
+  const [users, setUsers] = useState([]);
+  const [walkInCustomers, setWalkInCustomers] = useState([]);
   const [svcForm, setSvcForm] = useState({
     key: "",
     name: "",
@@ -167,6 +169,63 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadWalkInCustomers = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/walk-in-payments`);
+      const data = await res.json();
+      if (data.success) {
+        setWalkInCustomers(data.data.payments || []);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const loadUsers = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user?.token;
+
+      console.log("Loading users...");
+      console.log("Token available:", !!token);
+      console.log("User role:", user?.role);
+      console.log("API endpoint:", `${USER_API_BASE}/users`);
+
+      const res = await fetch(`${USER_API_BASE}/users`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      console.log("Response status:", res.status);
+      const data = await res.json();
+      console.log("Response data:", data);
+
+      if (data.success && data.data?.users) {
+        // Sort by newest first
+        const sortedUsers = data.data.users.sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        console.log("Setting users:", sortedUsers.length);
+        setUsers(sortedUsers);
+      } else if (!data.success) {
+        console.log("API returned error:", data.message);
+        toast.push(
+          "Failed to load users: " + (data.message || "Unknown error"),
+          "error"
+        );
+      } else {
+        console.log("No users data in response");
+        setUsers([]);
+      }
+    } catch (err) {
+      console.error("Error loading users:", err);
+      toast.push("Error loading users: " + err.message, "error");
+    }
+  };
+
   const handleUpdateStaff = async (id, updates) => {
     try {
       const res = await fetch(`${API_BASE}/admin/staff/${id}`, {
@@ -225,6 +284,8 @@ const AdminDashboard = () => {
   useEffect(() => {
     loadBookings();
     loadCatalog();
+    loadWalkInCustomers();
+    loadUsers();
   }, []);
 
   const handleCreateService = async (e) => {
@@ -281,6 +342,57 @@ const AdminDashboard = () => {
     } catch (e) {
       console.error(e);
       toast.push("Failed to create staff", "error");
+    }
+  };
+
+  const handleUpdateUserRole = async (userId, newRole) => {
+    try {
+      const currentUser = JSON.parse(localStorage.getItem("user"));
+      const token = currentUser?.token;
+
+      if (!token) {
+        toast.push(
+          "Authentication token missing. Please log in again.",
+          "error"
+        );
+        return;
+      }
+
+      console.log("Updating user role:", { userId, newRole, token: !!token });
+
+      const res = await fetch(`${USER_API_BASE}/users/${userId}/role`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ role: newRole }),
+      });
+
+      console.log("Role update response status:", res.status);
+      const data = await res.json();
+      console.log("Role update response data:", data);
+
+      if (res.ok && data.success) {
+        toast.push(`User role updated to ${newRole}`, "success");
+        // Update the local users state immediately
+        setUsers((prevUsers) =>
+          prevUsers.map((u) => (u._id === userId ? { ...u, role: newRole } : u))
+        );
+        // Also reload from server to ensure consistency
+        setTimeout(() => loadUsers(), 1000);
+      } else {
+        toast.push(
+          data.message || `Failed to update user role: ${res.statusText}`,
+          "error"
+        );
+        // Reload to revert the select back to original value
+        loadUsers();
+      }
+    } catch (error) {
+      console.error("Role update error:", error);
+      toast.push("Failed to update user role: " + error.message, "error");
+      loadUsers();
     }
   };
 
@@ -760,6 +872,112 @@ const AdminDashboard = () => {
               );
             })}
           </div>
+        </section>
+
+        <section>
+          <h3 className="font-semibold mb-2">
+            Walk-in Customers (Cash Payments)
+          </h3>
+          <div className="space-y-2">
+            {walkInCustomers.length === 0 && (
+              <div className="text-gray-500">
+                No walk-in payments recorded yet
+              </div>
+            )}
+            {walkInCustomers.map((payment) => (
+              <div
+                key={payment._id}
+                className="border rounded p-3 flex justify-between items-center"
+              >
+                <div>
+                  <div className="font-semibold">
+                    {payment.clientName} — {payment.serviceTaken}
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Recorded by: Staff ID {payment.staffId}
+                  </div>
+                </div>
+                <div className="text-sm font-semibold text-green-600">
+                  ${payment.amountReceived.toFixed(2)}
+                </div>
+                <div className="text-xs text-gray-500">
+                  {new Date(payment.createdAt).toLocaleDateString()}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="font-semibold mb-4">User Management (Assign Roles)</h3>
+          {users.length === 0 ? (
+            <div className="bg-yellow-50 p-4 rounded border border-yellow-200 text-yellow-800">
+              <p className="font-semibold">No users loaded yet</p>
+              <p className="text-sm mt-2">
+                Check browser console for errors. Make sure:
+              </p>
+              <ul className="text-sm list-disc list-inside mt-2">
+                <li>User Service is running on {USER_API_BASE}</li>
+                <li>You are logged in as Admin</li>
+                <li>There are users in the database</li>
+              </ul>
+            </div>
+          ) : (
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-gray-100 border-b">
+                  <tr>
+                    <th className="text-left p-3 font-semibold">Name</th>
+                    <th className="text-left p-3 font-semibold">Email</th>
+                    <th className="text-left p-3 font-semibold">Phone</th>
+                    <th className="text-left p-3 font-semibold">Role</th>
+                    <th className="text-center p-3 font-semibold">
+                      Change Role
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user._id} className="border-b hover:bg-gray-50">
+                      <td className="p-3">{user.name}</td>
+                      <td className="p-3 text-sm text-gray-600">
+                        {user.email}
+                      </td>
+                      <td className="p-3 text-sm text-gray-600">
+                        {user.phone}
+                      </td>
+                      <td className="p-3">
+                        <span
+                          className={`px-3 py-1 rounded text-xs font-semibold ${
+                            user.role === "Admin"
+                              ? "bg-red-100 text-red-800"
+                              : user.role === "Staff"
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
+                        >
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        <select
+                          value={user.role}
+                          onChange={(e) =>
+                            handleUpdateUserRole(user._id, e.target.value)
+                          }
+                          className="border border-gray-300 rounded px-2 py-1 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="Customer">Customer</option>
+                          <option value="Staff">Staff</option>
+                          <option value="Admin">Admin</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </div>
     </Layout>

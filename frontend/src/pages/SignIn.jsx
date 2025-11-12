@@ -40,6 +40,8 @@ const SignIn = () => {
         toast.push("Signed in successfully", "success");
         if (user.role && user.role.toLowerCase() === "admin") {
           navigate("/admin");
+        } else if (user.role && user.role.toLowerCase() === "staff") {
+          navigate("/worker-dashboard");
         } else {
           navigate("/");
         }

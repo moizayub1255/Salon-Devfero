@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -17,15 +17,28 @@ import Booking from "./pages/Booking";
 import AdminDashboard from "./admin-dashoard/AdminDashboard";
 import AdminLogin from "./admin-dashoard/AdminLogin";
 import UserDashboard from "./user-dashboard/UserDashboard";
+import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import GroupPackages from "./pages/Group&Events/GroupPackages";
+import PrivateEvents from "./pages/Group&Events/PrivateEvents";
+import ExternalEvents from "./pages/Group&Events/ExternalEvents";
 
 function App() {
   // Protect /admin route: only allow if user is admin
-   const [isAdmin, setIsAdmin] = useState(() => {
+  const [isAdmin, setIsAdmin] = useState(() => {
     try {
-      const user = JSON.parse(localStorage.getItem('user'));
-      return user && user.role && user.role.toLowerCase() === 'admin';
+      const user = JSON.parse(localStorage.getItem("user"));
+      return user && user.role && user.role.toLowerCase() === "admin";
+    } catch {
+      return false;
+    }
+  });
+
+  const [isStaff, setIsStaff] = useState(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      return user && user.role && user.role.toLowerCase() === "staff";
     } catch {
       return false;
     }
@@ -34,8 +47,9 @@ function App() {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        const user = await fetch('/api/user').then((res) => res.json());
-        setIsAdmin(user.role === 'admin');
+        const user = await fetch("/api/user").then((res) => res.json());
+        setIsAdmin(user.role === "admin");
+        setIsStaff(user.role === "staff");
       } catch (error) {
         console.error(error);
       }
@@ -43,7 +57,7 @@ function App() {
 
     checkUser();
   }, []);
-  
+
   return (
     <Router>
       <ScrollTop />
@@ -61,7 +75,16 @@ function App() {
           }
         />
         <Route path="/admin-login" element={<AdminLogin />} />
+        <Route
+          path="/worker-dashboard"
+          element={
+            isStaff ? <WorkerDashboard /> : <Navigate to="/signin" replace />
+          }
+        />
         <Route path="/user-dashboard" element={<UserDashboard />} />
+        <Route path="/groups-events/group-packages" element={<GroupPackages/>}/>
+        <Route path="/groups-events/private" element={<PrivateEvents/>}/>
+        <Route path="/groups-events/external"  element={<ExternalEvents/>}/>
         <Route path="/about" element={<AboutUs />} />
         <Route path="/help" element={<Help />} />
         <Route path="*" element={<NotFoundPage />} />
