@@ -49,8 +49,9 @@ const WorkerDashboard = () => {
     }
 
     setCurrentUser(user);
-    loadBookings(user.id);
-    loadWalkInPayments(user.id);
+    const staffIdentifier = user.staffId || user.id || user._id || user.id;
+    loadBookings(staffIdentifier);
+    loadWalkInPayments(staffIdentifier);
     loadCatalog();
   }, []);
 
@@ -117,7 +118,7 @@ const WorkerDashboard = () => {
 
       if (data.success) {
         toast.push("Booking status updated", "success");
-        loadBookings(currentUser.id);
+        loadBookings(currentUser.staffId || currentUser.id || currentUser._id);
       } else {
         toast.push(data.message || "Failed to update booking", "error");
       }

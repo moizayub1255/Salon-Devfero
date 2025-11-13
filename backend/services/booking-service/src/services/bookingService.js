@@ -8,7 +8,7 @@ class BookingService {
     try {
       const {
         userId,
-        staffId,
+        staffId = null,
         serviceId,
         date,
         timeSlot,
@@ -30,7 +30,7 @@ class BookingService {
 
       // Check availability
       const isAvailable = await AvailabilityService.checkAvailability(
-        staffId,
+        staffId || null,
         date,
         timeSlot
       );
@@ -40,7 +40,7 @@ class BookingService {
 
       // Race-safe guard: ensure no existing booking with same staff/date/slot
       const conflict = await Booking.findOne({
-        staffId,
+        staffId : staffId|| null,
         date: new Date(date),
         timeSlot,
       });

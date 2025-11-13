@@ -35,6 +35,13 @@ const UserSchema = new mongoose.Schema({
     enum: ["Customer", "Staff", "Admin"],
     default: "Customer",
   },
+  // Business-facing staff identifier (optional) - set when a user is assigned as staff
+  staffId: {
+    type: String,
+    trim: true,
+    default: null,
+    index: true,
+  },
   membership: {
     type: String,
     enum: ["None", "Silver", "Gold", "Platinum"],

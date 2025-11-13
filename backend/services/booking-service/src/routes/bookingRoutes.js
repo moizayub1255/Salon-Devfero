@@ -14,6 +14,9 @@ import {
   createStaff,
   updateStaff,
   deleteStaff,
+  createWalkInPayment,
+  getWalkInPayments,
+  getAllWalkInPayments,
 } from "../controllers/bookingController.js";
 import {
   validateCreateBooking,
@@ -46,6 +49,11 @@ router.delete("/admin/services/:id", deleteService);
 router.post("/admin/staff", createStaff);
 router.put("/admin/staff/:id", updateStaff);
 router.delete("/admin/staff/:id", deleteStaff);
+
+// Walk-in customer payment routes
+router.post("/walk-in-payments", createWalkInPayment);
+router.get("/walk-in-payments/staff/:staffId", getWalkInPayments);
+router.get("/walk-in-payments", getAllWalkInPayments);
 
 // Stats route
 router.get("/stats", getBookingStats);

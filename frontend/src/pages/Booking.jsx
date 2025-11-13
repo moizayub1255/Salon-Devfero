@@ -3,8 +3,7 @@ import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const Booking = () => {
   const [services, setServices] = useState([]);
@@ -106,8 +105,6 @@ const Booking = () => {
       ? JSON.parse(localStorage.getItem("user"))
       : null;
 
-    
-
     const payload = {
       userId: user?.id || undefined,
       staffId: form.staffId,
@@ -206,16 +203,36 @@ const Booking = () => {
                 className="mt-1 block w-full border rounded p-2"
               >
                 <option value="">Select staff</option>
-                {staff
-                  .filter(
-                    (s) =>
-                      !form.serviceId || s.services.includes(form.serviceId)
-                  )
-                  .map((s) => (
-                    <option key={s.staffId} value={s.staffId}>
-                      {s.name}
-                    </option>
-                  ))}
+                {(() => {
+                  // Find selected service object so we can match by key or _id
+                  const selectedService = services.find(
+                    (sv) =>
+                      sv.key === form.serviceId || sv._id === form.serviceId
+                  );
+                  const matchValues = new Set();
+                  if (form.serviceId) matchValues.add(String(form.serviceId));
+                  if (selectedService) {
+                    if (selectedService.key)
+                      matchValues.add(String(selectedService.key));
+                    if (selectedService._id)
+                      matchValues.add(String(selectedService._id));
+                  }
+
+                  return staff
+                    .filter((s) => {
+                      if (!form.serviceId) return true;
+                      const svcList = Array.isArray(s.services)
+                        ? s.services.map(String)
+                        : [];
+                      // match if any of the service identifiers line up
+                      return svcList.some((svc) => matchValues.has(svc));
+                    })
+                    .map((s) => (
+                      <option key={s.staffId} value={s.staffId}>
+                        {s.name}
+                      </option>
+                    ));
+                })()}
               </select>
             </div>
           </div>

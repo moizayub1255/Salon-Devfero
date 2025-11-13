@@ -7,6 +7,8 @@ const ServiceSchema = new mongoose.Schema(
     duration: { type: Number, required: true }, // minutes
     price: { type: Number, required: true },
     description: { type: String, default: "" },
+    // list of staffIds (business-facing IDs) assigned to this service
+    staffIds: { type: [String], default: [] },
   },
   { timestamps: true }
 );

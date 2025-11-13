@@ -201,7 +201,7 @@ export const getServiceCatalog = async (req, res) => {
 // Admin: create a new service
 export const createService = async (req, res) => {
   try {
-    const { key, name, duration, price } = req.body;
+    const { key, name, duration, price, staffIds } = req.body;
 
     if (!key || !name || !duration || !price) {
       return res
@@ -216,7 +216,30 @@ export const createService = async (req, res) => {
         .json({ success: false, message: "Service key already exists" });
     }
 
-    const service = await ServiceModel.create({ key, name, duration, price });
+    const service = await ServiceModel.create({
+      key,
+      name,
+      duration,
+      price,
+      staffIds: Array.isArray(staffIds) ? staffIds : [],
+    });
+
+    // If staffIds were provided, ensure each Staff document has this service in its services list
+    try {
+      const sids = Array.isArray(staffIds) ? staffIds : [];
+      if (sids.length) {
+        await StaffModel.updateMany(
+          { staffId: { $in: sids } },
+          { $addToSet: { services: key } }
+        );
+      }
+    } catch (e) {
+      console.warn(
+        "Failed to sync service -> staff relations after createService",
+        e
+      );
+    }
+
     res.status(201).json({ success: true, data: service });
   } catch (error) {
     console.error("createService error", error);
@@ -228,19 +251,48 @@ export const createService = async (req, res) => {
 export const updateService = async (req, res) => {
   try {
     const updates = req.body;
-    const service = await ServiceModel.findByIdAndUpdate(
-      req.params.id,
-      updates,
-      {
-        new: true,
-      }
-    );
+    // Load current service to compute diffs for staff assignment sync
+    const service = await ServiceModel.findById(req.params.id);
     if (!service) {
       return res
         .status(404)
         .json({ success: false, message: "Service not found" });
     }
-    res.status(200).json({ success: true, data: service });
+
+    const oldStaffIds = Array.isArray(service.staffIds) ? service.staffIds : [];
+    const newStaffIds = Array.isArray(updates.staffIds)
+      ? updates.staffIds
+      : oldStaffIds;
+
+    // Apply updates to service
+    service.set({ ...updates, staffIds: newStaffIds });
+    const updatedService = await service.save();
+
+    // Sync staff documents: add service key to newly assigned staff
+    try {
+      const toAdd = newStaffIds.filter((id) => !oldStaffIds.includes(id));
+      const toRemove = oldStaffIds.filter((id) => !newStaffIds.includes(id));
+
+      if (toAdd.length) {
+        await StaffModel.updateMany(
+          { staffId: { $in: toAdd } },
+          { $addToSet: { services: updatedService.key } }
+        );
+      }
+      if (toRemove.length) {
+        await StaffModel.updateMany(
+          { staffId: { $in: toRemove } },
+          { $pull: { services: updatedService.key } }
+        );
+      }
+    } catch (e) {
+      console.warn(
+        "Failed to sync service -> staff relations after updateService",
+        e
+      );
+    }
+
+    res.status(200).json({ success: true, data: updatedService });
   } catch (error) {
     console.error("updateService error", error);
     res.status(500).json({ success: false, message: "Internal server error" });
@@ -256,7 +308,20 @@ export const deleteService = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Service not found" });
     }
-    // Optionally, we could remove references from staff or bookings here
+
+    // Remove this service key from any Staff.services arrays
+    try {
+      await StaffModel.updateMany(
+        { services: service.key },
+        { $pull: { services: service.key } }
+      );
+    } catch (e) {
+      console.warn(
+        "Failed to remove service key from staff documents after deleteService",
+        e
+      );
+    }
+
     res.status(200).json({ success: true, message: "Service deleted" });
   } catch (error) {
     console.error("deleteService error", error);
@@ -347,6 +412,165 @@ export const getBookingStats = async (req, res) => {
       });
     }
   } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// Walk-in Customer Payment handlers
+export const createWalkInPayment = async (req, res) => {
+  try {
+    const { staffId, clientName, serviceTaken, amountReceived, notes } =
+      req.body;
+
+    if (
+      !staffId ||
+      !clientName ||
+      !serviceTaken ||
+      amountReceived === undefined
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Missing required fields: staffId, clientName, serviceTaken, amountReceived",
+      });
+    }
+
+    if (amountReceived < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Amount received cannot be negative",
+      });
+    }
+
+    const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
+      (m) => m.default
+    );
+
+    const walkInCustomer = new WalkInCustomer({
+      staffId,
+      clientName,
+      serviceTaken,
+      amountReceived,
+      notes: notes || "",
+    });
+
+    await walkInCustomer.save();
+
+    res.status(201).json({
+      success: true,
+      message: "Walk-in payment recorded successfully",
+      data: walkInCustomer,
+    });
+  } catch (error) {
+    console.error("createWalkInPayment error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const getWalkInPayments = async (req, res) => {
+  try {
+    // accept staffId from either query or route params
+    const { limit = 50, skip = 0 } = req.query;
+    const staffId = req.query.staffId || req.params.staffId;
+
+    const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
+      (m) => m.default
+    );
+
+    let filter = {};
+    if (staffId) filter.staffId = staffId;
+
+    const payments = await WalkInCustomer.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit))
+      .skip(parseInt(skip))
+      .lean();
+
+    const total = await WalkInCustomer.countDocuments(filter);
+
+    // Attach staff name to each payment for admin view
+    if (payments.length) {
+      const staffIds = [...new Set(payments.map((p) => p.staffId))];
+      const staffs = await StaffModel.find({
+        staffId: { $in: staffIds },
+      }).lean();
+      const staffMap = staffs.reduce((acc, s) => {
+        acc[s.staffId] = s.name;
+        return acc;
+      }, {});
+
+      for (const p of payments) {
+        p.staffName = staffMap[p.staffId] || null;
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        payments,
+        total,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      },
+    });
+  } catch (error) {
+    console.error("getWalkInPayments error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const getAllWalkInPayments = async (req, res) => {
+  try {
+    const { limit = 100, skip = 0 } = req.query;
+
+    const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
+      (m) => m.default
+    );
+
+    const payments = await WalkInCustomer.find({})
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit))
+      .skip(parseInt(skip))
+      .lean();
+
+    const total = await WalkInCustomer.countDocuments({});
+
+    // Attach staff name to each payment
+    if (payments.length) {
+      const staffIds = [...new Set(payments.map((p) => p.staffId))];
+      const staffs = await StaffModel.find({
+        staffId: { $in: staffIds },
+      }).lean();
+      const staffMap = staffs.reduce((acc, s) => {
+        acc[s.staffId] = s.name;
+        return acc;
+      }, {});
+
+      for (const p of payments) {
+        p.staffName = staffMap[p.staffId] || null;
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        payments,
+        total,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      },
+    });
+  } catch (error) {
+    console.error("getAllWalkInPayments error", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",

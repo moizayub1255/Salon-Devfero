@@ -15,7 +15,9 @@ import AboutUs from "./pages/AboutUS";
 import Help from "./pages/Help";
 import Booking from "./pages/Booking";
 import AdminDashboard from "./admin-dashoard/AdminDashboard";
-import AdminLogin from "./admin-dashoard/AdminLogin";
+import AdminBookingsPage from "./pages/AdminBookingsPage";
+import AdminStaffPage from "./pages/AdminStaffPage";
+import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
 import SignIn from "./pages/SignIn";
@@ -74,7 +76,24 @@ function App() {
             isAdmin ? <AdminDashboard /> : <Navigate to="/signin" replace />
           }
         />
-        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route
+          path="/admin/bookings"
+          element={
+            isAdmin ? <AdminBookingsPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/staff"
+          element={
+            isAdmin ? <AdminStaffPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/walk-ins"
+          element={
+            isAdmin ? <AdminWalkInsPage /> : <Navigate to="/signin" replace />
+          }
+        />
         <Route
           path="/worker-dashboard"
           element={
@@ -82,9 +101,12 @@ function App() {
           }
         />
         <Route path="/user-dashboard" element={<UserDashboard />} />
-        <Route path="/groups-events/group-packages" element={<GroupPackages/>}/>
-        <Route path="/groups-events/private" element={<PrivateEvents/>}/>
-        <Route path="/groups-events/external"  element={<ExternalEvents/>}/>
+        <Route
+          path="/groups-events/group-packages"
+          element={<GroupPackages />}
+        />
+        <Route path="/groups-events/private" element={<PrivateEvents />} />
+        <Route path="/groups-events/external" element={<ExternalEvents />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/help" element={<Help />} />
         <Route path="*" element={<NotFoundPage />} />

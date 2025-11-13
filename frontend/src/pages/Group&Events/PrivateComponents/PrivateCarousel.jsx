@@ -49,18 +49,18 @@ const PrivateCarousel = () => {
         {visibleImages.map((img, i) => (
           <div
             key={i}
-            className="relative overflow-hidden rounded-xl shadow-md cursor-pointer transform transition-transform duration-300"
+            className="relative overflow-hidden  shadow-md cursor-pointer transform transition-transform duration-300"
             onMouseEnter={() => setHovered(i)}
             onMouseLeave={() => setHovered(null)}
           >
             <img
               src={img}
               alt={`carousel-${i}`}
-              className={`w-full h-full object-cover rounded-xl transition-transform duration-500 ${
+              className={`w-full h-full object-cover  transition-transform duration-500 ${
                 hovered === i ? "scale-105" : "scale-100"
               }`}
             />
-            <div className="absolute inset-0 bg-[#F7E9E3]/10 rounded-xl"></div>
+            {/* <div className="absolute inset-0 bg-[#F7E9E3]/10 rounded-xl"></div> */}
           </div>
         ))}
       </div>

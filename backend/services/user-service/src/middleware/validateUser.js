@@ -1,78 +1,82 @@
-const { body, validationResult } = require('express-validator');
+const { body, validationResult } = require("express-validator");
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
       success: false,
-      message: 'Validation failed',
-      errors: errors.array()
+      message: "Validation failed",
+      errors: errors.array(),
     });
   }
   next();
 };
 
 const validateRegistration = [
-  body('name')
+  body("name")
     .trim()
     .isLength({ min: 2, max: 100 })
-    .withMessage('Name must be between 2 and 100 characters'),
-  
-  body('email')
+    .withMessage("Name must be between 2 and 100 characters"),
+
+  body("email")
     .isEmail()
     .normalizeEmail()
-    .withMessage('Please provide a valid email'),
-  
-  body('phone')
+    .withMessage("Please provide a valid email"),
+
+  body("phone")
     .trim()
     .isLength({ min: 10, max: 15 })
-    .withMessage('Phone number must be between 10 and 15 characters'),
-  
-  body('password')
+    .withMessage("Phone number must be between 10 and 15 characters"),
+
+  body("password")
     .isLength({ min: 6 })
-    .withMessage('Password must be at least 6 characters long'),
-  
-  handleValidationErrors
+    .withMessage("Password must be at least 6 characters long"),
+
+  handleValidationErrors,
 ];
 
 const validateLogin = [
-  body('email')
+  body("email")
     .isEmail()
     .normalizeEmail()
-    .withMessage('Please provide a valid email'),
-  
-  body('password')
-    .notEmpty()
-    .withMessage('Password is required'),
-  
-  handleValidationErrors
+    .withMessage("Please provide a valid email"),
+
+  body("password").notEmpty().withMessage("Password is required"),
+
+  handleValidationErrors,
 ];
 
 const validateUpdateProfile = [
-  body('name')
+  body("name")
     .optional()
     .trim()
     .isLength({ min: 2, max: 100 })
-    .withMessage('Name must be between 2 and 100 characters'),
-  
-  body('email')
+    .withMessage("Name must be between 2 and 100 characters"),
+
+  body("email")
     .optional()
     .isEmail()
     .normalizeEmail()
-    .withMessage('Please provide a valid email'),
-  
-  body('phone')
+    .withMessage("Please provide a valid email"),
+
+  body("phone")
     .optional()
     .trim()
     .isLength({ min: 10, max: 15 })
-    .withMessage('Phone number must be between 10 and 15 characters'),
-  
-  handleValidationErrors
+    .withMessage("Phone number must be between 10 and 15 characters"),
+  // allow optional staffId to be set by admin
+  body("staffId")
+    .optional()
+    .trim()
+    .isLength({ min: 1 })
+    .withMessage("staffId must be a non-empty string"),
+
+  handleValidationErrors,
 ];
 
 module.exports = {
   validateRegistration,
   validateLogin,
   validateUpdateProfile,
-  handleValidationErrors
+  handleValidationErrors,
 };

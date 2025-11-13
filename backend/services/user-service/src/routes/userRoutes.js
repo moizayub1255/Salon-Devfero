@@ -1,4 +1,4 @@
-const express = require('express');
+const express = require("express");
 const {
   getAllUsers,
   getUserById,
@@ -6,33 +6,37 @@ const {
   deleteUser,
   updateLoyaltyPoints,
   updateMembership,
+  updateUserRole,
   getUserBookings,
   getUserPayments,
-  getUserReviews
-} = require('../controllers/userController');
-const { protect, authorize } = require('../middleware/authMiddleware');
-const { validateUpdateProfile } = require('../middleware/validateUser');
+  getUserReviews,
+} = require("../controllers/userController");
+const { protect, authorize } = require("../middleware/authMiddleware");
+const { validateUpdateProfile } = require("../middleware/validateUser");
 
 const router = express.Router();
 
 // All routes are protected
 router.use(protect);
 
-// Admin only routes
-router.get('/', authorize('Admin'), getAllUsers);
+// admin only routes
+router.get("/", authorize("admin"), getAllUsers);
 
 // User management routes
-router.get('/:id', getUserById);
-router.put('/:id', validateUpdateProfile, updateUser);
-router.delete('/:id', authorize('Admin'), deleteUser);
+router.get("/:id", getUserById);
+router.put("/:id", validateUpdateProfile, updateUser);
+router.delete("/:id", authorize("admin"), deleteUser);
+
+// Role management route (admin only)
+router.patch("/:id/role", authorize("admin"), updateUserRole);
 
 // Loyalty and membership routes
-router.patch('/:id/points', authorize('Admin'), updateLoyaltyPoints);
-router.patch('/:id/membership', authorize('Admin'), updateMembership);
+router.patch("/:id/points", authorize("admin"), updateLoyaltyPoints);
+router.patch("/:id/membership", authorize("admin"), updateMembership);
 
 // Mock integration routes
-router.get('/:id/bookings', getUserBookings);
-router.get('/:id/payments', getUserPayments);
-router.get('/:id/reviews', getUserReviews);
+router.get("/:id/bookings", getUserBookings);
+router.get("/:id/payments", getUserPayments);
+router.get("/:id/reviews", getUserReviews);
 
 module.exports = router;

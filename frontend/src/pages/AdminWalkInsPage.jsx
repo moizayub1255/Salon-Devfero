@@ -1,0 +1,90 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
+import { useToast } from "../components/Toast";
+import AdminWalkIns from "../admin-dashoard/adminComp/AdminWalkIns";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+const USER_API_BASE =
+  import.meta.env.VITE_USER_API || "http://localhost:4000/api";
+
+const AdminWalkInsPage = () => {
+  const [walkInCustomers, setWalkInCustomers] = useState([]);
+  const [staffUsers, setStaffUsers] = useState([]);
+  const toast = useToast();
+
+  const loadWalkInCustomers = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/walk-in-payments`);
+      const data = await res.json();
+      if (data.success) {
+        setWalkInCustomers(data.data.payments || []);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to load walk-in payments", "error");
+    }
+  };
+
+  const loadUsers = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user?.token;
+
+      const res = await fetch(`${USER_API_BASE}/users`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      const data = await res.json();
+
+      if (data.success && data.data?.users) {
+        const sortedUsers = data.data.users.sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
+
+        // Filter staff users
+        const staff = sortedUsers.filter(
+          (u) => u.role && u.role.toLowerCase() === "staff"
+        );
+        setStaffUsers(staff);
+      } else {
+        setStaffUsers([]);
+      }
+    } catch (err) {
+      console.error("Error loading users:", err);
+      toast.push("Error loading users: " + err.message, "error");
+    }
+  };
+
+  useEffect(() => {
+    loadWalkInCustomers();
+    loadUsers();
+  }, []);
+
+  return (
+    <Layout>
+      <div className="max-w-7xl mx-auto p-6">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-4xl font-bold">Walk-In Payments</h1>
+          <Link
+            to="/admin"
+            className="bg-[#C59D5F] text-white px-4 py-2 rounded hover:bg-[#a87d4f]"
+          >
+            ← Back to Dashboard
+          </Link>
+        </div>
+
+        <AdminWalkIns
+          walkInCustomers={walkInCustomers}
+          staffUsers={staffUsers}
+        />
+      </div>
+    </Layout>
+  );
+};
+
+export default AdminWalkInsPage;

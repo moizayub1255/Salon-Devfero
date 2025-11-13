@@ -1,20 +1,31 @@
-const UserService = require('../services/userService');
+const UserService = require("../services/userService");
 
 const getAllUsers = async (req, res) => {
   try {
-    const { role, membership, status, search, page = 1, limit = 10 } = req.query;
-    
+    const {
+      role,
+      membership,
+      status,
+      search,
+      page = 1,
+      limit = 10,
+    } = req.query;
+
     const filters = { role, membership, status, search };
-    const result = await UserService.getAllUsers(filters, parseInt(page), parseInt(limit));
-    
+    const result = await UserService.getAllUsers(
+      filters,
+      parseInt(page),
+      parseInt(limit)
+    );
+
     res.status(200).json({
       success: true,
-      data: result
+      data: result,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -22,15 +33,15 @@ const getAllUsers = async (req, res) => {
 const getUserById = async (req, res) => {
   try {
     const user = await UserService.getUserById(req.params.id);
-    
+
     res.status(200).json({
       success: true,
-      data: user
+      data: user,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -38,16 +49,16 @@ const getUserById = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const user = await UserService.updateUser(req.params.id, req.body);
-    
+
     res.status(200).json({
       success: true,
-      message: 'User updated successfully',
-      data: user
+      message: "User updated successfully",
+      data: user,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -55,33 +66,37 @@ const updateUser = async (req, res) => {
 const deleteUser = async (req, res) => {
   try {
     const result = await UserService.deleteUser(req.params.id);
-    
+
     res.status(200).json({
       success: true,
-      message: result.message
+      message: result.message,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
 
 const updateLoyaltyPoints = async (req, res) => {
   try {
-    const { points, action = 'add' } = req.body;
-    const user = await UserService.updateLoyaltyPoints(req.params.id, points, action);
-    
+    const { points, action = "add" } = req.body;
+    const user = await UserService.updateLoyaltyPoints(
+      req.params.id,
+      points,
+      action
+    );
+
     res.status(200).json({
       success: true,
       message: `Loyalty points ${action}ed successfully`,
-      data: user
+      data: user,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -90,16 +105,16 @@ const updateMembership = async (req, res) => {
   try {
     const { membership } = req.body;
     const user = await UserService.updateMembership(req.params.id, membership);
-    
+
     res.status(200).json({
       success: true,
-      message: 'Membership updated successfully',
-      data: user
+      message: "Membership updated successfully",
+      data: user,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -108,15 +123,15 @@ const updateMembership = async (req, res) => {
 const getUserBookings = async (req, res) => {
   try {
     const bookings = await UserService.getUserBookings(req.params.id);
-    
+
     res.status(200).json({
       success: true,
-      data: bookings
+      data: bookings,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -124,15 +139,15 @@ const getUserBookings = async (req, res) => {
 const getUserPayments = async (req, res) => {
   try {
     const payments = await UserService.getUserPayments(req.params.id);
-    
+
     res.status(200).json({
       success: true,
-      data: payments
+      data: payments,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
@@ -140,15 +155,43 @@ const getUserPayments = async (req, res) => {
 const getUserReviews = async (req, res) => {
   try {
     const reviews = await UserService.getUserReviews(req.params.id);
-    
+
     res.status(200).json({
       success: true,
-      data: reviews
+      data: reviews,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
+    });
+  }
+};
+
+const updateUserRole = async (req, res) => {
+  try {
+    const { role } = req.body;
+
+    // Validate role
+    const validRoles = ["Customer", "Staff", "Admin"];
+    if (!role || !validRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid role. Must be one of: ${validRoles.join(", ")}`,
+      });
+    }
+
+    const user = await UserService.updateUser(req.params.id, { role });
+
+    res.status(200).json({
+      success: true,
+      message: `User role updated to ${role}`,
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
     });
   }
 };
@@ -160,7 +203,8 @@ module.exports = {
   deleteUser,
   updateLoyaltyPoints,
   updateMembership,
+  updateUserRole,
   getUserBookings,
   getUserPayments,
-  getUserReviews
+  getUserReviews,
 };
