@@ -38,6 +38,14 @@ const SignIn = () => {
         );
 
         toast.push("Signed in successfully", "success");
+        // Notify the rest of the app that the user object changed so
+        // protected-route state in `App.jsx` can update immediately.
+        try {
+          window.dispatchEvent(new Event("userChanged"));
+        } catch (e) {
+          console.warn("Could not dispatch userChanged event", e);
+        }
+
         if (user.role && user.role.toLowerCase() === "admin") {
           navigate("/admin");
         } else if (user.role && user.role.toLowerCase() === "staff") {

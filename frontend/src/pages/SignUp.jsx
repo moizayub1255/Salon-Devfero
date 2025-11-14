@@ -54,6 +54,12 @@ const SignUp = () => {
             token: data.token,
           })
         );
+        // Notify app that user state changed
+        try {
+          window.dispatchEvent(new Event("userChanged"));
+        } catch (e) {
+          console.warn("Could not dispatch userChanged event", e);
+        }
         toast.push("Account created", "success");
         if (user.role && user.role.toLowerCase() === "admin") {
           navigate("/admin");

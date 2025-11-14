@@ -60,6 +60,29 @@ function App() {
     checkUser();
   }, []);
 
+  // Listen for local user changes so sign-in updates protected routes immediately
+  useEffect(() => {
+    const updateFromLocalStorage = () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        setIsAdmin(
+          !!(user && user.role && user.role.toLowerCase() === "admin")
+        );
+        setIsStaff(
+          !!(user && user.role && user.role.toLowerCase() === "staff")
+        );
+      } catch (e) {
+        setIsAdmin(false);
+        setIsStaff(false);
+      }
+    };
+
+    updateFromLocalStorage();
+    window.addEventListener("userChanged", updateFromLocalStorage);
+    return () =>
+      window.removeEventListener("userChanged", updateFromLocalStorage);
+  }, []);
+
   return (
     <Router>
       <ScrollTop />

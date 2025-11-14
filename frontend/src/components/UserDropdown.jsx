@@ -10,14 +10,31 @@ const UserDropdown = ({ user }) => {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
+    // Notify app that the user changed (logged out)
+    try {
+      window.dispatchEvent(new Event("userChanged"));
+    } catch (e) {
+      console.warn("Could not dispatch userChanged event", e);
+    }
     toast.push("Logged out successfully", "success");
     navigate("/");
     setIsOpen(false);
   };
 
   const handleDashboard = () => {
+    if (!user || !user.role) {
+      navigate("/");
+      setIsOpen(false);
+      return;
+    }
+
+    const role = (user.role || "").toLowerCase();
     const path =
-      user.role.toLowerCase() === "admin" ? "/admin" : "/user-dashboard";
+      role === "admin"
+        ? "/admin"
+        : role === "staff"
+        ? "/worker-dashboard"
+        : "/user-dashboard";
     navigate(path);
     setIsOpen(false);
   };
@@ -64,7 +81,11 @@ const UserDropdown = ({ user }) => {
             onClick={handleDashboard}
             className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
           >
-            {user.role === "Admin" ? "Admin Dashboard" : "Dashboard"}
+            {(user.role || "").toLowerCase() === "admin"
+              ? "Admin Dashboard"
+              : (user.role || "").toLowerCase() === "staff"
+              ? "Worker Dashboard"
+              : "Dashboard"}
           </button>
           <button
             onClick={handleLogout}

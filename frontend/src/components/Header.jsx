@@ -15,6 +15,18 @@ const Header = () => {
     } catch (error) {
       console.error("Error loading user:", error);
     }
+
+    const onUserChanged = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("user"));
+        setUser(saved || null);
+      } catch (e) {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener("userChanged", onUserChanged);
+    return () => window.removeEventListener("userChanged", onUserChanged);
   }, []);
   return (
     <header className="bg-white shadow-sm">
