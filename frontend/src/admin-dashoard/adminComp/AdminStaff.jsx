@@ -3,7 +3,7 @@ import React from "react";
 const AdminStaff = ({ staffUsers, services, usersMap = {} }) => {
   return (
     <section className="mb-8">
-      <h2 className="text-2xl font-bold mb-4">All Staff</h2>
+      {/* <h2 className="text-2xl font-bold mb-4">All Staff</h2> */}
       <div className="overflow-x-auto">
         <table className="min-w-full border text-sm">
           <thead>
