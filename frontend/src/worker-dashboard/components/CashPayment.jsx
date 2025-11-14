@@ -47,8 +47,11 @@ export const CashPayment = () => {
         return;
       }
 
+      // Use staffId if available, otherwise use userId
+      const staffId = user.staffId || user.id;
+
       const payload = {
-        staffId: user.id,
+        staffId: staffId,
         clientName: formData.clientName.trim(),
         serviceTaken: formData.serviceTaken.trim(),
         amountReceived: parseFloat(formData.amountReceived),

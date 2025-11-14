@@ -20,109 +20,212 @@ const AdminServices = ({
       <section className="mb-8">
         <h2 className="text-2xl font-bold mb-4">Create Service</h2>
         <form onSubmit={onCreateService}>
-          <table className="w-full border border-gray-300 text-left">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border p-2">Key</th>
-                <th className="border p-2">Name</th>
-                <th className="border p-2">Duration (min)</th>
-                <th className="border p-2">Price</th>
-                <th className="border p-2">Staff Members</th>
-                <th className="border p-2 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border p-2">
-                  <input
-                    placeholder="Service key (e.g., haircut)"
-                    value={svcForm.key}
-                    onChange={(e) =>
-                      setSvcForm((s) => ({ ...s, key: e.target.value }))
-                    }
-                    className="p-2 w-full border rounded"
-                  />
-                </td>
-                <td className="border p-2">
-                  <input
-                    placeholder="Service name"
-                    value={svcForm.name}
-                    onChange={(e) =>
-                      setSvcForm((s) => ({ ...s, name: e.target.value }))
-                    }
-                    className="p-2 w-full border rounded"
-                  />
-                </td>
-                <td className="border p-2">
-                  <input
-                    type="number"
-                    placeholder="60"
-                    value={svcForm.duration}
-                    onChange={(e) =>
-                      setSvcForm((s) => ({
-                        ...s,
-                        duration: parseInt(e.target.value) || 60,
-                      }))
-                    }
-                    className="p-2 w-full border rounded"
-                  />
-                </td>
-                <td className="border p-2">
-                  <input
-                    type="number"
-                    placeholder="0"
-                    step="0.01"
-                    value={svcForm.price}
-                    onChange={(e) =>
-                      setSvcForm((s) => ({
-                        ...s,
-                        price: parseFloat(e.target.value) || 0,
-                      }))
-                    }
-                    className="p-2 w-full border rounded"
-                  />
-                </td>
-                <td className="border p-2">
-                  <div className="max-h-32 overflow-y-auto">
-                    {staffUsers.length === 0 ? (
-                      <p className="text-gray-500 text-sm">
-                        No staff available
-                      </p>
-                    ) : (
-                      staffUsers.map((s) => (
-                        <label key={s._id} className="flex items-center mb-2">
-                          <input
-                            type="checkbox"
-                            checked={
-                              svcForm.staffIds &&
-                              svcForm.staffIds.includes(s.staffId)
-                            }
-                            onChange={() => toggleStaffService(s.staffId)}
-                            className="mr-2"
-                          />
-                          <span className="text-sm">{s.name}</span>
-                        </label>
-                      ))
-                    )}
-                  </div>
-                </td>
-                <td className="border p-2 text-center">
-                  <button
-                    type="submit"
-                    className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-                  >
-                    Create
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full border border-gray-300 text-left">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border p-2">Key</th>
+                  <th className="border p-2">Name</th>
+                  <th className="border p-2">Duration (min)</th>
+                  <th className="border p-2">Price</th>
+                  <th className="border p-2">Staff Members</th>
+                  <th className="border p-2 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Service key (e.g., haircut)"
+                      value={svcForm.key}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({ ...s, key: e.target.value }))
+                      }
+                      className="p-2 w-full border rounded"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      placeholder="Service name"
+                      value={svcForm.name}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({ ...s, name: e.target.value }))
+                      }
+                      className="p-2 w-full border rounded"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      type="number"
+                      placeholder="60"
+                      value={svcForm.duration}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({
+                          ...s,
+                          duration: parseInt(e.target.value) || 60,
+                        }))
+                      }
+                      className="p-2 w-full border rounded"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <input
+                      type="number"
+                      placeholder="0"
+                      step="0.01"
+                      value={svcForm.price}
+                      onChange={(e) =>
+                        setSvcForm((s) => ({
+                          ...s,
+                          price: parseFloat(e.target.value) || 0,
+                        }))
+                      }
+                      className="p-2 w-full border rounded"
+                    />
+                  </td>
+                  <td className="border p-2">
+                    <div className="max-h-32 overflow-y-auto">
+                      {staffUsers.length === 0 ? (
+                        <p className="text-gray-500 text-sm">
+                          No staff available
+                        </p>
+                      ) : (
+                        staffUsers.map((s) => (
+                          <label key={s._id} className="flex items-center mb-2">
+                            <input
+                              type="checkbox"
+                              checked={
+                                svcForm.staffIds &&
+                                svcForm.staffIds.includes(s.staffId)
+                              }
+                              onChange={() => toggleStaffService(s.staffId)}
+                              className="mr-2"
+                            />
+                            <span className="text-sm">{s.name}</span>
+                          </label>
+                        ))
+                      )}
+                    </div>
+                  </td>
+                  <td className="border p-2 text-center">
+                    <button
+                      type="submit"
+                      className="bg-[#C59D5F] text-white px-4 py-2 rounded"
+                    >
+                      Create
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="md:hidden bg-white rounded-lg shadow-md p-4 space-y-4">
+            <div>
+              <label className="block text-sm font-semibold mb-2">
+                Service Key
+              </label>
+              <input
+                placeholder="Service key (e.g., haircut)"
+                value={svcForm.key}
+                onChange={(e) =>
+                  setSvcForm((s) => ({ ...s, key: e.target.value }))
+                }
+                className="p-2 w-full border rounded"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-2">
+                Service Name
+              </label>
+              <input
+                placeholder="Service name"
+                value={svcForm.name}
+                onChange={(e) =>
+                  setSvcForm((s) => ({ ...s, name: e.target.value }))
+                }
+                className="p-2 w-full border rounded"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  Duration (min)
+                </label>
+                <input
+                  type="number"
+                  placeholder="60"
+                  value={svcForm.duration}
+                  onChange={(e) =>
+                    setSvcForm((s) => ({
+                      ...s,
+                      duration: parseInt(e.target.value) || 60,
+                    }))
+                  }
+                  className="p-2 w-full border rounded"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">
+                  Price ($)
+                </label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  step="0.01"
+                  value={svcForm.price}
+                  onChange={(e) =>
+                    setSvcForm((s) => ({
+                      ...s,
+                      price: parseFloat(e.target.value) || 0,
+                    }))
+                  }
+                  className="p-2 w-full border rounded"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold mb-2">
+                Staff Members
+              </label>
+              <div className="max-h-40 overflow-y-auto space-y-2 border rounded p-2">
+                {staffUsers.length === 0 ? (
+                  <p className="text-gray-500 text-sm">No staff available</p>
+                ) : (
+                  staffUsers.map((s) => (
+                    <label key={s._id} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        checked={
+                          svcForm.staffIds &&
+                          svcForm.staffIds.includes(s.staffId)
+                        }
+                        onChange={() => toggleStaffService(s.staffId)}
+                        className="mr-2"
+                      />
+                      <span className="text-sm">{s.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-[#C59D5F] text-white px-4 py-2 rounded font-semibold"
+            >
+              Create Service
+            </button>
+          </div>
         </form>
       </section>
 
       <section className="mb-8">
         <h2 className="text-2xl font-bold mb-4">All Services</h2>
-        <div className="overflow-x-auto">
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full border text-sm">
             <thead>
               <tr className="bg-gray-100">
@@ -137,7 +240,7 @@ const AdminServices = ({
             <tbody>
               {services.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-gray-400">
+                  <td colSpan={6} className="text-center text-gray-400 py-8">
                     No services
                   </td>
                 </tr>
@@ -299,6 +402,196 @@ const AdminServices = ({
               })}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-4">
+          {services.length === 0 && (
+            <div className="text-center text-gray-400 py-8">No services</div>
+          )}
+          {services.map((s) => {
+            const id = s._id || s.key;
+            const isEditing = editingServiceId === id;
+            return (
+              <div
+                key={id}
+                className="bg-white rounded-lg shadow-md border border-gray-200 p-4 space-y-3"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-xs text-gray-500 font-semibold">Key</p>
+                    <p className="font-mono font-semibold">{s.key}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-gray-500 font-semibold">Price</p>
+                    <p className="text-lg font-bold text-[#C59D5F]">
+                      {isEditing ? (
+                        <input
+                          className="border p-1 w-24"
+                          type="number"
+                          step="0.01"
+                          value={editingService?.price || 0}
+                          onChange={(e) =>
+                            setEditingService((st) => ({
+                              ...st,
+                              price: parseFloat(e.target.value || 0),
+                            }))
+                          }
+                        />
+                      ) : (
+                        `$${s.price}`
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold mb-1">
+                    Service Name
+                  </p>
+                  <p className="font-semibold">
+                    {isEditing ? (
+                      <input
+                        className="border p-1 w-full"
+                        value={editingService?.name || ""}
+                        onChange={(e) =>
+                          setEditingService((st) => ({
+                            ...st,
+                            name: e.target.value,
+                          }))
+                        }
+                      />
+                    ) : (
+                      s.name
+                    )}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold mb-1">
+                    Duration
+                  </p>
+                  <p>
+                    {isEditing ? (
+                      <input
+                        className="border p-1 w-24"
+                        type="number"
+                        value={editingService?.duration || 0}
+                        onChange={(e) =>
+                          setEditingService((st) => ({
+                            ...st,
+                            duration: parseInt(e.target.value || 0),
+                          }))
+                        }
+                      />
+                    ) : (
+                      `${s.duration} min`
+                    )}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-gray-500 font-semibold mb-2">
+                    Staff Members
+                  </p>
+                  {isEditing ? (
+                    <div className="max-h-40 overflow-y-auto space-y-2 border rounded p-2">
+                      {staffUsers.length === 0 ? (
+                        <p className="text-gray-500 text-sm">
+                          No staff available
+                        </p>
+                      ) : (
+                        staffUsers.map((st) => (
+                          <label key={st._id} className="flex items-center">
+                            <input
+                              type="checkbox"
+                              checked={
+                                editingService?.staffIds &&
+                                editingService.staffIds.includes(st.staffId)
+                              }
+                              onChange={() =>
+                                toggleEditingStaffService(st.staffId)
+                              }
+                              className="mr-2"
+                            />
+                            <span className="text-sm">{st.name}</span>
+                          </label>
+                        ))
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-sm">
+                      {(s.staffIds || []).length > 0 ? (
+                        <div className="space-y-1">
+                          {(s.staffIds || []).map((staffId) => {
+                            const staff = staffUsers.find(
+                              (st) => st.staffId === staffId
+                            );
+                            return (
+                              <div
+                                key={staffId}
+                                className="bg-gray-100 px-2 py-1 rounded inline-block mr-2 mb-2"
+                              >
+                                {staff?.name || staffId}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <span className="text-gray-500">No staff assigned</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  {isEditing ? (
+                    <>
+                      <button
+                        className="flex-1 bg-green-500 text-white px-3 py-2 rounded font-semibold"
+                        onClick={() => onUpdateService(id, editingService)}
+                      >
+                        Save
+                      </button>
+                      <button
+                        className="flex-1 bg-gray-300 px-3 py-2 rounded font-semibold"
+                        onClick={() => {
+                          setEditingServiceId(null);
+                          setEditingService(null);
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="flex-1 bg-[#C59D5F] text-white px-3 py-2 rounded font-semibold"
+                        onClick={() => {
+                          setEditingServiceId(id);
+                          setEditingService({
+                            name: s.name,
+                            duration: s.duration,
+                            price: s.price,
+                            key: s.key,
+                            staffIds: s.staffIds || [],
+                          });
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="flex-1 bg-red-500 text-white px-3 py-2 rounded font-semibold"
+                        onClick={() => onDeleteService(id)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
     </>
