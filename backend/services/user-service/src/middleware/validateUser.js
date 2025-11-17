@@ -64,6 +64,10 @@ const validateUpdateProfile = [
     .trim()
     .isLength({ min: 10, max: 15 })
     .withMessage("Phone number must be between 10 and 15 characters"),
+  body("password")
+    .optional()
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters long"),
   // allow optional staffId to be set by admin
   body("staffId")
     .optional()

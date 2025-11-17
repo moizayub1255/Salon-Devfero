@@ -48,7 +48,12 @@ const getUserById = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const user = await UserService.updateUser(req.params.id, req.body);
+    // Pass the requester (req.user) so service can enforce ownership/admin rules
+    const user = await UserService.updateUser(
+      req.params.id,
+      req.body,
+      req.user
+    );
 
     res.status(200).json({
       success: true,
@@ -56,7 +61,8 @@ const updateUser = async (req, res) => {
       data: user,
     });
   } catch (error) {
-    res.status(400).json({
+    const status = /not authorized/i.test(error.message) ? 403 : 400;
+    res.status(status).json({
       success: false,
       message: error.message,
     });

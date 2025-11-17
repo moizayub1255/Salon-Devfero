@@ -42,26 +42,61 @@ class UserService {
     return user;
   }
 
-  static async updateUser(userId, updateData) {
-    const allowedUpdates = ["name", "email", "phone", "role", "staffId"];
-    const updates = {};
+  static async updateUser(userId, updateData, requester = null) {
+    // If requester is provided, enforce that only the owner or admin can update
+    const isAdminContext =
+      !requester || (requester && requester.role === "Admin");
 
-    Object.keys(updateData).forEach((key) => {
-      if (allowedUpdates.includes(key)) {
-        updates[key] = updateData[key];
-      }
-    });
-
-    const user = await User.findByIdAndUpdate(userId, updates, {
-      new: true,
-      runValidators: true,
-    }).select("-password");
+    const user = await User.findById(userId).select("+password");
 
     if (!user) {
       throw new Error("User not found");
     }
 
-    return user;
+    // Authorization: if requester is provided and not admin, ensure they update their own profile
+    if (
+      requester &&
+      requester.role !== "Admin" &&
+      user._id.toString() !== requester._id.toString()
+    ) {
+      throw new Error("Not authorized to update this profile");
+    }
+
+    // Allowed updates for non-admins
+    const allowedUpdates = ["name", "email", "phone", "password"];
+
+    // Admins can also update role, staffId, status, membership
+    if (isAdminContext) {
+      allowedUpdates.push("role", "staffId", "status", "membership");
+    }
+
+    let modified = false;
+
+    Object.keys(updateData || {}).forEach((key) => {
+      if (allowedUpdates.includes(key)) {
+        // Only update if value is defined (allows partial updates)
+        if (
+          typeof updateData[key] !== "undefined" &&
+          updateData[key] !== null
+        ) {
+          // For password, assign directly so pre-save middleware hashes it
+          user[key] = updateData[key];
+          modified = true;
+        }
+      }
+    });
+
+    if (!modified) {
+      // Nothing to update
+      return user.toObject({ getters: true, virtuals: false });
+    }
+
+    // Save document so pre-save hooks run (hash password)
+    await user.save();
+
+    const result = user.toObject();
+    delete result.password;
+    return result;
   }
 
   static async deleteUser(userId) {

@@ -4,6 +4,7 @@ import { useToast } from "../components/Toast";
 import PaymentLink from "./components/PaymentLink";
 import CardPayment from "./components/CardPayment";
 import CashPayment from "./components/CashPayment";
+import EditProfile from "../components/EditProfile";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -15,6 +16,7 @@ const WorkerDashboard = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [showPaymentSection, setShowPaymentSection] = useState(true);
   const [showBookingsSection, setShowBookingsSection] = useState(true);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const toast = useToast();
 
   const STATUSES = [
@@ -149,6 +151,21 @@ const WorkerDashboard = () => {
             </p>
           )}
         </div>
+        <div className="flex justify-end mb-6">
+          <button
+            className="px-3 py-1 border rounded bg-white"
+            onClick={() => setShowEditProfile((s) => !s)}
+          >
+            {showEditProfile ? "Close Edit" : "Edit Profile"}
+          </button>
+        </div>
+        {showEditProfile && (
+          <div className="mb-6 max-w-md">
+            <EditProfile
+              initialUser={JSON.parse(localStorage.getItem("user") || "null")}
+            />
+          </div>
+        )}
 
         {/* Payment Section */}
         <div className="mb-12">
