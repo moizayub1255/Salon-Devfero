@@ -58,12 +58,13 @@ const AdminServices = ({
                   <td className="border p-2">
                     <input
                       type="number"
-                      placeholder="60"
+                      placeholder="Duration (min)"
+                      min="0"
                       value={svcForm.duration}
                       onChange={(e) =>
                         setSvcForm((s) => ({
                           ...s,
-                          duration: parseInt(e.target.value) || 60,
+                          duration: e.target.value,
                         }))
                       }
                       className="p-2 w-full border rounded"
@@ -72,13 +73,14 @@ const AdminServices = ({
                   <td className="border p-2">
                     <input
                       type="number"
-                      placeholder="0"
+                      placeholder="Price"
+                      min="0"
                       step="0.01"
                       value={svcForm.price}
                       onChange={(e) =>
                         setSvcForm((s) => ({
                           ...s,
-                          price: parseFloat(e.target.value) || 0,
+                          price: e.target.value,
                         }))
                       }
                       className="p-2 w-full border rounded"
@@ -156,12 +158,13 @@ const AdminServices = ({
                 </label>
                 <input
                   type="number"
-                  placeholder="60"
+                  placeholder="Enter duration in minutes"
+                  min="0"
                   value={svcForm.duration}
                   onChange={(e) =>
                     setSvcForm((s) => ({
                       ...s,
-                      duration: parseInt(e.target.value) || 60,
+                      duration: e.target.value,
                     }))
                   }
                   className="p-2 w-full border rounded"
@@ -173,13 +176,14 @@ const AdminServices = ({
                 </label>
                 <input
                   type="number"
-                  placeholder="0"
+                  placeholder="Enter price"
+                  min="0"
                   step="0.01"
                   value={svcForm.price}
                   onChange={(e) =>
                     setSvcForm((s) => ({
                       ...s,
-                      price: parseFloat(e.target.value) || 0,
+                      price: e.target.value,
                     }))
                   }
                   className="p-2 w-full border rounded"

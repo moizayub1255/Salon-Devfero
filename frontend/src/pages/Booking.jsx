@@ -248,6 +248,7 @@ const Booking = () => {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, date: e.target.value }))
                 }
+                min={new Date().toISOString().split("T")[0]}
                 className="mt-1 block w-full border rounded p-2"
               />
             </div>

@@ -18,8 +18,8 @@ const AdminDashboard = () => {
   const [svcForm, setSvcForm] = useState({
     key: "",
     name: "",
-    duration: 60,
-    price: 0,
+    duration: "",
+    price: "",
     staffIds: [],
   });
   const [services, setServices] = useState([]);
@@ -289,7 +289,13 @@ const AdminDashboard = () => {
       const data = await res.json();
       if (data.success) {
         toast.push("Service created", "success");
-        setSvcForm({ key: "", name: "", duration: 60, price: 0, staffIds: [] });
+        setSvcForm({
+          key: "",
+          name: "",
+          duration: "",
+          price: "",
+          staffIds: [],
+        });
         loadCatalog();
       } else toast.push(data.message || "Failed", "error");
     } catch (e) {
