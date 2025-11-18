@@ -1,6 +1,28 @@
-import React from "react";
+import React, { useState } from "react";
+import EditUserModal from "./EditUserModal";
 
-const AdminUsers = ({ users, onUpdateUserRole }) => {
+const AdminUsers = ({ users, onUpdateUserRole, onUpdateUserProfile }) => {
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const handleEditClick = (user) => {
+    setSelectedUser(user);
+    setEditModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setEditModalOpen(false);
+    setSelectedUser(null);
+  };
+
+  const handleSaveUser = (updatedUser) => {
+    if (onUpdateUserProfile) {
+      onUpdateUserProfile(updatedUser);
+    }
+    setEditModalOpen(false);
+    setSelectedUser(null);
+  };
+
   return (
     <section className="mb-8">
       <h2 className="text-2xl font-bold mb-4">All Users</h2>
@@ -13,6 +35,7 @@ const AdminUsers = ({ users, onUpdateUserRole }) => {
               <th className="border px-2 py-1">Phone</th>
               <th className="border px-2 py-1">Role</th>
               <th className="border px-2 py-1">Status</th>
+              <th className="border px-2 py-1">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -40,11 +63,26 @@ const AdminUsers = ({ users, onUpdateUserRole }) => {
                   </select>
                 </td>
                 <td className="border px-2 py-1">{u.status}</td>
+                <td className="border px-2 py-1">
+                  <button
+                    className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded"
+                    onClick={() => handleEditClick(u)}
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <EditUserModal
+        isOpen={editModalOpen}
+        onClose={handleCloseModal}
+        user={selectedUser}
+        onSave={handleSaveUser}
+      />
     </section>
   );
 };

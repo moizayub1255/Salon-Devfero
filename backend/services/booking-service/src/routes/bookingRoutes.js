@@ -5,6 +5,7 @@ import {
   getBooking,
   updateBooking,
   cancelBooking,
+  deleteBooking,
   getAvailability,
   getServiceCatalog,
   getBookingStats,
@@ -37,6 +38,8 @@ router.put(
   updateBooking
 );
 router.delete("/bookings/:id", validateBookingId, cancelBooking);
+// Admin permanent delete (unprotected for now)
+router.delete("/admin/bookings/:id", validateBookingId, deleteBooking);
 
 // Availability routes
 router.get("/availability", getAvailability);

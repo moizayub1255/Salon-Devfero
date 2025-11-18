@@ -4,6 +4,7 @@ const AdminBookings = ({
   bookings,
   STATUSES,
   onUpdateBookingStatus,
+  onDeleteBooking, // new prop for deleting bookings
   usersById = {},
   services = [],
   staffUsers = [],
@@ -20,13 +21,13 @@ const AdminBookings = ({
               <th className="border px-2 py-1">Service</th>
               <th className="border px-2 py-1">Staff</th>
               <th className="border px-2 py-1">Status</th>
-              {/* Action column removed per request */}
+              <th className="border px-2 py-1">Delete</th>
             </tr>
           </thead>
           <tbody>
             {bookings.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-gray-400">
+                <td colSpan={6} className="text-center text-gray-400">
                   No bookings
                 </td>
               </tr>
@@ -107,6 +108,15 @@ const AdminBookings = ({
                         </option>
                       ))}
                     </select>
+                  </td>
+                  <td className="border px-2 py-1 text-center">
+                    <button
+                      onClick={() => onDeleteBooking && onDeleteBooking(b._id)}
+                      className="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-2 py-1 rounded"
+                      aria-label={`Delete booking ${b._id}`}
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               );

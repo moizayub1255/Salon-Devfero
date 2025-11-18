@@ -196,6 +196,30 @@ const AdminBookingsPage = () => {
     }
   };
 
+  const handleDeleteBooking = async (id) => {
+    try {
+      const ok = window.confirm(
+        "Are you sure you want to delete this booking?"
+      );
+      if (!ok) return;
+
+      const res = await fetch(`${API_BASE}/admin/bookings/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.push("Booking deleted", "success");
+        loadBookings();
+      } else {
+        toast.push(data.message || "Failed to delete booking", "error");
+      }
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to delete booking", "error");
+    }
+  };
+
   useEffect(() => {
     loadBookings();
     loadCatalog();
@@ -219,6 +243,7 @@ const AdminBookingsPage = () => {
           bookings={bookings}
           STATUSES={STATUSES}
           onUpdateBookingStatus={handleUpdateBookingStatus}
+          onDeleteBooking={handleDeleteBooking}
           usersById={usersById}
           services={services}
           staffUsers={staffUsers}

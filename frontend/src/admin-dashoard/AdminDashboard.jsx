@@ -36,6 +36,50 @@ const AdminDashboard = () => {
     "No-Show",
   ];
 
+  // Add this function to handle user profile update from modal
+  const handleUpdateUserProfile = async (updatedUser) => {
+    try {
+      const currentUser = JSON.parse(localStorage.getItem("user"));
+      const token = currentUser?.token;
+      if (!token) {
+        toast.push(
+          "Authentication token missing. Please log in again.",
+          "error"
+        );
+        return;
+      }
+      const res = await fetch(
+        `${USER_API_BASE}/users/${updatedUser._id || updatedUser.id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: updatedUser.name,
+            email: updatedUser.email,
+            phone: updatedUser.phone,
+            role: updatedUser.role,
+            status: updatedUser.status,
+          }),
+        }
+      );
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast.push("User profile updated", "success");
+        setTimeout(() => loadUsers(), 500);
+      } else {
+        toast.push(data.message || "Failed to update user profile", "error");
+        loadUsers();
+      }
+    } catch (error) {
+      console.error("Profile update error:", error);
+      toast.push("Failed to update user profile: " + error.message, "error");
+      loadUsers();
+    }
+  };
+
   const loadBookings = async () => {
     try {
       const res = await fetch(`${API_BASE}/bookings`);
@@ -497,7 +541,11 @@ const AdminDashboard = () => {
         />
 
         {/* Users Section (Keep on dashboard) */}
-        <AdminUsers users={users} onUpdateUserRole={handleUpdateUserRole} />
+        <AdminUsers
+          users={users}
+          onUpdateUserRole={handleUpdateUserRole}
+          onUpdateUserProfile={handleUpdateUserProfile}
+        />
       </div>
     </Layout>
   );

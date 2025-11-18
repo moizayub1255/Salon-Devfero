@@ -53,7 +53,7 @@ const UserSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["Active", "Suspended", "Deleted"],
+    enum: ["Active", "Suspended", "Deleted", "Inactive"],
     default: "Active",
   },
   createdAt: {

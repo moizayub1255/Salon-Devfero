@@ -40,7 +40,7 @@ class BookingService {
 
       // Race-safe guard: ensure no existing booking with same staff/date/slot
       const conflict = await Booking.findOne({
-        staffId : staffId|| null,
+        staffId: staffId || null,
         date: new Date(date),
         timeSlot,
       });
@@ -330,6 +330,32 @@ class BookingService {
       };
     } catch (error) {
       console.error("Error cancelling booking:", error);
+      return {
+        success: false,
+        message: error.message,
+        data: null,
+      };
+    }
+  }
+
+  // Permanently delete a booking (admin)
+  static async deleteBooking(bookingId) {
+    try {
+      const booking = await Booking.findByIdAndDelete(bookingId);
+      if (!booking) {
+        throw new Error("Booking not found");
+      }
+
+      // Optionally: perform cleanup or notification here
+      console.log(`Booking ${bookingId} permanently deleted by admin`);
+
+      return {
+        success: true,
+        data: booking,
+        message: "Booking deleted",
+      };
+    } catch (error) {
+      console.error("Error deleting booking:", error);
       return {
         success: false,
         message: error.message,

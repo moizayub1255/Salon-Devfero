@@ -124,6 +124,26 @@ export const cancelBooking = async (req, res) => {
   }
 };
 
+// Admin: permanently delete a booking
+export const deleteBooking = async (req, res) => {
+  try {
+    const result = await BookingService.deleteBooking(req.params.id);
+
+    if (result.success) {
+      res.status(200).json({
+        success: true,
+        message: result.message,
+        data: result.data,
+      });
+    } else {
+      res.status(400).json({ success: false, message: result.message });
+    }
+  } catch (error) {
+    console.error("deleteBooking error", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
 export const getAvailability = async (req, res) => {
   try {
     const { staffId, date, serviceId, duration } = req.query;
