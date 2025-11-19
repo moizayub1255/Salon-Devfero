@@ -61,8 +61,13 @@ const WorkerDashboard = () => {
     try {
       setLoading(true);
       // Fetch bookings for this staff member
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
       const res = await fetch(
-        `${API_BASE}/bookings?staffId=${encodeURIComponent(staffId)}`
+        `${API_BASE}/bookings?staffId=${encodeURIComponent(staffId)}`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
       );
       const data = await res.json();
 
@@ -82,8 +87,11 @@ const WorkerDashboard = () => {
   const loadWalkInPayments = async (staffId) => {
     try {
       // Fetch walk-in payments for this staff
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
       const res = await fetch(
-        `${API_BASE}/walk-in-payments/staff/${encodeURIComponent(staffId)}`
+        `${API_BASE}/walk-in-payments/staff/${encodeURIComponent(staffId)}`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
       const data = await res.json();
 
@@ -111,9 +119,14 @@ const WorkerDashboard = () => {
 
   const handleUpdateBookingStatus = async (bookingId, newStatus) => {
     try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
       const res = await fetch(`${API_BASE}/bookings/${bookingId}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          token ? { Authorization: `Bearer ${token}` } : {}
+        ),
         body: JSON.stringify({ status: newStatus }),
       });
       const data = await res.json();

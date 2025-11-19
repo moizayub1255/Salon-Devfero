@@ -32,6 +32,7 @@ const SignIn = () => {
             name: user.name,
             email: user.email,
             phone: user.phone,
+            staffId: user.staffId || null,
             role: user.role,
             token: data.token,
           })

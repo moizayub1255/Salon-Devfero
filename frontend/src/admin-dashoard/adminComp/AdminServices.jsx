@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 
 const AdminServices = ({
   services,
@@ -15,6 +15,18 @@ const AdminServices = ({
   toggleStaffService,
   toggleEditingStaffService,
 }) => {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!query || !query.trim()) return services || [];
+    const q = query.trim().toLowerCase();
+    return (services || []).filter(
+      (s) =>
+        (s.name || "").toString().toLowerCase().includes(q) ||
+        (s.key || "").toString().toLowerCase().includes(q)
+    );
+  }, [services, query]);
   return (
     <>
       <section className="mb-8">
@@ -226,7 +238,52 @@ const AdminServices = ({
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-bold mb-4">All Services</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold">All Services</h2>
+          <div className="flex items-center gap-2">
+            <button
+              title="Search services"
+              onClick={() => setSearchOpen((s) => !s)}
+              className="p-2 rounded hover:bg-gray-100"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M21 21l-4.35-4.35"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {searchOpen && (
+          <div className="mb-4 flex gap-2">
+            <input
+              placeholder="Search service by name or key"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="border p-2 rounded w-80"
+            />
+            <button
+              onClick={() => setQuery("")}
+              className="px-3 py-2 bg-gray-200 rounded"
+            >
+              Clear
+            </button>
+          </div>
+        )}
 
         {/* Desktop Table View */}
         <div className="hidden md:block overflow-x-auto">
@@ -242,14 +299,14 @@ const AdminServices = ({
               </tr>
             </thead>
             <tbody>
-              {services.length === 0 && (
+              {(filtered || []).length === 0 && (
                 <tr>
                   <td colSpan={6} className="text-center text-gray-400 py-8">
                     No services
                   </td>
                 </tr>
               )}
-              {services.map((s) => {
+              {filtered.map((s) => {
                 const id = s._id || s.key;
                 const isEditing = editingServiceId === id;
                 return (
@@ -410,10 +467,10 @@ const AdminServices = ({
 
         {/* Mobile Card View */}
         <div className="md:hidden space-y-4">
-          {services.length === 0 && (
+          {(filtered || []).length === 0 && (
             <div className="text-center text-gray-400 py-8">No services</div>
           )}
-          {services.map((s) => {
+          {filtered.map((s) => {
             const id = s._id || s.key;
             const isEditing = editingServiceId === id;
             return (

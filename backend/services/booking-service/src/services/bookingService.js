@@ -95,6 +95,7 @@ class BookingService {
       const {
         userId,
         staffId,
+        serviceId,
         status,
         dateFrom,
         dateTo,
@@ -106,6 +107,7 @@ class BookingService {
 
       if (userId) query.userId = userId;
       if (staffId) query.staffId = staffId;
+      if (serviceId) query.serviceId = serviceId;
       if (status) query.status = status;
 
       // Date range filter

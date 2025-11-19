@@ -1,6 +1,6 @@
-const User = require('../models/User');
-const { generateToken } = require('../utils/jwtHelper');
-const NotificationService = require('../utils/sendNotification');
+const User = require("../models/User");
+const { generateToken } = require("../utils/jwtHelper");
+const NotificationService = require("../utils/sendNotification");
 
 class AuthService {
   static async registerUser(userData) {
@@ -8,11 +8,11 @@ class AuthService {
 
     // Check if user already exists
     const existingUser = await User.findOne({
-      $or: [{ email }, { phone }]
+      $or: [{ email }, { phone }],
     });
 
     if (existingUser) {
-      throw new Error('User with this email or phone already exists');
+      throw new Error("User with this email or phone already exists");
     }
 
     // Create user
@@ -21,7 +21,7 @@ class AuthService {
       email,
       phone,
       password,
-      role: role || 'Customer'
+      role: role || "Customer",
     });
 
     // Send welcome notification
@@ -36,21 +36,24 @@ class AuthService {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        staffId: user.staffId || null,
         role: user.role,
         membership: user.membership,
         loyaltyPoints: user.loyaltyPoints,
-        status: user.status
+        status: user.status,
       },
-      token
+      token,
     };
   }
 
   static async loginUser(email, password) {
     // Find user and include password for comparison
-    const user = await User.findOne({ email, status: 'Active' }).select('+password');
+    const user = await User.findOne({ email, status: "Active" }).select(
+      "+password"
+    );
 
     if (!user || !(await user.matchPassword(password))) {
-      throw new Error('Invalid email or password');
+      throw new Error("Invalid email or password");
     }
 
     // Generate token
@@ -62,20 +65,21 @@ class AuthService {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        staffId: user.staffId || null,
         role: user.role,
         membership: user.membership,
         loyaltyPoints: user.loyaltyPoints,
-        status: user.status
+        status: user.status,
       },
-      token
+      token,
     };
   }
 
   static async getProfile(userId) {
     const user = await User.findById(userId);
-    
+
     if (!user) {
-      throw new Error('User not found');
+      throw new Error("User not found");
     }
 
     return user;

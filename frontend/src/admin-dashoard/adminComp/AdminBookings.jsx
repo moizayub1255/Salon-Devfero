@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 
 const AdminBookings = ({
   bookings,
@@ -9,9 +9,122 @@ const AdminBookings = ({
   services = [],
   staffUsers = [],
 }) => {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [staffQuery, setStaffQuery] = useState("");
+  const [serviceQuery, setServiceQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    let list = (bookings || []).slice();
+
+    // Helper to resolve names from provided props
+    const resolveStaffName = (b) => {
+      // prefer b.staffName, then try to find in staffUsers by staffId/_id/id, then usersById fallback
+      if (b.staffName) return b.staffName;
+      const st = staffUsers.find(
+        (s) =>
+          String(s.staffId) === String(b.staffId) ||
+          String(s._id) === String(b.staffId) ||
+          String(s.id) === String(b.staffId)
+      );
+      if (st) return st.name || st.fullName || st.displayName || "";
+      return "";
+    };
+
+    const resolveServiceName = (b) => {
+      if (b.serviceName) return b.serviceName;
+      const sv = services.find(
+        (s) =>
+          String(s._id) === String(b.serviceId) ||
+          String(s.key) === String(b.serviceId) ||
+          String(s.id) === String(b.serviceId)
+      );
+      if (sv) return sv.name || sv.key || "";
+      return "";
+    };
+
+    if (staffQuery && staffQuery.trim()) {
+      const q = staffQuery.trim().toLowerCase();
+      list = list.filter((b) => {
+        const staffName = (resolveStaffName(b) || "").toString().toLowerCase();
+        return (
+          staffName.includes(q) ||
+          (b.staffId || "").toString().toLowerCase().includes(q)
+        );
+      });
+    }
+
+    if (serviceQuery && serviceQuery.trim()) {
+      const q = serviceQuery.trim().toLowerCase();
+      list = list.filter((b) => {
+        const serviceName = (resolveServiceName(b) || "")
+          .toString()
+          .toLowerCase();
+        return (
+          serviceName.includes(q) ||
+          (b.serviceId || "").toString().toLowerCase().includes(q)
+        );
+      });
+    }
+
+    return list;
+  }, [bookings, staffQuery, serviceQuery]);
   return (
     <section className="mb-8">
-      {/* <h2 className="text-2xl font-bold mb-4">Bookings</h2> */}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">Bookings</h2>
+        <div>
+          <button
+            title="Search bookings"
+            onClick={() => setSearchOpen((s) => !s)}
+            className="p-2 rounded hover:bg-gray-100"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M21 21l-4.35-4.35"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle
+                cx="11"
+                cy="11"
+                r="6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {searchOpen && (
+        <div className="mb-4 flex gap-2 items-center">
+          <input
+            placeholder="Search by staff name"
+            value={staffQuery}
+            onChange={(e) => setStaffQuery(e.target.value)}
+            className="border p-2 rounded w-64"
+          />
+          <input
+            placeholder="Search by service name"
+            value={serviceQuery}
+            onChange={(e) => setServiceQuery(e.target.value)}
+            className="border p-2 rounded w-64"
+          />
+          <button
+            onClick={() => {
+              setStaffQuery("");
+              setServiceQuery("");
+            }}
+            className="px-3 py-2 bg-gray-200 rounded"
+          >
+            Clear
+          </button>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="min-w-full border text-sm">
           <thead>
@@ -25,14 +138,14 @@ const AdminBookings = ({
             </tr>
           </thead>
           <tbody>
-            {bookings.length === 0 && (
+            {filtered.length === 0 && (
               <tr>
                 <td colSpan={6} className="text-center text-gray-400">
                   No bookings
                 </td>
               </tr>
             )}
-            {bookings.map((b) => {
+            {filtered.map((b) => {
               const user =
                 (b.userInfo && b.userInfo) ||
                 (b.userId && usersById[b.userId]) ||

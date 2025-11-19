@@ -29,6 +29,61 @@ export const createBooking = async (req, res) => {
 
 export const getBookings = async (req, res) => {
   try {
+    // If client is requesting bookings for a specific staffId, enforce that
+    // a logged-in staff user may only request their own bookings.
+    const requestedStaffId = req.query.staffId;
+    if (requestedStaffId) {
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({
+          success: false,
+          message: "Authentication required to view staff bookings",
+        });
+      }
+
+      try {
+        const USER_SERVICE =
+          process.env.USER_SERVICE_API || "http://localhost:4002/api";
+        const profileRes = await fetch(`${USER_SERVICE}/auth/profile`, {
+          headers: { Authorization: authHeader },
+        });
+        const profileJson = await profileRes.json();
+        if (!profileJson.success || !profileJson.user) {
+          return res
+            .status(401)
+            .json({ success: false, message: "Invalid token" });
+        }
+
+        const user = profileJson.user;
+        // Allow staff to fetch their own bookings. Also allow admins.
+        const role = (user.role || "").toString().toLowerCase();
+        if (role !== "staff" && role !== "admin") {
+          return res.status(403).json({ success: false, message: "Forbidden" });
+        }
+
+        // Accept either the business `staffId` or the user's id/_id as a valid identifier
+        const userIdentifiers = new Set([
+          String(user.staffId || "").trim(),
+          String(user.id || "").trim(),
+          String(user._id || "").trim(),
+        ]);
+
+        if (!userIdentifiers.has(String(requestedStaffId))) {
+          console.warn(
+            `Unauthorized staff booking access attempt. requested=${requestedStaffId} allowed=[${[
+              ...userIdentifiers,
+            ].join(",")} ]`
+          );
+          return res.status(403).json({ success: false, message: "Forbidden" });
+        }
+      } catch (e) {
+        console.error("Error verifying staff profile", e);
+        return res
+          .status(500)
+          .json({ success: false, message: "Internal server error" });
+      }
+    }
+
     const result = await BookingService.getBookings(req.query);
 
     if (result.success) {
