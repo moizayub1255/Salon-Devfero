@@ -44,10 +44,52 @@ export const getBookings = async (req, res) => {
       try {
         const USER_SERVICE =
           process.env.USER_SERVICE_API || "http://localhost:4002/api";
-        const profileRes = await fetch(`${USER_SERVICE}/auth/profile`, {
+
+        // Ensure a fetch implementation is available (Node 18+ has global fetch).
+        let doFetch = typeof fetch !== "undefined" ? fetch : null;
+        if (!doFetch) {
+          try {
+            const nf = await import("node-fetch");
+            doFetch = nf.default || nf;
+          } catch (ie) {
+            console.error("No fetch available and failed to import node-fetch", ie);
+            return res.status(500).json({
+              success: false,
+              message:
+                "Server configuration error: fetch not available. Please install node-fetch or upgrade Node.",
+            });
+          }
+        }
+
+        const profileRes = await doFetch(`${USER_SERVICE}/auth/profile`, {
           headers: { Authorization: authHeader },
         });
-        const profileJson = await profileRes.json();
+
+        if (!profileRes || !profileRes.ok) {
+          // Try to read response text for debugging
+          let bodyText = null;
+          try {
+            bodyText = await profileRes.text();
+          } catch (t) {}
+          console.error(
+            `User service profile check failed: status=${profileRes && profileRes.status}`,
+            bodyText
+          );
+          return res
+            .status(401)
+            .json({ success: false, message: "Invalid token or user profile not found" });
+        }
+
+        let profileJson = null;
+        try {
+          profileJson = await profileRes.json();
+        } catch (pj) {
+          console.error("Failed to parse profile response as JSON", pj);
+          return res
+            .status(500)
+            .json({ success: false, message: "User service returned invalid response" });
+        }
+
         if (!profileJson.success || !profileJson.user) {
           return res
             .status(401)
