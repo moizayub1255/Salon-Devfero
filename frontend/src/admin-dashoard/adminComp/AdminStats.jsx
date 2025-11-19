@@ -55,7 +55,7 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
             </div>
           </div>
         </Link>
-a
+
         {/* Walk-ins Card */}
         <Link
           to="/admin/walk-ins"
