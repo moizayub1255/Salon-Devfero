@@ -20,6 +20,7 @@ export const createBooking = async (req, res) => {
       });
     }
   } catch (error) {
+    console.error("createBooking error", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -43,11 +44,31 @@ export const getBookings = async (req, res) => {
 
       try {
         const USER_SERVICE =
-          process.env.USER_SERVICE_API || "http://localhost:4002/api";
+          process.env.CUSTOMER_SERVICE_URL || "http://localhost:4002/api";
+
         const profileRes = await fetch(`${USER_SERVICE}/auth/profile`, {
           headers: { Authorization: authHeader },
         });
-        const profileJson = await profileRes.json();
+
+        if (!profileRes || !profileRes.ok) {
+          console.error(
+            `Auth service returned non-OK response: ${profileRes?.status}`
+          );
+          return res
+            .status(401)
+            .json({ success: false, message: "Invalid token or auth failed" });
+        }
+
+        let profileJson;
+        try {
+          profileJson = await profileRes.json();
+        } catch (parseErr) {
+          console.error("Failed to parse profile response", parseErr);
+          return res
+            .status(401)
+            .json({ success: false, message: "Invalid token or auth failed" });
+        }
+
         if (!profileJson.success || !profileJson.user) {
           return res
             .status(401)
