@@ -1,18 +1,18 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const dotenv = require('dotenv');
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const morgan = require("morgan");
+const dotenv = require("dotenv");
 
 // Load env vars
 dotenv.config();
 
 // Import routes
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 // Import database connection
-const connectDB = require('./config/db');
+const connectDB = require("./config/db");
 
 // Initialize express app
 const app = express();
@@ -22,40 +22,48 @@ connectDB();
 
 // Middleware
 app.use(helmet());
-app.use(cors());
-app.use(morgan('combined'));
+// Configure CORS to allow frontend origin (set via env `CORS_ORIGIN`)
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || true,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+};
+app.use(cors(corsOptions));
+// Enable preflight responses
+app.options("*", cors(corsOptions));
+app.use(morgan("combined"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 // Health check route
-app.get('/health', (req, res) => {
+app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'User Service is running smoothly',
-    timestamp: new Date().toISOString()
+    message: "User Service is running smoothly",
+    timestamp: new Date().toISOString(),
   });
 });
 
 // Handle undefined routes
-app.use('*', (req, res) => {
+app.use("*", (req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Route not found'
+    message: "Route not found",
   });
 });
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('Error:', err.stack);
-  
+  console.error("Error:", err.stack);
+
   res.status(500).json({
     success: false,
-    message: 'Something went wrong!',
-    error: process.env.NODE_ENV === 'production' ? {} : err.stack
+    message: "Something went wrong!",
+    error: process.env.NODE_ENV === "production" ? {} : err.stack,
   });
 });
 
@@ -63,7 +71,7 @@ const PORT = process.env.PORT || 4002;
 
 app.listen(PORT, () => {
   console.log(`🚀 User Service running on port ${PORT}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`📊 Environment: ${process.env.NODE_ENV || "development"}`);
   console.log(`🔗 Health check: http://localhost:${PORT}/health`);
 });
 

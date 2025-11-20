@@ -18,7 +18,15 @@ connectDB();
 
 // Security middleware
 app.use(helmet());
-app.use(cors());
+// Configure CORS to allow frontend origin (set via env `CORS_ORIGIN`)
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || true,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+};
+app.use(cors(corsOptions));
+// Enable preflight across the board
+app.options("*", cors(corsOptions));
 
 // Rate limiting
 const limiter = rateLimit({
