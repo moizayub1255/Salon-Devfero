@@ -23,6 +23,8 @@ const corsOptions = {
   origin: process.env.CORS_ORIGIN || true,
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  exposedHeaders: ["Authorization"],
 };
 app.use(cors(corsOptions));
 // Enable preflight across the board
@@ -41,6 +43,14 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api", bookingRoutes);
+
+// Debug endpoint to inspect incoming headers (temporary)
+app.get("/api/debug/headers", (req, res) => {
+  res.status(200).json({
+    success: true,
+    headers: req.headers,
+  });
+});
 
 // Health check route
 app.get("/health", (req, res) => {

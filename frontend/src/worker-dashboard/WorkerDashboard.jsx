@@ -69,10 +69,24 @@ const WorkerDashboard = () => {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         }
       );
+
+      if (!res.ok) {
+        // Try to read error body safely, otherwise show generic message
+        let errMsg = "Failed to load bookings";
+        try {
+          const errBody = await res.json();
+          errMsg = errBody.message || errBody.error || errMsg;
+        } catch (e) {
+          // ignore parse errors
+        }
+        toast.push(errMsg, "error");
+        return;
+      }
+
       const data = await res.json();
 
-      if (data.success) {
-        setStaffBookings(data.data.bookings || []);
+      if (data && data.success) {
+        setStaffBookings((data.data && data.data.bookings) || []);
       } else {
         toast.push("Failed to load bookings", "error");
       }
@@ -93,9 +107,9 @@ const WorkerDashboard = () => {
         `${API_BASE}/walk-in-payments/staff/${encodeURIComponent(staffId)}`,
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
+      if (!res.ok) return;
       const data = await res.json();
-
-      if (data.success) {
+      if (data && data.success) {
         setWalkInPayments(data.data.payments || []);
       }
     } catch (err) {
@@ -106,8 +120,9 @@ const WorkerDashboard = () => {
   const loadCatalog = async () => {
     try {
       const res = await fetch(`${API_BASE}/services`);
+      if (!res.ok) return;
       const data = await res.json();
-      if (data.success && data.data) {
+      if (data && data.success && data.data) {
         setServices(
           Array.isArray(data.data.services) ? data.data.services : []
         );
@@ -129,9 +144,19 @@ const WorkerDashboard = () => {
         ),
         body: JSON.stringify({ status: newStatus }),
       });
+      if (!res.ok) {
+        let errMsg = "Failed to update booking";
+        try {
+          const errBody = await res.json();
+          errMsg = errBody.message || errMsg;
+        } catch (e) {}
+        toast.push(errMsg, "error");
+        return;
+      }
+
       const data = await res.json();
 
-      if (data.success) {
+      if (data && data.success) {
         toast.push("Booking status updated", "success");
         loadBookings(currentUser.staffId || currentUser.id || currentUser._id);
       } else {

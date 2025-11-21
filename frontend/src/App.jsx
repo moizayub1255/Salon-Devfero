@@ -27,6 +27,7 @@ import PrivateEvents from "./pages/Group&Events/PrivateEvents";
 import ExternalEvents from "./pages/Group&Events/ExternalEvents";
 
 function App() {
+  const API_USER = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
   // Protect /admin route: only allow if user is admin
   const [isAdmin, setIsAdmin] = useState(() => {
     try {
@@ -49,9 +50,29 @@ function App() {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        const user = await fetch("/api/user").then((res) => res.json());
-        setIsAdmin(user.role === "admin");
-        setIsStaff(user.role === "staff");
+        const stored = localStorage.getItem("user");
+        const token = stored ? JSON.parse(stored).token : null;
+        if (!token) {
+          setIsAdmin(false);
+          setIsStaff(false);
+          return;
+        }
+
+        const res = await fetch(`${API_USER}/auth/profile`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!res.ok) {
+          setIsAdmin(false);
+          setIsStaff(false);
+          return;
+        }
+
+        // safe json parse
+        const body = await res.json();
+        const role = (body.user && body.user.role) || "";
+        setIsAdmin(role.toLowerCase() === "admin");
+        setIsStaff(role.toLowerCase() === "staff");
       } catch (error) {
         console.error(error);
       }

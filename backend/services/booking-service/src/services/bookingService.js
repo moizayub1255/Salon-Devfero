@@ -1,6 +1,7 @@
 import Booking from "../models/Booking.js";
 import AvailabilityService from "./availabilityService.js";
 import NotificationService from "../utils/sendNotification.js";
+import StaffModel from "../models/Staff.js";
 
 class BookingService {
   // Create a new booking
@@ -19,10 +20,27 @@ class BookingService {
         phone,
       } = bookingData;
 
-      // Validate service and staff
+      // Resolve staff identifier: if caller passed a Mongo _id, prefer the business staffId
+      let resolvedStaffId = staffId;
+      try {
+        if (staffId) {
+          // attempt to find by _id first
+          const staffDoc = await StaffModel.findOne({
+            $or: [{ _id: staffId }, { staffId }],
+          }).lean();
+          if (staffDoc) {
+            // prefer stored business-facing staffId if present
+            resolvedStaffId = staffDoc.staffId || String(staffDoc._id);
+          }
+        }
+      } catch (e) {
+        // ignore resolution errors and continue with provided staffId
+      }
+
+      // Validate service and staff using resolved staffId
       const validation = await AvailabilityService.validateServiceStaff(
         serviceId,
-        staffId
+        resolvedStaffId
       );
       if (!validation.valid) {
         throw new Error(validation.message);
@@ -30,7 +48,7 @@ class BookingService {
 
       // Check availability
       const isAvailable = await AvailabilityService.checkAvailability(
-        staffId || null,
+        resolvedStaffId || null,
         date,
         timeSlot
       );
@@ -40,7 +58,7 @@ class BookingService {
 
       // Race-safe guard: ensure no existing booking with same staff/date/slot
       const conflict = await Booking.findOne({
-        staffId: staffId || null,
+        staffId: resolvedStaffId || null,
         date: new Date(date),
         timeSlot,
       });
@@ -60,7 +78,7 @@ class BookingService {
         name: guest ? name : undefined,
         email: guest ? email : undefined,
         phone: guest ? phone : undefined,
-        staffId,
+        staffId: resolvedStaffId,
         serviceId,
         date: new Date(date),
         timeSlot,
@@ -106,7 +124,22 @@ class BookingService {
       const query = {};
 
       if (userId) query.userId = userId;
-      if (staffId) query.staffId = staffId;
+      if (staffId) {
+        // Accept either business staffId or a Mongo _id (or either stored form)
+        try {
+          const candidates = [String(staffId)];
+          const staffDoc = await StaffModel.findOne({
+            $or: [{ staffId }, { _id: staffId }],
+          }).lean();
+          if (staffDoc) {
+            if (staffDoc.staffId) candidates.push(String(staffDoc.staffId));
+            candidates.push(String(staffDoc._id));
+          }
+          query.staffId = { $in: [...new Set(candidates)] };
+        } catch (e) {
+          query.staffId = staffId;
+        }
+      }
       if (serviceId) query.serviceId = serviceId;
       if (status) query.status = status;
 

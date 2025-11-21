@@ -27,6 +27,8 @@ const corsOptions = {
   origin: process.env.CORS_ORIGIN || true,
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  exposedHeaders: ["Authorization"],
 };
 app.use(cors(corsOptions));
 // Enable preflight responses

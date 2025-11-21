@@ -20,7 +20,6 @@ export const createBooking = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("createBooking error", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -35,6 +34,14 @@ export const getBookings = async (req, res) => {
     const requestedStaffId = req.query.staffId;
     if (requestedStaffId) {
       const authHeader = req.headers.authorization;
+      console.debug(
+        "[booking-service] getBookings called; requestedStaffId=",
+        requestedStaffId
+      );
+      console.debug(
+        "[booking-service] incoming Authorization header:",
+        authHeader
+      );
       if (!authHeader) {
         return res.status(401).json({
           success: false,
@@ -43,36 +50,52 @@ export const getBookings = async (req, res) => {
       }
 
       try {
+        // Build user-service base URL and ensure it includes the `/api` prefix
+        const rawUserService =
+          process.env.CUSTOMER_SERVICE_URL || "http://localhost:4002";
         const USER_SERVICE =
-          process.env.CUSTOMER_SERVICE_URL || "http://localhost:4002/api";
+          rawUserService.replace(/\/$/, "") +
+          (rawUserService.endsWith("/api") ? "" : "/api");
 
+        // Forward the Authorization header and request JSON to the correct profile endpoint
         const profileRes = await fetch(`${USER_SERVICE}/auth/profile`, {
-          headers: { Authorization: authHeader },
+          method: "GET",
+          headers: {
+            Authorization: authHeader,
+            Accept: "application/json",
+          },
         });
-
-        if (!profileRes || !profileRes.ok) {
-          console.error(
-            `Auth service returned non-OK response: ${profileRes?.status}`
-          );
-          return res
-            .status(401)
-            .json({ success: false, message: "Invalid token or auth failed" });
-        }
-
+        console.debug(
+          "[booking-service] profileRes.status:",
+          profileRes.status
+        );
         let profileJson;
         try {
           profileJson = await profileRes.json();
-        } catch (parseErr) {
-          console.error("Failed to parse profile response", parseErr);
+        } catch (e) {
+          const txt = await profileRes.text().catch(() => "<no-body>");
+          console.error(
+            "[booking-service] failed to parse profile response as JSON. body:",
+            txt
+          );
           return res
-            .status(401)
-            .json({ success: false, message: "Invalid token or auth failed" });
+            .status(500)
+            .json({ success: false, message: "Failed to verify profile" });
         }
-
-        if (!profileJson.success || !profileJson.user) {
+        if (
+          !profileRes.ok ||
+          !profileJson ||
+          !profileJson.success ||
+          !profileJson.user
+        ) {
+          // Try to surface a useful message from user-service if available
+          const msg = (profileJson && profileJson.message) || "Invalid token";
           return res
-            .status(401)
-            .json({ success: false, message: "Invalid token" });
+            .status(profileRes.status === 200 ? 401 : profileRes.status)
+            .json({
+              success: false,
+              message: msg,
+            });
         }
 
         const user = profileJson.user;
