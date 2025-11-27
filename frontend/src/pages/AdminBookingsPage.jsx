@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
+import Sidebar from "../admin-dashoard/Sidebar";
 import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
@@ -226,30 +226,54 @@ const AdminBookingsPage = () => {
     loadUsers();
   }, []);
 
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
-    <Layout>
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-bold">Bookings</h1>
-          <Link
-            to="/admin"
-            className="bg-[#C59D5F] text-white px-4 py-2 rounded hover:bg-[#a87d4f]"
+    <div className="flex">
+      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <main className="md:ml-64 w-full p-6">
+        {/* Mobile top bar */}
+        <div className="md:hidden flex items-center justify-between mb-4">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-md bg-white shadow-sm"
+            aria-label="Open menu"
           >
-            ← Back to Dashboard
-          </Link>
+            <svg
+              className="w-6 h-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              ></path>
+            </svg>
+          </button>
+          <h1 className="text-xl font-bold">Bookings</h1>
         </div>
 
-        <AdminBookings
-          bookings={bookings}
-          STATUSES={STATUSES}
-          onUpdateBookingStatus={handleUpdateBookingStatus}
-          onDeleteBooking={handleDeleteBooking}
-          usersById={usersById}
-          services={services}
-          staffUsers={staffUsers}
-        />
-      </div>
-    </Layout>
+        <div className="max-w-7xl mx-auto">
+          <div className="hidden md:flex items-center justify-between mb-8">
+            <h1 className="text-4xl font-bold">Bookings</h1>
+          </div>
+
+          <AdminBookings
+            bookings={bookings}
+            STATUSES={STATUSES}
+            onUpdateBookingStatus={handleUpdateBookingStatus}
+            onDeleteBooking={handleDeleteBooking}
+            usersById={usersById}
+            services={services}
+            staffUsers={staffUsers}
+          />
+        </div>
+      </main>
+    </div>
   );
 };
 

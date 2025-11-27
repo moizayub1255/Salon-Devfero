@@ -26,7 +26,8 @@ app.use(helmet());
 const corsOptions = {
   origin: process.env.CORS_ORIGIN || true,
   credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  // Allow PATCH for role updates and other partial updates from frontend
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   exposedHeaders: ["Authorization"],
 };

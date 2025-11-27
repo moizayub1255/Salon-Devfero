@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 import Home from "./pages/Home";
 import NotFoundPage from "./components/NotFoundPage";
+import AdminNotFoundPage from "./components/AdminNotFoundPage";
 import ScrollToTop from "./components/ScrollToTop";
 import ScrollTop from "./components/ScrollTop";
 import Shop from "./pages/Shop";
@@ -136,6 +137,42 @@ function App() {
           path="/admin/walk-ins"
           element={
             isAdmin ? <AdminWalkInsPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/payments"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/service"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/marketing"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/inventory"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route

@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from "react";
-import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import AdminStats from "./adminComp/AdminStats";
 import AdminUsers from "./adminComp/AdminUsers";
 import AdminServices from "./adminComp/AdminServices";
+import Sidebar from "./Sidebar";
+import HeaderCard from "./adminComp/HeaderCard";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
-  import.meta.env.VITE_USER_API || "http://localhost:4000/api";
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [usersById, setUsersById] = useState({});
   const [users, setUsers] = useState([]);
   const [staffUsers, setStaffUsers] = useState([]);
   const [walkInCustomers, setWalkInCustomers] = useState([]);
+  const [adminUser, setAdminUser] = useState(null);
   const [svcForm, setSvcForm] = useState({
     key: "",
     name: "",
@@ -35,6 +39,31 @@ const AdminDashboard = () => {
     "Cancelled",
     "No-Show",
   ];
+
+  // Load admin user info from localStorage
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (user) {
+        setAdminUser(user);
+      }
+    } catch (e) {
+      console.error("Failed to load user from localStorage", e);
+    }
+  }, []);
+
+  // Logout function
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem("user");
+      window.dispatchEvent(new Event("userChanged"));
+      toast.push("Logged out successfully", "success");
+      navigate("/signin");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.push("Error logging out", "error");
+    }
+  };
 
   // Add this function to handle user profile update from modal
   const handleUpdateUserProfile = async (updatedUser) => {
@@ -101,27 +130,48 @@ const AdminDashboard = () => {
       let localUsersById = {};
       if (ids.length) {
         try {
+          const currentUser = JSON.parse(localStorage.getItem("user"));
+          const token = currentUser?.token;
           const ures = await fetch(
-            `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`
+            `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: token ? `Bearer ${token}` : "",
+              },
+            }
           );
-          const udata = await ures.json();
-          if (udata.success && Array.isArray(udata.data?.users)) {
-            udata.data.users.forEach((u) => {
-              const name =
-                u.name ||
-                `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
-                u.email ||
-                u._id ||
-                u.id;
-              const userObj = {
-                id: u._id || u.id,
-                name,
-                email: u.email,
-                phone: u.phone || u.mobile || "",
-              };
-              if (u._id) localUsersById[u._id] = userObj;
-              if (u.id) localUsersById[u.id] = userObj;
-            });
+
+          // If unauthorized, surface a warning and stop attempting to map users
+          if (ures.status === 401) {
+            console.warn(
+              "User service returned 401 when loading booking users"
+            );
+            toast.push(
+              "Unauthorized when loading users. Please log in.",
+              "error"
+            );
+          } else {
+            const udata = await ures.json();
+            if (udata.success && Array.isArray(udata.data?.users)) {
+              udata.data.users.forEach((u) => {
+                const name =
+                  u.name ||
+                  `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+                  u.email ||
+                  u._id ||
+                  u.id;
+                const userObj = {
+                  id: u._id || u.id,
+                  name,
+                  email: u.email,
+                  phone: u.phone || u.mobile || "",
+                };
+                if (u._id) localUsersById[u._id] = userObj;
+                if (u.id) localUsersById[u.id] = userObj;
+              });
+            }
           }
         } catch (e) {
           console.warn("Failed to load users for bookings", e);
@@ -510,44 +560,180 @@ const AdminDashboard = () => {
     });
   };
 
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
-    <Layout>
-      <div className="max-w-7xl mx-auto p-6">
-        <h1 className="text-4xl font-bold mb-8">Admin Dashboard</h1>
+    <div>
+      <div className="relative">
+        <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-        {/* Stats and Navigation */}
-        <AdminStats
-          bookings={bookings}
-          users={users}
-          staffUsers={staffUsers}
-          services={services}
-        />
+        <main className="md:ml-64 p-6 max-w-7xl mx-auto">
+          {/* Mobile top bar */}
+          <div className="md:hidden flex items-center justify-between mb-4">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="p-2 rounded-md bg-white shadow-sm"
+              aria-label="Open menu"
+            >
+              <svg
+                className="w-6 h-6 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
+              </svg>
+            </button>
+            <div className="text-lg font-semibold">Admin Dashboard</div>
+            <div />
+          </div>
 
-        {/* Services Section (Keep on dashboard) */}
-        <AdminServices
-          services={services}
-          staffUsers={staffUsers}
-          editingServiceId={editingServiceId}
-          editingService={editingService}
-          setEditingServiceId={setEditingServiceId}
-          setEditingService={setEditingService}
-          onUpdateService={handleUpdateService}
-          onDeleteService={handleDeleteService}
-          svcForm={svcForm}
-          setSvcForm={setSvcForm}
-          onCreateService={handleCreateService}
-          toggleStaffService={toggleStaffService}
-          toggleEditingStaffService={toggleEditingStaffService}
-        />
+          {/* Admin Header with User Info and Logout */}
+          <div className="rounded-2xl bg-gradient-to-br from-rose-50 via-emerald-50 to-amber-50 p-6 shadow-sm border border-white/60 mb-6">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-2xl font-extrabold text-emerald-700">
+                  Welcome, {adminUser?.name || "Admin"}
+                </div>
+                <div className="text-sm text-gray-600 mt-1">
+                  Manage bookings, users and services
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-rose-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl whitespace-nowrap"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                  ></path>
+                </svg>
+                Logout
+              </button>
+            </div>
+          </div>
 
-        {/* Users Section (Keep on dashboard) */}
-        <AdminUsers
-          users={users}
-          onUpdateUserRole={handleUpdateUserRole}
-          onUpdateUserProfile={handleUpdateUserProfile}
-        />
+          <div className="mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                    <h2 className="text-lg font-semibold text-gray-700 mb-4">
+                      Overview
+                    </h2>
+                    <AdminStats
+                      bookings={bookings}
+                      users={users}
+                      staffUsers={staffUsers}
+                      services={services}
+                    />
+                  </div>
+
+                  <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                    <h2 className="text-lg font-semibold text-gray-700 mb-4">
+                      Services
+                    </h2>
+                    <AdminServices
+                      services={services}
+                      staffUsers={staffUsers}
+                      editingServiceId={editingServiceId}
+                      editingService={editingService}
+                      setEditingServiceId={setEditingServiceId}
+                      setEditingService={setEditingService}
+                      onUpdateService={handleUpdateService}
+                      onDeleteService={handleDeleteService}
+                      svcForm={svcForm}
+                      setSvcForm={setSvcForm}
+                      onCreateService={handleCreateService}
+                      toggleStaffService={toggleStaffService}
+                      toggleEditingStaffService={toggleEditingStaffService}
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                  <h2 className="text-lg font-semibold text-gray-700 mb-4">
+                    Users
+                  </h2>
+                  <AdminUsers
+                    users={users}
+                    onUpdateUserRole={handleUpdateUserRole}
+                    onUpdateUserProfile={handleUpdateUserProfile}
+                  />
+                </div>
+              </div>
+
+              <aside className="space-y-6">
+                <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                  <h3 className="text-md font-semibold text-gray-700 mb-3">
+                    Upcoming Bookings
+                  </h3>
+                  <div className="space-y-3">
+                    {(bookings || []).slice(0, 6).map((b) => (
+                      <div
+                        key={b._id || b.id || Math.random()}
+                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50"
+                      >
+                        <div>
+                          <div className="text-sm font-medium text-gray-800">
+                            {b.userName || b.userId || "Guest"}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {b.serviceName || b.service || b.title || ""}
+                          </div>
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {new Date(
+                            b.startTime || b.createdAt || Date.now()
+                          ).toLocaleString()}
+                        </div>
+                      </div>
+                    ))}
+                    {!(bookings && bookings.length) && (
+                      <div className="text-xs text-gray-400">
+                        No upcoming bookings
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-white p-6 h-64 shadow-sm border border-gray-100">
+                  <h3 className="text-md font-semibold text-gray-700 mb-3">
+                    Quick Actions
+                  </h3>
+                  <div className="flex flex-col gap-3">
+                    <button className="py-2 px-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
+                      Create Booking
+                    </button>
+                    <button className="py-2 px-3 rounded-lg bg-rose-50 text-rose-700 text-sm">
+                      Add Service
+                    </button>
+                    <button className="py-2 px-3 rounded-lg bg-indigo-50 text-indigo-700 text-sm">
+                      Invite Staff
+                    </button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </main>
       </div>
-    </Layout>
+    </div>
   );
 };
 
