@@ -4,21 +4,21 @@ const AdminBookings = ({
   bookings,
   STATUSES,
   onUpdateBookingStatus,
-  onDeleteBooking, // new prop for deleting bookings
+  onDeleteBooking,
   usersById = {},
   services = [],
   staffUsers = [],
+  limit = null,
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [staffQuery, setStaffQuery] = useState("");
   const [serviceQuery, setServiceQuery] = useState("");
+  const [sortBy, setSortBy] = useState("recent");
 
   const filtered = useMemo(() => {
     let list = (bookings || []).slice();
 
-    // Helper to resolve names from provided props
     const resolveStaffName = (b) => {
-      // prefer b.staffName, then try to find in staffUsers by staffId/_id/id, then usersById fallback
       if (b.staffName) return b.staffName;
       const st = staffUsers.find(
         (s) =>
@@ -66,176 +66,264 @@ const AdminBookings = ({
       });
     }
 
-    return list;
-  }, [bookings, staffQuery, serviceQuery]);
+    // Sort
+    if (sortBy === "recent") {
+      list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    } else if (sortBy === "oldest") {
+      list.sort((a, b) => new Date(a.date) - new Date(b.date));
+    }
+
+    return limit ? list.slice(0, limit) : list;
+  }, [bookings, staffQuery, serviceQuery, sortBy, limit, services, staffUsers]);
+
   return (
     <section className="mb-8">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">Bookings</h2>
-        <div>
-          <button
-            title="Search bookings"
-            onClick={() => setSearchOpen((s) => !s)}
-            className="p-2 rounded hover:bg-gray-100"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M21 21l-4.35-4.35"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle
-                cx="11"
-                cy="11"
-                r="6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">
+          {limit ? "Recent Bookings" : "Bookings"}
+        </h2>
+        {!limit && (
+          <div className="flex items-center gap-4">
+            <div>
+              <label className="text-sm text-gray-600 mr-2">Sort by</label>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
+              >
+                <option value="recent">Recent</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+            <button
+              title="Search bookings"
+              onClick={() => setSearchOpen((s) => !s)}
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              <svg
+                className="w-5 h-5 text-gray-600"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M21 21l-4.35-4.35"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer">
+              New Booking
+            </button>
+          </div>
+        )}
       </div>
 
-      {searchOpen && (
-        <div className="mb-4 flex gap-2 items-center">
+      {!limit && searchOpen && (
+        <div className="mb-6 flex gap-2 items-center flex-wrap">
           <input
-            placeholder="Search by staff name"
+            placeholder="Search by staff name..."
             value={staffQuery}
             onChange={(e) => setStaffQuery(e.target.value)}
-            className="border p-2 rounded w-64"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 flex-1 min-w-xs"
           />
           <input
-            placeholder="Search by service name"
+            placeholder="Search by service name..."
             value={serviceQuery}
             onChange={(e) => setServiceQuery(e.target.value)}
-            className="border p-2 rounded w-64"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 flex-1 min-w-xs"
           />
           <button
             onClick={() => {
               setStaffQuery("");
               setServiceQuery("");
             }}
-            className="px-3 py-2 bg-gray-200 rounded"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer whitespace-nowrap"
           >
             Clear
           </button>
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="min-w-full border text-sm">
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="border px-2 py-1">Date</th>
-              <th className="border px-2 py-1">Customer</th>
-              <th className="border px-2 py-1">Service</th>
-              <th className="border px-2 py-1">Staff</th>
-              <th className="border px-2 py-1">Status</th>
-              <th className="border px-2 py-1">Delete</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center text-gray-400">
-                  No bookings
-                </td>
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-gradient-to-r from-rose-100 to-pink-100 border-b border-gray-200">
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Date & Time
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Customer
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Service
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Staff
+                  </span>
+                </th>
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Status
+                  </span>
+                </th>
+                {!limit && (
+                  <th className="px-6 py-4 text-center">
+                    <span className="text-sm font-semibold text-gray-700">
+                      Action
+                    </span>
+                  </th>
+                )}
               </tr>
-            )}
-            {filtered.map((b) => {
-              const user =
-                (b.userInfo && b.userInfo) ||
-                (b.userId && usersById[b.userId]) ||
-                null;
-              const isGuest = !b.userId || b.guest;
-
-              // Extract guest or user name from the booking.name field (set by backend)
-              let displayName = "";
-              if (user?.name) {
-                displayName = user.name;
-              } else if (b.name) {
-                displayName = b.name;
-              } else {
-                displayName = b.userName || b.userId || "";
-              }
-
-              // service name lookup (match by _id, key, or id)
-              const svc = services.find(
-                (s) =>
-                  s._id === b.serviceId ||
-                  s.key === b.serviceId ||
-                  s.id === b.serviceId
-              );
-
-              // staff name lookup
-              const staff = staffUsers.find(
-                (st) =>
-                  st.staffId === b.staffId ||
-                  st._id === b.staffId ||
-                  st.id === b.staffId
-              );
-
-              return (
-                <tr key={b._id}>
-                  <td className="border px-2 py-1">
-                    {new Date(b.date).toLocaleDateString()} {b.timeSlot}
-                  </td>
-                  <td className="border px-2 py-1">
-                    <div className="font-medium">
-                      {isGuest ? `Guest: ${displayName}` : displayName}
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      {user?.email || b.email ? (
-                        <div>Email: {user?.email || b.email}</div>
-                      ) : null}
-                      {user?.phone || b.phone ? (
-                        <div>Phone: {user?.phone || b.phone}</div>
-                      ) : null}
-                    </div>
-                    {b.notes ? (
-                      <div className="text-xs text-gray-700 mt-2 p-1 bg-yellow-50 border-l-2 border-yellow-300">
-                        <strong>Note:</strong> {b.notes}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {svc?.name || b.serviceName || b.serviceId}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {staff?.name || b.staffName || b.staffId}
-                  </td>
-                  <td className="border px-2 py-1">
-                    <select
-                      value={b.status}
-                      onChange={(e) =>
-                        onUpdateBookingStatus(b._id, e.target.value)
-                      }
-                      className="border p-1 rounded"
-                    >
-                      {STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="border px-2 py-1 text-center">
-                    <button
-                      onClick={() => onDeleteBooking && onDeleteBooking(b._id)}
-                      className="text-sm text-red-600 bg-red-50 hover:bg-red-100 px-2 py-1 rounded"
-                      aria-label={`Delete booking ${b._id}`}
-                    >
-                      Delete
-                    </button>
+            </thead>
+            <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={limit ? 5 : 6} className="px-6 py-8 text-center">
+                    <p className="text-gray-400">No bookings available</p>
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              )}
+              {filtered.map((b) => {
+                const user =
+                  (b.userInfo && b.userInfo) ||
+                  (b.userId && usersById[b.userId]) ||
+                  null;
+                const isGuest = !b.userId || b.guest;
+
+                let displayName = "";
+                if (user?.name) {
+                  displayName = user.name;
+                } else if (b.name) {
+                  displayName = b.name;
+                } else {
+                  displayName = b.userName || b.userId || "";
+                }
+
+                const svc = services.find(
+                  (s) =>
+                    s._id === b.serviceId ||
+                    s.key === b.serviceId ||
+                    s.id === b.serviceId
+                );
+
+                const staff = staffUsers.find(
+                  (st) =>
+                    st.staffId === b.staffId ||
+                    st._id === b.staffId ||
+                    st.id === b.staffId
+                );
+
+                return (
+                  <tr
+                    key={b._id}
+                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                  >
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-medium text-gray-800">
+                        {new Date(b.date).toLocaleDateString()}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {b.timeSlot || "N/A"}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-medium text-gray-800">
+                        {isGuest ? `Guest: ${displayName}` : displayName}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {user?.email || b.email ? (
+                          <div>{user?.email || b.email}</div>
+                        ) : null}
+                        {user?.phone || b.phone ? (
+                          <div>{user?.phone || b.phone}</div>
+                        ) : null}
+                      </div>
+                      {b.notes ? (
+                        <div className="text-xs text-gray-700 mt-2 p-2 bg-amber-50 border-l-2 border-amber-300 rounded">
+                          <strong>Note:</strong> {b.notes}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-sm text-gray-800">
+                        {svc?.name || b.serviceName || b.serviceId || "N/A"}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-sm text-gray-800">
+                        {staff?.name || b.staffName || b.staffId || "N/A"}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {limit ? (
+                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-rose-50 text-rose-700">
+                          {b.status || "Pending"}
+                        </span>
+                      ) : (
+                        <select
+                          value={b.status}
+                          onChange={(e) =>
+                            onUpdateBookingStatus(b._id, e.target.value)
+                          }
+                          className="border border-gray-300 p-2 rounded-lg text-sm cursor-pointer"
+                        >
+                          {STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </td>
+                    {!limit && (
+                      <td className="px-6 py-4 text-center">
+                        <button
+                          onClick={() =>
+                            onDeleteBooking && onDeleteBooking(b._id)
+                          }
+                          className="text-sm font-medium text-red-600 hover:text-white bg-red-50 hover:bg-red-600 px-3 py-1 rounded-lg transition-colors cursor-pointer"
+                          aria-label={`Delete booking ${b._id}`}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-4 text-sm text-gray-600">
+        {limit ? (
+          <span>Showing {filtered.length} recent bookings</span>
+        ) : (
+          <span>
+            Showing {filtered.length} of {bookings?.length || 0} bookings
+          </span>
+        )}
       </div>
     </section>
   );

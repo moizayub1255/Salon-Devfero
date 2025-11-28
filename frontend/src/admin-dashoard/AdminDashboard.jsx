@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import AdminStats from "./adminComp/AdminStats";
-import AdminUsers from "./adminComp/AdminUsers";
 import AdminServices from "./adminComp/AdminServices";
+import AdminCustomers from "./adminComp/AdminCustomers";
 import Sidebar from "./Sidebar";
 import HeaderCard from "./adminComp/HeaderCard";
 
@@ -607,7 +607,7 @@ const AdminDashboard = () => {
               </div>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-rose-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl whitespace-nowrap"
+                className="flex cursor-pointer items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-rose-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl whitespace-nowrap"
               >
                 <svg
                   className="w-5 h-5"
@@ -667,11 +667,9 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-                  <h2 className="text-lg font-semibold text-gray-700 mb-4">
-                    Users
-                  </h2>
-                  <AdminUsers
+                  <AdminCustomers
                     users={users}
+                    limit={3}
                     onUpdateUserRole={handleUpdateUserRole}
                     onUpdateUserProfile={handleUpdateUserProfile}
                   />

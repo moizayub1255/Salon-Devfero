@@ -47,7 +47,7 @@ const items = [
   {
     key: "customers",
     label: "Customers",
-    path: "/admin/walk-ins",
+    path: "/admin/customers",
     icon: (
       <svg
         className="w-5 h-5"
@@ -265,7 +265,7 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-md text-gray-600 hover:bg-gray-100"
+            className="p-2 rounded-md text-gray-600 hover:bg-gray-100 cursor-pointer"
           >
             <svg
               className="w-6 h-6"
@@ -291,15 +291,15 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
               <button
                 key={it.key}
                 onClick={() => handleClick(it.path)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors focus:outline-none ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors focus:outline-none cursor-pointer ${
                   active
-                    ? "bg-emerald-50 text-emerald-700 font-semibold"
+                    ? "bg-gradient-to-r from-rose-100 to-pink-100 text-rose-700 font-semibold"
                     : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 <span
                   className={`shrink-0 ${
-                    active ? "text-emerald-500" : "text-gray-400"
+                    active ? "text-rose-500" : "text-gray-400"
                   }`}
                 >
                   {it.icon}
@@ -333,15 +333,15 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
                 <button
                   key={it.key}
                   onClick={() => handleClick(it.path)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors focus:outline-none ${
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors focus:outline-none cursor-pointer ${
                     active
-                      ? "bg-emerald-50 text-emerald-700 font-semibold"
+                      ? "bg-gradient-to-r from-rose-100 to-pink-100 text-rose-700 font-semibold"
                       : "text-gray-700 hover:bg-gray-50"
                   }`}
                 >
                   <span
                     className={`shrink-0 ${
-                      active ? "text-emerald-500" : "text-gray-400"
+                      active ? "text-rose-500" : "text-gray-400"
                     }`}
                   >
                     {it.icon}

@@ -1,0 +1,184 @@
+import React, { useEffect, useState, useMemo } from "react";
+import FullCalendar from "@fullcalendar/react";
+import timeGridPlugin from "@fullcalendar/timegrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import listPlugin from "@fullcalendar/list";
+import BookingModal from "./BookingModal";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+
+function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
+  try {
+    const baseDate = new Date(dateStr);
+    const parts = (timeSlot || "").split("-");
+    const startStr = parts[0] ? parts[0].trim() : null;
+    const endStr = parts[1] ? parts[1].trim() : null;
+
+    if (!startStr)
+      return {
+        start: baseDate.toISOString(),
+        end: new Date(
+          baseDate.getTime() + serviceDurationMinutes * 60000
+        ).toISOString(),
+      };
+
+    const start = new Date(`${baseDate.toDateString()} ${startStr}`);
+
+    if (endStr) {
+      const end = new Date(`${baseDate.toDateString()} ${endStr}`);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
+
+    // No explicit end — add service duration
+    const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
+    return { start: start.toISOString(), end: end.toISOString() };
+  } catch (e) {
+    const fallbackStart = new Date(dateStr).toISOString();
+    const fallbackEnd = new Date(
+      new Date(dateStr).getTime() + 60 * 60000
+    ).toISOString();
+    return { start: fallbackStart, end: fallbackEnd };
+  }
+}
+
+const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
+  const [events, setEvents] = useState([]);
+  const [bookingsRaw, setBookingsRaw] = useState([]);
+  const [services, setServices] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/bookings?limit=10000`);
+        const data = await res.json();
+        if (data.success && data.data && Array.isArray(data.data.bookings)) {
+          setBookingsRaw(data.data.bookings);
+        } else if (data.success && Array.isArray(data.data?.bookings)) {
+          setBookingsRaw(data.data.bookings);
+        } else if (Array.isArray(data.data)) {
+          setBookingsRaw(data.data);
+        }
+      } catch (e) {
+        console.error("Failed to load bookings for calendar", e);
+      }
+    };
+
+    const loadServices = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/services`);
+        const data = await res.json();
+        if (data.success && data.data && Array.isArray(data.data.services)) {
+          setServices(data.data.services);
+        } else if (data.success && Array.isArray(data.data)) {
+          setServices(data.data);
+        }
+      } catch (e) {
+        console.error("Failed to load services for calendar", e);
+      }
+    };
+
+    load();
+    loadServices();
+  }, []);
+
+  useEffect(() => {
+    // Transform bookings into FullCalendar events
+    const evts = (bookingsRaw || []).map((b) => {
+      const svc =
+        (services || []).find(
+          (s) =>
+            s._id === b.serviceId ||
+            s.id === b.serviceId ||
+            s.key === b.serviceId
+        ) || {};
+      const staffName =
+        b.staffName ||
+        b.staffId ||
+        (b.staff && (b.staff.name || b.staff.staffId)) ||
+        "Staff";
+      const serviceName = svc.name || b.serviceName || "Service";
+      const duration = svc.duration || 60;
+      const { start, end } = parseSlotToRange(b.date, b.timeSlot, duration);
+
+      const titleParts = [];
+      const uname =
+        b.userName ||
+        b.name ||
+        (b.user && (b.user.name || b.userName)) ||
+        "Guest";
+      titleParts.push(uname);
+      titleParts.push(serviceName);
+
+      return {
+        id: b._id || b.id,
+        title: titleParts.join(" — "),
+        start,
+        end,
+        extendedProps: { booking: b, staffName, serviceName },
+      };
+    });
+
+    setEvents(evts);
+  }, [bookingsRaw, services]);
+
+  const handleEventClick = (clickInfo) => {
+    const booking = clickInfo.event.extendedProps.booking || null;
+    setSelected(booking);
+    setModalOpen(true);
+  };
+
+  const eventContent = (arg) => {
+    const b = arg.event.extendedProps.booking || {};
+    const svc = arg.event.extendedProps.serviceName || "";
+    const staff = arg.event.extendedProps.staffName || "";
+    return (
+      <div className="fc-event-custom">
+        <div className="text-sm font-semibold truncate">{arg.event.title}</div>
+        <div className="text-xs text-gray-600 truncate">
+          {svc} • {staff}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={className}>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <FullCalendar
+          plugins={[
+            timeGridPlugin,
+            interactionPlugin,
+            dayGridPlugin,
+            listPlugin,
+          ]}
+          initialView={initialView}
+          headerToolbar={{
+            left: "prev,next today",
+            center: "title",
+            right: "timeGridWeek,timeGridDay,listWeek",
+          }}
+          height={"auto"}
+          slotMinTime={"06:00:00"}
+          slotMaxTime={"22:00:00"}
+          expandRows={true}
+          nowIndicator={true}
+          selectable={true}
+          events={events}
+          eventClick={handleEventClick}
+          eventContent={eventContent}
+        />
+      </div>
+
+      <BookingModal
+        open={modalOpen}
+        booking={selected}
+        onClose={() => setModalOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default AdminCalendar;

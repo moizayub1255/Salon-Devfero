@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminStaff from "../admin-dashoard/adminComp/AdminStaff";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
-  import.meta.env.VITE_USER_API || "http://localhost:4000/api";
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const AdminStaffPage = () => {
   const [staffUsers, setStaffUsers] = useState([]);
   const [services, setServices] = useState([]);
   const [usersMap, setUsersMap] = useState({});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toast = useToast();
 
   const loadCatalog = async () => {
@@ -40,7 +40,7 @@ const AdminStaffPage = () => {
       }
     } catch (err) {
       console.error(err);
-      toast.push("Failed to load catalog", "error");
+      toast.push("Failed to load staff data", "error");
     }
   };
 
@@ -59,7 +59,6 @@ const AdminStaffPage = () => {
 
       const data = await res.json();
 
-      // we keep loading users for other purposes but staff list is sourced from booking-service catalog
       if (data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -72,7 +71,7 @@ const AdminStaffPage = () => {
       }
     } catch (err) {
       console.error("Error loading users:", err);
-      toast.push("Error loading users: " + err.message, "error");
+      toast.push("Error loading staff data: " + err.message, "error");
     }
   };
 
@@ -81,49 +80,55 @@ const AdminStaffPage = () => {
     loadUsers();
   }, []);
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
-    <div className="flex">
-      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="md:ml-64 w-full p-6">
-        {/* Mobile top bar */}
-        <div className="md:hidden flex items-center justify-between mb-4">
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-md bg-white shadow-sm"
-            aria-label="Open menu"
-          >
-            <svg
-              className="w-6 h-6 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h16M4 18h16"
-              ></path>
-            </svg>
-          </button>
-          <h1 className="text-xl font-bold">Staff Members</h1>
-        </div>
+    <div className="flex bg-gray-50 min-h-screen">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-        <div className="max-w-7xl mx-auto">
-          <div className="hidden md:flex items-center justify-between mb-8">
-            <h1 className="text-4xl font-bold">Staff Members</h1>
+      <div className="flex-1 md:ml-64">
+        <main className="p-4 md:p-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-8">
+              {/* <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  Staff Management
+                </h1>
+                <p className="text-gray-600 mt-2">
+                  Manage your team members and their assigned services
+                </p>
+              </div> */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+              >
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <AdminStaff
+                staffUsers={staffUsers}
+                services={services}
+                usersMap={usersMap}
+              />
+            </div>
           </div>
-
-          <AdminStaff
-            staffUsers={staffUsers}
-            services={services}
-            usersMap={usersMap}
-          />
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

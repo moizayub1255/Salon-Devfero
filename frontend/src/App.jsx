@@ -19,6 +19,7 @@ import AdminDashboard from "./admin-dashoard/AdminDashboard";
 import AdminBookingsPage from "./pages/AdminBookingsPage";
 import AdminStaffPage from "./pages/AdminStaffPage";
 import AdminWalkInsPage from "./pages/AdminWalkInsPage";
+import AdminCustomersPage from "./pages/AdminCustomersPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
 import SignIn from "./pages/SignIn";
@@ -137,6 +138,12 @@ function App() {
           path="/admin/walk-ins"
           element={
             isAdmin ? <AdminWalkInsPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/customers"
+          element={
+            isAdmin ? <AdminCustomersPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route

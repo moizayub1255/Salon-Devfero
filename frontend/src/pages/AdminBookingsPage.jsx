@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
-import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
+import AdminCalendar from "../components/AdminCalendar";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
-  import.meta.env.VITE_USER_API || "http://localhost:4000/api";
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const AdminBookingsPage = () => {
   const [bookings, setBookings] = useState([]);
   const [usersById, setUsersById] = useState({});
   const [services, setServices] = useState([]);
   const [staffUsers, setStaffUsers] = useState([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toast = useToast();
   const STATUSES = [
     "Pending",
@@ -36,12 +36,10 @@ const AdminBookingsPage = () => {
 
       const list = data.data?.bookings || [];
 
-      // Gather distinct userIds
       const ids = Array.from(
         new Set(list.map((b) => b.userId).filter(Boolean))
       );
 
-      // Build a local map for user objects
       let localUsersById = {};
       if (ids.length) {
         try {
@@ -143,13 +141,11 @@ const AdminBookingsPage = () => {
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
 
-        // Filter staff users
         const staff = sortedUsers.filter(
           (u) => u.role && u.role.toLowerCase() === "staff"
         );
         setStaffUsers(staff);
 
-        // Merge into usersById
         try {
           const map = {};
           sortedUsers.forEach((u) => {
@@ -226,53 +222,51 @@ const AdminBookingsPage = () => {
     loadUsers();
   }, []);
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
-    <div className="flex">
-      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="md:ml-64 w-full p-6">
-        {/* Mobile top bar */}
-        <div className="md:hidden flex items-center justify-between mb-4">
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-md bg-white shadow-sm"
-            aria-label="Open menu"
-          >
-            <svg
-              className="w-6 h-6 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h16M4 18h16"
-              ></path>
-            </svg>
-          </button>
-          <h1 className="text-xl font-bold">Bookings</h1>
-        </div>
+    <div className="flex bg-gray-50 min-h-screen">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-        <div className="max-w-7xl mx-auto">
-          <div className="hidden md:flex items-center justify-between mb-8">
-            <h1 className="text-4xl font-bold">Bookings</h1>
+      <div className="flex-1 md:ml-64">
+        <main className="p-4 md:p-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-8">
+              {/* <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  Bookings Management
+                </h1>
+                <p className="text-gray-600 mt-2">
+                  Track and manage all customer appointments
+                </p>
+              </div> */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+              >
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <AdminCalendar />
+            </div>
           </div>
-
-          <AdminBookings
-            bookings={bookings}
-            STATUSES={STATUSES}
-            onUpdateBookingStatus={handleUpdateBookingStatus}
-            onDeleteBooking={handleDeleteBooking}
-            usersById={usersById}
-            services={services}
-            staffUsers={staffUsers}
-          />
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

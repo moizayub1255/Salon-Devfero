@@ -188,7 +188,10 @@ const SignUp = () => {
 
             <p className="text-sm text-[#3D3D3D] mt-6 text-center">
               Already have an account?{" "}
-              <a href="/signin" className="text-[#C59D5F] hover:underline">
+              <a
+                href="/signin"
+                className="text-[#C59D5F] hover:underline cursor-pointer"
+              >
                 Sign In
               </a>
             </p>
