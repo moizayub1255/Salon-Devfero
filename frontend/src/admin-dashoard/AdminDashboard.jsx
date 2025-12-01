@@ -7,6 +7,14 @@ import AdminCustomers from "./adminComp/AdminCustomers";
 import Sidebar from "./Sidebar";
 import HeaderCard from "./adminComp/HeaderCard";
 
+// New modern dashboard components
+import TopNav from "../components/admin/TopNav";
+import StatCard from "../components/admin/StatCard";
+import DaySchedule from "../components/admin/DaySchedule";
+import UpcomingList from "../components/admin/UpcomingList";
+import LineChart from "../components/admin/LineChart";
+import "../components/admin/admin-dashboard.css";
+
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -315,8 +323,6 @@ const AdminDashboard = () => {
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
         setUsers(sortedUsers);
-        // Do NOT overwrite staffUsers here - staff list comes from booking-service
-        // Merge loaded users into usersById map for lookup in bookings
         try {
           const map = {};
           sortedUsers.forEach((u) => {
@@ -562,159 +568,101 @@ const AdminDashboard = () => {
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Poll for real-time updates every 10 seconds
+  useEffect(() => {
+    const iv = setInterval(() => {
+      loadBookings();
+      loadCatalog();
+      loadUsers();
+    }, 10000);
+    return () => clearInterval(iv);
+  }, []);
+
+  const totalRevenue = bookings.reduce(
+    (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
+    0
+  );
+  const appointmentsToday = (bookings || []).filter((b) => {
+    try {
+      return (
+        new Date(b.startTime || b.createdAt).toDateString() ===
+        new Date().toDateString()
+      );
+    } catch (e) {
+      return false;
+    }
+  }).length;
+
+  // monthly totals (last 12 months)
+  const now = new Date();
+  const monthlyTotals = Array.from({ length: 12 }).map((_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (11 - i), 1);
+    const monthStart = new Date(d.getFullYear(), d.getMonth(), 1);
+    const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    const total = (bookings || []).reduce((s, b) => {
+      const t = new Date(b.startTime || b.createdAt || 0);
+      return t >= monthStart && t < monthEnd
+        ? s + (parseFloat(b.amount || b.price || b.total || 0) || 0)
+        : s;
+    }, 0);
+    return Math.round(total);
+  });
+
   return (
     <div>
-      <div className="relative">
+      <div className="relative bg-gray-100">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
         <main className="md:ml-64 p-6 max-w-7xl mx-auto">
-          {/* Mobile top bar */}
-          <div className="md:hidden flex items-center justify-between mb-4">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="p-2 rounded-md bg-white shadow-sm"
-              aria-label="Open menu"
-            >
-              <svg
-                className="w-6 h-6 text-gray-700"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                ></path>
-              </svg>
-            </button>
-            <div className="text-lg font-semibold">Admin Dashboard</div>
-            <div />
-          </div>
-
-          {/* Admin Header with User Info and Logout */}
-          <div className="rounded-2xl bg-gradient-to-br from-rose-50 via-emerald-50 to-amber-50 p-6 shadow-sm border border-white/60 mb-6">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-2xl font-extrabold text-emerald-700">
-                  Welcome, {adminUser?.name || "Admin"}
-                </div>
-                <div className="text-sm text-gray-600 mt-1">
-                  Manage bookings, users and services
-                </div>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex cursor-pointer items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-rose-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl whitespace-nowrap"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                  ></path>
-                </svg>
-                Logout
-              </button>
-            </div>
-          </div>
+          <TopNav adminUser={adminUser} onLogout={handleLogout} />
 
           <div className="mt-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-                    <h2 className="text-lg font-semibold text-gray-700 mb-4">
-                      Overview
-                    </h2>
-                    <AdminStats
-                      bookings={bookings}
-                      users={users}
-                      staffUsers={staffUsers}
-                      services={services}
-                    />
-                  </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatCard
+                title="Total Customers"
+                value={users.length || 0}
+                change="+2.8%"
+              />
+              <StatCard
+                title="Total Revenue"
+                value={`$ ${totalRevenue.toLocaleString()}`}
+                change="-0.8%"
+              />
+              <StatCard
+                title="Appointments Today"
+                value={appointmentsToday}
+                change="+1.2%"
+              />
+            </div>
 
-                  <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-                    <h2 className="text-lg font-semibold text-gray-700 mb-4">
-                      Services
-                    </h2>
-                    <AdminServices
-                      services={services}
-                      staffUsers={staffUsers}
-                      editingServiceId={editingServiceId}
-                      editingService={editingService}
-                      setEditingServiceId={setEditingServiceId}
-                      setEditingService={setEditingService}
-                      onUpdateService={handleUpdateService}
-                      onDeleteService={handleDeleteService}
-                      svcForm={svcForm}
-                      setSvcForm={setSvcForm}
-                      onCreateService={handleCreateService}
-                      toggleStaffService={toggleStaffService}
-                      toggleEditingStaffService={toggleEditingStaffService}
-                    />
-                  </div>
+            <div className="admin-grid mt-6">
+              <div>
+                <div className="space-y-6">
+                  <DaySchedule bookings={bookings} />
+                  <LineChart data={monthlyTotals} />
                 </div>
 
-                <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-                  <AdminCustomers
+                {/* <div className="mt-6 card">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                    Overview
+                  </h3>
+                  <AdminStats
+                    bookings={bookings}
                     users={users}
-                    limit={3}
-                    onUpdateUserRole={handleUpdateUserRole}
-                    onUpdateUserProfile={handleUpdateUserProfile}
+                    staffUsers={staffUsers}
+                    services={services}
                   />
-                </div>
+                </div> */}
               </div>
 
-              <aside className="space-y-6">
-                <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
-                  <h3 className="text-md font-semibold text-gray-700 mb-3">
-                    Upcoming Bookings
-                  </h3>
-                  <div className="space-y-3">
-                    {(bookings || []).slice(0, 6).map((b) => (
-                      <div
-                        key={b._id || b.id || Math.random()}
-                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50"
-                      >
-                        <div>
-                          <div className="text-sm font-medium text-gray-800">
-                            {b.userName || b.userId || "Guest"}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {b.serviceName || b.service || b.title || ""}
-                          </div>
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {new Date(
-                            b.startTime || b.createdAt || Date.now()
-                          ).toLocaleString()}
-                        </div>
-                      </div>
-                    ))}
-                    {!(bookings && bookings.length) && (
-                      <div className="text-xs text-gray-400">
-                        No upcoming bookings
-                      </div>
-                    )}
-                  </div>
-                </div>
+              <aside className="admin-right space-y-4">
+                <UpcomingList bookings={bookings} />
 
-                <div className="rounded-2xl bg-white p-6 h-64 shadow-sm border border-gray-100">
-                  <h3 className="text-md font-semibold text-gray-700 mb-3">
+                {/* <div className="card">
+                  <h4 className="text-sm font-semibold text-gray-800 mb-2">
                     Quick Actions
-                  </h3>
-                  <div className="flex flex-col gap-3">
+                  </h4>
+                  <div className="flex flex-col gap-2">
                     <button className="py-2 px-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
                       Create Booking
                     </button>
@@ -725,7 +673,7 @@ const AdminDashboard = () => {
                       Invite Staff
                     </button>
                   </div>
-                </div>
+                </div> */}
               </aside>
             </div>
           </div>
