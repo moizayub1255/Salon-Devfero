@@ -22,6 +22,7 @@ import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
+import ManagerDashboard from "./manager-dashboard/ManagerDashboard";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import GroupPackages from "./pages/Group&Events/GroupPackages";
@@ -44,6 +45,15 @@ function App() {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       return user && user.role && user.role.toLowerCase() === "staff";
+    } catch {
+      return false;
+    }
+  });
+
+  const [isManager, setIsManager] = useState(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      return user && user.role && user.role.toLowerCase() === "manager";
     } catch {
       return false;
     }
@@ -75,6 +85,7 @@ function App() {
         const role = (body.user && body.user.role) || "";
         setIsAdmin(role.toLowerCase() === "admin");
         setIsStaff(role.toLowerCase() === "staff");
+        setIsManager(role.toLowerCase() === "manager");
       } catch (error) {
         console.error(error);
       }
@@ -94,9 +105,13 @@ function App() {
         setIsStaff(
           !!(user && user.role && user.role.toLowerCase() === "staff")
         );
+        setIsManager(
+          !!(user && user.role && user.role.toLowerCase() === "manager")
+        );
       } catch (e) {
         setIsAdmin(false);
         setIsStaff(false);
+        setIsManager(false);
       }
     };
 
@@ -186,6 +201,12 @@ function App() {
           path="/worker-dashboard"
           element={
             isStaff ? <WorkerDashboard /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/manager-dashboard"
+          element={
+            isManager ? <ManagerDashboard /> : <Navigate to="/signin" replace />
           }
         />
         <Route path="/user-dashboard" element={<UserDashboard />} />

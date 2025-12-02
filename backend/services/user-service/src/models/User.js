@@ -32,7 +32,7 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["Customer", "Staff", "Admin"],
+    enum: ["Customer", "Staff", "Manager", "Admin"],
     default: "Customer",
   },
   // Business-facing staff identifier (optional) - set when a user is assigned as staff

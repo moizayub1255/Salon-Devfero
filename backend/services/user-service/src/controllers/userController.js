@@ -179,7 +179,7 @@ const updateUserRole = async (req, res) => {
     const { role } = req.body;
 
     // Validate role
-    const validRoles = ["Customer", "Staff", "Admin"];
+    const validRoles = ["Customer", "Staff", "Manager", "Admin"];
     if (!role || !validRoles.includes(role)) {
       return res.status(400).json({
         success: false,

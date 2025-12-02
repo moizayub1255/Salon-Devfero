@@ -19,8 +19,8 @@ const router = express.Router();
 // All routes are protected
 router.use(protect);
 
-// admin only routes
-router.get("/", authorize("admin"), getAllUsers);
+// admin/manager routes - get all users (with role filter)
+router.get("/", authorize("admin", "manager"), getAllUsers);
 
 // User management routes
 router.get("/:id", getUserById);

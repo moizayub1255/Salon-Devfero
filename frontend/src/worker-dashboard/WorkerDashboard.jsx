@@ -7,6 +7,8 @@ import CashPayment from "./components/CashPayment";
 import EditProfile from "../components/EditProfile";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+const USER_API_BASE =
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const WorkerDashboard = () => {
   const [staffBookings, setStaffBookings] = useState([]);
@@ -17,6 +19,14 @@ const WorkerDashboard = () => {
   const [showPaymentSection, setShowPaymentSection] = useState(true);
   const [showBookingsSection, setShowBookingsSection] = useState(true);
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showLeaveRequest, setShowLeaveRequest] = useState(false);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [leaveForm, setLeaveForm] = useState({
+    leaveDate: "",
+    duration: "1",
+    leaveType: "Casual",
+    reason: "",
+  });
   const toast = useToast();
 
   const STATUSES = [
@@ -55,6 +65,7 @@ const WorkerDashboard = () => {
     loadBookings(staffIdentifier);
     loadWalkInPayments(staffIdentifier);
     loadCatalog();
+    loadLeaveRequests(user.id || user._id);
   }, []);
 
   const loadBookings = async (staffId) => {
@@ -129,6 +140,123 @@ const WorkerDashboard = () => {
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const loadLeaveRequests = async (staffId) => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) return;
+
+      // Try backend first
+      try {
+        const res = await fetch(`${USER_API_BASE}/leave-requests/my-requests`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setLeaveRequests(data.data?.requests || []);
+          return;
+        }
+      } catch (e) {
+        console.log("Backend leave requests not available, using localStorage");
+      }
+
+      // Fallback to localStorage
+      const requests = JSON.parse(
+        localStorage.getItem("leaveRequests") || "[]"
+      );
+      const staffRequests = requests.filter((r) => r.staffId === staffId);
+      setLeaveRequests(staffRequests);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleSubmitLeaveRequest = async (e) => {
+    e.preventDefault();
+
+    if (!leaveForm.leaveDate || !leaveForm.reason.trim()) {
+      toast.push("Please fill in all required fields", "error");
+      return;
+    }
+
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) {
+        toast.push("Authentication required", "error");
+        return;
+      }
+
+      // Try backend first
+      try {
+        const res = await fetch(`${USER_API_BASE}/leave-requests`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            leaveDate: leaveForm.leaveDate,
+            duration: leaveForm.duration,
+            leaveType: leaveForm.leaveType,
+            reason: leaveForm.reason,
+          }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setLeaveRequests([...leaveRequests, data.data]);
+          setLeaveForm({
+            leaveDate: "",
+            duration: "1",
+            leaveType: "Casual",
+            reason: "",
+          });
+          setShowLeaveRequest(false);
+          toast.push("Leave request submitted successfully", "success");
+          return;
+        }
+      } catch (e) {
+        console.log("Backend not available, using localStorage");
+      }
+
+      // Fallback to localStorage
+      const newLeaveRequest = {
+        id: Date.now().toString(),
+        staffId: currentUser._id || currentUser.id,
+        staffName: currentUser.name,
+        leaveDate: leaveForm.leaveDate,
+        duration: leaveForm.duration,
+        leaveType: leaveForm.leaveType,
+        reason: leaveForm.reason,
+        status: "Pending",
+        requestedAt: new Date().toISOString(),
+      };
+
+      const requests = JSON.parse(
+        localStorage.getItem("leaveRequests") || "[]"
+      );
+      requests.push(newLeaveRequest);
+      localStorage.setItem("leaveRequests", JSON.stringify(requests));
+
+      setLeaveRequests([...leaveRequests, newLeaveRequest]);
+      setLeaveForm({
+        leaveDate: "",
+        duration: "1",
+        leaveType: "Casual",
+        reason: "",
+      });
+      setShowLeaveRequest(false);
+      toast.push("Leave request submitted successfully", "success");
+    } catch (error) {
+      console.error("Error submitting leave request:", error);
+      toast.push("Error submitting leave request", "error");
     }
   };
 
@@ -346,6 +474,190 @@ const WorkerDashboard = () => {
                   </table>
                 </div>
               )}
+            </div>
+          )}
+        </div>
+
+        {/* Leave Request Section */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-800">
+              Leave Management
+            </h3>
+            <button
+              onClick={() => setShowLeaveRequest(!showLeaveRequest)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm"
+            >
+              {showLeaveRequest ? "Cancel" : "+ Request Leave"}
+            </button>
+          </div>
+
+          {showLeaveRequest && (
+            <div className="bg-white rounded-lg shadow-md p-6 mb-6 border-l-4 border-blue-500">
+              <h4 className="text-lg font-semibold text-gray-800 mb-4">
+                Submit Leave Request
+              </h4>
+              <form onSubmit={handleSubmitLeaveRequest} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Leave Date
+                    </label>
+                    <input
+                      type="date"
+                      value={leaveForm.leaveDate}
+                      onChange={(e) =>
+                        setLeaveForm({
+                          ...leaveForm,
+                          leaveDate: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Duration
+                    </label>
+                    <select
+                      value={leaveForm.duration}
+                      onChange={(e) =>
+                        setLeaveForm({ ...leaveForm, duration: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="1">1 Day</option>
+                      <option value="2">2 Days</option>
+                      <option value="3">3 Days</option>
+                      <option value="4">4 Days</option>
+                      <option value="5">5 Days</option>
+                      <option value="Half">Half Day</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Leave Type
+                    </label>
+                    <select
+                      value={leaveForm.leaveType}
+                      onChange={(e) =>
+                        setLeaveForm({
+                          ...leaveForm,
+                          leaveType: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="Casual">Casual Leave</option>
+                      <option value="Sick">Sick Leave</option>
+                      <option value="Personal">Personal Leave</option>
+                      <option value="Emergency">Emergency Leave</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Reason <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={leaveForm.reason}
+                    onChange={(e) =>
+                      setLeaveForm({ ...leaveForm, reason: e.target.value })
+                    }
+                    placeholder="Provide a brief reason for your leave request..."
+                    rows="3"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div className="flex gap-3 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowLeaveRequest(false);
+                      setLeaveForm({
+                        leaveDate: "",
+                        duration: "1",
+                        leaveType: "Casual",
+                        reason: "",
+                      });
+                    }}
+                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                  >
+                    Submit Request
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Leave Status Display */}
+          {leaveRequests.length > 0 && (
+            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                <h4 className="font-semibold text-gray-800">
+                  Your Leave Requests ({leaveRequests.length})
+                </h4>
+              </div>
+              <div className="space-y-4 p-6">
+                {leaveRequests.map((request) => (
+                  <div
+                    key={request.id}
+                    className={`p-4 border-l-4 rounded-lg ${
+                      request.status === "Approved"
+                        ? "border-green-500 bg-green-50"
+                        : request.status === "Rejected"
+                        ? "border-red-500 bg-red-50"
+                        : "border-yellow-500 bg-yellow-50"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <p className="font-semibold text-gray-900">
+                          {new Date(request.leaveDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              weekday: "short",
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            }
+                          )}{" "}
+                          - {request.duration} {request.leaveType}
+                        </p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {request.reason}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          request.status === "Approved"
+                            ? "bg-green-200 text-green-800"
+                            : request.status === "Rejected"
+                            ? "bg-red-200 text-red-800"
+                            : "bg-yellow-200 text-yellow-800"
+                        }`}
+                      >
+                        {request.status}
+                      </span>
+                    </div>
+                    {request.status === "Rejected" &&
+                      request.rejectionReason && (
+                        <p className="text-sm text-red-700 mt-2">
+                          <span className="font-medium">Rejection Reason:</span>{" "}
+                          {request.rejectionReason}
+                        </p>
+                      )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

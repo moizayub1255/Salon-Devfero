@@ -1,0 +1,206 @@
+import React from "react";
+import { useNavigate } from "react-router-dom";
+
+const ManagerSidebar = ({
+  currentView,
+  onViewChange,
+  isOpen,
+  onToggle,
+  managerUser,
+  onLogout,
+}) => {
+  const navigate = useNavigate();
+
+  const navItems = [
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6"
+          ></path>
+        </svg>
+      ),
+    },
+    {
+      id: "staff",
+      label: "Staff Management",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M17 20h5v-2a4 4 0 00-4-4h-1M12 7a4 4 0 100-8 4 4 0 000 8z"
+          ></path>
+        </svg>
+      ),
+    },
+    {
+      id: "leave",
+      label: "Leave Requests",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M8 7V3m8 4V3m-9 8h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          ></path>
+        </svg>
+      ),
+    },
+    {
+      id: "inventory",
+      label: "Inventory",
+      icon: (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M20 7l-8-4-8 4m0 0l8 4m-8-4v10l8 4m0-10l8 4m-8-4v10M3 12a9 9 0 1118 0 9 9 0 01-18 0z"
+          ></path>
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      {/* Mobile Toggle Button */}
+      <button
+        onClick={onToggle}
+        className="fixed top-4 left-4 z-50 lg:hidden p-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+        title="Toggle sidebar"
+      >
+        <svg
+          className="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          ></path>
+        </svg>
+      </button>
+
+      {/* Overlay for mobile */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 lg:hidden z-30"
+          onClick={onToggle}
+        ></div>
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`fixed left-0 top-0 h-screen bg-gradient-to-b from-blue-600 to-blue-800 text-white transition-all duration-300 z-40 lg:z-auto
+          ${
+            isOpen ? "w-64" : "w-0 lg:w-64"
+          } overflow-hidden lg:relative lg:w-64`}
+      >
+        <div className="p-6 border-b border-blue-400">
+          <h1 className="text-2xl font-bold">Manager Panel</h1>
+          <p className="text-sm text-blue-100 mt-2">
+            Welcome, {managerUser?.name || "Manager"}
+          </p>
+        </div>
+
+        <nav className="py-6 space-y-2 px-4">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                onViewChange(item.id);
+                if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                  onToggle();
+                }
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
+                ${
+                  currentView === item.id
+                    ? "bg-white text-blue-600 font-semibold"
+                    : "text-blue-100 hover:bg-blue-500"
+                }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="absolute bottom-6 left-4 right-4 space-y-2">
+          <button
+            onClick={() => navigate("/user-dashboard")}
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-blue-100 hover:bg-blue-500 transition-colors text-sm"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+            My Profile
+          </button>
+          <button
+            onClick={onLogout}
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-red-200 hover:bg-red-600 hover:text-white transition-colors text-sm"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              ></path>
+            </svg>
+            Logout
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+};
+
+export default ManagerSidebar;

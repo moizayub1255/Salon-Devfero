@@ -38,6 +38,7 @@ const AdminDashboard = () => {
   const [editingServiceId, setEditingServiceId] = useState(null);
   const [editingService, setEditingService] = useState(null);
   const toast = useToast();
+  const [leaveRequests, setLeaveRequests] = useState([]);
   const STATUSES = [
     "Pending",
     "Confirmed",
@@ -376,6 +377,7 @@ const AdminDashboard = () => {
     loadCatalog();
     loadWalkInCustomers();
     loadUsers();
+    loadLeaveRequests();
   }, []);
 
   const handleCreateService = async (e) => {
@@ -566,6 +568,154 @@ const AdminDashboard = () => {
     });
   };
 
+  const loadLeaveRequests = async () => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) return;
+
+      // Try backend first
+      try {
+        const res = await fetch(`${USER_API_BASE}/leave-requests`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setLeaveRequests(data.data?.requests || []);
+          return;
+        }
+      } catch (e) {
+        console.log("Backend leave requests not available, using localStorage");
+      }
+
+      // Fallback to localStorage
+      const requests = JSON.parse(
+        localStorage.getItem("leaveRequests") || "[]"
+      );
+      setLeaveRequests(requests);
+    } catch (error) {
+      console.error("Error loading leave requests:", error);
+    }
+  };
+
+  const handleApproveLeave = async (leaveId) => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) {
+        toast.push("Authentication required", "error");
+        return;
+      }
+
+      // Try backend first
+      try {
+        const res = await fetch(
+          `${USER_API_BASE}/leave-requests/${leaveId}/approve`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ approvedBy: adminUser?._id }),
+          }
+        );
+
+        if (res.ok) {
+          toast.push("Leave request approved", "success");
+          loadLeaveRequests();
+          return;
+        }
+      } catch (e) {
+        console.log("Backend approval not available, using localStorage");
+      }
+
+      // Fallback to localStorage
+      const requests = JSON.parse(
+        localStorage.getItem("leaveRequests") || "[]"
+      );
+      const updated = requests.map((r) =>
+        r.id === leaveId
+          ? {
+              ...r,
+              status: "Approved",
+              approvedBy: adminUser?._id,
+              approvedAt: new Date().toISOString(),
+            }
+          : r
+      );
+      localStorage.setItem("leaveRequests", JSON.stringify(updated));
+      setLeaveRequests(updated);
+      toast.push("Leave request approved", "success");
+    } catch (error) {
+      console.error("Error approving leave:", error);
+      toast.push("Error approving leave request", "error");
+    }
+  };
+
+  const handleRejectLeave = async (leaveId, reason = "") => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) {
+        toast.push("Authentication required", "error");
+        return;
+      }
+
+      // Try backend first
+      try {
+        const res = await fetch(
+          `${USER_API_BASE}/leave-requests/${leaveId}/reject`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              rejectionReason: reason,
+              rejectedBy: adminUser?._id,
+            }),
+          }
+        );
+
+        if (res.ok) {
+          toast.push("Leave request rejected", "success");
+          loadLeaveRequests();
+          return;
+        }
+      } catch (e) {
+        console.log("Backend rejection not available, using localStorage");
+      }
+
+      // Fallback to localStorage
+      const requests = JSON.parse(
+        localStorage.getItem("leaveRequests") || "[]"
+      );
+      const updated = requests.map((r) =>
+        r.id === leaveId
+          ? {
+              ...r,
+              status: "Rejected",
+              rejectionReason: reason,
+              rejectedBy: adminUser?._id,
+              rejectedAt: new Date().toISOString(),
+            }
+          : r
+      );
+      localStorage.setItem("leaveRequests", JSON.stringify(updated));
+      setLeaveRequests(updated);
+      toast.push("Leave request rejected", "success");
+    } catch (error) {
+      console.error("Error rejecting leave:", error);
+      toast.push("Error rejecting leave request", "error");
+    }
+  };
+
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Poll for real-time updates every 10 seconds
@@ -574,6 +724,7 @@ const AdminDashboard = () => {
       loadBookings();
       loadCatalog();
       loadUsers();
+      loadLeaveRequests();
     }, 10000);
     return () => clearInterval(iv);
   }, []);
@@ -657,6 +808,55 @@ const AdminDashboard = () => {
 
               <aside className="admin-right space-y-4">
                 <UpcomingList bookings={bookings} />
+
+                {/* Leave Requests Card */}
+                {leaveRequests.length > 0 && (
+                  <div className="card bg-white rounded-lg shadow">
+                    <h4 className="text-sm font-semibold text-gray-800 mb-3">
+                      Pending Leave Requests (
+                      {
+                        leaveRequests.filter((r) => r.status === "Pending")
+                          .length
+                      }
+                      )
+                    </h4>
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                      {leaveRequests
+                        .filter((r) => r.status === "Pending")
+                        .map((request) => (
+                          <div
+                            key={request.id}
+                            className="p-2 border border-yellow-200 bg-yellow-50 rounded text-xs"
+                          >
+                            <p className="font-medium text-gray-900">
+                              {request.staffName}
+                            </p>
+                            <p className="text-gray-600 text-xs">
+                              {new Date(request.leaveDate).toLocaleDateString()}
+                            </p>
+                            <div className="flex gap-2 mt-2">
+                              <button
+                                onClick={() => handleApproveLeave(request.id)}
+                                className="flex-1 px-2 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => {
+                                  const reason = prompt("Rejection reason:");
+                                  if (reason)
+                                    handleRejectLeave(request.id, reason);
+                                }}
+                                className="flex-1 px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* <div className="card">
                   <h4 className="text-sm font-semibold text-gray-800 mb-2">

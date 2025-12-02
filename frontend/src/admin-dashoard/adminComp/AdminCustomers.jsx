@@ -184,6 +184,7 @@ const AdminCustomers = ({
                         >
                           <option value="Customer">Customer</option>
                           <option value="Staff">Staff</option>
+                          <option value="Manager">Manager</option>
                           <option value="Admin">Admin</option>
                         </select>
                       ) : (
