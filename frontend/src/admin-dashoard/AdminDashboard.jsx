@@ -9,6 +9,7 @@ import HeaderCard from "./adminComp/HeaderCard";
 
 // New modern dashboard components
 import TopNav from "../components/admin/TopNav";
+import AdminLeaveRequests from "./adminComp/AdminLeaveRequests";
 import StatCard from "../components/admin/StatCard";
 import DaySchedule from "../components/admin/DaySchedule";
 import UpcomingList from "../components/admin/UpcomingList";
@@ -39,6 +40,11 @@ const AdminDashboard = () => {
   const [editingService, setEditingService] = useState(null);
   const toast = useToast();
   const [leaveRequests, setLeaveRequests] = useState([]);
+  const [showLeavePage, setShowLeavePage] = useState(false);
+  const [cardRejectId, setCardRejectId] = useState(null);
+  const [cardRejectReason, setCardRejectReason] = useState("");
+  const [showCardRejectModal, setShowCardRejectModal] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const STATUSES = [
     "Pending",
     "Confirmed",
@@ -192,16 +198,33 @@ const AdminDashboard = () => {
       }
 
       setBookings(
-        list.map((b) => ({
-          ...b,
-          userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
-          userName:
-            (localUsersById[b.userId] && localUsersById[b.userId].name) ||
-            (usersById[b.userId] && usersById[b.userId].name) ||
-            b.userName ||
-            b.userId ||
-            "Guest",
-        }))
+        list.map((b) => {
+          // Compute startTime from date + timeSlot if not provided
+          let startTime = b.startTime;
+          try {
+            if (!startTime && b.date) {
+              const d = new Date(b.date);
+              if (!isNaN(d)) {
+                const ds = d.toDateString();
+                const ts = b.timeSlot || "00:00";
+                const dt = new Date(`${ds} ${ts}`);
+                if (!isNaN(dt)) startTime = dt.toISOString();
+              }
+            }
+          } catch (e) {}
+
+          return {
+            ...b,
+            startTime,
+            userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
+            userName:
+              (localUsersById[b.userId] && localUsersById[b.userId].name) ||
+              (usersById[b.userId] && usersById[b.userId].name) ||
+              b.userName ||
+              b.userId ||
+              "Guest",
+          };
+        })
       );
     } catch (err) {
       console.error(err);
@@ -378,6 +401,44 @@ const AdminDashboard = () => {
     loadWalkInCustomers();
     loadUsers();
     loadLeaveRequests();
+    // Subscribe to SSE for real-time leave updates
+    const stored = localStorage.getItem("user");
+    const token = stored ? JSON.parse(stored).token : null;
+    if (token) {
+      try {
+        const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
+          token
+        )}`;
+        const es = new EventSource(streamUrl);
+        es.addEventListener("leave-created", (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            setLeaveRequests((prev) => [data, ...prev]);
+          } catch (e) {
+            console.error(e);
+          }
+        });
+        es.addEventListener("leave-updated", (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            setLeaveRequests((prev) =>
+              prev.map((r) => (r._id === data._id ? data : r))
+            );
+          } catch (e) {
+            console.error(e);
+          }
+        });
+        es.onerror = (err) => console.warn("SSE error (admin):", err);
+        // cleanup
+        return () => {
+          try {
+            es.close();
+          } catch (e) {}
+        };
+      } catch (e) {
+        console.warn("Failed to open SSE for leave updates", e);
+      }
+    }
   }, []);
 
   const handleCreateService = async (e) => {
@@ -638,7 +699,7 @@ const AdminDashboard = () => {
         localStorage.getItem("leaveRequests") || "[]"
       );
       const updated = requests.map((r) =>
-        r.id === leaveId
+        r.id === leaveId || r._id === leaveId
           ? {
               ...r,
               status: "Approved",
@@ -697,7 +758,7 @@ const AdminDashboard = () => {
         localStorage.getItem("leaveRequests") || "[]"
       );
       const updated = requests.map((r) =>
-        r.id === leaveId
+        r.id === leaveId || r._id === leaveId
           ? {
               ...r,
               status: "Rejected",
@@ -715,8 +776,6 @@ const AdminDashboard = () => {
       toast.push("Error rejecting leave request", "error");
     }
   };
-
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   // Poll for real-time updates every 10 seconds
   useEffect(() => {
@@ -761,124 +820,251 @@ const AdminDashboard = () => {
 
   return (
     <div>
-      <div className="relative bg-gray-100">
+      <div className="relative min-h-screen bg-gray-50">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-        <main className="md:ml-64 p-6 max-w-7xl mx-auto">
-          <TopNav adminUser={adminUser} onLogout={handleLogout} />
+        <main className="md:ml-64 p-4 sm:p-6 lg:p-8 w-full">
+          <TopNav
+            adminUser={adminUser}
+            onLogout={handleLogout}
+            leaveRequests={leaveRequests}
+            onViewAllLeave={() => setShowLeavePage(true)}
+            onApproveLeave={handleApproveLeave}
+            onRejectLeave={handleRejectLeave}
+            onRequestRejectWithReason={(id) => {
+              setCardRejectId(id);
+              setShowCardRejectModal(true);
+            }}
+          />
 
-          <div className="mt-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <StatCard
-                title="Total Customers"
-                value={users.length || 0}
-                change="+2.8%"
-              />
-              <StatCard
-                title="Total Revenue"
-                value={`$ ${totalRevenue.toLocaleString()}`}
-                change="-0.8%"
-              />
-              <StatCard
-                title="Appointments Today"
-                value={appointmentsToday}
-                change="+1.2%"
-              />
-            </div>
+          {/* moved stat & summary into main grid left column so upcoming list sits at top */}
 
-            <div className="admin-grid mt-6">
-              <div>
-                <div className="space-y-6">
-                  <DaySchedule bookings={bookings} />
-                  <LineChart data={monthlyTotals} />
-                </div>
-
-                {/* <div className="mt-6 card">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                    Overview
-                  </h3>
-                  <AdminStats
-                    bookings={bookings}
-                    users={users}
-                    staffUsers={staffUsers}
-                    services={services}
+          {/* Main Grid */}
+          <div className="admin-grid mt-8 sm:mt-10">
+            <div className="w-full">
+              {showLeavePage ? (
+                <div>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+                      Leave Requests
+                    </h2>
+                    <button
+                      onClick={() => setShowLeavePage(false)}
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-purple-100 text-purple-700 hover:bg-purple-200 font-semibold transition-colors whitespace-nowrap"
+                    >
+                      Back to Dashboard
+                    </button>
+                  </div>
+                  <AdminLeaveRequests
+                    leaveRequests={leaveRequests}
+                    onApprove={handleApproveLeave}
+                    onReject={handleRejectLeave}
+                    loading={false}
                   />
-                </div> */}
-              </div>
-
-              <aside className="admin-right space-y-4">
-                <UpcomingList bookings={bookings} />
-
-                {/* Leave Requests Card */}
-                {leaveRequests.length > 0 && (
-                  <div className="card bg-white rounded-lg shadow">
-                    <h4 className="text-sm font-semibold text-gray-800 mb-3">
-                      Pending Leave Requests (
-                      {
-                        leaveRequests.filter((r) => r.status === "Pending")
-                          .length
+                </div>
+              ) : (
+                <>
+                  {/* Stat Cards at top of left column */}
+                  <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <StatCard
+                      title="Appointments"
+                      value={bookings.length || 0}
+                      change="+12%"
+                      icon="appointments"
+                      bgColor="stat-card-appointments"
+                    />
+                    <StatCard
+                      title="Revenue"
+                      value={`$${totalRevenue.toLocaleString()}`}
+                      change="+8.5%"
+                      icon="revenue"
+                      bgColor="stat-card-revenue"
+                    />
+                    <StatCard
+                      title="Cancelled/No-Shows"
+                      value={
+                        bookings.filter(
+                          (b) =>
+                            b.status === "Cancelled" || b.status === "No-Show"
+                        ).length || 0
                       }
-                      )
-                    </h4>
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {leaveRequests
-                        .filter((r) => r.status === "Pending")
-                        .map((request) => (
+                      change="−2%"
+                      icon="cancelled"
+                      bgColor="stat-card-cancelled"
+                    />
+                  </div>
+
+                  {/* Summary Section (small cards) */}
+                  <div className="mt-8 sm:mt-10 mb-4 sm:mb-6">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                      Summary
+                    </h2>
+                  </div>
+                  <div className="summary-section">
+                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                        Services
+                      </h3>
+                      <div className="space-y-3 sm:space-y-4">
+                        {services.slice(0, 5).map((service, idx) => (
                           <div
-                            key={request.id}
-                            className="p-2 border border-yellow-200 bg-yellow-50 rounded text-xs"
+                            key={idx}
+                            className="flex items-center justify-between gap-2 sm:gap-4"
                           >
-                            <p className="font-medium text-gray-900">
-                              {request.staffName}
-                            </p>
-                            <p className="text-gray-600 text-xs">
-                              {new Date(request.leaveDate).toLocaleDateString()}
-                            </p>
-                            <div className="flex gap-2 mt-2">
-                              <button
-                                onClick={() => handleApproveLeave(request.id)}
-                                className="flex-1 px-2 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => {
-                                  const reason = prompt("Rejection reason:");
-                                  if (reason)
-                                    handleRejectLeave(request.id, reason);
-                                }}
-                                className="flex-1 px-2 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600"
-                              >
-                                Reject
-                              </button>
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-gray-800 truncate">
+                                {service.name || "Service"}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                {service.duration || "—"} mins
+                              </div>
+                            </div>
+                            <div className="text-right flex-shrink-0">
+                              <div className="text-sm font-bold text-gray-900">
+                                ${service.price || "0"}
+                              </div>
                             </div>
                           </div>
                         ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                        Staff
+                      </h3>
+                      <div className="space-y-3 sm:space-y-4">
+                        {staffUsers.slice(0, 5).map((staff, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between gap-2 sm:gap-4"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-gray-800 truncate">
+                                {staff.name || "Staff Member"}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                {staff.services?.length || 0} services
+                              </div>
+                            </div>
+                            <div className="text-right flex-shrink-0">
+                              <div className="text-sm font-bold text-green-600">
+                                Active
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                        Cash
+                      </h3>
+                      <div className="space-y-3 sm:space-y-4">
+                        <div className="flex items-center justify-between gap-2 sm:gap-4">
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-800">
+                              Total Collected
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              Today
+                            </div>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <div className="text-sm font-bold text-gray-900">
+                              $
+                              {bookings
+                                .filter((b) => b.status === "Completed")
+                                .reduce(
+                                  (sum, b) => sum + (parseFloat(b.price) || 0),
+                                  0
+                                )
+                                .toFixed(2)}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 sm:gap-4 border-t border-gray-100 pt-3 sm:pt-4">
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-800">
+                              Total
+                            </div>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <div className="text-sm font-bold text-gray-900">
+                              ${totalRevenue.toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                )}
 
-                {/* <div className="card">
-                  <h4 className="text-sm font-semibold text-gray-800 mb-2">
-                    Quick Actions
-                  </h4>
-                  <div className="flex flex-col gap-2">
-                    <button className="py-2 px-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
-                      Create Booking
-                    </button>
-                    <button className="py-2 px-3 rounded-lg bg-rose-50 text-rose-700 text-sm">
-                      Add Service
-                    </button>
-                    <button className="py-2 px-3 rounded-lg bg-indigo-50 text-indigo-700 text-sm">
-                      Invite Staff
-                    </button>
+                  {/* Chart */}
+                  <div className="mt-6">
+                    <LineChart data={monthlyTotals} bookings={bookings} />
                   </div>
-                </div> */}
-              </aside>
+                </>
+              )}
             </div>
+
+            <aside className="admin-right w-full">
+              <UpcomingList bookings={bookings} />
+            </aside>
           </div>
         </main>
       </div>
+      {/* Card Reject Modal */}
+      {showCardRejectModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">
+              Reject Leave Request
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Rejection Reason <span className="text-red-600">*</span>
+                </label>
+                <textarea
+                  value={cardRejectReason}
+                  onChange={(e) => setCardRejectReason(e.target.value)}
+                  placeholder="Explain why this leave request is rejected..."
+                  rows="4"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
+                />
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button
+                  onClick={() => {
+                    setShowCardRejectModal(false);
+                    setCardRejectReason("");
+                    setCardRejectId(null);
+                  }}
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    if (!cardRejectReason.trim()) {
+                      toast.push("Please provide a rejection reason", "error");
+                      return;
+                    }
+                    handleRejectLeave(cardRejectId, cardRejectReason);
+                    setShowCardRejectModal(false);
+                    setCardRejectReason("");
+                    setCardRejectId(null);
+                  }}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+                >
+                  Reject Request
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

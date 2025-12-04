@@ -8,6 +8,7 @@ const ManagerSidebar = ({
   onToggle,
   managerUser,
   onLogout,
+  onEditProfile,
 }) => {
   const navigate = useNavigate();
 
@@ -95,7 +96,7 @@ const ManagerSidebar = ({
       {/* Mobile Toggle Button */}
       <button
         onClick={onToggle}
-        className="fixed top-4 left-4 z-50 lg:hidden p-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+        className="fixed top-4 left-4 z-50 lg:hidden p-2 rounded-lg bg-[#C59D5F] text-white hover:bg-[#b48c52] transition-colors"
         title="Toggle sidebar"
       >
         <svg
@@ -123,14 +124,14 @@ const ManagerSidebar = ({
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-screen bg-gradient-to-b from-blue-600 to-blue-800 text-white transition-all duration-300 z-40 lg:z-auto
+        className={`fixed left-0 top-0 h-screen bg-[#C59D5F] text-black transition-all duration-300 z-40 lg:z-auto
           ${
             isOpen ? "w-64" : "w-0 lg:w-64"
           } overflow-hidden lg:relative lg:w-64`}
       >
         <div className="p-6 border-b border-blue-400">
           <h1 className="text-2xl font-bold">Manager Panel</h1>
-          <p className="text-sm text-blue-100 mt-2">
+          <p className="text-sm text-black mt-2">
             Welcome, {managerUser?.name || "Manager"}
           </p>
         </div>
@@ -146,11 +147,11 @@ const ManagerSidebar = ({
                 }
               }}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
-                ${
-                  currentView === item.id
-                    ? "bg-white text-blue-600 font-semibold"
-                    : "text-blue-100 hover:bg-blue-500"
-                }`}
+                  ${
+                    currentView === item.id
+                      ? "bg-white text-black font-semibold"
+                      : "text-black hover:bg-[#C59D5F]/20"
+                  }`}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -160,8 +161,8 @@ const ManagerSidebar = ({
 
         <div className="absolute bottom-6 left-4 right-4 space-y-2">
           <button
-            onClick={() => navigate("/user-dashboard")}
-            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-blue-100 hover:bg-blue-500 transition-colors text-sm"
+            onClick={onEditProfile}
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-black hover:bg-[#C59D5F]/20 transition-colors text-sm"
           >
             <svg
               className="w-4 h-4"
@@ -180,7 +181,7 @@ const ManagerSidebar = ({
           </button>
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-red-200 hover:bg-red-600 hover:text-white transition-colors text-sm"
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-red-500 hover:bg-red-600 hover:text-black transition-colors text-sm"
           >
             <svg
               className="w-4 h-4"

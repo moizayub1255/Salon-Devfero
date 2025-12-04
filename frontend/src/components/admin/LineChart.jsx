@@ -1,46 +1,231 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { Line } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from "chart.js";
 
-// Minimal, dependency-free sparkline/line chart using SVG
-const LineChart = ({ data = [] }) => {
-  if (!data || !data.length) {
-    // generate mock data
-    data = Array.from({ length: 12 }).map((_, i) =>
-      Math.floor(8000 + Math.random() * 8000)
-    );
-  }
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
 
-  const width = 720;
-  const height = 160;
-  const padding = 12;
-  const max = Math.max(...data);
-  const min = Math.min(...data);
-  const points = data
-    .map((v, i) => {
-      const x = padding + (i * (width - padding * 2)) / (data.length - 1);
-      const y =
-        height -
-        padding -
-        ((v - min) / (max - min || 1)) * (height - padding * 2);
-      return `${x},${y}`;
-    })
-    .join(" ");
+const LineChart = ({ data = [], bookings = [] }) => {
+  const [timePeriod, setTimePeriod] = useState("yearly");
+  const [chartData, setChartData] = useState(null);
+  const [labels, setLabels] = useState([]);
+
+  // Generate real data based on bookings and time period
+  useEffect(() => {
+    let newLabels = [];
+    let newData = [];
+
+    if (timePeriod === "today") {
+      // 24 hours
+      newLabels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+      newData = Array.from({ length: 24 }, (_, i) => {
+        const now = new Date();
+        const hour = i;
+        const todayStart = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          hour,
+          0,
+          0
+        );
+        const todayEnd = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          hour + 1,
+          0,
+          0
+        );
+
+        const total = (bookings || []).reduce((sum, b) => {
+          const bookingTime = new Date(b.startTime || b.createdAt || 0);
+          return bookingTime >= todayStart && bookingTime < todayEnd
+            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
+            : sum;
+        }, 0);
+
+        return Math.round(total);
+      });
+    } else if (timePeriod === "monthly") {
+      // 30 days
+      newLabels = Array.from({ length: 30 }, (_, i) => `Day ${i + 1}`);
+      newData = Array.from({ length: 30 }, (_, i) => {
+        const now = new Date();
+        const dayStart = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          i + 1,
+          0,
+          0,
+          0
+        );
+        const dayEnd = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          i + 2,
+          0,
+          0,
+          0
+        );
+
+        const total = (bookings || []).reduce((sum, b) => {
+          const bookingDate = new Date(b.startTime || b.createdAt || 0);
+          return bookingDate >= dayStart && bookingDate < dayEnd
+            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
+            : sum;
+        }, 0);
+
+        return Math.round(total);
+      });
+    } else {
+      // Yearly (12 months)
+      newLabels = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+      newData = Array.from({ length: 12 }, (_, i) => {
+        const now = new Date();
+        const monthStart = new Date(now.getFullYear(), i, 1);
+        const monthEnd = new Date(now.getFullYear(), i + 1, 1);
+
+        const total = (bookings || []).reduce((sum, b) => {
+          const bookingDate = new Date(b.startTime || b.createdAt || 0);
+          return bookingDate >= monthStart && bookingDate < monthEnd
+            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
+            : sum;
+        }, 0);
+
+        return Math.round(total);
+      });
+    }
+
+    setLabels(newLabels);
+    setChartData({
+      labels: newLabels,
+      datasets: [
+        {
+          label: "Revenue",
+          data: newData,
+          borderColor: "#a78bfa",
+          backgroundColor: "rgba(167, 139, 250, 0.15)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 5,
+          pointBackgroundColor: "#a78bfa",
+          pointBorderColor: "#fff",
+          pointBorderWidth: 2,
+          pointHoverRadius: 7,
+        },
+      ],
+    });
+  }, [timePeriod, bookings]);
+
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: "top",
+        labels: {
+          font: { size: 12, weight: 500 },
+          color: "#6b7280",
+          usePointStyle: true,
+          padding: 15,
+        },
+      },
+      tooltip: {
+        backgroundColor: "rgba(0, 0, 0, 0.8)",
+        padding: 12,
+        titleFont: { size: 13, weight: 600 },
+        bodyFont: { size: 12 },
+        cornerRadius: 8,
+        displayColors: false,
+      },
+    },
+    scales: {
+      y: {
+        grid: {
+          color: "rgba(0, 0, 0, 0.05)",
+          drawBorder: false,
+        },
+        ticks: {
+          font: { size: 11 },
+          color: "#9ca3af",
+          callback: (value) => `$${(value / 1000).toFixed(0)}k`,
+        },
+        beginAtZero: true,
+      },
+      x: {
+        grid: { display: false },
+        ticks: {
+          font: { size: 11 },
+          color: "#9ca3af",
+        },
+      },
+    },
+  };
 
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-lg font-semibold text-gray-800">Recent Sales</h3>
-        <div className="text-sm text-gray-500">Monthly</div>
+    <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-purple-100 w-full">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+        <h3 className="text-lg sm:text-xl font-bold text-gray-800">
+          Revenue Analytics
+        </h3>
+        <div className="flex gap-2 flex-wrap">
+          {["Today", "Monthly", "Yearly"].map((period) => (
+            <button
+              key={period}
+              onClick={() => setTimePeriod(period.toLowerCase())}
+              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
+                timePeriod === period.toLowerCase()
+                  ? "bg-purple-600 text-white shadow-md"
+                  : "bg-white text-gray-700 border border-gray-200 hover:border-purple-300"
+              }`}
+            >
+              {period}
+            </button>
+          ))}
+        </div>
       </div>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40">
-        <polyline
-          fill="none"
-          stroke="#7c3aed"
-          strokeWidth="2.5"
-          points={points}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+
+      {chartData && (
+        <div className="bg-white rounded-2xl p-3 sm:p-4 lg:p-6 shadow-sm w-full overflow-x-auto">
+          <div style={{ minHeight: "300px", position: "relative" }}>
+            <Line data={chartData} options={options} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -68,6 +68,45 @@ const WorkerDashboard = () => {
     loadLeaveRequests(user.id || user._id);
   }, []);
 
+  // SSE subscription for leave updates (staff)
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const stored = localStorage.getItem("user");
+    const token = stored ? JSON.parse(stored).token : null;
+    if (!token) return;
+
+    const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
+      token
+    )}`;
+    let es;
+    try {
+      es = new EventSource(streamUrl);
+    } catch (e) {
+      console.warn("SSE not supported or failed to open", e);
+      return;
+    }
+
+    es.addEventListener("leave-updated", (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        setLeaveRequests((prev) =>
+          prev.map((r) => (r._id === data._id ? data : r))
+        );
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    es.onerror = (err) => {
+      console.warn("SSE error", err);
+    };
+
+    return () => {
+      if (es) es.close();
+    };
+  }, [currentUser]);
+
   const loadBookings = async (staffId) => {
     try {
       setLoading(true);

@@ -34,6 +34,8 @@ const UserDropdown = ({ user }) => {
         ? "/admin"
         : role === "staff"
         ? "/worker-dashboard"
+        : role === "manager"
+        ? "/manager-dashboard"
         : "/user-dashboard";
     navigate(path);
     setIsOpen(false);
@@ -85,6 +87,8 @@ const UserDropdown = ({ user }) => {
               ? "Admin Dashboard"
               : (user.role || "").toLowerCase() === "staff"
               ? "Worker Dashboard"
+              : (user.role || "").toLowerCase() === "manager"
+              ? "Manager Dashboard"
               : "Dashboard"}
           </button>
           <button

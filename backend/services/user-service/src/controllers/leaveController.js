@@ -1,5 +1,6 @@
 const LeaveRequest = require("../models/LeaveRequest");
 const User = require("../models/User");
+const { broadcast } = require("../utils/leaveBroadcaster");
 
 // Create a new leave request
 const createLeaveRequest = async (req, res) => {
@@ -57,6 +58,12 @@ const createLeaveRequest = async (req, res) => {
     });
 
     await leaveRequest.save();
+    // Notify SSE clients about new request
+    try {
+      broadcast("leave-created", leaveRequest);
+    } catch (e) {
+      console.warn("Failed to broadcast leave-created", e);
+    }
 
     res.status(201).json({
       success: true,
@@ -214,6 +221,11 @@ const approveLeaveRequest = async (req, res) => {
     leaveRequest.approvedAt = new Date();
 
     await leaveRequest.save();
+    try {
+      broadcast("leave-updated", leaveRequest);
+    } catch (e) {
+      console.warn("Failed to broadcast leave-updated", e);
+    }
 
     res.status(200).json({
       success: true,
@@ -272,6 +284,11 @@ const rejectLeaveRequest = async (req, res) => {
     leaveRequest.rejectedAt = new Date();
 
     await leaveRequest.save();
+    try {
+      broadcast("leave-updated", leaveRequest);
+    } catch (e) {
+      console.warn("Failed to broadcast leave-updated", e);
+    }
 
     res.status(200).json({
       success: true,

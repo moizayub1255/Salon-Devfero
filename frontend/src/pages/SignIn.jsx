@@ -51,6 +51,8 @@ const SignIn = () => {
           navigate("/admin");
         } else if (user.role && user.role.toLowerCase() === "staff") {
           navigate("/worker-dashboard");
+        } else if (user.role && user.role.toLowerCase() === "manager") {
+          navigate("/manager-dashboard");
         } else {
           navigate("/");
         }

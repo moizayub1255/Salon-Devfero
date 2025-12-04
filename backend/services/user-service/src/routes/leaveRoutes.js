@@ -12,7 +12,51 @@ const { protect, authorize } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// All routes are protected
+// Add a simple SSE stream for leave updates. Accept token via query param for EventSource.
+const { verifyToken } = require("../utils/jwtHelper");
+const User = require("../models/User");
+const { addClient, removeClient } = require("../utils/leaveBroadcaster");
+
+router.get("/stream", async (req, res) => {
+  try {
+    // Allow token via query param or Authorization header
+    const token =
+      req.query.token || (req.headers.authorization || "").split(" ")[1];
+    if (!token) return res.status(401).end();
+
+    let decoded;
+    try {
+      decoded = verifyToken(token);
+    } catch (e) {
+      return res.status(401).end();
+    }
+
+    const user = await User.findById(decoded.userId).select("-password");
+    if (!user) return res.status(401).end();
+
+    // Set headers for SSE
+    res.writeHead(200, {
+      Connection: "keep-alive",
+      "Cache-Control": "no-cache",
+      "Content-Type": "text/event-stream",
+      "Access-Control-Allow-Origin": req.headers.origin || "*",
+    });
+
+    // send a comment to keep alive
+    res.write(`:connected\n\n`);
+
+    addClient(res);
+
+    req.on("close", () => {
+      removeClient(res);
+    });
+  } catch (err) {
+    console.error("SSE stream error", err);
+    res.status(500).end();
+  }
+});
+
+// All other routes are protected
 router.use(protect);
 
 // Staff routes

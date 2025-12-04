@@ -6,7 +6,8 @@ import ManagerStaffManagement from "./components/ManagerStaffManagement";
 import ManagerLeaveRequests from "./components/ManagerLeaveRequests";
 import ManagerInventory from "./components/ManagerInventory";
 import ManagerDashboardHome from "./components/ManagerDashboardHome";
-// import "../styles/manager-dashboard.css";
+
+import "../manager-dashboard/styles/manager-dashboard.css";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -20,6 +21,8 @@ const ManagerDashboard = () => {
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({});
   const toast = useToast();
 
   // Load manager user info from localStorage
@@ -49,7 +52,13 @@ const ManagerDashboard = () => {
             const userRole = data.user?.role || "";
 
             if (userRole.toLowerCase() === "manager") {
-              setManagerUser(data.user);
+              const user = data.user;
+              setManagerUser(user);
+              setProfileForm({
+                name: user.name || "",
+                email: user.email || "",
+                phone: user.phone || "",
+              });
               loadStaffMembers();
               loadLeaveRequests();
             } else {
@@ -64,6 +73,11 @@ const ManagerDashboard = () => {
           // Fallback to localStorage check
           if (user && user.role && user.role.toLowerCase() === "manager") {
             setManagerUser(user);
+            setProfileForm({
+              name: user.name || "",
+              email: user.email || "",
+              phone: user.phone || "",
+            });
             loadStaffMembers();
             loadLeaveRequests();
           } else {
@@ -90,15 +104,84 @@ const ManagerDashboard = () => {
         return;
       }
 
-      const res = await fetch(`${USER_API_BASE}/users?role=Staff`, {
+      // Try with capitalized role first (backend may expect exact value)
+      let res = await fetch(`${USER_API_BASE}/users?role=Staff`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      if (!res.ok) {
+        // Try lowercase role param
+        console.warn("users?role=Staff returned", res.status);
+        res = await fetch(`${USER_API_BASE}/users?role=staff`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+
       if (res.ok) {
         const data = await res.json();
-        setStaffMembers(data.users || []);
+        // Support multiple response shapes: { users: [...] } or { data: { users: [...] } } or array
+        const users =
+          data.users ||
+          (data.data && data.data.users) ||
+          (Array.isArray(data) ? data : null);
+        if (users) {
+          setStaffMembers(users || []);
+          console.debug("Loaded staff members", users.length);
+        } else {
+          // If backend returned something unexpected, attempt to fetch all users and filter client-side
+          console.warn(
+            "Unexpected users response shape, attempting fallback fetch all users",
+            data
+          );
+          const allRes = await fetch(`${USER_API_BASE}/users`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (allRes.ok) {
+            const allData = await allRes.json();
+            const allUsers =
+              allData.users ||
+              (allData.data && allData.data.users) ||
+              (Array.isArray(allData) ? allData : []);
+            const staffOnly = (allUsers || []).filter(
+              (u) => (u.role || "").toLowerCase() === "staff"
+            );
+            setStaffMembers(staffOnly);
+            console.debug(
+              "Fallback loaded staff members from all users",
+              staffOnly.length
+            );
+          } else {
+            toast.push("Failed to load staff members (fallback)", "error");
+            console.error("Fallback all users fetch failed", allRes.status);
+          }
+        }
       } else {
-        toast.push("Failed to load staff members", "error");
+        // final fallback: try to fetch all users and filter client-side
+        console.warn(
+          "users?role query not allowed or failed, trying fetch all users",
+          res.status
+        );
+        const allRes = await fetch(`${USER_API_BASE}/users`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (allRes.ok) {
+          const allData = await allRes.json();
+          const allUsers =
+            allData.users ||
+            (allData.data && allData.data.users) ||
+            (Array.isArray(allData) ? allData : []);
+          const staffOnly = (allUsers || []).filter(
+            (u) => (u.role || "").toLowerCase() === "staff"
+          );
+          setStaffMembers(staffOnly);
+          console.debug(
+            "Fallback loaded staff members from all users",
+            staffOnly.length
+          );
+        } else {
+          toast.push("Failed to load staff members", "error");
+          console.error("Failed fetching users", allRes && allRes.status);
+        }
       }
     } catch (error) {
       console.error("Error loading staff members:", error);
@@ -139,6 +222,55 @@ const ManagerDashboard = () => {
       console.error("Error loading leave requests:", error);
     }
   };
+
+  // Subscribe to server-sent events for live leave updates
+  useEffect(() => {
+    if (!managerUser) return;
+
+    const stored = localStorage.getItem("user");
+    const token = stored ? JSON.parse(stored).token : null;
+    if (!token) return;
+
+    const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
+      token
+    )}`;
+    let es;
+    try {
+      es = new EventSource(streamUrl);
+    } catch (e) {
+      console.warn("SSE not supported or failed to open", e);
+      return;
+    }
+
+    es.addEventListener("leave-created", (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        setLeaveRequests((prev) => [data, ...prev]);
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    es.addEventListener("leave-updated", (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        setLeaveRequests((prev) =>
+          prev.map((r) => (r._id === data._id ? data : r))
+        );
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    es.onerror = (err) => {
+      // Attempt simple reconnect logic handled by browser EventSource automatically
+      console.warn("SSE error", err);
+    };
+
+    return () => {
+      if (es) es.close();
+    };
+  }, [managerUser]);
 
   const handleLogout = () => {
     try {
@@ -268,6 +400,39 @@ const ManagerDashboard = () => {
     }
   };
 
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    if (!managerUser?._id) {
+      toast.push("Manager user not loaded", "error");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`/api/users/${managerUser._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(profileForm),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const updatedUser = await response.json();
+      setManagerUser(updatedUser);
+      localStorage.setItem("managerUser", JSON.stringify(updatedUser));
+      setShowEditProfile(false);
+      toast.push("Profile updated successfully", "success");
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast.push("Error updating profile", "error");
+    }
+  };
+
   const renderContent = () => {
     switch (currentView) {
       case "dashboard":
@@ -323,6 +488,7 @@ const ManagerDashboard = () => {
         onToggle={() => setSidebarOpen(!sidebarOpen)}
         managerUser={managerUser}
         onLogout={handleLogout}
+        onEditProfile={() => setShowEditProfile(true)}
       />
       <div
         className={`manager-content ${
@@ -331,6 +497,75 @@ const ManagerDashboard = () => {
       >
         {renderContent()}
       </div>
+
+      {/* Profile Edit Modal */}
+      {showEditProfile && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div className="bg-gradient-to-r from-[#C59D5F] to-[#b48c52] p-6 rounded-t-lg">
+              <h2 className="text-xl font-bold text-white">Edit Profile</h2>
+            </div>
+            <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  value={profileForm.name || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, name: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={profileForm.email || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, email: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  value={profileForm.phone || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, phone: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowEditProfile(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-[#C59D5F] to-[#b48c52] text-white rounded-lg hover:opacity-90 transition"
+                >
+                  Update Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

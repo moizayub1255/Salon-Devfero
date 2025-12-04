@@ -1,9 +1,17 @@
-/* Manager Dashboard Styles */
+/* Manager Dashboard Styles - theme matched to admin color tokens */
+
+:root {
+  --primary: #c59d5f;
+  --primary-dark: #b48c52;
+  --muted: #6b7280;
+  --bg: #fafbfc;
+  --card: #ffffff;
+}
 
 .manager-dashboard-container {
   display: flex;
   min-height: 100vh;
-  background-color: #f9fafb;
+  background-color: var(--bg);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
     "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
@@ -11,7 +19,7 @@
 
 .manager-content {
   flex: 1;
-  background-color: #f9fafb;
+  background-color: var(--bg);
   transition: margin-left 0.3s ease;
   margin-top: 0;
 }
@@ -54,7 +62,7 @@ aside .nav-item::before {
   top: 0;
   height: 100%;
   width: 4px;
-  background: white;
+  background: var(--primary);
   transform: scaleY(0);
   transform-origin: center;
   transition: transform 0.2s ease;
@@ -84,7 +92,7 @@ table tbody tr {
 }
 
 table tbody tr:hover {
-  background-color: rgba(59, 130, 246, 0.05);
+  background-color: rgba(197, 157, 95, 0.04);
 }
 
 /* Form Styles */
@@ -92,8 +100,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(197, 157, 95, 0.08);
 }
 
 /* Button Styles */
@@ -190,8 +198,9 @@ button:active {
 }
 
 .status-badge-pending {
-  background-color: #fef3c7;
+  background-color: #fff7ed;
   color: #92400e;
+  border-left: 4px solid var(--primary);
 }
 
 .status-badge-rejected {
@@ -211,8 +220,8 @@ button:active {
 
 /* Alert styles */
 .alert-warning {
-  background-color: #fefce8;
-  border-color: #eab308;
+  background-color: #fff8f1;
+  border-color: var(--primary);
   color: #713f12;
 }
 
@@ -223,7 +232,7 @@ button:active {
 }
 
 .alert-success {
-  background-color: #dcfce7;
+  background-color: #f0f9f1;
   border-color: #22c55e;
   color: #15803d;
 }
@@ -234,7 +243,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 

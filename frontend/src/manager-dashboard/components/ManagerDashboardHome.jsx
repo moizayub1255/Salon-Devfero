@@ -129,14 +129,14 @@ const ManagerDashboardHome = ({
       </div>
 
       {/* Help Card */}
-      <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+      {/* <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
         <h3 className="text-lg font-bold mb-2">Need Help?</h3>
         <p className="text-blue-50 text-sm">
           As a manager, you have access to manage staff members, review leave
           requests, and maintain inventory. Use the sidebar to navigate between
           different sections.
         </p>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -130,7 +130,7 @@ const ManagerInventory = () => {
         </div>
         <button
           onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
         >
           + Add Item
         </button>
@@ -138,7 +138,7 @@ const ManagerInventory = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-blue-50 rounded-lg border border-blue-200 p-6">
+        <div className="bg-[#fff7ed] rounded-lg border border-[#F7E9E3] p-6">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-gray-600 text-sm">Total Items</p>
@@ -211,7 +211,7 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
                   required
                 />
               </div>
@@ -224,7 +224,7 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
                   required
                 >
                   <option value="">Select Category</option>
@@ -245,7 +245,7 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, quantity: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
                   required
                 />
               </div>
@@ -259,7 +259,7 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, minStock: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
                 />
               </div>
               <div>
@@ -287,7 +287,7 @@ const ManagerInventory = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
               >
                 {editingItem ? "Update Item" : "Add Item"}
               </button>

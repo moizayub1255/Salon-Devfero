@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminCalendar from "../components/AdminCalendar";
+import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -23,6 +24,38 @@ const AdminBookingsPage = () => {
     "Cancelled",
     "No-Show",
   ];
+
+  // Only future appointments, sorted ascending by date/time
+  const futureBookings = useMemo(() => {
+    const now = Date.now();
+    const toDateTime = (b) => {
+      try {
+        const d = new Date(b.date);
+        if (isNaN(d)) return null;
+        const ds = d.toDateString();
+        const ts = b.timeSlot || "00:00";
+        const dt = new Date(`${ds} ${ts}`);
+        if (isNaN(dt)) return null;
+        return dt;
+      } catch {
+        return null;
+      }
+    };
+    return (bookings || [])
+      .filter((b) => {
+        const dt = toDateTime(b);
+        if (!dt) return false;
+        const status = (b.status || "").toLowerCase();
+        if (["cancelled", "completed", "no-show"].includes(status))
+          return false;
+        return dt.getTime() > now;
+      })
+      .sort((a, b) => {
+        const da = toDateTime(a)?.getTime() || 0;
+        const db = toDateTime(b)?.getTime() || 0;
+        return da - db;
+      });
+  }, [bookings]);
 
   const loadBookings = async () => {
     try {
@@ -263,6 +296,21 @@ const AdminBookingsPage = () => {
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
               <AdminCalendar />
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">
+                Future Appointments
+              </h2>
+              <AdminBookings
+                bookings={futureBookings}
+                STATUSES={STATUSES}
+                onUpdateBookingStatus={handleUpdateBookingStatus}
+                onDeleteBooking={handleDeleteBooking}
+                usersById={usersById}
+                services={services}
+                staffUsers={staffUsers}
+              />
             </div>
           </div>
         </main>

@@ -94,7 +94,7 @@ const ManagerLeaveRequests = ({
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 filterStatus === status
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[#C59D5F] text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
@@ -129,7 +129,7 @@ const ManagerLeaveRequests = ({
         ) : (
           filteredRequests.map((request) => (
             <div
-              key={request.id}
+              key={request._id || request.id}
               className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -194,13 +194,17 @@ const ManagerLeaveRequests = ({
                 {request.status === "Pending" && (
                   <div className="flex gap-3 md:flex-col">
                     <button
-                      onClick={() => handleApproveClick(request.id)}
-                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm"
+                      onClick={() =>
+                        handleApproveClick(request._id || request.id)
+                      }
+                      className="flex-1 px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium text-sm"
                     >
                       Approve
                     </button>
                     <button
-                      onClick={() => handleRejectClick(request.id)}
+                      onClick={() =>
+                        handleRejectClick(request._id || request.id)
+                      }
                       className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm"
                     >
                       Reject

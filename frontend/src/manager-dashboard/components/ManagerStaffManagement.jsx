@@ -1,12 +1,14 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useToast } from "../../components/Toast";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState("Active");
+  // empty string means show all statuses by default
+  const [filterStatus, setFilterStatus] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingStaff, setEditingStaff] = useState(null);
   const [formData, setFormData] = useState({
@@ -16,11 +18,36 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
     specialization: "",
   });
   const toast = useToast();
+  const [services, setServices] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadServices = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/services`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted && data && data.data && Array.isArray(data.data.services)) {
+          setServices(data.data.services);
+        } else if (mounted && data && Array.isArray(data)) {
+          // fallback if service returns array directly
+          setServices(data);
+        }
+      } catch (e) {
+        console.warn("Failed to load services", e);
+      }
+    };
+
+    loadServices();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filteredStaff = useMemo(() => {
     let filtered = staffMembers || [];
 
-    if (filterStatus) {
+    if (filterStatus && filterStatus !== "All") {
       filtered = filtered.filter((s) => s.status === filterStatus);
     }
 
@@ -30,7 +57,10 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         (s) =>
           s.name?.toLowerCase().includes(q) ||
           s.email?.toLowerCase().includes(q) ||
-          s.phone?.includes(q)
+          s.phone?.includes(q) ||
+          (s.role || "").toLowerCase().includes(q) ||
+          (s.specialization || "").toLowerCase().includes(q) ||
+          (s.skills || "").toLowerCase().includes(q)
       );
     }
 
@@ -163,12 +193,12 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
           <h1 className="text-3xl font-bold text-gray-900">Staff Management</h1>
           <p className="text-gray-600 mt-1">Manage your salon staff members</p>
         </div>
-        <button
+        {/* <button
           onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
         >
           + Add Staff Member
-        </button>
+        </button> */}
       </div>
 
       {/* Add/Edit Form */}
@@ -249,7 +279,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
               >
                 {editingStaff ? "Update Staff Member" : "Add Staff Member"}
               </button>
@@ -271,11 +301,14 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
           >
             <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
+            <option value="Suspended">Suspended</option>
+            <option value="Deleted">Deleted</option>
+            <option value="All">All</option>
           </select>
         </div>
       </div>
@@ -285,24 +318,26 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                  Name
+              <tr className="bg-gradient-to-r from-rose-100 to-pink-100 border-b border-gray-200">
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Staff ID
+                  </span>
                 </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                  Email
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Name
+                  </span>
                 </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                  Phone
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Email
+                  </span>
                 </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                  Specialization
-                </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
-                  Actions
+                <th className="px-6 py-4 text-left">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Services Assigned
+                  </span>
                 </th>
               </tr>
             </thead>
@@ -310,7 +345,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
               {loading ? (
                 <tr>
                   <td
-                    colSpan="6"
+                    colSpan="9"
                     className="px-6 py-4 text-center text-gray-600"
                   >
                     Loading staff members...
@@ -319,57 +354,58 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
               ) : filteredStaff.length === 0 ? (
                 <tr>
                   <td
-                    colSpan="6"
+                    colSpan="9"
                     className="px-6 py-4 text-center text-gray-600"
                   >
                     No staff members found
                   </td>
                 </tr>
               ) : (
-                filteredStaff.map((staff) => (
-                  <tr
-                    key={staff._id}
-                    className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-                  >
-                    <td className="px-6 py-4 text-sm text-gray-900 font-medium">
-                      {staff.name}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {staff.email}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {staff.phone}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {staff.specialization || "—"}
-                    </td>
-                    <td className="px-6 py-4 text-sm">
-                      <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                          staff.status === "Active"
-                            ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        {staff.status || "Active"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center text-sm space-x-2">
-                      <button
-                        onClick={() => handleEditClick(staff)}
-                        className="text-blue-600 hover:text-blue-800 font-medium"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteStaff(staff._id)}
-                        className="text-red-600 hover:text-red-800 font-medium"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                filteredStaff.map((staff) => {
+                  const assignedServices = services.filter((svc) =>
+                    (svc.staffIds || []).includes(staff.staffId)
+                  );
+                  return (
+                    <tr
+                      key={staff._id}
+                      className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                    >
+                      <td className="px-6 py-4">
+                        <span className="text-sm font-mono text-gray-700">
+                          {staff.staffId || "—"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-sm font-medium text-gray-800">
+                          {staff.name || "N/A"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-sm text-gray-600">
+                          {staff.email || "N/A"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        {assignedServices.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {assignedServices.map((svc) => (
+                              <span
+                                key={svc.key}
+                                className="inline-block px-3 py-1 bg-rose-50 text-rose-700 text-xs font-medium rounded-full"
+                              >
+                                {svc.name}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-gray-400 italic">
+                            No services assigned
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

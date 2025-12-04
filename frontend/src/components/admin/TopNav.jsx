@@ -1,60 +1,177 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 
-const TopNav = ({ adminUser, onLogout, onSearch }) => {
+const TopNav = ({
+  adminUser,
+  onLogout,
+  onSearch,
+  leaveRequests = [],
+  onViewAllLeave,
+  onApproveLeave,
+  onRejectLeave,
+  onRequestRejectWithReason,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const ref = useRef();
+  const profileRef = useRef();
+
+  useEffect(() => {
+    const onDoc = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+    };
+    document.addEventListener("click", onDoc);
+    return () => document.removeEventListener("click", onDoc);
+  }, []);
+
+  const pending = (leaveRequests || []).filter((r) => r.status === "Pending");
+
   return (
-    <header className="w-full flex items-center justify-between py-3 px-4 bg-white/80 backdrop-blur-sm rounded-xl shadow-sm">
+    <header className="w-full flex items-center justify-between py-4 px-0 bg-transparent">
       <div className="flex items-center gap-4">
-        <div className="text-2xl font-bold text-gray-800">Dashboard</div>
-        <div className="hidden sm:flex items-center bg-gray-100 rounded-lg px-3 py-1 gap-2">
-          <svg
-            className="w-4 h-4 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M21 21l-4.35-4.35"
-            ></path>
-          </svg>
-          <input
-            onChange={(e) => onSearch && onSearch(e.target.value)}
-            className="bg-transparent outline-none text-sm text-gray-600"
-            placeholder="Search bookings, users..."
-          />
-        </div>
+        <h1 className="text-4xl font-bold text-gray-800">Dashboard</h1>
       </div>
 
-      <div className="flex items-center gap-3">
-        <button className="relative p-2 rounded-lg hover:bg-gray-100 transition">
-          <svg
-            className="w-5 h-5 text-gray-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <div className="flex items-center gap-5">
+        {/* Notification Bell */}
+        <div className="relative" ref={ref}>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h11z"
-            ></path>
-          </svg>
-          <span className="absolute -top-1 -right-1 text-xs bg-rose-500 text-white rounded-full w-4 h-4 flex items-center justify-center">
-            3
-          </span>
-        </button>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              ></path>
+            </svg>
+            {pending.length > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            )}
+          </button>
 
-        <div className="flex items-center gap-3">
-          <div className="text-sm text-gray-700 text-right">
-            <div className="font-medium">{adminUser?.name || "Admin"}</div>
-            <div className="text-xs text-gray-500">Administrator</div>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center text-gray-600">
-            {(adminUser?.name || "A").charAt(0)}
-          </div>
+          {open && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-100 z-50">
+              <div className="p-3 border-b border-gray-100 flex items-center justify-between">
+                <div className="text-sm font-semibold">Leave Requests</div>
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    if (onViewAllLeave) onViewAllLeave();
+                  }}
+                  className="text-xs text-purple-600 hover:underline"
+                >
+                  View All
+                </button>
+              </div>
+              <div className="max-h-64 overflow-y-auto">
+                {leaveRequests && leaveRequests.length > 0 ? (
+                  leaveRequests.map((r) => (
+                    <div
+                      key={r._id || r.id}
+                      className="p-3 flex items-start gap-3 border-b last:border-b-0"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-semibold text-gray-800 truncate">
+                          {r.staffName || r.name || "Staff"}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {r.leaveDate
+                            ? new Date(r.leaveDate).toLocaleDateString()
+                            : r.requestedAt
+                            ? new Date(r.requestedAt).toLocaleDateString()
+                            : "—"}
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1 truncate">
+                          {(r.reason || "").slice(0, 80)}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        {r.status === "Pending" ? (
+                          <>
+                            <button
+                              onClick={() =>
+                                onApproveLeave && onApproveLeave(r._id || r.id)
+                              }
+                              className="px-3 py-1 text-xs bg-green-500 text-white rounded-md"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (onRequestRejectWithReason) {
+                                  onRequestRejectWithReason(r._id || r.id);
+                                } else if (onRejectLeave) {
+                                  onRejectLeave(r._id || r.id, "");
+                                }
+                              }}
+                              className="px-3 py-1 text-xs bg-red-500 text-white rounded-md"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-xs text-gray-500">
+                            {r.status}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-4 text-sm text-gray-500">
+                    No leave requests
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Profile Section with dropdown */}
+        <div className="relative flex items-center gap-3 pl-3 border-l border-gray-200" ref={profileRef}>
+          <button
+            onClick={() => setProfileOpen((v) => !v)}
+            className="flex items-center gap-3 focus:outline-none"
+          >
+            <div className="text-right">
+              <div className="text-sm font-semibold text-gray-800">
+                {adminUser?.name || "Admin"}
+              </div>
+              <div className="text-xs text-gray-500">Administrator</div>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-300 overflow-hidden flex items-center justify-center text-white font-semibold text-lg border-2 border-white shadow-md">
+              {adminUser?.profileImage ? (
+                <img
+                  src={adminUser.profileImage}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (adminUser?.name || "A").charAt(0)
+              )}
+            </div>
+            <svg className={`w-4 h-4 text-gray-600 transition-transform ${profileOpen ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.939l3.71-3.71a.75.75 0 111.06 1.061l-4.24 4.24a.75.75 0 01-1.06 0l-4.24-4.24a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+            </svg>
+          </button>
+          {profileOpen && (
+            <div className="absolute right-0 top-full mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
+              <button
+                onClick={() => onLogout && onLogout()}
+                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
