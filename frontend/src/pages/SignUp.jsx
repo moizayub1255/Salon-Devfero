@@ -13,9 +13,31 @@ const SignUp = () => {
     password: "",
     confirmPassword: "",
   });
+  const [profileImage, setProfileImage] = useState(null);
+  const [profileImagePreview, setProfileImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const toast = useToast();
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.push("Image size must be less than 5MB", "error");
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        toast.push("Please select a valid image file", "error");
+        return;
+      }
+      setProfileImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,17 +49,20 @@ const SignUp = () => {
 
     setLoading(true);
     try {
-      const payload = {
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        password: form.password,
-      };
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("email", form.email);
+      formData.append("phone", form.phone);
+      formData.append("password", form.password);
+
+      // Only append image if one was selected
+      if (profileImage) {
+        formData.append("profileImage", profileImage);
+      }
 
       const res = await fetch(`${API_BASE}/auth/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formData,
       });
       const data = await res.json();
       if (data.success && data.user) {
@@ -50,6 +75,7 @@ const SignUp = () => {
             name: user.name,
             email: user.email,
             phone: user.phone,
+            profileImage: user.profileImage,
             role: user.role,
             token: data.token,
           })
@@ -89,10 +115,79 @@ const SignUp = () => {
         </div>
         <div className="w-full md:w-1/2 flex items-center justify-center p-8">
           <div className="max-w-md w-full">
-            <h2 className="text-3xl font-semibold text-[#3D3D3D] mb-6">
+            {/* Profile Image Upload Section - Now on Top */}
+            <div className="mb-8 text-center">
+              <div className="relative inline-block">
+                <div className="w-32 h-32 rounded-full border-4 border-white shadow-lg overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                  {profileImagePreview ? (
+                    <img
+                      src={profileImagePreview}
+                      alt="Profile Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <svg
+                        className="w-16 h-16 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <label
+                  htmlFor="profile-image-upload"
+                  className="absolute bottom-0 right-0 w-10 h-10 bg-[#C59D5F] rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-[#b48c52] transition-all transform hover:scale-105"
+                >
+                  <svg
+                    className="w-5 h-5 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  <input
+                    id="profile-image-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+              <div className="mt-4">
+                <label
+                  htmlFor="profile-image-upload"
+                  className="text-sm text-[#C59D5F] hover:text-[#b48c52] cursor-pointer transition-colors font-medium"
+                >
+                  {profileImagePreview ? "Change profile photo" : "Upload profile photo"}
+                </label>
+                <p className="text-xs text-gray-500 mt-1">
+                  Max file size: 5MB • JPG, PNG, GIF, WebP
+                </p>
+              </div>
+            </div>
+
+            <h2 className="text-3xl font-semibold text-[#3D3D3D] mb-2 text-center">
               Create Your Account
             </h2>
-            <p className="text-[#3D3D3D] mb-8">
+            <p className="text-[#3D3D3D] mb-8 text-center">
               Join us and start your journey today.
             </p>
 

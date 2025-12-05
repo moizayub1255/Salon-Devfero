@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import Avatar from "../../components/Avatar";
 
 const ManagerSidebar = ({
   currentView,
@@ -130,10 +131,15 @@ const ManagerSidebar = ({
           } overflow-hidden lg:relative lg:w-64`}
       >
         <div className="p-6 border-b border-blue-400">
-          <h1 className="text-2xl font-bold">Manager Panel</h1>
-          <p className="text-sm text-black mt-2">
-            Welcome, {managerUser?.name || "Manager"}
-          </p>
+          <div className="flex items-center gap-3">
+            <Avatar user={managerUser} size="md" />
+            <div>
+              <h1 className="text-lg font-bold">Manager</h1>
+              <p className="text-xs text-black">
+                {managerUser?.name || "Manager"}
+              </p>
+            </div>
+          </div>
         </div>
 
         <nav className="py-6 space-y-2 px-4">

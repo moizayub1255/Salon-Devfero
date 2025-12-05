@@ -13,9 +13,19 @@ const buildAuthResponse = (resObj) => {
   return { user: normalizedUser, token: resObj.token || null };
 };
 
-const register = async (req, res) => {
+const register = async (req, res, next) => {
   try {
-    const result = await AuthService.registerUser(req.body);
+    const body = req.body;
+    // Get Cloudinary URL from multer if file was uploaded
+    const profileImage = req.file ? req.file.path : null;
+
+    const result = await AuthService.registerUser({
+      name: body.name,
+      email: body.email,
+      phone: body.phone,
+      password: body.password,
+      profileImage: profileImage,
+    });
     const { user, token } = buildAuthResponse(result);
 
     res.status(201).json({
@@ -25,9 +35,10 @@ const register = async (req, res) => {
       token,
     });
   } catch (error) {
+    console.error("Register error:", error);
     res.status(400).json({
       success: false,
-      message: error.message,
+      message: error.message || "Registration failed",
     });
   }
 };

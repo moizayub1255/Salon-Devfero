@@ -11,9 +11,9 @@ export const CardPayment = () => {
   return (
     <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 hover:shadow-lg transition">
       <div className="flex items-center gap-4 mb-4">
-        <div className="bg-purple-100 p-3 rounded-full">
+        <div className="bg-red-100 p-3 rounded-full">
           <svg
-            className="w-6 h-6 text-purple-600"
+            className="w-6 h-6 text-red-600"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -34,7 +34,7 @@ export const CardPayment = () => {
       </p>
       <button
         onClick={handleCardPayment}
-        className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded transition"
+        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded transition"
       >
         Process Card Payment
       </button>

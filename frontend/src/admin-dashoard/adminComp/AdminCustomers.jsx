@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import Avatar from "../../components/Avatar";
 
 const AdminCustomers = ({
   users,
@@ -156,9 +157,18 @@ const AdminCustomers = ({
                     className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-gray-800">
-                        {customer.name || "N/A"}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <Avatar
+                          user={{
+                            name: customer.name || "Customer",
+                            profileImage: customer.profileImage || null,
+                          }}
+                          size="sm"
+                        />
+                        <span className="text-sm font-medium text-gray-800">
+                          {customer.name || "N/A"}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-sm text-gray-600">

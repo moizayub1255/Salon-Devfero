@@ -135,13 +135,13 @@ const LineChart = ({ data = [], bookings = [] }) => {
         {
           label: "Revenue",
           data: newData,
-          borderColor: "#a78bfa",
-          backgroundColor: "rgba(167, 139, 250, 0.15)",
+          borderColor: "#ef4444",
+          backgroundColor: "rgba(239, 68, 68, 0.12)",
           borderWidth: 3,
           fill: true,
           tension: 0.4,
           pointRadius: 5,
-          pointBackgroundColor: "#a78bfa",
+          pointBackgroundColor: "#ef4444",
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 7,
@@ -191,13 +191,14 @@ const LineChart = ({ data = [], bookings = [] }) => {
         ticks: {
           font: { size: 11 },
           color: "#9ca3af",
+          maxTicksLimit: window.innerWidth < 768 ? 5 : 12,
         },
       },
     },
   };
 
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-purple-100 w-full">
+    <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-red-100 w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
         <h3 className="text-lg sm:text-xl font-bold text-gray-800">
           Revenue Analytics
@@ -209,8 +210,8 @@ const LineChart = ({ data = [], bookings = [] }) => {
               onClick={() => setTimePeriod(period.toLowerCase())}
               className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
                 timePeriod === period.toLowerCase()
-                  ? "bg-purple-600 text-white shadow-md"
-                  : "bg-white text-gray-700 border border-gray-200 hover:border-purple-300"
+                  ? "bg-red-600 text-white shadow-md"
+                  : "bg-white text-gray-700 border border-gray-200 hover:border-red-300"
               }`}
             >
               {period}
@@ -221,7 +222,13 @@ const LineChart = ({ data = [], bookings = [] }) => {
 
       {chartData && (
         <div className="bg-white rounded-2xl p-3 sm:p-4 lg:p-6 shadow-sm w-full overflow-x-auto">
-          <div style={{ minHeight: "300px", position: "relative" }}>
+          <div
+            style={{
+              minHeight: "clamp(220px, 50vw, 350px)",
+              position: "relative",
+              width: "100%",
+            }}
+          >
             <Line data={chartData} options={options} />
           </div>
         </div>

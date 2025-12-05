@@ -20,11 +20,11 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
             {staffUsers.length}
           </p>
         </div>
-        <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 text-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
           <p className="text-gray-600 text-sm font-semibold mb-2">
             Total Users
           </p>
-          <p className="text-4xl font-bold text-purple-600">{users.length}</p>
+          <p className="text-4xl font-bold text-red-600">{users.length}</p>
         </div>
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 text-center">
           <p className="text-gray-600 text-sm font-semibold mb-2">
@@ -59,16 +59,16 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
         {/* Walk-ins Card */}
         <Link
           to="/admin/walk-ins"
-          className="bg-white border-2 border-purple-300 rounded-lg p-8 hover:shadow-lg transition-shadow text-left group no-underline"
+          className="bg-white border-2 border-red-300 rounded-lg p-8 hover:shadow-lg transition-shadow text-left group no-underline"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-bold text-purple-600 group-hover:text-purple-700">
+              <h3 className="text-xl font-bold text-red-600 group-hover:text-red-700">
                 Walk-Ins
               </h3>
               <p className="text-sm text-gray-600 mt-1">Walk-in payments</p>
             </div>
-            <div className="text-4xl text-purple-200 group-hover:text-purple-300">
+            <div className="text-4xl text-red-200 group-hover:text-red-300">
               →
             </div>
           </div>

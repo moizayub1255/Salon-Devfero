@@ -362,6 +362,7 @@ const AdminDashboard = () => {
               name,
               email: u.email,
               phone: u.phone || u.mobile || "",
+              profileImage: u.profileImage || null,
             };
           });
           setUsersById((prev) => ({ ...(prev || {}), ...map }));
@@ -820,10 +821,38 @@ const AdminDashboard = () => {
 
   return (
     <div>
-      <div className="relative min-h-screen bg-gray-50">
-        <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <div className="relative min-h-screen bg-gray-50 ">
+        <Sidebar
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          adminUser={adminUser}
+        />
 
         <main className="md:ml-64 p-4 sm:p-6 lg:p-8 w-full">
+          {/* Hamburger menu button for mobile - visible only on md and below */}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors"
+          >
+            <svg
+              className="w-6 h-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d={
+                  mobileOpen
+                    ? "M6 18L18 6M6 6l12 12"
+                    : "M4 6h16M4 12h16M4 18h16"
+                }
+              ></path>
+            </svg>
+          </button>
+
           <TopNav
             adminUser={adminUser}
             onLogout={handleLogout}
@@ -850,7 +879,7 @@ const AdminDashboard = () => {
                     </h2>
                     <button
                       onClick={() => setShowLeavePage(false)}
-                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-purple-100 text-purple-700 hover:bg-purple-200 font-semibold transition-colors whitespace-nowrap"
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
                     >
                       Back to Dashboard
                     </button>

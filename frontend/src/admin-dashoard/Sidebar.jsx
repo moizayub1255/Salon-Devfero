@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import Avatar from "../components/Avatar";
 
 const items = [
   {
@@ -226,7 +227,7 @@ const items = [
   },
 ];
 
-const Sidebar = ({ mobileOpen = false, onClose }) => {
+const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -252,12 +253,20 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
   const SidebarContent = () => (
     <>
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-300 flex items-center justify-center text-white font-bold text-lg">
-          g
-        </div>
+        <Avatar
+          user={
+            adminUser || {
+              name: "Admin",
+              profileImage: null,
+            }
+          }
+          size="md"
+        />
         <div>
           <div className="text-xs text-gray-500 font-medium">glowFlow</div>
-          <div className="text-sm font-bold text-gray-800">Admin</div>
+          <div className="text-sm font-bold text-gray-800">
+            {adminUser?.name || "Admin"}
+          </div>
         </div>
       </div>
 
@@ -270,13 +279,13 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
               onClick={() => handleClick(it.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-purple-200 to-purple-100 text-purple-700 font-semibold shadow-sm"
+                  ? "bg-gradient-to-r from-red-200 to-red-100 text-red-700 font-semibold shadow-sm"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
               }`}
             >
               <span
                 className={`shrink-0 w-5 h-5 flex items-center justify-center ${
-                  active ? "text-purple-600" : "text-gray-400"
+                  active ? "text-red-600" : "text-gray-400"
                 }`}
               >
                 {it.icon}
@@ -300,12 +309,20 @@ const Sidebar = ({ mobileOpen = false, onClose }) => {
         <div className="fixed inset-0 z-40 bg-white p-5 overflow-auto flex flex-col">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-300 flex items-center justify-center text-white font-bold">
-                g
-              </div>
+              <Avatar
+                user={
+                  adminUser || {
+                    name: "Admin",
+                    profileImage: null,
+                  }
+                }
+                size="md"
+              />
               <div>
                 <div className="text-xs text-gray-500">glowFlow</div>
-                <div className="text-sm font-bold text-gray-800">Admin</div>
+                <div className="text-sm font-bold text-gray-800">
+                  {adminUser?.name || "Admin"}
+                </div>
               </div>
             </div>
             <button

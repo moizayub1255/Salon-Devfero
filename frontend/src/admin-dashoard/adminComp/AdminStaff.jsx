@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import Avatar from "../../components/Avatar";
 
 const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -151,9 +152,18 @@ const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-gray-800">
-                        {staff.name || "N/A"}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <Avatar
+                          user={{
+                            name: staff.name || "Staff",
+                            profileImage: staff.profileImage || null,
+                          }}
+                          size="sm"
+                        />
+                        <span className="text-sm font-medium text-gray-800">
+                          {staff.name || "N/A"}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-sm text-gray-600">

@@ -2,35 +2,43 @@
   --bg: #f8fafc;
   --card: #ffffff;
   --muted: #6b7280;
-  --purple-accent: #a78bfa;
-  --purple-light: #ede9fe;
+  /* GlowFlow-like palette */
+  --brand: #ff3d3d; /* red accent */
+  --brand-soft: #ffe5e5; /* light red tint */
+  --ink: #111827; /* near-black */
+  --ink-2: #374151; /* gray-700 */
+  --line: #e5e7eb; /* gray-200 borders */
 }
 
-/* Chart canvas should not force horizontal scroll */
-.chart-wrapper canvas {
+/* Prevent any canvas from forcing horizontal scroll */
+.chart-wrapper canvas,
+.chart-container canvas {
   max-width: 100% !important;
   height: auto !important;
   display: block;
 }
 
+/* Main two-column layout with a resilient sidebar panel width */
 .admin-grid {
   display: grid;
-  /* allow the main column to shrink correctly when children have min-widths */
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
   gap: 24px;
   align-items: start;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 @media (max-width: 1400px) {
   .admin-grid {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
     gap: 20px;
   }
 }
 
+/* Collapse to single column on md-and-down to avoid horizontal scroll */
 @media (max-width: 1024px) {
   .admin-grid {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: 1fr;
     gap: 16px;
   }
 }
@@ -51,7 +59,7 @@
 .admin-right {
   position: relative;
   width: 100%;
-  max-width: 380px;
+  max-width: 100%;
 }
 
 .card {
@@ -60,7 +68,7 @@
   padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   border: 1px solid rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -69,98 +77,166 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* Summary Cards Styling */
+/* Summary Cards Styling (Services / Staff / Cash) */
 .summary-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   margin: 24px 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (max-width: 1400px) {
+  .summary-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 
 @media (max-width: 1024px) {
   .summary-section {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
   }
 }
 
 @media (max-width: 768px) {
   .summary-section {
-    grid-template-columns: repeat(auto-fit, minmax(100%, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
 }
 
+@media (max-width: 640px) {
+  .summary-section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .summary-section {
     gap: 12px;
   }
 }
 
-/* Scrollbar Styling */
-.scroll-custom::-webkit-scrollbar {
-  width: 6px;
+/* Summary Card Items */
+.summary-section > div {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
-.scroll-custom::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scroll-custom::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-}
-
-.scroll-custom::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out;
-}
-
-/* Chart Container */
+/* Chart Container to mimic soft red area chart background */
 .chart-container {
-  background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%);
+  background: linear-gradient(135deg, var(--brand-soft) 0%, #ffffff 100%);
   border-radius: 24px;
   padding: 32px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  border: 1px solid var(--line);
 }
 
+@media (max-width: 1024px) {
+  .chart-container { padding: 24px; }
+}
 @media (max-width: 768px) {
-  .chart-container {
-    padding: 20px;
-  }
+  .chart-container { padding: 20px; border-radius: 16px; }
 }
-
 @media (max-width: 480px) {
-  .chart-container {
-    padding: 16px;
-  }
+  .chart-container { padding: 16px; border-radius: 12px; }
 }
 
-/* Mobile-first responsive adjustments */
+/* Responsive chart height */
+@media (min-width: 1024px) {
+  .chart-container [style*="min-height"] { min-height: 350px !important; }
+}
+@media (max-width: 1023px) {
+  .chart-container [style*="min-height"] { min-height: 300px !important; }
+}
+@media (max-width: 768px) {
+  .chart-container [style*="min-height"] { min-height: 250px !important; }
+}
+@media (max-width: 480px) {
+  .chart-container [style*="min-height"] { min-height: 220px !important; }
+}
+
+/* Mobile-first tweaks */
 @media (max-width: 640px) {
-  .admin-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card {
-    padding: 16px;
-  }
-
-  .summary-section {
-    gap: 12px;
-  }
+  .card { padding: 16px; }
+  .summary-section { gap: 12px; }
 }
+
+/* Enhanced mobile responsiveness for summary cards */
+@media (max-width: 640px) {
+  .summary-section > div { padding: 12px !important; }
+  .summary-section > div h3 {
+    font-size: 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .summary-section > div .text-sm { font-size: 12px !important; }
+  .summary-section > div .text-xs { font-size: 10px !important; }
+}
+
+/* Ultra-small screens */
+@media (max-width: 380px) {
+  .summary-section { grid-template-columns: 1fr; gap: 10px; }
+  .summary-section > div { padding: 10px !important; }
+  .summary-section > div .space-y-3 { gap: 8px !important; }
+}
+
+/* Fix for summary card text wrapping */
+.summary-section > div .min-w-0 { min-width: 0; }
+.summary-section > div .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Appointments panel styling inspired by the screenshot */
+.appointments-panel {
+  background: #f8f0f0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.appointments-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.appointments-panel .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.appointments-panel .days .day {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.appointments-panel .days .day.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* Scrollbar adjustments (subtle) */
+.scroll-custom::-webkit-scrollbar { width: 6px; }
+.scroll-custom::-webkit-scrollbar-track { background: transparent; }
+.scroll-custom::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+.scroll-custom::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* Entrance anim */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }

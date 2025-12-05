@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import Avatar from "../Avatar";
 
 const TopNav = ({
   adminUser,
@@ -18,7 +19,8 @@ const TopNav = ({
   useEffect(() => {
     const onDoc = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+      if (profileRef.current && !profileRef.current.contains(e.target))
+        setProfileOpen(false);
     };
     document.addEventListener("click", onDoc);
     return () => document.removeEventListener("click", onDoc);
@@ -66,7 +68,7 @@ const TopNav = ({
                     setOpen(false);
                     if (onViewAllLeave) onViewAllLeave();
                   }}
-                  className="text-xs text-purple-600 hover:underline"
+                  className="text-xs text-red-600 hover:underline"
                 >
                   View All
                 </button>
@@ -136,7 +138,10 @@ const TopNav = ({
         </div>
 
         {/* Profile Section with dropdown */}
-        <div className="relative flex items-center gap-3 pl-3 border-l border-gray-200" ref={profileRef}>
+        <div
+          className="relative flex items-center gap-3 pl-3 border-l border-gray-200"
+          ref={profileRef}
+        >
           <button
             onClick={() => setProfileOpen((v) => !v)}
             className="flex items-center gap-3 focus:outline-none"
@@ -147,19 +152,19 @@ const TopNav = ({
               </div>
               <div className="text-xs text-gray-500">Administrator</div>
             </div>
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-300 overflow-hidden flex items-center justify-center text-white font-semibold text-lg border-2 border-white shadow-md">
-              {adminUser?.profileImage ? (
-                <img
-                  src={adminUser.profileImage}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                (adminUser?.name || "A").charAt(0)
-              )}
-            </div>
-            <svg className={`w-4 h-4 text-gray-600 transition-transform ${profileOpen ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.939l3.71-3.71a.75.75 0 111.06 1.061l-4.24 4.24a.75.75 0 01-1.06 0l-4.24-4.24a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+            <Avatar user={adminUser} size="md" />
+            <svg
+              className={`w-4 h-4 text-gray-600 transition-transform ${
+                profileOpen ? "rotate-180" : ""
+              }`}
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 10.939l3.71-3.71a.75.75 0 111.06 1.061l-4.24 4.24a.75.75 0 01-1.06 0l-4.24-4.24a.75.75 0 01.02-1.06z"
+                clipRule="evenodd"
+              />
             </svg>
           </button>
           {profileOpen && (

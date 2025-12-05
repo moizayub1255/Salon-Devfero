@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "./Toast";
+import Avatar from "./Avatar";
 
 const UserDropdown = ({ user }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,9 +60,10 @@ const UserDropdown = ({ user }) => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center space-x-2 text-[#3D3D3D] hover:text-[#C59D5F] transition-colors duration-300"
       >
-        <span className="font-medium">{user.name}</span>
+        <Avatar user={user} size="md" className="hover:opacity-80" />
+        <span className="font-medium hidden sm:inline">{user.name}</span>
         <svg
-          className={`w-4 h-4 transition-transform duration-300 ${
+          className={`w-4 h-4 transition-transform duration-300 hidden sm:block ${
             isOpen ? "rotate-180" : ""
           }`}
           fill="none"

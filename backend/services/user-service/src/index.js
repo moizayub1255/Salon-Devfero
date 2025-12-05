@@ -7,6 +7,9 @@ const dotenv = require("dotenv");
 // Load env vars
 dotenv.config();
 
+// Initialize Cloudinary
+require("./config/cloudinary");
+
 // Import routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");

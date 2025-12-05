@@ -194,6 +194,7 @@ const AdminBookingsPage = () => {
               name,
               email: u.email,
               phone: u.phone || u.mobile || "",
+              profileImage: u.profileImage || null,
             };
           });
           setUsersById((prev) => ({ ...(prev || {}), ...map }));

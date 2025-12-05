@@ -4,7 +4,7 @@ const NotificationService = require("../utils/sendNotification");
 
 class AuthService {
   static async registerUser(userData) {
-    const { name, email, phone, password, role } = userData;
+    const { name, email, phone, password, role, profileImage } = userData;
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -21,6 +21,7 @@ class AuthService {
       email,
       phone,
       password,
+      profileImage: profileImage || null,
       role: role || "Customer",
     });
 
@@ -36,6 +37,7 @@ class AuthService {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        profileImage: user.profileImage,
         staffId: user.staffId || null,
         role: user.role,
         membership: user.membership,
@@ -65,6 +67,7 @@ class AuthService {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        profileImage: user.profileImage,
         staffId: user.staffId || null,
         role: user.role,
         membership: user.membership,
