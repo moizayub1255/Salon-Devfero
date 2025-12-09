@@ -22,12 +22,12 @@ export const ToastProvider = ({ children }) => {
     switch (type) {
       case "error":
         return {
-          bg: "bg-[#f3e8fa]",
-          border: "border-[#e9d5ff]",
-          icon: "text-[#732E9B]",
-          title: "text-[#732E9B]",
-          message: "text-[#732E9B]",
-          button: "hover:bg-[#ede9fe]",
+          bg: "bg-red-50",
+          border: "border-red-200",
+          icon: "text-red-600",
+          title: "text-red-900",
+          message: "text-red-700",
+          button: "hover:bg-red-100",
         };
       case "success":
         return {

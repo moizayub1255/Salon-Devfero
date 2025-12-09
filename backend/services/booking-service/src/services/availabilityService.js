@@ -42,10 +42,15 @@ class AvailabilityService {
   }
 
   // Check if a staff member is available for a given date and time slot
-  static async checkAvailability(staffId, date, timeSlot) {
+  static async checkAvailability(
+    staffId,
+    date,
+    timeSlot,
+    excludeBookingId = null
+  ) {
     try {
       // Only block if exact same timeSlot exists on that date for that staff
-      const existingBooking = await Booking.findOne({
+      const query = {
         staffId,
         date: {
           $gte: new Date(new Date(date).setHours(0, 0, 0, 0)),
@@ -53,7 +58,16 @@ class AvailabilityService {
         },
         timeSlot,
         status: { $in: ["Pending", "Confirmed", "Checked-In", "In-Service"] },
-      });
+      };
+      if (excludeBookingId) {
+        try {
+          query._id = { $ne: excludeBookingId };
+        } catch (e) {
+          // ignore if invalid id
+        }
+      }
+
+      const existingBooking = await Booking.findOne(query);
       return !existingBooking;
     } catch (error) {
       console.error("Error checking availability:", error);
@@ -62,7 +76,12 @@ class AvailabilityService {
   }
 
   // Get available time slots for a staff member on a specific date
-  static async getAvailableSlots(staffId, date, durationMinutes = 60, bufferMinutes = 15) {
+  static async getAvailableSlots(
+    staffId,
+    date,
+    durationMinutes = 60,
+    bufferMinutes = 15
+  ) {
     try {
       const step = Math.max(5, parseInt(durationMinutes) || 60); // minimal step 5 to avoid zero
       const allSlots = this.generateTimeSlots(step);

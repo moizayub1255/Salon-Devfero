@@ -227,7 +227,7 @@ const AdminCustomers = ({
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer"
+              className="px-6 py-2 bg-[#732E9B] text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Add Customer
             </button>
@@ -256,7 +256,7 @@ const AdminCustomers = ({
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-rose-100 to-pink-100 border-b border-gray-200">
+              <tr className="bg-gradient-to-r from-purple-100 to-purple-100 border-b border-gray-200">
                 <th className="px-6 py-4 text-left">
                   <span className="text-sm font-semibold text-gray-700">
                     Name
@@ -387,37 +387,49 @@ const AdminCustomers = ({
                                           </td>
                                           <td className="px-4 py-3 text-center">
                                             <div className="flex items-center justify-center gap-3">
-                                              {(b.isPrebook ||
-                                                (b.status &&
-                                                  String(b.status)
-                                                    .toLowerCase()
-                                                    .includes("pre")) ||
-                                                b.paid === false ||
-                                                (b.paymentStatus &&
-                                                  String(b.paymentStatus)
-                                                    .toLowerCase()
-                                                    .includes("pending"))) && (
+                                              {b.payment === "Not Done" ? (
                                                 <svg
-                                                  title="Payment pending"
-                                                  className="w-5 h-5 text-amber-500"
+                                                  title="Payment not done"
+                                                  className="w-5 h-5 text-red-500"
                                                   viewBox="0 0 24 24"
-                                                  fill="none"
+                                                  fill="currentColor"
                                                 >
-                                                  <path
-                                                    d="M12 9v4"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                  />
-                                                  <path
-                                                    d="M12 17h.01"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                  />
+                                                  <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
                                                 </svg>
+                                              ) : (
+                                                (b.isPrebook ||
+                                                  (b.status &&
+                                                    String(b.status)
+                                                      .toLowerCase()
+                                                      .includes("pre")) ||
+                                                  (b.paymentStatus &&
+                                                    String(b.paymentStatus)
+                                                      .toLowerCase()
+                                                      .includes(
+                                                        "pending"
+                                                      ))) && (
+                                                  <svg
+                                                    title="Payment pending"
+                                                    className="w-5 h-5 text-amber-500"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                  >
+                                                    <path
+                                                      d="M12 9v4"
+                                                      stroke="currentColor"
+                                                      strokeWidth="2"
+                                                      strokeLinecap="round"
+                                                      strokeLinejoin="round"
+                                                    />
+                                                    <path
+                                                      d="M12 17h.01"
+                                                      stroke="currentColor"
+                                                      strokeWidth="2"
+                                                      strokeLinecap="round"
+                                                      strokeLinejoin="round"
+                                                    />
+                                                  </svg>
+                                                )
                                               )}
                                               <button
                                                 title="Edit service record"
@@ -649,14 +661,17 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
       // Optionally create booking if service provided
       if (form.service) {
         try {
+          const payloadPayment =
+            form.payment === "Not Done" ? "Cash" : form.payment;
           const bookingPayload = {
             userId: newUser._id || newUser.id || newUser.userId,
             serviceId: form.service,
             staffId: form.staff || null,
             date: new Date().toISOString().split("T")[0],
             timeSlot: "09:00-10:00",
-            payment: form.payment,
+            payment: payloadPayment,
             bookingType: form.type,
+            ...(form.payment === "Not Done" ? { paymentStatus: "Unpaid" } : {}),
           };
           await fetch(`${API_BASE}/bookings`, {
             method: "POST",
@@ -745,11 +760,23 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
                 onChange={(e) => setForm({ ...form, payment: e.target.value })}
                 className="w-full border p-2 rounded"
               >
-                <option>Cash</option>
-                <option>Credit</option>
-                <option>Card</option>
-                <option>UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Online">Online</option>
+                <option value="Not Done">Not Done</option>
               </select>
+              {form.payment === "Not Done" && (
+                <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  </svg>
+                  <span>Payment not done</span>
+                </div>
+              )}
             </div>
             <div>
               <label className="block text-sm">Booking Type (optional)</label>
@@ -958,8 +985,11 @@ const ServiceModal = ({
               staffId: form.staffId || null,
               date: form.date,
               timeSlot: "09:00-10:00",
-              payment: form.payment,
+              payment: form.payment === "Not Done" ? "Cash" : form.payment,
               bookingType: form.bookingType,
+              ...(form.payment === "Not Done"
+                ? { paymentStatus: "Unpaid" }
+                : {}),
             }),
           }
         );
@@ -984,8 +1014,9 @@ const ServiceModal = ({
             staffId: form.staffId || null,
             date: form.date,
             timeSlot: "09:00-10:00",
-            payment: form.payment,
+            payment: form.payment === "Not Done" ? "Cash" : form.payment,
             bookingType: form.bookingType,
+            ...(form.payment === "Not Done" ? { paymentStatus: "Unpaid" } : {}),
           }),
         });
         const data = await res.json();
@@ -1055,10 +1086,22 @@ const ServiceModal = ({
                 className="w-full border p-2 rounded"
               >
                 <option value="Cash">Cash</option>
-                <option value="Credit">Credit</option>
-                <option value="Card">Card</option>
-                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Online">Online</option>
+                <option value="Not Done">Not Done</option>
               </select>
+              {form.payment === "Not Done" && (
+                <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  </svg>
+                  <span>Payment not done</span>
+                </div>
+              )}
             </div>
             <div>
               <label className="block text-sm">Booking Type *</label>

@@ -253,7 +253,8 @@ class BookingService {
         const isAvailable = await AvailabilityService.checkAvailability(
           booking.staffId,
           newDate,
-          newTimeSlot
+          newTimeSlot,
+          booking._id
         );
 
         if (!isAvailable) {

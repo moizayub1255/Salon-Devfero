@@ -416,6 +416,22 @@ const AdminServices = ({
                     <td className="border px-2 py-1 text-right space-x-2">
                       {isEditing ? (
                         <>
+                          <select
+                            className="border p-1 rounded mr-2"
+                            value={editingService?.paymentMethod || ""}
+                            onChange={(e) =>
+                              setEditingService((st) => ({
+                                ...st,
+                                paymentMethod: e.target.value,
+                              }))
+                            }
+                          >
+                            <option value="">Select Payment</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Online">Online</option>
+                            <option value="Not Done">Not Done</option>
+                          </select>
                           <button
                             className="bg-green-500 text-white px-3 py-1 rounded"
                             onClick={() => onUpdateService(id, editingService)}
@@ -435,7 +451,7 @@ const AdminServices = ({
                       ) : (
                         <>
                           <button
-                            className="bg-[#C59D5F] text-white px-3 py-1 rounded mr-2"
+                            className="bg-[#C59D5F] text-white px-3 py-1 rounded mr-2 flex items-center gap-1"
                             onClick={() => {
                               setEditingServiceId(id);
                               setEditingService({
@@ -444,10 +460,35 @@ const AdminServices = ({
                                 price: s.price,
                                 key: s.key,
                                 staffIds: s.staffIds || [],
+                                paymentMethod: s.paymentMethod || "",
                               });
                             }}
                           >
                             Edit
+                            {s.paymentMethod === "Not Done" && (
+                              <span title="Payment not done">
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    fill="#732E9B"
+                                  />
+                                  <path
+                                    d="M12 8v4"
+                                    stroke="#fff"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                  />
+                                  <circle cx="12" cy="16" r="1" fill="#fff" />
+                                </svg>
+                              </span>
+                            )}
                           </button>
                           <button
                             className="bg-red-500 text-white px-3 py-1 rounded"
