@@ -55,7 +55,10 @@ const TopNav = ({
               ></path>
             </svg>
             {pending.length > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span
+                className="absolute top-1 right-1 w-2 h-2"
+                style={{ background: "#732E9B", borderRadius: "9999px" }}
+              ></span>
             )}
           </button>
 
@@ -68,7 +71,8 @@ const TopNav = ({
                     setOpen(false);
                     if (onViewAllLeave) onViewAllLeave();
                   }}
-                  className="text-xs text-red-600 hover:underline"
+                  className="text-xs"
+                  style={{ color: "#732E9B", textDecoration: "underline" }}
                 >
                   View All
                 </button>
@@ -114,7 +118,12 @@ const TopNav = ({
                                   onRejectLeave(r._id || r.id, "");
                                 }
                               }}
-                              className="px-3 py-1 text-xs bg-red-500 text-white rounded-md"
+                              className="px-3 py-1 text-xs"
+                              style={{
+                                background: "#732E9B",
+                                color: "#fff",
+                                borderRadius: "0.375rem",
+                              }}
                             >
                               Reject
                             </button>

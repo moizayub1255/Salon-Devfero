@@ -877,7 +877,10 @@ const AdminDashboard = () => {
                   </svg>
                   {leaveRequests.filter((r) => r.status === "Pending").length >
                     0 && (
-                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    <span
+                      className="absolute top-1 right-1 w-2 h-2"
+                      style={{ background: "#732E9B", borderRadius: "9999px" }}
+                    ></span>
                   )}
                 </button>
 
@@ -899,7 +902,11 @@ const AdminDashboard = () => {
                           setMobileNotifOpen(false);
                           setShowLeavePage(true);
                         }}
-                        className="text-xs text-red-600 hover:underline"
+                        className="text-xs"
+                        style={{
+                          color: "#732E9B",
+                          textDecoration: "underline",
+                        }}
                       >
                         View All
                       </button>
@@ -944,7 +951,11 @@ const AdminDashboard = () => {
                                       setShowCardRejectModal(true);
                                       setMobileNotifOpen(false);
                                     }}
-                                    className="px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200 transition"
+                                    className="px-2 py-1 text-xs rounded transition"
+                                    style={{
+                                      background: "#f3e8fa",
+                                      color: "#732E9B",
+                                    }}
                                   >
                                     Reject
                                   </button>

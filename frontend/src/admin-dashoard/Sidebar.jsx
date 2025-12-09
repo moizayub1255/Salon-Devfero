@@ -296,13 +296,13 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
               onClick={() => handleClick(it.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-red-200 to-red-100 text-red-700 font-semibold shadow-sm"
+                  ? "bg-gradient-to-r from-[#e9d5ff] to-[#f3e8fa] text-[#732E9B] font-semibold shadow-sm"
                   : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
               }`}
             >
               <span
                 className={`shrink-0 w-5 h-5 flex items-center justify-center ${
-                  active ? "text-red-600" : "text-gray-400"
+                  active ? "text-[#732E9B]" : "text-gray-400"
                 }`}
               >
                 {it.icon}

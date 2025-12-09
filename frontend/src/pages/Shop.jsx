@@ -112,7 +112,7 @@ const Shop = () => {
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-semibold ${
                           product.badge === "Sale"
-                            ? "bg-red-500 text-white"
+                            ? "bg-[#732E9B] text-white"
                             : product.badge === "New"
                             ? "bg-green-500 text-white"
                             : product.badge === "Popular"

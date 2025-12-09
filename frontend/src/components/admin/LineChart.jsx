@@ -135,13 +135,13 @@ const LineChart = ({ data = [], bookings = [] }) => {
         {
           label: "Revenue",
           data: newData,
-          borderColor: "#ef4444",
-          backgroundColor: "rgba(239, 68, 68, 0.12)",
+          borderColor: "#732E9B",
+          backgroundColor: "rgba(115, 46, 155, 0.12)",
           borderWidth: 3,
           fill: true,
           tension: 0.4,
           pointRadius: 5,
-          pointBackgroundColor: "#ef4444",
+          pointBackgroundColor: "#732E9B",
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 7,
@@ -198,7 +198,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-red-100 w-full">
+    <div className="bg-gradient-to-br from-[#f3e8fa] to-white rounded-3xl p-4 sm:p-6 lg:p-8 shadow-sm border border-[#e9d5ff] w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
         <h3 className="text-lg sm:text-xl font-bold text-gray-800">
           Revenue Analytics
@@ -210,8 +210,8 @@ const LineChart = ({ data = [], bookings = [] }) => {
               onClick={() => setTimePeriod(period.toLowerCase())}
               className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
                 timePeriod === period.toLowerCase()
-                  ? "bg-red-600 text-white shadow-md"
-                  : "bg-white text-gray-700 border border-gray-200 hover:border-red-300"
+                  ? "bg-[#732E9B] text-white shadow-md"
+                  : "bg-white text-gray-700 border border-gray-200 hover:border-[#e9d5ff]"
               }`}
             >
               {period}

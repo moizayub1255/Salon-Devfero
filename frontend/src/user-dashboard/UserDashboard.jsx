@@ -138,7 +138,11 @@ const UserDashboard = () => {
                     <div className="text-sm">{b.status}</div>
                     {canCancel && (
                       <button
-                        className="text-red-600 border border-red-600 px-3 py-1 rounded disabled:opacity-50"
+                        className="px-3 py-1 rounded disabled:opacity-50"
+                        style={{
+                          color: "#732E9B",
+                          border: "1px solid #732E9B",
+                        }}
                         onClick={onCancel}
                         disabled={loading}
                       >
