@@ -7,7 +7,8 @@ const Avatar = ({
   onClick,
   showTooltip = false,
   square = false,
-  accent = "#C59D5F",
+  // default accent now uses the site's brand red
+  accent = "var(--brand)",
 }) => {
   if (!user) return null;
 
@@ -79,7 +80,8 @@ const Avatar = ({
           onClick={onClick}
           style={{
             cursor: onClick ? "pointer" : "default",
-            background: `linear-gradient(135deg, ${accent} 0%, ${accent}CC 100%)`,
+            // use the accent (CSS var) as background; gradient not necessary
+            background: `${accent}`,
             borderColor: accent,
           }}
         >

@@ -229,6 +229,7 @@ const AdminCustomersPage = () => {
                 users={users}
                 onUpdateUserRole={handleUpdateUserRole}
                 onUpdateUserProfile={handleUpdateUserProfile}
+                refreshUsers={loadUsers}
               />
             </div>
           </div>

@@ -1,12 +1,19 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Avatar from "../../components/Avatar";
+import { useToast } from "../../components/Toast";
+
+const USER_API_BASE =
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const AdminCustomers = ({
   users,
   limit = null,
   onUpdateUserRole,
   onUpdateUserProfile,
+  refreshUsers,
 }) => {
+  const toast = useToast();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
@@ -33,11 +40,142 @@ const AdminCustomers = ({
     return limit ? arr.slice(0, limit) : arr;
   }, [filtered, sortBy, limit]);
 
-  const getLastActivity = (user) => {
-    // You can customize this based on user data available
-    if (user.lastActivityType) return user.lastActivityType;
-    if (user.role === "Staff") return "Staff";
-    return "Booking";
+  const [expanded, setExpanded] = useState({});
+  const [bookingsMap, setBookingsMap] = useState({});
+  const [servicesList, setServicesList] = useState([]);
+  const [staffList, setStaffList] = useState([]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editCustomer, setEditCustomer] = useState(null);
+  const [serviceModal, setServiceModal] = useState({
+    open: false,
+    user: null,
+    booking: null,
+    mode: "add",
+  });
+
+  useEffect(() => {
+    const loadServices = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/services`);
+        if (res.ok) {
+          const d = await res.json();
+          setServicesList((d.data && d.data.services) || []);
+        }
+      } catch (e) {
+        console.warn("Failed to load services", e);
+      }
+    };
+    const loadStaff = async () => {
+      try {
+        const token = localStorage.getItem("user")
+          ? JSON.parse(localStorage.getItem("user")).token
+          : null;
+        const res = await fetch(`${USER_API_BASE}/users?role=Staff`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (res.ok) {
+          const d = await res.json();
+          setStaffList(d.data?.users || []);
+        }
+      } catch (e) {
+        console.warn("Failed to load staff", e);
+      }
+    };
+    loadServices();
+    loadStaff();
+  }, []);
+
+  useEffect(() => {
+    const loadAllBookings = async () => {
+      if (!users || users.length === 0) return;
+      const newBookingsMap = {};
+      for (const user of users) {
+        const id = user._id || user.id;
+        try {
+          const stored = localStorage.getItem("user");
+          const token = stored ? JSON.parse(stored).token : null;
+          const res = await fetch(
+            `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
+            {
+              headers: token ? { Authorization: `Bearer ${token}` } : {},
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            newBookingsMap[id] =
+              (data && data.data && data.data.bookings) || [];
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      setBookingsMap(newBookingsMap);
+    };
+    loadAllBookings();
+  }, [users]);
+
+  const formatDate = (d) => {
+    if (!d) return "N/A";
+    try {
+      const dt = new Date(d);
+      return dt.toLocaleDateString("en-US");
+    } catch (e) {
+      return "N/A";
+    }
+  };
+
+  const fetchBookingsForUser = async (userId) => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+      const res = await fetch(
+        `${API_BASE}/bookings?userId=${encodeURIComponent(userId)}`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
+      );
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data && data.data && data.data.bookings) || [];
+    } catch (err) {
+      console.error(err);
+      return [];
+    }
+  };
+
+  const toggleExpand = async (user) => {
+    const id = user._id || user.id;
+    setExpanded((s) => ({ ...s, [id]: !s[id] }));
+    const bookings = await fetchBookingsForUser(id);
+    setBookingsMap((m) => ({ ...m, [id]: bookings }));
+  };
+
+  const getServiceName = (serviceId) => {
+    if (!serviceId) return "N/A";
+    const service = servicesList.find(
+      (s) => s._id === serviceId || s.id === serviceId || s.name === serviceId
+    );
+    return service ? service.name || service.title || serviceId : serviceId;
+  };
+
+  const getStaffName = (staffId) => {
+    if (!staffId || staffId === "unassigned") return "N/A";
+    const staff = staffList.find(
+      (s) => s.staffId === staffId || s._id === staffId || s.id === staffId
+    );
+    return staff ? staff.name || staff.email : staffId;
+  };
+
+  const getLastActivityDate = (user) => {
+    const bookings = bookingsMap[user._id || user.id];
+    if (bookings && bookings.length > 0) {
+      const sorted = [...bookings].sort(
+        (a, b) =>
+          new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt)
+      );
+      return formatDate(sorted[0].date || sorted[0].createdAt);
+    }
+    return "-";
   };
 
   return (
@@ -87,7 +225,10 @@ const AdminCustomers = ({
                 />
               </svg>
             </button>
-            <button className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer">
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer"
+            >
               Add Customer
             </button>
           </div>
@@ -133,11 +274,6 @@ const AdminCustomers = ({
                 </th>
                 <th className="px-6 py-4 text-left">
                   <span className="text-sm font-semibold text-gray-700">
-                    Role
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
                     Last Activity
                   </span>
                 </th>
@@ -151,70 +287,287 @@ const AdminCustomers = ({
                   </td>
                 </tr>
               ) : (
-                sorted.map((customer) => (
-                  <tr
-                    key={customer._id || customer.id}
-                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar
-                          user={{
-                            name: customer.name || "Customer",
-                            profileImage: customer.profileImage || null,
-                          }}
-                          size="sm"
-                        />
-                        <span className="text-sm font-medium text-gray-800">
-                          {customer.name || "N/A"}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
-                        {customer.phone || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
-                        {customer.email || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      {onUpdateUserRole ? (
-                        <select
-                          value={customer.role || "Customer"}
-                          onChange={(e) =>
-                            onUpdateUserRole(
-                              customer._id || customer.id,
-                              e.target.value
-                            )
-                          }
-                          className="border border-gray-300 rounded p-1 text-sm cursor-pointer"
-                        >
-                          <option value="Customer">Customer</option>
-                          <option value="Staff">Staff</option>
-                          <option value="Manager">Manager</option>
-                          <option value="Admin">Admin</option>
-                        </select>
-                      ) : (
-                        <span className="text-sm text-gray-600">
-                          {customer.role || "Customer"}
-                        </span>
+                sorted.map((customer) => {
+                  const id = customer._id || customer.id;
+                  const isOpen = !!expanded[id];
+                  const bookings = bookingsMap[id] || [];
+                  return (
+                    <React.Fragment key={id}>
+                      <tr
+                        onClick={() => toggleExpand(customer)}
+                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <Avatar
+                              user={{
+                                name: customer.name || "Customer",
+                                profileImage: customer.profileImage || null,
+                              }}
+                              size="sm"
+                            />
+                            <span className="text-sm font-medium text-gray-800">
+                              {customer.name || "N/A"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-sm text-gray-600">
+                            {customer.phone || "N/A"}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-sm text-gray-600">
+                            {customer.email || "N/A"}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="text-sm text-gray-600">
+                            {getLastActivityDate(customer)}
+                          </span>
+                        </td>
+                      </tr>
+
+                      {isOpen && (
+                        <tr className="bg-white">
+                          <td
+                            colSpan={4}
+                            className="px-6 py-6 border-t-2 border-gray-200"
+                          >
+                            <div className="space-y-4 animate-in fade-in duration-300 ease-out">
+                              {bookings.length === 0 ? (
+                                <div className="text-center py-8">
+                                  <p className="text-sm text-gray-500">
+                                    No booking history
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50">
+                                  <table className="w-full text-sm">
+                                    <thead>
+                                      <tr className="bg-gradient-to-r from-gray-100 to-gray-200 border-b border-gray-200">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                          Service
+                                        </th>
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                          Staff
+                                        </th>
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                          Type
+                                        </th>
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                          Date
+                                        </th>
+                                        <th className="px-4 py-3 text-center font-semibold text-gray-700">
+                                          Actions
+                                        </th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-200">
+                                      {bookings.map((b) => (
+                                        <tr
+                                          key={b._id || b.id}
+                                          className="hover:bg-gray-100 transition-colors"
+                                        >
+                                          <td className="px-4 py-3 text-gray-800">
+                                            {getServiceName(
+                                              b.serviceId || b.service
+                                            )}
+                                          </td>
+                                          <td className="px-4 py-3 text-gray-800">
+                                            {getStaffName(b.staffId || b.staff)}
+                                          </td>
+                                          <td className="px-4 py-3">
+                                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                                              {b.bookingType || b.type || "N/A"}
+                                            </span>
+                                          </td>
+                                          <td className="px-4 py-3 text-gray-600">
+                                            {formatDate(b.date || b.createdAt)}
+                                          </td>
+                                          <td className="px-4 py-3 text-center">
+                                            <div className="flex items-center justify-center gap-3">
+                                              {(b.isPrebook ||
+                                                (b.status &&
+                                                  String(b.status)
+                                                    .toLowerCase()
+                                                    .includes("pre")) ||
+                                                b.paid === false ||
+                                                (b.paymentStatus &&
+                                                  String(b.paymentStatus)
+                                                    .toLowerCase()
+                                                    .includes("pending"))) && (
+                                                <svg
+                                                  title="Payment pending"
+                                                  className="w-5 h-5 text-amber-500"
+                                                  viewBox="0 0 24 24"
+                                                  fill="none"
+                                                >
+                                                  <path
+                                                    d="M12 9v4"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                  />
+                                                  <path
+                                                    d="M12 17h.01"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                  />
+                                                </svg>
+                                              )}
+                                              <button
+                                                title="Edit service record"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  setServiceModal({
+                                                    open: true,
+                                                    user: customer,
+                                                    booking: b,
+                                                    mode: "edit",
+                                                  });
+                                                }}
+                                                className="p-2 rounded-md hover:bg-blue-100 transition-colors"
+                                              >
+                                                <svg
+                                                  className="w-4 h-4 text-blue-600"
+                                                  viewBox="0 0 24 24"
+                                                  fill="none"
+                                                >
+                                                  <path
+                                                    d="M15.232 5.232l3.536 3.536M4 20h4.586a1 1 0 00.707-.293l9.414-9.414a1 1 0 000-1.414l-3.586-3.586a1 1 0 00-1.414 0L4.293 14.293A1 1 0 004 15v4z"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                  />
+                                                </svg>
+                                              </button>
+                                            </div>
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+
+                              <div className="flex gap-3 justify-center pt-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setServiceModal({
+                                      open: true,
+                                      user: customer,
+                                      booking: null,
+                                      mode: "add",
+                                    });
+                                  }}
+                                  className="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition-colors font-medium"
+                                >
+                                  Add Service
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setEditCustomer(customer);
+                                  }}
+                                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors font-medium"
+                                >
+                                  Edit Customer
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setServiceModal({
+                                      open: true,
+                                      user: customer,
+                                      booking: null,
+                                      mode: "prebook",
+                                    });
+                                  }}
+                                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium"
+                                >
+                                  Pre Book
+                                </button>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
                       )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
-                        {getLastActivity(customer)}
-                      </span>
-                    </td>
-                  </tr>
-                ))
+                    </React.Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Add Customer Modal */}
+      {showAddModal && (
+        <AddCustomerModal
+          onClose={() => setShowAddModal(false)}
+          onCreated={async (newUser) => {
+            setShowAddModal(false);
+            if (newUser) {
+              const id = newUser._id || newUser.id;
+              const bookings = await fetchBookingsForUser(id);
+              setBookingsMap((m) => ({ ...m, [id]: bookings }));
+            }
+            if (refreshUsers) refreshUsers();
+          }}
+        />
+      )}
+
+      {/* Edit Customer Modal */}
+      {editCustomer && (
+        <EditCustomerModal
+          user={editCustomer}
+          onClose={() => setEditCustomer(null)}
+          onSaved={async () => {
+            setEditCustomer(null);
+            const id = editCustomer._id || editCustomer.id;
+            const bookings = await fetchBookingsForUser(id);
+            setBookingsMap((m) => ({ ...m, [id]: bookings }));
+            if (refreshUsers) refreshUsers();
+          }}
+        />
+      )}
+
+      {/* Service Modal (add / prebook / edit) */}
+      {serviceModal.open && (
+        <ServiceModal
+          mode={serviceModal.mode}
+          user={serviceModal.user}
+          booking={serviceModal.booking}
+          onClose={() =>
+            setServiceModal({
+              open: false,
+              user: null,
+              booking: null,
+              mode: "add",
+            })
+          }
+          onSaved={async () => {
+            setServiceModal({
+              open: false,
+              user: null,
+              booking: null,
+              mode: "add",
+            });
+            if (serviceModal.user) {
+              const id = serviceModal.user._id || serviceModal.user.id;
+              const bookings = await fetchBookingsForUser(id);
+              setBookingsMap((m) => ({ ...m, [id]: bookings }));
+            }
+            if (refreshUsers) refreshUsers();
+          }}
+        />
+      )}
 
       <div className="mt-4 text-sm text-gray-600">
         {limit ? (
@@ -226,6 +579,530 @@ const AdminCustomers = ({
         )}
       </div>
     </section>
+  );
+};
+
+// --- Modal Components ---
+const AddCustomerModal = ({ onClose, onCreated }) => {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    service: "",
+    staff: "",
+    payment: "Cash",
+    type: "Walkin",
+  });
+  const [loading, setLoading] = useState(false);
+  const [staffList, setStaffList] = useState([]);
+
+  useEffect(() => {
+    const loadStaff = async () => {
+      try {
+        const token = localStorage.getItem("user")
+          ? JSON.parse(localStorage.getItem("user")).token
+          : null;
+        const res = await fetch(`${USER_API_BASE}/users?role=Staff`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (!res.ok) return;
+        const d = await res.json();
+        setStaffList(d.data?.users || []);
+      } catch (e) {
+        console.warn("Failed to load staff", e);
+      }
+    };
+    loadStaff();
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email)
+      return toast.push("Name and email are required", "error");
+    setLoading(true);
+    try {
+      // Create a new user (admin creating customer)
+      const password = Math.random().toString(36).slice(-8) + "A1!"; // temporary password
+      const formData = {
+        name: form.name,
+        email: form.email,
+        phone: form.phone || "",
+        password,
+      };
+
+      const res = await fetch(`${USER_API_BASE}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.push(data.message || "Failed to create user", "error");
+        setLoading(false);
+        return;
+      }
+      const newUser = data.user || data.data || {};
+      const token = localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user")).token
+        : null;
+
+      // Optionally create booking if service provided
+      if (form.service) {
+        try {
+          const bookingPayload = {
+            userId: newUser._id || newUser.id || newUser.userId,
+            serviceId: form.service,
+            staffId: form.staff || null,
+            date: new Date().toISOString().split("T")[0],
+            timeSlot: "09:00-10:00",
+            payment: form.payment,
+            bookingType: form.type,
+          };
+          await fetch(`${API_BASE}/bookings`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify(bookingPayload),
+          });
+        } catch (e) {
+          console.warn("Failed to create initial booking", e);
+        }
+      }
+
+      toast.push("Customer added successfully", "success");
+      onCreated && onCreated(newUser);
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to create user", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md">
+        <h3 className="text-lg font-semibold mb-4">Add Customer</h3>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div>
+            <label className="block text-sm">Name *</label>
+            <input
+              required
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Email *</label>
+            <input
+              required
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Phone</label>
+            <input
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Service (optional)</label>
+            <input
+              value={form.service}
+              onChange={(e) => setForm({ ...form, service: e.target.value })}
+              placeholder="Service name"
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Staff (optional)</label>
+            <select
+              value={form.staff}
+              onChange={(e) => setForm({ ...form, staff: e.target.value })}
+              className="w-full border p-2 rounded"
+            >
+              <option value="">Select staff</option>
+              {staffList.map((s) => (
+                <option key={s._id || s.id} value={s.staffId || s._id || s.id}>
+                  {s.name || s.email}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-sm">Payment (optional)</label>
+              <select
+                value={form.payment}
+                onChange={(e) => setForm({ ...form, payment: e.target.value })}
+                className="w-full border p-2 rounded"
+              >
+                <option>Cash</option>
+                <option>Credit</option>
+                <option>Card</option>
+                <option>UPI</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm">Booking Type (optional)</label>
+              <select
+                value={form.type}
+                onChange={(e) => setForm({ ...form, type: e.target.value })}
+                className="w-full border p-2 rounded"
+              >
+                <option>Walkin</option>
+                <option>Prebook</option>
+                <option>Online</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-gray-200 rounded"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 bg-rose-500 text-white rounded"
+            >
+              Done
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const EditCustomerModal = ({ user, onClose, onSaved }) => {
+  const [form, setForm] = useState({
+    name: user.name || "",
+    email: user.email || "",
+    phone: user.phone || "",
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email)
+      return toast.push("Name and email required", "error");
+    setLoading(true);
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+      const res = await fetch(`${USER_API_BASE}/users/${user._id || user.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.push(data.message || "Failed to update user", "error");
+        setLoading(false);
+        return;
+      }
+      toast.push("Customer updated successfully", "success");
+      onSaved && onSaved();
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to update user", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md">
+        <h3 className="text-lg font-semibold mb-4">Edit Customer</h3>
+        <form onSubmit={handleSave} className="space-y-3">
+          <div>
+            <label className="block text-sm">Name</label>
+            <input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Email</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Phone</label>
+            <input
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-gray-200 rounded"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 bg-rose-500 text-white rounded"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const ServiceModal = ({
+  mode = "add",
+  user,
+  booking = null,
+  onClose,
+  onSaved,
+}) => {
+  const [services, setServices] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [form, setForm] = useState({
+    serviceId: booking?.serviceId || "",
+    staffId: booking?.staffId || "",
+    payment: booking?.payment || "Cash",
+    bookingType: booking?.bookingType || "Walkin",
+    date: booking?.date
+      ? new Date(booking.date).toISOString().slice(0, 10)
+      : "",
+  });
+  const [loading, setLoading] = useState(false);
+  const toast = useToast();
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const sres = await fetch(`${API_BASE}/services`);
+        if (sres.ok) {
+          const d = await sres.json();
+          setServices((d.data && d.data.services) || []);
+        }
+      } catch (e) {
+        console.warn("Failed to load services", e);
+      }
+      try {
+        const token = localStorage.getItem("user")
+          ? JSON.parse(localStorage.getItem("user")).token
+          : null;
+        const r = await fetch(`${USER_API_BASE}/users?role=Staff`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (r.ok) {
+          const d = await r.json();
+          setStaff(d.data?.users || []);
+        }
+      } catch (e) {
+        console.warn("Failed to load staff", e);
+      }
+    };
+    load();
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.serviceId || !form.date)
+      return toast.push(
+        "Service and date are required. Staff is optional.",
+        "error"
+      );
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user")).token
+        : null;
+      if (mode === "edit" && booking) {
+        const res = await fetch(
+          `${API_BASE}/bookings/${booking._id || booking.id}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              serviceId: form.serviceId,
+              staffId: form.staffId || null,
+              date: form.date,
+              timeSlot: "09:00-10:00",
+              payment: form.payment,
+              bookingType: form.bookingType,
+            }),
+          }
+        );
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          toast.push(data.message || "Failed to update booking", "error");
+          setLoading(false);
+          return;
+        }
+        toast.push("Booking updated successfully", "success");
+        onSaved && onSaved();
+      } else {
+        const res = await fetch(`${API_BASE}/bookings`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            userId: user._id || user.id,
+            serviceId: form.serviceId,
+            staffId: form.staffId || null,
+            date: form.date,
+            timeSlot: "09:00-10:00",
+            payment: form.payment,
+            bookingType: form.bookingType,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          toast.push(data.message || "Failed to create booking", "error");
+          setLoading(false);
+          return;
+        }
+        toast.push("Booking created successfully", "success");
+        onSaved && onSaved();
+      }
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to save booking", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div className="bg-white rounded-lg p-6 w-full max-w-lg">
+        <h3 className="text-lg font-semibold mb-4">
+          {mode === "edit"
+            ? "Edit Service"
+            : mode === "prebook"
+            ? "Pre Book Service"
+            : "Add Service"}
+        </h3>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div>
+            <label className="block text-sm">Service *</label>
+            <select
+              value={form.serviceId}
+              onChange={(e) => setForm({ ...form, serviceId: e.target.value })}
+              className="w-full border p-2 rounded"
+            >
+              <option value="">Select service</option>
+              {services.map((s) => (
+                <option key={s._id || s.id || s.name} value={s._id || s.name}>
+                  {s.name || s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm">Staff (optional)</label>
+            <select
+              value={form.staffId}
+              onChange={(e) => setForm({ ...form, staffId: e.target.value })}
+              className="w-full border p-2 rounded"
+            >
+              <option value="">Select staff</option>
+              {staff.map((s) => (
+                <option key={s._id || s.id} value={s.staffId || s._id || s.id}>
+                  {s.name || s.email}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-sm">Payment *</label>
+              <select
+                value={form.payment}
+                onChange={(e) => setForm({ ...form, payment: e.target.value })}
+                className="w-full border p-2 rounded"
+              >
+                <option value="Cash">Cash</option>
+                <option value="Credit">Credit</option>
+                <option value="Card">Card</option>
+                <option value="UPI">UPI</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm">Booking Type *</label>
+              <select
+                value={form.bookingType}
+                onChange={(e) =>
+                  setForm({ ...form, bookingType: e.target.value })
+                }
+                className="w-full border p-2 rounded"
+              >
+                <option value="Walkin">Walkin</option>
+                <option value="Prebook">Prebook</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm">Date *</label>
+            <input
+              type="date"
+              value={form.date}
+              onChange={(e) => setForm({ ...form, date: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-gray-200 rounded"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-4 py-2 bg-rose-500 text-white rounded"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 

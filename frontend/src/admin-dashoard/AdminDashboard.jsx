@@ -45,6 +45,7 @@ const AdminDashboard = () => {
   const [cardRejectReason, setCardRejectReason] = useState("");
   const [showCardRejectModal, setShowCardRejectModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileNotifOpen, setMobileNotifOpen] = useState(false);
   const STATUSES = [
     "Pending",
     "Confirmed",
@@ -821,225 +822,350 @@ const AdminDashboard = () => {
 
   return (
     <div>
-      <div className="relative min-h-screen bg-gray-50 ">
+      <div className="relative min-h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
           adminUser={adminUser}
         />
 
-        <main className="md:ml-64 p-4 sm:p-6 lg:p-8 w-full">
-          {/* Hamburger menu button for mobile - visible only on md and below */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors"
-          >
-            <svg
-              className="w-6 h-6 text-gray-700"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d={
-                  mobileOpen
-                    ? "M6 18L18 6M6 6l12 12"
-                    : "M4 6h16M4 12h16M4 18h16"
-                }
-              ></path>
-            </svg>
-          </button>
+        <main className="md:ml-64 w-full flex-1 overflow-hidden">
+          <div className="px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-5 md:py-6 lg:py-8 w-full max-w-full">
+            {/* Mobile Header - Hamburger + Notification (md and below) */}
+            <div className="md:hidden flex items-center justify-between mb-6 gap-3">
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="p-2 rounded-lg bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors z-40 flex-shrink-0"
+              >
+                <svg
+                  className="w-6 h-6 text-gray-700"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d={
+                      mobileOpen
+                        ? "M6 18L18 6M6 6l12 12"
+                        : "M4 6h16M4 12h16M4 18h16"
+                    }
+                  ></path>
+                </svg>
+              </button>
+              <div className="flex-1 min-w-0" />
+              {/* Notification Bell for Mobile */}
+              <div className="relative flex-shrink-0">
+                <button
+                  onClick={() => setMobileNotifOpen(!mobileNotifOpen)}
+                  className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                    ></path>
+                  </svg>
+                  {leaveRequests.filter((r) => r.status === "Pending").length >
+                    0 && (
+                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                  )}
+                </button>
 
-          <TopNav
-            adminUser={adminUser}
-            onLogout={handleLogout}
-            leaveRequests={leaveRequests}
-            onViewAllLeave={() => setShowLeavePage(true)}
-            onApproveLeave={handleApproveLeave}
-            onRejectLeave={handleRejectLeave}
-            onRequestRejectWithReason={(id) => {
-              setCardRejectId(id);
-              setShowCardRejectModal(true);
-            }}
-          />
-
-          {/* moved stat & summary into main grid left column so upcoming list sits at top */}
-
-          {/* Main Grid */}
-          <div className="admin-grid mt-8 sm:mt-10">
-            <div className="w-full">
-              {showLeavePage ? (
-                <div>
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                      Leave Requests
-                    </h2>
-                    <button
-                      onClick={() => setShowLeavePage(false)}
-                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
-                    >
-                      Back to Dashboard
-                    </button>
-                  </div>
-                  <AdminLeaveRequests
-                    leaveRequests={leaveRequests}
-                    onApprove={handleApproveLeave}
-                    onReject={handleRejectLeave}
-                    loading={false}
+                {mobileNotifOpen && (
+                  <div
+                    className="fixed inset-0 z-50 bg-black bg-opacity-50 md:hidden"
+                    onClick={() => setMobileNotifOpen(false)}
                   />
-                </div>
-              ) : (
-                <>
-                  {/* Stat Cards at top of left column */}
-                  <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                    <StatCard
-                      title="Appointments"
-                      value={bookings.length || 0}
-                      change="+12%"
-                      icon="appointments"
-                      bgColor="stat-card-appointments"
-                    />
-                    <StatCard
-                      title="Revenue"
-                      value={`$${totalRevenue.toLocaleString()}`}
-                      change="+8.5%"
-                      icon="revenue"
-                      bgColor="stat-card-revenue"
-                    />
-                    <StatCard
-                      title="Cancelled/No-Shows"
-                      value={
-                        bookings.filter(
-                          (b) =>
-                            b.status === "Cancelled" || b.status === "No-Show"
-                        ).length || 0
-                      }
-                      change="−2%"
-                      icon="cancelled"
-                      bgColor="stat-card-cancelled"
-                    />
-                  </div>
+                )}
 
-                  {/* Summary Section (small cards) */}
-                  <div className="mt-8 sm:mt-10 mb-4 sm:mb-6">
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                      Summary
-                    </h2>
-                  </div>
-                  <div className="summary-section">
-                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
-                        Services
-                      </h3>
-                      <div className="space-y-3 sm:space-y-4">
-                        {services.slice(0, 5).map((service, idx) => (
+                {mobileNotifOpen && (
+                  <div className="fixed left-3 right-3 top-16 bg-white rounded-lg shadow-2xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
+                    <div className="p-3 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+                      <div className="text-sm font-semibold">
+                        Leave Requests
+                      </div>
+                      <button
+                        onClick={() => {
+                          setMobileNotifOpen(false);
+                          setShowLeavePage(true);
+                        }}
+                        className="text-xs text-red-600 hover:underline"
+                      >
+                        View All
+                      </button>
+                    </div>
+                    <div>
+                      {leaveRequests && leaveRequests.length > 0 ? (
+                        leaveRequests.map((r) => (
                           <div
-                            key={idx}
-                            className="flex items-center justify-between gap-2 sm:gap-4"
+                            key={r._id || r.id}
+                            className="p-3 flex items-start gap-3 border-b last:border-b-0"
                           >
-                            <div className="min-w-0">
+                            <div className="flex-1 min-w-0">
                               <div className="text-sm font-semibold text-gray-800 truncate">
-                                {service.name || "Service"}
+                                {r.staffName || r.name || "Staff"}
+                              </div>
+                              <div className="text-xs text-gray-500">
+                                {r.leaveDate
+                                  ? new Date(r.leaveDate).toLocaleDateString()
+                                  : r.requestedAt
+                                  ? new Date(r.requestedAt).toLocaleDateString()
+                                  : "—"}
+                              </div>
+                              <div className="text-xs text-gray-600 mt-1 truncate">
+                                {(r.reason || "").slice(0, 80)}
+                              </div>
+                            </div>
+                            <div className="flex flex-col gap-2">
+                              {r.status === "Pending" ? (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      handleApproveLeave(r._id || r.id);
+                                      setMobileNotifOpen(false);
+                                    }}
+                                    className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded hover:bg-green-200 transition"
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setCardRejectId(r._id || r.id);
+                                      setShowCardRejectModal(true);
+                                      setMobileNotifOpen(false);
+                                    }}
+                                    className="px-2 py-1 bg-red-100 text-red-700 text-xs rounded hover:bg-red-200 transition"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              ) : (
+                                <span
+                                  className={`px-2 py-1 text-xs rounded font-medium text-center ${
+                                    r.status === "Approved"
+                                      ? "bg-green-100 text-green-700"
+                                      : "bg-red-100 text-red-700"
+                                  }`}
+                                >
+                                  {r.status}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-4 text-center text-gray-500 text-sm">
+                          No leave requests
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* TopNav - Desktop View */}
+            <div className="hidden md:block">
+              <TopNav
+                adminUser={adminUser}
+                onLogout={handleLogout}
+                leaveRequests={leaveRequests}
+                onViewAllLeave={() => setShowLeavePage(true)}
+                onApproveLeave={handleApproveLeave}
+                onRejectLeave={handleRejectLeave}
+                onRequestRejectWithReason={(id) => {
+                  setCardRejectId(id);
+                  setShowCardRejectModal(true);
+                }}
+              />
+            </div>
+
+            {/* Main Grid: Two-column dashboard layout */}
+            <div className="admin-grid mt-6 sm:mt-8 lg:mt-10 w-full max-w-full">
+              {/* Left Column: Primary Dashboard Content */}
+              <div className="w-full min-w-0 flex flex-col gap-6 sm:gap-8">
+                {showLeavePage ? (
+                  <div>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+                        Leave Requests
+                      </h2>
+                      <button
+                        onClick={() => setShowLeavePage(false)}
+                        className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
+                      >
+                        Back to Dashboard
+                      </button>
+                    </div>
+                    <AdminLeaveRequests
+                      leaveRequests={leaveRequests}
+                      onApprove={handleApproveLeave}
+                      onReject={handleRejectLeave}
+                      loading={false}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    {/* Stat Cards at top of left column */}
+                    <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                      <StatCard
+                        title="Appointments"
+                        value={bookings.length || 0}
+                        change="+12%"
+                        icon="appointments"
+                        bgColor="stat-card-appointments"
+                      />
+                      <StatCard
+                        title="Revenue"
+                        value={`$${totalRevenue.toLocaleString()}`}
+                        change="+8.5%"
+                        icon="revenue"
+                        bgColor="stat-card-revenue"
+                      />
+                      <StatCard
+                        title="Cancelled/No-Shows"
+                        value={
+                          bookings.filter(
+                            (b) =>
+                              b.status === "Cancelled" || b.status === "No-Show"
+                          ).length || 0
+                        }
+                        change="−2%"
+                        icon="cancelled"
+                        bgColor="stat-card-cancelled"
+                      />
+                    </div>
+
+                    {/* Summary Section (small cards) */}
+                    <div className="mt-8 sm:mt-10 mb-4 sm:mb-6">
+                      <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                        Summary
+                      </h2>
+                    </div>
+                    <div className="summary-section">
+                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                          Services
+                        </h3>
+                        <div className="space-y-3 sm:space-y-4">
+                          {services.slice(0, 5).map((service, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 sm:gap-4"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-gray-800 truncate">
+                                  {service.name || "Service"}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {service.duration || "—"} mins
+                                </div>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <div className="text-sm font-bold text-gray-900">
+                                  ${service.price || "0"}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                          Staff
+                        </h3>
+                        <div className="space-y-3 sm:space-y-4">
+                          {staffUsers.slice(0, 5).map((staff, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 sm:gap-4"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-gray-800 truncate">
+                                  {staff.name || "Staff Member"}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {staff.services?.length || 0} services
+                                </div>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <div className="text-sm font-bold text-green-600">
+                                  Active
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
+                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                          Cash
+                        </h3>
+                        <div className="space-y-3 sm:space-y-4">
+                          <div className="flex items-center justify-between gap-2 sm:gap-4">
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-gray-800">
+                                Total Collected
                               </div>
                               <div className="text-xs text-gray-500 mt-1">
-                                {service.duration || "—"} mins
+                                Today
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
                               <div className="text-sm font-bold text-gray-900">
-                                ${service.price || "0"}
+                                $
+                                {bookings
+                                  .filter((b) => b.status === "Completed")
+                                  .reduce(
+                                    (sum, b) =>
+                                      sum + (parseFloat(b.price) || 0),
+                                    0
+                                  )
+                                  .toFixed(2)}
                               </div>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
-                        Staff
-                      </h3>
-                      <div className="space-y-3 sm:space-y-4">
-                        {staffUsers.slice(0, 5).map((staff, idx) => (
-                          <div
-                            key={idx}
-                            className="flex items-center justify-between gap-2 sm:gap-4"
-                          >
+                          <div className="flex items-center justify-between gap-2 sm:gap-4 border-t border-gray-100 pt-3 sm:pt-4">
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-gray-800 truncate">
-                                {staff.name || "Staff Member"}
-                              </div>
-                              <div className="text-xs text-gray-500 mt-1">
-                                {staff.services?.length || 0} services
+                              <div className="text-sm font-semibold text-gray-800">
+                                Total
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
-                              <div className="text-sm font-bold text-green-600">
-                                Active
+                              <div className="text-sm font-bold text-gray-900">
+                                ${totalRevenue.toLocaleString()}
                               </div>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
-                        Cash
-                      </h3>
-                      <div className="space-y-3 sm:space-y-4">
-                        <div className="flex items-center justify-between gap-2 sm:gap-4">
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-gray-800">
-                              Total Collected
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">
-                              Today
-                            </div>
-                          </div>
-                          <div className="text-right flex-shrink-0">
-                            <div className="text-sm font-bold text-gray-900">
-                              $
-                              {bookings
-                                .filter((b) => b.status === "Completed")
-                                .reduce(
-                                  (sum, b) => sum + (parseFloat(b.price) || 0),
-                                  0
-                                )
-                                .toFixed(2)}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 sm:gap-4 border-t border-gray-100 pt-3 sm:pt-4">
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-gray-800">
-                              Total
-                            </div>
-                          </div>
-                          <div className="text-right flex-shrink-0">
-                            <div className="text-sm font-bold text-gray-900">
-                              ${totalRevenue.toLocaleString()}
-                            </div>
-                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Chart */}
-                  <div className="mt-6">
-                    <LineChart data={monthlyTotals} bookings={bookings} />
-                  </div>
-                </>
-              )}
+                    {/* Chart */}
+                    <div className="mt-6 sm:mt-8">
+                      <LineChart data={monthlyTotals} bookings={bookings} />
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Right Column: Appointments Panel (Sticky on larger screens) */}
+              <aside className="admin-right w-full min-w-0 sticky top-20 max-h-screen overflow-y-auto">
+                <UpcomingList bookings={bookings} />
+              </aside>
             </div>
-
-            <aside className="admin-right w-full">
-              <UpcomingList bookings={bookings} />
-            </aside>
           </div>
         </main>
       </div>

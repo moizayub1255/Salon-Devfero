@@ -2,6 +2,8 @@ import Booking from "../models/Booking.js";
 import AvailabilityService from "./availabilityService.js";
 import NotificationService from "../utils/sendNotification.js";
 import StaffModel from "../models/Staff.js";
+import ServiceModel from "../models/Service.js";
+import mongoose from "mongoose";
 
 class BookingService {
   // Create a new booking
@@ -12,12 +14,14 @@ class BookingService {
         staffId = null,
         serviceId,
         date,
-        timeSlot,
+        timeSlot = "09:00-10:00", // default time slot for admin bookings
         notes,
         guest,
         name,
         email,
         phone,
+        payment = "Cash",
+        bookingType = "Walkin",
       } = bookingData;
 
       // Resolve staff identifier: if caller passed a Mongo _id, prefer the business staffId
@@ -37,39 +41,49 @@ class BookingService {
         // ignore resolution errors and continue with provided staffId
       }
 
-      // Validate service and staff using resolved staffId
-      const validation = await AvailabilityService.validateServiceStaff(
-        serviceId,
-        resolvedStaffId
-      );
-      if (!validation.valid) {
-        throw new Error(validation.message);
+      // Skip availability checks for admin bookings (staffId optional)
+      // If staffId is provided, validate it exists (use staffId string field, not ObjectId)
+      if (resolvedStaffId) {
+        try {
+          const staffDoc = await StaffModel.findOne({
+            staffId: resolvedStaffId,
+          }).lean();
+          if (!staffDoc) {
+            console.warn(
+              `Staff with ID ${resolvedStaffId} not found, proceeding anyway`
+            );
+            // Don't throw error - allow booking without valid staff
+          }
+        } catch (e) {
+          console.warn("Staff lookup error:", e.message);
+          // Don't throw error - allow booking to proceed
+        }
       }
 
-      // Check availability
-      const isAvailable = await AvailabilityService.checkAvailability(
-        resolvedStaffId || null,
-        date,
-        timeSlot
-      );
-      if (!isAvailable) {
-        throw new Error("Selected time slot is not available");
+      // Validate service exists. Accept either Mongo _id or business keys (key/name).
+      let serviceDoc = null;
+      try {
+        const maybeObjectId =
+          serviceId && mongoose.Types.ObjectId.isValid(serviceId);
+        if (maybeObjectId) {
+          serviceDoc = await ServiceModel.findById(serviceId).lean();
+        }
+        if (!serviceDoc) {
+          // Try matching by key or name (business-facing identifiers)
+          serviceDoc = await ServiceModel.findOne({
+            $or: [{ key: serviceId }, { name: serviceId }],
+          }).lean();
+        }
+        if (!serviceDoc) {
+          throw new Error(`Service with identifier ${serviceId} not found`);
+        }
+      } catch (e) {
+        throw new Error(e.message || "Invalid service");
       }
 
-      // Race-safe guard: ensure no existing booking with same staff/date/slot
-      const conflict = await Booking.findOne({
-        staffId: resolvedStaffId || null,
-        date: new Date(date),
-        timeSlot,
-      });
-      if (conflict) {
-        throw new Error(
-          "This staff already has a booking at the selected time"
-        );
-      }
-
-      // Calculate price
-      const price = await AvailabilityService.getServicePrice(serviceId);
+      // For admin bookings, skip availability checks (they override scheduling)
+      // Calculate price if service exists
+      const price = (serviceDoc && serviceDoc.price) || 0;
 
       // Create booking
       const booking = new Booking({
@@ -78,19 +92,27 @@ class BookingService {
         name: guest ? name : undefined,
         email: guest ? email : undefined,
         phone: guest ? phone : undefined,
-        staffId: resolvedStaffId,
+        staffId: resolvedStaffId || "unassigned",
         serviceId,
         date: new Date(date),
         timeSlot,
         price,
         notes: notes || "",
         status: "Pending",
+        payment,
+        bookingType,
       });
 
       const savedBooking = await booking.save();
 
-      // Send confirmation notification
-      await NotificationService.sendBookingConfirmation(savedBooking);
+      // Send confirmation notification (if userId provided)
+      if (userId) {
+        try {
+          await NotificationService.sendBookingConfirmation(savedBooking);
+        } catch (e) {
+          console.warn("Failed to send confirmation notification", e);
+        }
+      }
 
       return {
         success: true,

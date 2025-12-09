@@ -2,13 +2,11 @@ import mongoose from "mongoose";
 
 // Validation middleware for booking creation
 export const validateCreateBooking = (req, res, next) => {
-  const { staffId, serviceId, date, timeSlot } = req.body;
+  // For admin-created bookings, allow flexible field names and optional timeSlot
+  // Check if required core fields are present (either format)
+  const { staffId, serviceId, date } = req.body;
 
   const errors = [];
-
-  if (!staffId || typeof staffId !== "string") {
-    errors.push("Valid staffId is required");
-  }
 
   if (!serviceId || typeof serviceId !== "string") {
     errors.push("Valid serviceId is required");
@@ -18,16 +16,8 @@ export const validateCreateBooking = (req, res, next) => {
     errors.push("Valid date is required");
   }
 
-  if (!timeSlot || typeof timeSlot !== "string") {
-    errors.push("Valid timeSlot is required");
-  }
-
-  // Validate time slot format (HH:MM-HH:MM)
-  const timeSlotRegex =
-    /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]-([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-  if (timeSlot && !timeSlotRegex.test(timeSlot)) {
-    errors.push("Time slot must be in format HH:MM-HH:MM");
-  }
+  // staffId is optional for admin bookings (pre-bookings without staff assignment)
+  // timeSlot is optional (can be provided later)
 
   if (errors.length > 0) {
     return res.status(400).json({

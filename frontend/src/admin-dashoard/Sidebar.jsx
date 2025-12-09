@@ -230,10 +230,27 @@ const items = [
 const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isClosing, setIsClosing] = React.useState(false);
 
   const handleClick = (path) => {
     navigate(path);
-    if (onClose) onClose();
+    if (onClose) {
+      setIsClosing(true);
+      setTimeout(() => {
+        onClose();
+        setIsClosing(false);
+      }, 300);
+    }
+  };
+
+  const handleClose = () => {
+    if (onClose) {
+      setIsClosing(true);
+      setTimeout(() => {
+        onClose();
+        setIsClosing(false);
+      }, 300);
+    }
   };
 
   const isActive = (path) => {
@@ -245,9 +262,9 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
 
   // Determine classes for responsive behavior
   const desktopClass =
-    "hidden md:block md:fixed md:left-0 md:top-0 md:bottom-0 md:w-64 md:bg-white md:shadow-lg md:border-r md:border-gray-100 md:z-20";
+    "hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:bottom-0 md:w-64 md:bg-white md:shadow-lg md:border-r md:border-gray-100 md:z-40 md:overflow-y-auto";
   const mobileClass = mobileOpen
-    ? "fixed inset-0 z-40 bg-white p-5 overflow-auto"
+    ? "fixed inset-0 z-50 bg-white p-5 overflow-auto"
     : "hidden";
 
   const SidebarContent = () => (
@@ -306,47 +323,88 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
     <>
       {/* Mobile overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-white p-5 overflow-auto flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <Avatar
-                user={
-                  adminUser || {
-                    name: "Admin",
-                    profileImage: null,
+        <>
+          <div
+            className={`mobile-sidebar-overlay ${isClosing ? "closing" : ""}`}
+            onClick={handleClose}
+          />
+          <div className={`mobile-sidebar-panel ${isClosing ? "closing" : ""}`}>
+            <div className="mobile-sidebar-header">
+              <div className="flex items-center gap-3">
+                <Avatar
+                  user={
+                    adminUser || {
+                      name: "Admin",
+                      profileImage: null,
+                    }
                   }
-                }
-                size="md"
-              />
-              <div>
-                <div className="text-xs text-gray-500">glowFlow</div>
-                <div className="text-sm font-bold text-gray-800">
-                  {adminUser?.name || "Admin"}
+                  size="md"
+                />
+                <div>
+                  <div className="text-xs text-gray-500 font-medium">
+                    glowFlow
+                  </div>
+                  <div className="text-sm font-bold text-gray-800">
+                    {adminUser?.name || "Admin"}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={handleClose}
+                className="mobile-sidebar-close-btn"
+                aria-label="Close sidebar"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+            <div className="mobile-sidebar-content">
+              <nav className="space-y-1">
+                {items.map((it) => {
+                  const active = isActive(it.path);
+                  return (
+                    <button
+                      key={it.key}
+                      onClick={() => handleClick(it.path)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
+                        active
+                          ? "bg-gradient-to-r from-red-200 to-red-100 text-red-700 font-semibold shadow-sm"
+                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+                      }`}
+                    >
+                      <span
+                        className={`shrink-0 w-5 h-5 flex items-center justify-center ${
+                          active ? "text-red-600" : "text-gray-400"
+                        }`}
+                      >
+                        {it.icon}
+                      </span>
+                      <span className="flex-1 text-left">{it.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-auto pt-8 border-t border-gray-200">
+                <div className="text-xs text-gray-400 font-medium">
+                  © glowFlow
                 </div>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-md text-gray-600 hover:bg-gray-100 cursor-pointer"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M6 18L18 6M6 6l12 12"
-                ></path>
-              </svg>
-            </button>
           </div>
-          <SidebarContent />
-        </div>
+        </>
       )}
 
       {/* Desktop sidebar */}

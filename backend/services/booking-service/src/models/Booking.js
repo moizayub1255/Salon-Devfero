@@ -32,8 +32,9 @@ const BookingSchema = new mongoose.Schema(
     },
     staffId: {
       type: String,
-      required: true,
+      required: false,
       trim: true,
+      default: "unassigned",
     },
     serviceId: {
       type: String,
@@ -71,6 +72,16 @@ const BookingSchema = new mongoose.Schema(
       type: String,
       enum: ["Unpaid", "Paid"],
       default: "Unpaid",
+    },
+    payment: {
+      type: String,
+      enum: ["Cash", "Credit", "Card", "UPI"],
+      default: "Cash",
+    },
+    bookingType: {
+      type: String,
+      enum: ["Walkin", "Prebook", "Online"],
+      default: "Walkin",
     },
     price: {
       type: Number,

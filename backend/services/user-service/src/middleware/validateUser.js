@@ -24,6 +24,7 @@ const validateRegistration = [
     .withMessage("Please provide a valid email"),
 
   body("phone")
+    .optional()
     .trim()
     .isLength({ min: 10, max: 15 })
     .withMessage("Phone number must be between 10 and 15 characters"),
