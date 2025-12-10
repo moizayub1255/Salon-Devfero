@@ -978,15 +978,16 @@ const ServiceModal = ({
 
   useEffect(() => {
     const load = async () => {
+      let bookingServiceStaff = [];
       try {
         const sres = await fetch(`${API_BASE}/services`);
         if (sres.ok) {
           const d = await sres.json();
           const svc = (d.data && d.data.services) || [];
           setServices(svc);
-          // if booking-service returned staff data, prefer that shape (includes services list)
+          // capture booking-service staff if present (do not set yet)
           if (d.data && Array.isArray(d.data.staff) && d.data.staff.length) {
-            setStaff(d.data.staff);
+            bookingServiceStaff = d.data.staff;
           }
         }
       } catch (e) {
@@ -1001,7 +1002,13 @@ const ServiceModal = ({
         });
         if (r.ok) {
           const d = await r.json();
-          setStaff(d.data?.users || []);
+          const userServiceStaff = d.data?.users || [];
+          // Prefer booking-service staff (they include `services` arrays). If none, fall back to user-service staff.
+          if (bookingServiceStaff && bookingServiceStaff.length) {
+            setStaff(bookingServiceStaff);
+          } else {
+            setStaff(userServiceStaff);
+          }
         }
       } catch (e) {
         console.warn("Failed to load staff", e);
@@ -1155,36 +1162,45 @@ const ServiceModal = ({
             >
               <option value="">Select staff</option>
               {(() => {
-                // filter staff by selected service (match by id/key/name)
+                // filter staff by selected service. Support two shapes:
+                // - booking-service staff entries: have `services` array containing service keys
+                // - user-service staff entries: do not have `services`; match via Service.staffIds and user.staffId
                 const selectedService = services.find(
                   (sv) =>
+                    sv.key === form.serviceId ||
                     sv._id === form.serviceId ||
                     sv.id === form.serviceId ||
-                    sv.key === form.serviceId ||
                     sv.name === form.serviceId
                 );
-                const matchValues = new Set();
-                if (form.serviceId) matchValues.add(String(form.serviceId));
-                if (selectedService) {
-                  if (selectedService._id)
-                    matchValues.add(String(selectedService._id));
-                  if (selectedService.key)
-                    matchValues.add(String(selectedService.key));
-                  if (selectedService.name)
-                    matchValues.add(String(selectedService.name));
-                }
 
                 return staff
                   .filter((s) => {
                     if (!form.serviceId) return true;
-                    const svcList = Array.isArray(s.services)
-                      ? s.services.map(String)
-                      : [];
-                    return svcList.some((svc) => matchValues.has(svc));
+
+                    // If staff has a services array (booking-service shape), match against it
+                    if (Array.isArray(s.services) && s.services.length) {
+                      return s.services
+                        .map(String)
+                        .includes(String(form.serviceId));
+                    }
+
+                    // If service document lists staffIds (Service.staffIds) and staff has staffId (user-service shape), match those
+                    if (
+                      selectedService &&
+                      Array.isArray(selectedService.staffIds) &&
+                      selectedService.staffIds.length
+                    ) {
+                      return selectedService.staffIds
+                        .map(String)
+                        .includes(String(s.staffId || s._id || s.id));
+                    }
+
+                    // No mapping info — be permissive (or you can choose to hide)
+                    return false;
                   })
                   .map((s) => (
                     <option
-                      key={s._id || s.id}
+                      key={s._id || s.id || s.staffId}
                       value={s.staffId || s._id || s.id}
                     >
                       {s.name || s.email}
