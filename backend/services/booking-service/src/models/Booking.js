@@ -75,7 +75,7 @@ const BookingSchema = new mongoose.Schema(
     },
     payment: {
       type: String,
-      enum: ["Cash", "Credit", "Card", "UPI"],
+      enum: ["Cash", "Bank Transfer", "Not Paid"],
       default: "Cash",
     },
     bookingType: {

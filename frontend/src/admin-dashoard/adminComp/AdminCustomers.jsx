@@ -227,8 +227,15 @@ const AdminCustomers = ({
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-[#732E9B] text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer"
+              className="px-6 py-2 bg-white border-2 border-purple-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
             >
+              <svg
+                className="w-5 h-5 text-[#732E9B]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+              </svg>
               Add Customer
             </button>
           </div>
@@ -358,6 +365,9 @@ const AdminCustomers = ({
                                         <th className="px-4 py-3 text-left font-semibold text-gray-700">
                                           Date
                                         </th>
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                          Payment Status
+                                        </th>
                                         <th className="px-4 py-3 text-center font-semibold text-gray-700">
                                           Actions
                                         </th>
@@ -384,6 +394,22 @@ const AdminCustomers = ({
                                           </td>
                                           <td className="px-4 py-3 text-gray-600">
                                             {formatDate(b.date || b.createdAt)}
+                                          </td>
+                                          <td className="px-4 py-3">
+                                            <span
+                                              className={`px-3 py-1 rounded text-xs font-medium inline-block ${
+                                                b.payment === "Cash"
+                                                  ? "bg-green-100 text-green-700"
+                                                  : b.payment ===
+                                                    "Bank Transfer"
+                                                  ? "bg-green-100 text-green-700"
+                                                  : b.payment === "Not Paid"
+                                                  ? "bg-red-100 text-red-700"
+                                                  : "bg-gray-100 text-gray-700"
+                                              }`}
+                                            >
+                                              {b.payment || "N/A"}
+                                            </span>
                                           </td>
                                           <td className="px-4 py-3 text-center">
                                             <div className="flex items-center justify-center gap-3">
@@ -467,7 +493,7 @@ const AdminCustomers = ({
                                 </div>
                               )}
 
-                              <div className="flex gap-3 justify-center pt-2">
+                              <div className="flex gap-3 justify-center pt-2 flex-wrap">
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -478,8 +504,15 @@ const AdminCustomers = ({
                                       mode: "add",
                                     });
                                   }}
-                                  className="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition-colors font-medium"
+                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
+                                  <svg
+                                    className="w-5 h-5 text-[#732E9B]"
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                  >
+                                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                                  </svg>
                                   Add Service
                                 </button>
                                 <button
@@ -487,8 +520,21 @@ const AdminCustomers = ({
                                     e.stopPropagation();
                                     setEditCustomer(customer);
                                   }}
-                                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors font-medium"
+                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
+                                  <svg
+                                    className="w-5 h-5 text-[#732E9B]"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M15.232 5.232l3.536 3.536M4 20h4.586a1 1 0 00.707-.293l9.414-9.414a1 1 0 000-1.414l-3.586-3.586a1 1 0 00-1.414 0L4.293 14.293A1 1 0 004 15v4z"
+                                      stroke="currentColor"
+                                      strokeWidth="1.5"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
                                   Edit Customer
                                 </button>
                                 <button
@@ -501,8 +547,21 @@ const AdminCustomers = ({
                                       mode: "prebook",
                                     });
                                   }}
-                                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium"
+                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
+                                  <svg
+                                    className="w-5 h-5 text-[#732E9B]"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M8 7V3m8 4V3m-9 8h14V5H7v10zm0 2h14v8H7v-8z"
+                                      stroke="currentColor"
+                                      strokeWidth="1.5"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
                                   Pre Book
                                 </button>
                               </div>
@@ -661,17 +720,14 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
       // Optionally create booking if service provided
       if (form.service) {
         try {
-          const payloadPayment =
-            form.payment === "Not Done" ? "Cash" : form.payment;
           const bookingPayload = {
             userId: newUser._id || newUser.id || newUser.userId,
             serviceId: form.service,
             staffId: form.staff || null,
             date: new Date().toISOString().split("T")[0],
             timeSlot: "09:00-10:00",
-            payment: payloadPayment,
+            payment: form.payment,
             bookingType: form.type,
-            ...(form.payment === "Not Done" ? { paymentStatus: "Unpaid" } : {}),
           };
           await fetch(`${API_BASE}/bookings`, {
             method: "POST",
@@ -761,22 +817,9 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
                 className="w-full border p-2 rounded"
               >
                 <option value="Cash">Cash</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="Online">Online</option>
-                <option value="Not Done">Not Done</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Not Paid">Not Paid</option>
               </select>
-              {form.payment === "Not Done" && (
-                <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-                  </svg>
-                  <span>Payment not done</span>
-                </div>
-              )}
             </div>
             <div>
               <label className="block text-sm">Booking Type (optional)</label>
@@ -928,6 +971,7 @@ const ServiceModal = ({
       : "",
   });
   const [loading, setLoading] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
@@ -985,11 +1029,8 @@ const ServiceModal = ({
               staffId: form.staffId || null,
               date: form.date,
               timeSlot: "09:00-10:00",
-              payment: form.payment === "Not Done" ? "Cash" : form.payment,
+              payment: form.payment,
               bookingType: form.bookingType,
-              ...(form.payment === "Not Done"
-                ? { paymentStatus: "Unpaid" }
-                : {}),
             }),
           }
         );
@@ -1014,9 +1055,8 @@ const ServiceModal = ({
             staffId: form.staffId || null,
             date: form.date,
             timeSlot: "09:00-10:00",
-            payment: form.payment === "Not Done" ? "Cash" : form.payment,
+            payment: form.payment,
             bookingType: form.bookingType,
-            ...(form.payment === "Not Done" ? { paymentStatus: "Unpaid" } : {}),
           }),
         });
         const data = await res.json();
@@ -1031,6 +1071,40 @@ const ServiceModal = ({
     } catch (err) {
       console.error(err);
       toast.push("Failed to save booking", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!booking) return;
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user")).token
+        : null;
+      const res = await fetch(
+        `${API_BASE}/admin/bookings/${booking._id || booking.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.push(data.message || "Failed to delete booking", "error");
+        setLoading(false);
+        return;
+      }
+      toast.push("Booking deleted successfully", "success");
+      setShowDeleteConfirm(false);
+      onSaved && onSaved();
+    } catch (err) {
+      console.error(err);
+      toast.push("Failed to delete booking", "error");
     } finally {
       setLoading(false);
     }
@@ -1086,22 +1160,9 @@ const ServiceModal = ({
                 className="w-full border p-2 rounded"
               >
                 <option value="Cash">Cash</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="Online">Online</option>
-                <option value="Not Done">Not Done</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Not Paid">Not Paid</option>
               </select>
-              {form.payment === "Not Done" && (
-                <div className="mt-2 flex items-center gap-2 text-sm text-red-600">
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-                  </svg>
-                  <span>Payment not done</span>
-                </div>
-              )}
             </div>
             <div>
               <label className="block text-sm">Booking Type *</label>
@@ -1142,9 +1203,49 @@ const ServiceModal = ({
             >
               Save
             </button>
+            {mode === "edit" && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                Delete Booking
+              </button>
+            )}
           </div>
         </form>
       </div>
+
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-lg p-6 w-full max-w-sm">
+            <h3 className="text-lg font-semibold mb-4 text-red-600">
+              Delete Booking
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete this booking? This action cannot
+              be undone.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                className="px-4 py-2 bg-gray-200 rounded"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={loading}
+                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                {loading ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

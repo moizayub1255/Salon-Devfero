@@ -305,9 +305,29 @@ class BookingService {
         changes.notes = updateData.notes;
       }
 
+      // Update payment if provided
+      if (updateData.payment) {
+        changes.payment = updateData.payment;
+      }
+
       // Update payment status if provided
       if (updateData.paymentStatus) {
         changes.paymentStatus = updateData.paymentStatus;
+      }
+
+      // Update booking type if provided
+      if (updateData.bookingType) {
+        changes.bookingType = updateData.bookingType;
+      }
+
+      // Update serviceId if provided
+      if (updateData.serviceId) {
+        changes.serviceId = updateData.serviceId;
+      }
+
+      // Update staffId if provided
+      if (updateData.staffId !== undefined) {
+        changes.staffId = updateData.staffId;
       }
 
       const updatedBooking = await Booking.findByIdAndUpdate(
