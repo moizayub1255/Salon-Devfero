@@ -153,7 +153,11 @@ const AdminCustomers = ({
   const getServiceName = (serviceId) => {
     if (!serviceId) return "N/A";
     const service = servicesList.find(
-      (s) => s._id === serviceId || s.id === serviceId || s.name === serviceId
+      (s) =>
+        s.key === serviceId ||
+        s._id === serviceId ||
+        s.id === serviceId ||
+        s.name === serviceId
     );
     return service ? service.name || service.title || serviceId : serviceId;
   };
@@ -1019,7 +1023,7 @@ const ServiceModal = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.serviceId || !form.date)
+    if (mode !== "edit" && (!form.serviceId || !form.date))
       return toast.push(
         "Service and date are required. Staff is optional.",
         "error"
@@ -1030,6 +1034,39 @@ const ServiceModal = ({
         ? JSON.parse(localStorage.getItem("user")).token
         : null;
       if (mode === "edit" && booking) {
+        // Build payload with only changed fields so admin can update payment without triggering availability checks
+        const payload = {};
+        // serviceId (compare by string)
+        const existingServiceId = booking.serviceId || booking.service || "";
+        if (
+          form.serviceId &&
+          String(form.serviceId) !== String(existingServiceId)
+        ) {
+          payload.serviceId = form.serviceId;
+        }
+        // staffId
+        const existingStaffId = booking.staffId || booking.staff || "";
+        if ((form.staffId || "") !== (existingStaffId || "")) {
+          payload.staffId = form.staffId || null;
+        }
+        // date (compare YYYY-MM-DD)
+        const existingDate = booking.date
+          ? new Date(booking.date).toISOString().slice(0, 10)
+          : "";
+        if (form.date && String(form.date) !== String(existingDate)) {
+          payload.date = form.date;
+          // include default timeSlot when changing date
+          payload.timeSlot = "09:00-10:00";
+        }
+        // payment
+        if (form.payment && form.payment !== booking.payment) {
+          payload.payment = form.payment;
+        }
+        // bookingType
+        if (form.bookingType && form.bookingType !== booking.bookingType) {
+          payload.bookingType = form.bookingType;
+        }
+
         const res = await fetch(
           `${API_BASE}/bookings/${booking._id || booking.id}`,
           {
@@ -1038,14 +1075,7 @@ const ServiceModal = ({
               "Content-Type": "application/json",
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
-            body: JSON.stringify({
-              serviceId: form.serviceId,
-              staffId: form.staffId || null,
-              date: form.date,
-              timeSlot: "09:00-10:00",
-              payment: form.payment,
-              bookingType: form.bookingType,
-            }),
+            body: JSON.stringify(payload),
           }
         );
         const data = await res.json();
