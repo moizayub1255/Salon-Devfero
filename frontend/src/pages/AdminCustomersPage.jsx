@@ -9,6 +9,9 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const AdminCustomersPage = () => {
   const [users, setUsers] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const PAGE_SIZE = 10;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toast = useToast();
 
@@ -17,23 +20,32 @@ const AdminCustomersPage = () => {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user?.token;
 
-      const res = await fetch(`${USER_API_BASE}/users`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: token ? `Bearer ${token}` : "",
-        },
-      });
+      const res = await fetch(
+        `${USER_API_BASE}/users?page=${page}&limit=${PAGE_SIZE}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        }
+      );
 
       const data = await res.json();
 
-      if (data.success && data.data?.users) {
-        const sortedUsers = data.data.users.sort(
+      if (data.success && data.data) {
+        const fetched = data.data.users || data.data.users || [];
+        const sortedUsers = (fetched || []).sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
         setUsers(sortedUsers);
+        // store total count if backend provided
+        if (typeof data.data.total !== "undefined") {
+          setTotalUsers(parseInt(data.data.total, 10) || 0);
+        }
       } else {
         setUsers([]);
+        setTotalUsers(0);
       }
     } catch (err) {
       console.error("Error loading users:", err);
@@ -183,7 +195,7 @@ const AdminCustomersPage = () => {
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [page]);
 
   return (
     <div className="flex bg-gray-50 min-h-screen">
@@ -231,6 +243,43 @@ const AdminCustomersPage = () => {
                 onUpdateUserProfile={handleUpdateUserProfile}
                 refreshUsers={loadUsers}
               />
+              {/* Server-side pagination controls */}
+              {totalUsers > PAGE_SIZE && (
+                <div className="mt-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page <= 1}
+                      className={`px-3 py-1 rounded-lg border ${
+                        page <= 1
+                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                          : "bg-white hover:bg-gray-50"
+                      }`}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      onClick={() =>
+                        setPage((p) =>
+                          Math.min(Math.ceil(totalUsers / PAGE_SIZE), p + 1)
+                        )
+                      }
+                      disabled={page >= Math.ceil(totalUsers / PAGE_SIZE)}
+                      className={`px-3 py-1 rounded-lg border ${
+                        page >= Math.ceil(totalUsers / PAGE_SIZE)
+                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                          : "bg-white hover:bg-gray-50"
+                      }`}
+                    >
+                      Next
+                    </button>
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Page {page} of{" "}
+                    {Math.max(1, Math.ceil(totalUsers / PAGE_SIZE))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </main>

@@ -20,6 +20,10 @@ import {
   getAllWalkInPayments,
 } from "../controllers/bookingController.js";
 import {
+  createPrebooking,
+  getPrebookings,
+} from "../controllers/prebookingController.js";
+import {
   validateCreateBooking,
   validateUpdateBooking,
   validateBookingId,
@@ -60,5 +64,9 @@ router.get("/walk-in-payments", getAllWalkInPayments);
 
 // Stats route
 router.get("/stats", getBookingStats);
+
+// Prebooking endpoints (new separate flow)
+router.post("/prebookings", createPrebooking);
+router.get("/prebookings", getPrebookings);
 
 export default router;

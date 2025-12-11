@@ -40,6 +40,20 @@ const AdminCustomers = ({
     return limit ? arr.slice(0, limit) : arr;
   }, [filtered, sortBy, limit]);
 
+  // Pagination state (client-side paging when `limit` is not provided)
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil((sorted?.length || 0) / PAGE_SIZE));
+
+  // Reset page when sorting/filtering/users change
+  useEffect(() => {
+    setPage(0);
+  }, [sorted.length, sortBy, query, limit]);
+
+  const pageItems = limit
+    ? sorted
+    : (sorted || []).slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
   const [expanded, setExpanded] = useState({});
   const [bookingsMap, setBookingsMap] = useState({});
   const [servicesList, setServicesList] = useState([]);
@@ -52,6 +66,8 @@ const AdminCustomers = ({
     booking: null,
     mode: "add",
   });
+  const [showPrebookModal, setShowPrebookModal] = useState(false);
+  const [prebookUser, setPrebookUser] = useState(null);
 
   useEffect(() => {
     const loadServices = async () => {
@@ -94,19 +110,44 @@ const AdminCustomers = ({
         try {
           const stored = localStorage.getItem("user");
           const token = stored ? JSON.parse(stored).token : null;
-          const res = await fetch(
+          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+          // fetch regular bookings
+          const bRes = await fetch(
             `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
-            {
-              headers: token ? { Authorization: `Bearer ${token}` } : {},
-            }
+            { headers }
           );
-          if (res.ok) {
-            const data = await res.json();
-            newBookingsMap[id] =
-              (data && data.data && data.data.bookings) || [];
+          const bData = bRes.ok ? await bRes.json() : null;
+          const bookings = (bData && bData.data && bData.data.bookings) || [];
+
+          // fetch prebookings and flatten into booking-like entries so they persist in the map
+          const pRes = await fetch(
+            `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
+            { headers }
+          );
+          const pData = pRes.ok ? await pRes.json() : null;
+          const prebookings = (pData && pData.data) || [];
+          const preAsBookings = [];
+          for (const p of prebookings) {
+            const pDate = p.date;
+            (p.items || []).forEach((it, idx) => {
+              preAsBookings.push({
+                _id: `${p._id}_itm_${idx}`,
+                serviceId: it.serviceId,
+                staffId: it.staffId,
+                date: pDate,
+                timeSlot: it.timeSlot,
+                payment: it.payment || "Not Paid",
+                bookingType: "Prebook",
+                prebookingId: p._id,
+              });
+            });
           }
+
+          newBookingsMap[id] = [...bookings, ...preAsBookings];
         } catch (err) {
           console.error(err);
+          newBookingsMap[id] = [];
         }
       }
       setBookingsMap(newBookingsMap);
@@ -128,15 +169,42 @@ const AdminCustomers = ({
     try {
       const stored = localStorage.getItem("user");
       const token = stored ? JSON.parse(stored).token : null;
-      const res = await fetch(
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      // Fetch regular bookings
+      const bRes = await fetch(
         `${API_BASE}/bookings?userId=${encodeURIComponent(userId)}`,
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
+        { headers }
       );
-      if (!res.ok) return [];
-      const data = await res.json();
-      return (data && data.data && data.data.bookings) || [];
+      const bData = bRes.ok ? await bRes.json() : null;
+      const bookings = (bData && bData.data && bData.data.bookings) || [];
+
+      // Fetch prebookings for this user and flatten items into booking-like objects
+      const pRes = await fetch(
+        `${API_BASE}/prebookings?userId=${encodeURIComponent(userId)}`,
+        { headers }
+      );
+      const pData = pRes.ok ? await pRes.json() : null;
+      const prebookings = (pData && pData.data) || [];
+
+      const preAsBookings = [];
+      for (const p of prebookings) {
+        const pDate = p.date;
+        (p.items || []).forEach((it, idx) => {
+          preAsBookings.push({
+            _id: `${p._id}_itm_${idx}`,
+            serviceId: it.serviceId,
+            staffId: it.staffId,
+            date: pDate,
+            timeSlot: it.timeSlot,
+            payment: "Not Paid",
+            bookingType: "Prebook",
+            prebookingId: p._id,
+          });
+        });
+      }
+
+      return [...bookings, ...preAsBookings];
     } catch (err) {
       console.error(err);
       return [];
@@ -298,7 +366,7 @@ const AdminCustomers = ({
                   </td>
                 </tr>
               ) : (
-                sorted.map((customer) => {
+                pageItems.map((customer) => {
                   const id = customer._id || customer.id;
                   const isOpen = !!expanded[id];
                   const bookings = bookingsMap[id] || [];
@@ -417,9 +485,9 @@ const AdminCustomers = ({
                                           </td>
                                           <td className="px-4 py-3 text-center">
                                             <div className="flex items-center justify-center gap-3">
-                                              {b.payment === "Not Done" ? (
+                                              {b.payment === "Not Paid" ? (
                                                 <svg
-                                                  title="Payment not done"
+                                                  title="Payment not paid"
                                                   className="w-5 h-5 text-red-500"
                                                   viewBox="0 0 24 24"
                                                   fill="currentColor"
@@ -544,12 +612,8 @@ const AdminCustomers = ({
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setServiceModal({
-                                      open: true,
-                                      user: customer,
-                                      booking: null,
-                                      mode: "prebook",
-                                    });
+                                    setPrebookUser(customer);
+                                    setShowPrebookModal(true);
                                   }}
                                   className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
@@ -581,6 +645,39 @@ const AdminCustomers = ({
           </table>
         </div>
       </div>
+
+      {/* Pagination controls (only when not in `limit` mode) */}
+      {!limit && sorted.length > PAGE_SIZE && (
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page <= 0}
+              className={`px-3 py-1 rounded-lg border ${
+                page <= 0
+                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  : "bg-white hover:bg-gray-50"
+              } `}
+            >
+              Previous
+            </button>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page >= totalPages - 1}
+              className={`px-3 py-1 rounded-lg border ${
+                page >= totalPages - 1
+                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  : "bg-white hover:bg-gray-50"
+              } `}
+            >
+              Next
+            </button>
+          </div>
+          <div className="text-sm text-gray-600">
+            Page {page + 1} of {totalPages}
+          </div>
+        </div>
+      )}
 
       {/* Add Customer Modal */}
       {showAddModal && (
@@ -644,12 +741,38 @@ const AdminCustomers = ({
         />
       )}
 
+      {/* Prebook Modal (new separate flow) */}
+      {showPrebookModal && prebookUser && (
+        <PrebookModal
+          user={prebookUser}
+          servicesList={servicesList}
+          staffList={staffList}
+          onClose={() => {
+            setShowPrebookModal(false);
+            setPrebookUser(null);
+          }}
+          onSaved={async (created) => {
+            setShowPrebookModal(false);
+            const id = prebookUser._id || prebookUser.id;
+            const bookings = await fetchBookingsForUser(id);
+            setBookingsMap((m) => ({ ...m, [id]: bookings }));
+            if (refreshUsers) refreshUsers();
+            setPrebookUser(null);
+          }}
+        />
+      )}
+
       <div className="mt-4 text-sm text-gray-600">
         {limit ? (
           <span>Showing {sorted.length} recent customers</span>
         ) : (
           <span>
-            Showing {sorted.length} of {users?.length || 0} customers
+            {sorted.length === 0
+              ? "Showing 0 of 0 customers"
+              : `Showing ${page * PAGE_SIZE + 1} - ${Math.min(
+                  (page + 1) * PAGE_SIZE,
+                  sorted.length
+                )} of ${sorted.length} customers`}
           </span>
         )}
       </div>
@@ -1339,3 +1462,540 @@ const ServiceModal = ({
 };
 
 export default AdminCustomers;
+
+// Prebook Modal Component (separate flow)
+const PrebookModal = ({
+  user,
+  servicesList = [],
+  staffList = [],
+  onClose,
+  onSaved,
+}) => {
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rows, setRows] = useState([
+    {
+      serviceId: "",
+      timeSlot: "",
+      staffId: "",
+      price: 0,
+      duration: 30,
+      serviceName: "",
+      availableSlots: [],
+      conflict: false,
+    },
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [conflicts, setConflicts] = useState([]);
+  const [suggestion, setSuggestion] = useState(null);
+  const toast = useToast();
+
+  const DEFAULT_START = 9; // 09:00
+  const DEFAULT_END = 18; // 18:00
+
+  const TIME_SLOTS_FOR = (durationMinutes) => {
+    const slots = [];
+    const pad = (n) => String(n).padStart(2, "0");
+    const toMinutes = (h, m) => h * 60 + m;
+    const start = toMinutes(DEFAULT_START, 0);
+    const end = toMinutes(DEFAULT_END, 0);
+    for (let t = start; t + durationMinutes <= end; t += durationMinutes) {
+      const sh = Math.floor(t / 60);
+      const sm = t % 60;
+      const eh = Math.floor((t + durationMinutes) / 60);
+      const em = (t + durationMinutes) % 60;
+      const sStr = `${pad(sh)}:${pad(sm)}`;
+      const eStr = `${pad(eh)}:${pad(em)}`;
+      slots.push(`${sStr}-${eStr}`);
+    }
+    return slots;
+  };
+
+  // cache service details to avoid repeated network calls
+  const serviceCacheRef = React.useRef({});
+  const [bookingsOnDate, setBookingsOnDate] = useState([]);
+
+  const addRow = () =>
+    setRows((r) => [
+      ...r,
+      {
+        serviceId: "",
+        timeSlot: "",
+        staffId: "",
+        price: 0,
+        duration: 30,
+        serviceName: "",
+        availableSlots: [],
+        conflict: false,
+      },
+    ]);
+  const updateRow = (idx, val) =>
+    setRows((r) => r.map((row, i) => (i === idx ? { ...row, ...val } : row)));
+  const removeRow = (idx) => setRows((r) => r.filter((_, i) => i !== idx));
+
+  // fetch bookings for the selected date to check availability
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const token = localStorage.getItem("user")
+          ? JSON.parse(localStorage.getItem("user")).token
+          : null;
+        const res = await fetch(
+          `${API_BASE}/bookings?dateFrom=${date}&dateTo=${date}&limit=1000`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        );
+        if (!res.ok) {
+          setBookingsOnDate([]);
+          return;
+        }
+        const d = await res.json();
+        const b = (d && d.data && d.data.bookings) || [];
+        setBookingsOnDate(b);
+      } catch (e) {
+        console.warn("Failed to load bookings for date", e);
+        setBookingsOnDate([]);
+      }
+    };
+    if (date) load();
+  }, [date]);
+
+  const handleDone = async () => {
+    if (!user) return toast.push("No user selected", "error");
+    if (!date) return toast.push("Please select a date", "error");
+    const missing = rows.find((r) => !r.serviceId || !r.timeSlot);
+    if (missing)
+      return toast.push("Please select service and time for all rows", "error");
+
+    setLoading(true);
+    setConflicts([]);
+    setSuggestion(null);
+    try {
+      const itemsPayload = rows.map((r) => ({
+        serviceId: r.serviceId,
+        timeSlot: r.timeSlot,
+        staffId: r.staffId || null,
+        price: r.price || 0,
+      }));
+      const totalPrice = itemsPayload.reduce(
+        (s, it) => s + (Number(it.price) || 0),
+        0
+      );
+      const payload = {
+        userId: user._id || user.id,
+        date,
+        items: itemsPayload,
+        totalPrice,
+      };
+
+      const token = localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user")).token
+        : null;
+      const res = await fetch(`${API_BASE}/prebookings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const d = await res.json();
+        toast.push("Prebooking created", "success");
+        onSaved && onSaved(d.data);
+        onClose && onClose();
+        return;
+      }
+
+      // handle conflicts
+      const err = await res.json().catch(() => ({}));
+      const conflictList = err.conflicts || [];
+      setConflicts(conflictList);
+      if (err.suggestion)
+        setSuggestion(new Date(err.suggestion).toISOString().slice(0, 10));
+      // show inline conflicts instead of a toast
+      // toast.push(err.message || "Conflicts detected", "error");
+    } catch (e) {
+      console.error(e);
+      toast.push("Failed to create prebooking", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // When a service is selected for a row, fetch its details and set price/duration, compute available slots and staff
+  const onServiceSelected = async (idx, serviceIdentifier) => {
+    if (!serviceIdentifier) {
+      updateRow(idx, {
+        serviceId: "",
+        price: 0,
+        duration: 30,
+        serviceName: "",
+        availableSlots: [],
+        staffId: "",
+      });
+      return;
+    }
+
+    try {
+      // fetch catalog and cache
+      if (!serviceCacheRef.current._all) {
+        const token = localStorage.getItem("user")
+          ? JSON.parse(localStorage.getItem("user")).token
+          : null;
+        const res = await fetch(`${API_BASE}/services`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const dd = res.ok ? await res.json() : null;
+        const all = (dd && dd.data && dd.data.services) || [];
+        serviceCacheRef.current._all = all;
+        for (const s of all) {
+          serviceCacheRef.current[s._id] = s;
+          serviceCacheRef.current[s.key] = s;
+          serviceCacheRef.current[s.name] = s;
+        }
+      }
+
+      const svc = serviceCacheRef.current[serviceIdentifier] || null;
+      const duration = (svc && svc.duration) || 30;
+      const price = (svc && svc.price) || 0;
+      const serviceName = (svc && svc.name) || serviceIdentifier;
+
+      // generate time slots for this duration and then filter out slots already booked
+      const allSlots = TIME_SLOTS_FOR(duration);
+      const taken = new Set(
+        (bookingsOnDate || []).map((b) => String(b.timeSlot))
+      );
+      const available = allSlots.filter((s) => !taken.has(s));
+
+      // Filter staff: only those present in svc.staffIds (if provided)
+      let filteredStaff = staffList || [];
+      if (svc && Array.isArray(svc.staffIds) && svc.staffIds.length) {
+        filteredStaff = (staffList || []).filter((st) =>
+          svc.staffIds
+            .map(String)
+            .includes(String(st.staffId || st._id || st.id))
+        );
+      }
+
+      updateRow(idx, {
+        serviceId: serviceIdentifier,
+        price,
+        duration,
+        serviceName,
+        availableSlots: available,
+        staffId: "",
+      });
+    } catch (e) {
+      console.error(e);
+      updateRow(idx, {
+        serviceId: serviceIdentifier,
+        price: 0,
+        duration: 30,
+        serviceName: serviceIdentifier,
+        availableSlots: [],
+      });
+    }
+  };
+
+  // When a slot is selected, check if it's taken and mark conflict on that row
+  const onTimeSelected = (idx, slot) => {
+    const taken = new Set(
+      (bookingsOnDate || []).map((b) => String(b.timeSlot))
+    );
+    const conflict = taken.has(slot);
+    updateRow(idx, { timeSlot: slot, conflict });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-8 bg-black/40">
+      <div className="bg-white rounded-2xl p-6 w-full max-w-3xl shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
+        <div className="mb-4 text-center">
+          <h3 className="text-2xl font-semibold text-[#5A2B86]">Pre Booking</h3>
+          <p className="text-sm text-gray-500 mt-1">
+            Select services, time and staff
+          </p>
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-sm mb-2 text-gray-700">Date</label>
+          <div className="relative">
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full h-12 bg-[#F9F0FF] px-4 rounded-lg border border-[#EFE0FA] text-sm"
+            />
+            <div className="absolute right-3 top-2.5 p-2 rounded-md bg-white border border-[#EFE0FA]">
+              <svg
+                className="w-4 h-4 text-[#5A2B86]"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M7 11h10M7 15h6"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect
+                  x="3"
+                  y="4"
+                  width="18"
+                  height="16"
+                  rx="2"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto pr-3">
+          {conflicts && conflicts.length > 0 && (
+            <div className="mb-3 space-y-2">
+              {conflicts.map((c, i) => {
+                const svc =
+                  servicesList.find(
+                    (s) => (s.key || s._id || s.name) === c.serviceId
+                  ) || {};
+                const svcName = svc.name || svc.title || c.serviceId;
+                return (
+                  <div
+                    key={i}
+                    className="bg-[#5A2B86] text-white rounded-lg p-3 flex items-center gap-3"
+                  >
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M12 8v4"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M12 16h.01"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="text-sm">
+                      {svcName} is not available on the selected date.
+                    </span>
+                  </div>
+                );
+              })}
+              {suggestion && (
+                <div className="bg-[#5A2B86] text-white rounded-lg p-3 flex items-center gap-3">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 8v4"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M12 16h.01"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span className="text-sm">
+                    Soonest date both services available together{" "}
+                    {new Date(suggestion).toLocaleDateString()}.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {rows.map((r, idx) => (
+              <div
+                key={idx}
+                className="relative bg-white rounded-xl p-4 shadow-sm border border-gray-50"
+              >
+                <div className="flex items-center gap-4 mb-3">
+                  <label className="w-28 text-sm text-gray-700">Service</label>
+                  <div className="flex-1">
+                    <select
+                      value={r.serviceId}
+                      onChange={(e) => onServiceSelected(idx, e.target.value)}
+                      className="w-full h-12 bg-[#F9F0FF] px-4 rounded-lg border border-[#EFE0FA] text-sm"
+                    >
+                      <option value="">Select service</option>
+                      {servicesList.map((s) => (
+                        <option
+                          key={s._id || s.key || s.name}
+                          value={s.key || s._id || s.name}
+                        >
+                          {s.name || s.title} {s.price ? ` - $${s.price}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 mb-3">
+                  <label className="w-28 text-sm text-gray-700">Time</label>
+                  <div className="flex-1 relative">
+                    <select
+                      value={r.timeSlot}
+                      onChange={(e) => onTimeSelected(idx, e.target.value)}
+                      className="w-full h-12 bg-[#F9F0FF] px-4 rounded-lg border border-[#EFE0FA] text-sm appearance-none"
+                    >
+                      <option value="">Select time</option>
+                      {(r.availableSlots || []).map((ts) => (
+                        <option key={ts} value={ts}>
+                          {ts}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-3 top-2.5 p-2 rounded-md bg-white border border-[#EFE0FA]">
+                      <svg
+                        className="w-4 h-4 text-[#5A2B86]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M12 7v5l3 3"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <label className="w-28 text-sm text-gray-700">Staff</label>
+                  <div className="flex-1">
+                    <select
+                      value={r.staffId}
+                      onChange={(e) =>
+                        updateRow(idx, { staffId: e.target.value })
+                      }
+                      className="w-full h-12 bg-[#F9F0FF] px-4 rounded-lg border border-[#EFE0FA] text-sm"
+                    >
+                      <option value="">Any staff</option>
+                      {(() => {
+                        const svc = servicesList.find(
+                          (s) => (s.key || s._id || s.name) === r.serviceId
+                        );
+                        let list = staffList || [];
+                        if (
+                          svc &&
+                          Array.isArray(svc.staffIds) &&
+                          svc.staffIds.length
+                        ) {
+                          list = (staffList || []).filter((st) =>
+                            svc.staffIds
+                              .map(String)
+                              .includes(String(st.staffId || st._id || st.id))
+                          );
+                        }
+                        return list.map((s) => (
+                          <option
+                            key={s._id || s.id || s.staffId}
+                            value={s.staffId || s._id || s.id}
+                          >
+                            {s.name || s.email}
+                          </option>
+                        ));
+                      })()}
+                    </select>
+                  </div>
+                  {rows.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeRow(idx)}
+                      className="ml-3 h-12 w-12 flex items-center justify-center rounded-md bg-white border border-[#EFE0FA] text-gray-500 hover:text-red-500"
+                      title="Remove"
+                      aria-label={`Remove row ${idx + 1}`}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M6 2a1 1 0 00-1 1v1H3a1 1 0 100 2h14a1 1 0 100-2h-2V3a1 1 0 00-1-1H6zm2 6a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 10-2 0v6a1 1 0 102 0V8z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+
+                {r.conflict && (
+                  <div className="text-sm text-white mt-3 bg-[#5A2B86] rounded-lg p-3 flex items-center gap-3">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M12 8v4"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M12 16h.01"
+                        stroke="#fff"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span>
+                      {r.serviceName || r.serviceId} is not available at this
+                      time on the selected date
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="sticky bottom-0 bg-white pt-4 mt-4 border-t border-gray-100 z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <button
+                type="button"
+                onClick={addRow}
+                className="px-4 py-2 bg-[#6F2EA0] text-white rounded-lg hover:bg-[#5a2380]"
+              >
+                Add More
+              </button>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="px-4 py-2 bg-[#F9F0FF] rounded-lg font-semibold text-[#5A2B86]">
+                Total ${rows.reduce((s, rr) => s + (Number(rr.price) || 0), 0)}
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-center mt-4">
+            <button
+              type="button"
+              onClick={handleDone}
+              disabled={loading}
+              className="px-6 py-3 bg-[#6F2EA0] text-white rounded-full hover:bg-[#5a2380]"
+            >
+              {loading ? "Saving..." : "Done"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

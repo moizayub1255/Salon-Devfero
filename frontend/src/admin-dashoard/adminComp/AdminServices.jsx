@@ -430,7 +430,7 @@ const AdminServices = ({
                             <option value="Cash">Cash</option>
                             <option value="Credit Card">Credit Card</option>
                             <option value="Online">Online</option>
-                            <option value="Not Done">Not Done</option>
+                            <option value="Not Paid">Not Paid</option>
                           </select>
                           <button
                             className="bg-green-500 text-white px-3 py-1 rounded"
@@ -465,8 +465,8 @@ const AdminServices = ({
                             }}
                           >
                             Edit
-                            {s.paymentMethod === "Not Done" && (
-                              <span title="Payment not done">
+                            {s.paymentMethod === "Not Paid" && (
+                              <span title="Payment not paid">
                                 <svg
                                   width="16"
                                   height="16"
