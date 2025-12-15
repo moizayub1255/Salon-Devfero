@@ -451,7 +451,7 @@ export const deleteService = async (req, res) => {
 // Admin: create staff member
 export const createStaff = async (req, res) => {
   try {
-    const { staffId, name, services } = req.body;
+    const { staffId, name, services, email, phone, role } = req.body;
     if (!staffId || !name) {
       return res
         .status(400)
@@ -468,8 +468,28 @@ export const createStaff = async (req, res) => {
     const staff = await StaffModel.create({
       staffId,
       name,
+      email: email || "",
+      phone: phone || "",
+      role: role || "Staff",
       services: services || [],
     });
+
+    // Ensure Service documents include this staffId where applicable
+    try {
+      const svcKeys = Array.isArray(services) ? services : [];
+      if (svcKeys.length) {
+        await ServiceModel.updateMany(
+          { key: { $in: svcKeys } },
+          { $addToSet: { staffIds: staffId } }
+        );
+      }
+    } catch (e) {
+      console.warn(
+        "Failed to sync staff -> service relations after createStaff",
+        e
+      );
+    }
+
     res.status(201).json({ success: true, data: staff });
   } catch (error) {
     console.error("createStaff error", error);
@@ -480,16 +500,49 @@ export const createStaff = async (req, res) => {
 // Admin: update staff by id
 export const updateStaff = async (req, res) => {
   try {
-    const updates = req.body;
-    const staff = await StaffModel.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-    });
-    if (!staff) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Staff not found" });
+    const { id } = req.params;
+    const { name, services, email, phone, role } = req.body;
+
+    const staff = await StaffModel.findById(id);
+    if (!staff)
+      return res.status(404).json({ success: false, message: "Not found" });
+
+    const oldServices = Array.isArray(staff.services) ? staff.services : [];
+    const newServices = Array.isArray(services) ? services : oldServices;
+
+    staff.name = name !== undefined ? name : staff.name;
+    staff.email = email !== undefined ? email : staff.email;
+    staff.phone = phone !== undefined ? phone : staff.phone;
+    staff.role = role !== undefined ? role : staff.role;
+    staff.services = newServices;
+
+    const updatedStaff = await staff.save();
+
+    // Sync Service.staffIds arrays: add staffId to newly assigned services, remove from unassigned
+    try {
+      const toAdd = newServices.filter((k) => !oldServices.includes(k));
+      const toRemove = oldServices.filter((k) => !newServices.includes(k));
+
+      if (toAdd.length) {
+        await ServiceModel.updateMany(
+          { key: { $in: toAdd } },
+          { $addToSet: { staffIds: updatedStaff.staffId } }
+        );
+      }
+      if (toRemove.length) {
+        await ServiceModel.updateMany(
+          { key: { $in: toRemove } },
+          { $pull: { staffIds: updatedStaff.staffId } }
+        );
+      }
+    } catch (e) {
+      console.warn(
+        "Failed to sync staff -> service relations after updateStaff",
+        e
+      );
     }
-    res.status(200).json({ success: true, data: staff });
+
+    return res.status(200).json({ success: true, data: updatedStaff });
   } catch (error) {
     console.error("updateStaff error", error);
     res.status(500).json({ success: false, message: "Internal server error" });
@@ -505,6 +558,19 @@ export const deleteStaff = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Staff not found" });
     }
+    // Remove this staffId from any Service.staffIds arrays
+    try {
+      await ServiceModel.updateMany(
+        { staffIds: staff.staffId },
+        { $pull: { staffIds: staff.staffId } }
+      );
+    } catch (e) {
+      console.warn(
+        "Failed to remove staffId from services after deleteStaff",
+        e
+      );
+    }
+
     res.status(200).json({ success: true, message: "Staff deleted" });
   } catch (error) {
     console.error("deleteStaff error", error);

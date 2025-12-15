@@ -220,7 +220,7 @@ class UserService {
   }
 
   static async createStaffUser(staffData) {
-    const { name, email, phone, role = "Staff" } = staffData;
+    const { name, email, phone, role = "Staff", password } = staffData;
 
     // Check if user with same email already exists
     const existingUser = await User.findOne({ email: email.toLowerCase() });
@@ -234,15 +234,18 @@ class UserService {
       throw new Error("User with this phone number already exists");
     }
 
-    // Generate a temporary password (admin should change it)
-    const tempPassword = Math.random().toString(36).slice(-8);
+    // Use provided password if given, else generate a temporary one
+    const usePassword =
+      password && typeof password === "string" && password.length >= 6
+        ? password
+        : Math.random().toString(36).slice(-8);
 
     // Create the user with Staff role (or Manager if specified)
     const user = new User({
       name,
       email: email.toLowerCase(),
       phone,
-      password: tempPassword,
+      password: usePassword,
       role: role === "Manager" ? "Manager" : "Staff",
       status: "Active",
     });

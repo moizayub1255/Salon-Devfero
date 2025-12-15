@@ -50,9 +50,12 @@ class AuthService {
 
   static async loginUser(email, password) {
     // Find user and include password for comparison
-    const user = await User.findOne({ email, status: "Active" }).select(
-      "+password"
-    );
+    const normalizedEmail =
+      typeof email === "string" ? email.toLowerCase().trim() : email;
+    const user = await User.findOne({
+      email: normalizedEmail,
+      status: "Active",
+    }).select("+password");
 
     if (!user || !(await user.matchPassword(password))) {
       throw new Error("Invalid email or password");

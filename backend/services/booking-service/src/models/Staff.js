@@ -13,6 +13,21 @@ const StaffSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    email: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    phone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    role: {
+      type: String,
+      default: "Staff",
+      trim: true,
+    },
     services: {
       type: [String],
       default: [],

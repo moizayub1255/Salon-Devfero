@@ -204,7 +204,7 @@ const updateUserRole = async (req, res) => {
 
 const createStaff = async (req, res) => {
   try {
-    const { name, email, phone, role = "Staff" } = req.body;
+    const { name, email, phone, role = "Staff", password } = req.body;
 
     // Validate required fields
     if (!name || !email || !phone) {
@@ -220,6 +220,7 @@ const createStaff = async (req, res) => {
       email,
       phone,
       role: role === "Manager" ? "Manager" : "Staff",
+      password,
     });
 
     res.status(201).json({

@@ -1,12 +1,19 @@
 import React, { useState } from "react";
 
-const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
+const AddStaffModal = ({
+  onClose,
+  onSubmit,
+  isLoading = false,
+  services = [],
+}) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     staffId: "",
+    password: "",
     role: "Staff",
+    services: [],
   });
   const [error, setError] = useState("");
 
@@ -19,6 +26,15 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
     setError("");
   };
 
+  const handleServiceToggle = (serviceKey) => {
+    setFormData((prev) => ({
+      ...prev,
+      services: prev.services.includes(serviceKey)
+        ? prev.services.filter((s) => s !== serviceKey)
+        : [...prev.services, serviceKey],
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -29,6 +45,10 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
     }
     if (!formData.email.trim()) {
       setError("Email is required");
+      return;
+    }
+    if (!formData.password || formData.password.length < 6) {
+      setError("Password is required (min 6 characters)");
       return;
     }
     if (!formData.phone.trim()) {
@@ -66,7 +86,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
+      <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h2 className="text-2xl font-bold text-gray-800 mb-4">
             Add New Staff
@@ -93,7 +113,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter staff name"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
                 disabled={isLoading}
               />
             </div>
@@ -112,7 +132,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="Enter staff email"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
                 disabled={isLoading}
               />
             </div>
@@ -131,7 +151,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="Enter phone number"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
                 disabled={isLoading}
               />
             </div>
@@ -150,12 +170,34 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
                 value={formData.staffId}
                 onChange={handleChange}
                 placeholder="e.g., STAFF001, STAFF-JOHN, etc."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
                 disabled={isLoading}
               />
               <p className="mt-1 text-xs text-gray-500">
                 Unique identifier for this staff member (letters, numbers,
                 hyphens, underscores)
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Password *
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Set a password for staff access"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
+                disabled={isLoading}
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Staff will use email/password to log in to worker dashboard.
               </p>
             </div>
 
@@ -171,7 +213,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
                 disabled={isLoading}
               >
                 <option value="Staff">Staff</option>
@@ -180,6 +222,45 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
               <p className="mt-1 text-xs text-gray-500">
                 Default role is Staff. You can change it later.
               </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                Assign Services (Optional)
+              </label>
+              {services.length === 0 ? (
+                <p className="text-xs text-gray-500 italic">
+                  No services available. Create services first.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-gray-50">
+                  {services.map((service) => (
+                    <label
+                      key={service.key}
+                      className="flex items-center gap-2 cursor-pointer hover:bg-white p-2 rounded transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.services.includes(service.key)}
+                        onChange={() => handleServiceToggle(service.key)}
+                        disabled={isLoading}
+                        className="w-4 h-4 text-purple-400 rounded cursor-pointer"
+                      />
+                      <span className="text-sm text-gray-700 flex-1">
+                        {service.name}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        £{service.price}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {formData.services.length > 0 && (
+                <p className="mt-2 text-xs text-gray-600">
+                  {formData.services.length} service(s) selected
+                </p>
+              )}
             </div>
 
             <div className="flex gap-3 pt-4">
@@ -194,7 +275,7 @@ const AddStaffModal = ({ onClose, onSubmit, isLoading = false }) => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg hover:from-rose-500 hover:to-pink-500 transition-all font-medium disabled:opacity-50 cursor-pointer"
+                className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-400 to-purple-500 text-white rounded-lg hover:from-purple-500 hover:to-purple-600 transition-all font-medium disabled:opacity-50 cursor-pointer"
               >
                 {isLoading ? "Creating..." : "Add Staff"}
               </button>
