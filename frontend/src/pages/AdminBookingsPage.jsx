@@ -1,12 +1,30 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
-import AdminCalendar from "../components/AdminCalendar";
+import StaffCalendar from "../admin-dashoard/adminComp/StaffCalendar";
 import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+
+// Cache & debounce helpers to prevent rate-limiting
+const apiCache = { bookings: null, services: null, users: null };
+const API_DEBOUNCE_MS = 5000;
+
+const cachedFetch = async (key, fn) => {
+  if (apiCache[key] && Date.now() - apiCache[key].time < API_DEBOUNCE_MS) {
+    return apiCache[key].data;
+  }
+  try {
+    const data = await fn();
+    apiCache[key] = { data, time: Date.now() };
+    return data;
+  } catch (err) {
+    console.warn(`Failed to fetch ${key}:`, err);
+    return null;
+  }
+};
 
 const AdminBookingsPage = () => {
   const [bookings, setBookings] = useState([]);
@@ -59,10 +77,13 @@ const AdminBookingsPage = () => {
 
   const loadBookings = async () => {
     try {
-      const res = await fetch(`${API_BASE}/bookings`);
-      const data = await res.json();
+      const data = await cachedFetch("bookings", async () => {
+        const res = await fetch(`${API_BASE}/bookings`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      });
 
-      if (!data.success) {
+      if (!data || !data.success) {
         toast.push("Failed to load bookings", "error");
         return;
       }
@@ -76,11 +97,18 @@ const AdminBookingsPage = () => {
       let localUsersById = {};
       if (ids.length) {
         try {
-          const ures = await fetch(
-            `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`
-          );
-          const udata = await ures.json();
-          if (udata.success && Array.isArray(udata.data?.users)) {
+          const stored = localStorage.getItem("user");
+          const token = stored ? JSON.parse(stored).token : null;
+          const userDataFn = async () => {
+            const ures = await fetch(
+              `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`,
+              { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+            );
+            if (!ures.ok) throw new Error(`HTTP ${ures.status}`);
+            return await ures.json();
+          };
+          const udata = await cachedFetch("users", userDataFn);
+          if (udata && udata.success && Array.isArray(udata.data?.users)) {
             udata.data.users.forEach((u) => {
               const name =
                 u.name ||
@@ -140,36 +168,35 @@ const AdminBookingsPage = () => {
   }, [usersById]);
 
   const loadCatalog = async () => {
-    try {
+    const data = await cachedFetch("services", async () => {
       const res = await fetch(`${API_BASE}/services`);
-      const data = await res.json();
-      if (data.success && data.data) {
-        setServices(
-          Array.isArray(data.data.services) ? data.data.services : []
-        );
-      }
-    } catch (err) {
-      console.error(err);
-      toast.push("Failed to load catalog", "error");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    });
+    if (data && data.success && data.data) {
+      setServices(Array.isArray(data.data.services) ? data.data.services : []);
     }
   };
 
   const loadUsers = async () => {
     try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const token = user?.token;
+      const data = await cachedFetch("staffusers", async () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const token = user?.token;
 
-      const res = await fetch(`${USER_API_BASE}/users`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: token ? `Bearer ${token}` : "",
-        },
+        const res = await fetch(`${USER_API_BASE}/users`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
       });
 
-      const data = await res.json();
-
-      if (data.success && data.data?.users) {
+      if (data && data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
         );
@@ -256,6 +283,17 @@ const AdminBookingsPage = () => {
     loadUsers();
   }, []);
 
+  useEffect(() => {
+    console.log("[AdminBookingsPage] bookings:", bookings.length, bookings);
+    console.log("[AdminBookingsPage] services:", services.length);
+    console.log(
+      "[AdminBookingsPage] staffUsers:",
+      staffUsers.length,
+      staffUsers
+    );
+    console.log("[AdminBookingsPage] usersById keys:", Object.keys(usersById));
+  }, [bookings, services, staffUsers, usersById]);
+
   return (
     <div className="flex bg-gray-50 min-h-screen">
       <Sidebar
@@ -296,7 +334,12 @@ const AdminBookingsPage = () => {
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <AdminCalendar />
+              <StaffCalendar
+                rawBookings={bookings}
+                services={services}
+                staffUsers={staffUsers}
+                usersById={usersById}
+              />
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6">

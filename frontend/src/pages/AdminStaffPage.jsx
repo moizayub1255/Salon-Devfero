@@ -17,8 +17,22 @@ const AdminStaffPage = () => {
   const loadCatalog = async () => {
     try {
       const res = await fetch(`${API_BASE}/services`);
-      const data = await res.json();
-      if (data.success && data.data) {
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        console.warn("Failed to load services:", res.status, text);
+        toast.push(`Failed to load services: ${res.status}`, "error");
+        return;
+      }
+      let data;
+      try {
+        data = await res.json();
+      } catch (err) {
+        const txt = await res.text().catch(() => "(no body)");
+        console.warn("Services response not JSON:", txt, err);
+        toast.push("Failed to load services: invalid response", "error");
+        return;
+      }
+      if (data && data.success && data.data) {
         const svcData = data.data.services;
         const normalizedServices = Array.isArray(svcData)
           ? svcData
@@ -124,6 +138,10 @@ const AdminStaffPage = () => {
                 staffUsers={staffUsers}
                 services={services}
                 usersMap={usersMap}
+                onStaffAdded={() => {
+                  loadCatalog();
+                  loadUsers();
+                }}
               />
             </div>
           </div>

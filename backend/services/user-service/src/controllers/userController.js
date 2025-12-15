@@ -202,6 +202,40 @@ const updateUserRole = async (req, res) => {
   }
 };
 
+const createStaff = async (req, res) => {
+  try {
+    const { name, email, phone, role = "Staff" } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email, and phone are required",
+      });
+    }
+
+    // Create staff user with the specified role (default to Staff)
+    const user = await UserService.createStaffUser({
+      name,
+      email,
+      phone,
+      role: role === "Manager" ? "Manager" : "Staff",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Staff user created successfully",
+      data: user,
+    });
+  } catch (error) {
+    const status = error.message.includes("already exists") ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllUsers,
   getUserById,
@@ -210,6 +244,7 @@ module.exports = {
   updateLoyaltyPoints,
   updateMembership,
   updateUserRole,
+  createStaff,
   getUserBookings,
   getUserPayments,
   getUserReviews,

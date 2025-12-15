@@ -7,6 +7,7 @@ const {
   updateLoyaltyPoints,
   updateMembership,
   updateUserRole,
+  createStaff,
   getUserBookings,
   getUserPayments,
   getUserReviews,
@@ -21,6 +22,9 @@ router.use(protect);
 
 // admin/manager routes - get all users (with role filter)
 router.get("/", authorize("admin", "manager"), getAllUsers);
+
+// Admin: create a new staff user
+router.post("/staff", authorize("admin"), createStaff);
 
 // User management routes
 router.get("/:id", getUserById);

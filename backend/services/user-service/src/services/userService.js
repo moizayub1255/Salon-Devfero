@@ -218,6 +218,42 @@ class UserService {
       ],
     };
   }
+
+  static async createStaffUser(staffData) {
+    const { name, email, phone, role = "Staff" } = staffData;
+
+    // Check if user with same email already exists
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      throw new Error("User with this email already exists");
+    }
+
+    // Check if phone already exists
+    const existingPhone = await User.findOne({ phone });
+    if (existingPhone) {
+      throw new Error("User with this phone number already exists");
+    }
+
+    // Generate a temporary password (admin should change it)
+    const tempPassword = Math.random().toString(36).slice(-8);
+
+    // Create the user with Staff role (or Manager if specified)
+    const user = new User({
+      name,
+      email: email.toLowerCase(),
+      phone,
+      password: tempPassword,
+      role: role === "Manager" ? "Manager" : "Staff",
+      status: "Active",
+    });
+
+    await user.save();
+
+    // Return user without password
+    const result = user.toObject();
+    delete result.password;
+    return result;
+  }
 }
 
 module.exports = UserService;

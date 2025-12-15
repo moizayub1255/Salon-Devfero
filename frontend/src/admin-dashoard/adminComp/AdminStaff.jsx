@@ -1,10 +1,25 @@
 import React, { useState, useMemo } from "react";
 import Avatar from "../../components/Avatar";
+import AddStaffModal from "./AddStaffModal";
+import { useToast } from "../../components/Toast";
 
-const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
+const AdminStaff = ({
+  staffUsers,
+  services,
+  usersMap = {},
+  limit = null,
+  onStaffAdded = () => {},
+}) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("name");
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const toast = useToast();
+
+  const USER_API_BASE =
+    import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+  const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
   const filtered = useMemo(() => {
     if (!query || !query.trim()) return staffUsers || [];
@@ -26,6 +41,101 @@ const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
     }
     return limit ? arr.slice(0, limit) : arr;
   }, [filtered, sortBy, limit]);
+
+  const handleAddStaff = async (formData) => {
+    setIsLoading(true);
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user?.token;
+
+      if (!token) {
+        toast.push(
+          "Authentication token missing. Please log in again.",
+          "error"
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      // Step 1: Create staff user in user-service
+      const userRes = await fetch(`${USER_API_BASE}/users/staff`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          role: formData.role,
+        }),
+      });
+
+      const userData = await userRes.json();
+
+      if (!userRes.ok || !userData.success) {
+        toast.push(userData.message || "Failed to create staff user", "error");
+        setIsLoading(false);
+        return;
+      }
+
+      const createdUser = userData.data;
+
+      // Step 2: Create corresponding staff record in booking-service with custom staffId
+      const staffRes = await fetch(`${API_BASE}/admin/staff`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          staffId: formData.staffId,
+          name: createdUser.name,
+          services: [],
+        }),
+      });
+
+      const staffData = await staffRes.json();
+
+      if (!staffRes.ok || !staffData.success) {
+        toast.push(
+          staffData.message || "Staff created but could not link to services",
+          "warning"
+        );
+      } else {
+        // Update user with staffId reference
+        try {
+          await fetch(
+            `${USER_API_BASE}/users/${createdUser._id || createdUser.id}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ staffId: formData.staffId }),
+            }
+          );
+        } catch (e) {
+          console.warn("Failed to attach staffId to user profile", e);
+        }
+
+        toast.push("Staff member added successfully!", "success");
+      }
+
+      // Close modal and refresh
+      setShowAddModal(false);
+      onStaffAdded();
+    } catch (error) {
+      console.error("Error adding staff:", error);
+      toast.push(
+        "An error occurred while adding staff: " + error.message,
+        "error"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section className="mb-8">
@@ -74,7 +184,10 @@ const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
                 />
               </svg>
             </button>
-            <button className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer">
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer"
+            >
               Add Staff
             </button>
           </div>
@@ -132,7 +245,7 @@ const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
                     <p className="text-gray-400">
                       {limit
                         ? "No staff members available"
-                        : "No staff members yet. Create a user and assign the Staff role."}
+                        : "No staff members yet. Click 'Add Staff' to create one."}
                     </p>
                   </td>
                 </tr>
@@ -205,6 +318,14 @@ const AdminStaff = ({ staffUsers, services, usersMap = {}, limit = null }) => {
           </span>
         )}
       </div>
+
+      {showAddModal && (
+        <AddStaffModal
+          onClose={() => setShowAddModal(false)}
+          onSubmit={handleAddStaff}
+          isLoading={isLoading}
+        />
+      )}
     </section>
   );
 };

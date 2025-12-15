@@ -69,7 +69,22 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
     const loadServices = async () => {
       try {
         const res = await fetch(`${API_BASE}/services`);
-        const data = await res.json();
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          console.warn(
+            "Failed to load services for calendar:",
+            res.status,
+            txt
+          );
+          return;
+        }
+        let data;
+        try {
+          data = await res.json();
+        } catch (err) {
+          console.warn("Services response for calendar not JSON", err);
+          return;
+        }
         if (data.success && data.data && Array.isArray(data.data.services)) {
           setServices(data.data.services);
         } else if (data.success && Array.isArray(data.data)) {
