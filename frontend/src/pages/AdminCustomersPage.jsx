@@ -204,7 +204,7 @@ const AdminCustomersPage = () => {
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 md:ml-64">
+      <div className="flex-1 md:ml-64 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">

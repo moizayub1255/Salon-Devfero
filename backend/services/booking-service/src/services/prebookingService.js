@@ -92,7 +92,11 @@ class PrebookingService {
         }
         const price = (svc && svc.price) || it.price || 0;
         total += Number(price || 0);
-        itemsWithPrice.push({ ...it, price });
+        itemsWithPrice.push({
+          ...it,
+          price,
+          payment: it.payment || "Not Paid",
+        });
       }
 
       // No conflicts - create prebooking
@@ -127,6 +131,53 @@ class PrebookingService {
       return { success: true, data: prebookings };
     } catch (error) {
       console.error("PrebookingService.getPrebookings error", error);
+      return { success: false, message: error.message };
+    }
+  }
+
+  // Update a specific item within a prebooking
+  static async updatePrebookingItem({ prebookingId, itemIndex, updates }) {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(prebookingId)) {
+        return {
+          success: false,
+          message: "Invalid prebooking ID format",
+        };
+      }
+
+      if (itemIndex === undefined || itemIndex === null || itemIndex < 0) {
+        return {
+          success: false,
+          message: "Invalid item index",
+        };
+      }
+
+      const prebook = await Prebooking.findById(prebookingId);
+      if (!prebook) {
+        return {
+          success: false,
+          message: "Prebooking not found",
+        };
+      }
+
+      if (itemIndex >= prebook.items.length) {
+        return {
+          success: false,
+          message: "Item index out of range",
+        };
+      }
+
+      // Update only the specified fields
+      const item = prebook.items[itemIndex];
+      if (updates.payment) item.payment = updates.payment;
+      if (updates.serviceId) item.serviceId = updates.serviceId;
+      if (updates.staffId !== undefined) item.staffId = updates.staffId;
+      if (updates.timeSlot) item.timeSlot = updates.timeSlot;
+
+      await prebook.save();
+      return { success: true, data: prebook };
+    } catch (error) {
+      console.error("PrebookingService.updatePrebookingItem error", error);
       return { success: false, message: error.message };
     }
   }

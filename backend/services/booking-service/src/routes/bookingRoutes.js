@@ -22,6 +22,7 @@ import {
 import {
   createPrebooking,
   getPrebookings,
+  updatePrebookingItem,
 } from "../controllers/prebookingController.js";
 import {
   validateCreateBooking,
@@ -68,5 +69,6 @@ router.get("/stats", getBookingStats);
 // Prebooking endpoints (new separate flow)
 router.post("/prebookings", createPrebooking);
 router.get("/prebookings", getPrebookings);
+router.put("/prebookings/:prebookingId/items/:itemIndex", updatePrebookingItem);
 
 export default router;

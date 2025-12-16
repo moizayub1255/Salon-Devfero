@@ -8,6 +8,30 @@
   --ink: #111827; /* near-black */
   --ink-2: #374151; /* gray-700 */
   --line: #e5e7eb; /* gray-200 borders */
+  --admin-sidebar-width: 16rem; /* 256px default sidebar width */
+}
+
+/* Admin main container with background image */
+.admin-main-container {
+  background-image: url("/adminbg.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
+}
+
+.admin-main-container::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Prevent any canvas from forcing horizontal scroll */
@@ -21,27 +45,32 @@
 /* Main two-column layout with fixed sidebar */
 .admin-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-  gap: 28px;
+  grid-template-columns: 1fr;
+  gap: 16px;
   align-items: start;
   max-width: 100%;
   width: 100%;
   overflow-x: hidden;
+  padding: 0 8px;
+  box-sizing: border-box;
 }
 
-/* Desktop (lg): Full two-column layout */
-@media (min-width: 1200px) {
+/* Desktop and laptop: left 70% content, right 30% upcoming panel */
+@media (min-width: 1024px) {
   .admin-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
-    gap: 32px;
+    grid-template-columns: 70% 30%;
+    gap: 24px;
+    padding: 0 18px;
   }
 }
 
-/* Tablet (md-lg): Two columns with adjusted gap */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .admin-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-    gap: 24px;
+/* Ensure main area width accounts for the fixed sidebar so right column stays visible */
+@media (min-width: 1024px) {
+  .admin-main-container main {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+    box-sizing: border-box;
+    overflow-x: hidden;
   }
 }
 
@@ -73,23 +102,22 @@
   position: relative;
   width: 100%;
   max-width: 100%;
+  display: block; /* render in flow; mobile will show below main */
 }
 
-/* Sticky appointment panel on larger screens */
 @media (min-width: 1024px) {
   .admin-right {
-    position: sticky;
-    top: 80px;
-    max-height: calc(100vh - 100px);
-    overflow-y: auto;
+    display: block;
+    width: 100%;
+    position: relative;
   }
 }
 
 .card {
   background: var(--card);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(0, 0, 0, 0.04);
   transition: box-shadow 0.3s ease, transform 0.3s ease;
   box-sizing: border-box;
@@ -115,54 +143,127 @@
   }
 }
 
-/* Summary Cards Styling (Services / Staff / Cash) */
-.summary-section {
+/* Top Stats Section - Stat Cards */
+.stat-cards-section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin: 24px 0;
+  gap: 16px;
+  margin-bottom: 18px;
   width: 100%;
   max-width: 100%;
 }
 
-/* Large screens */
-@media (min-width: 1200px) {
-  .summary-section {
+/* XL screens - standard 3 columns */
+@media (min-width: 1280px) {
+  .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
-    margin: 28px 0;
-  }
-}
-
-/* Tablet-large */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .summary-section {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-}
-
-/* Tablet-medium */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .summary-section {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
+    margin-bottom: 24px;
   }
 }
 
-/* Tablet-small */
-@media (min-width: 640px) and (max-width: 767px) {
-  .summary-section {
-    grid-template-columns: repeat(2, 1fr);
+/* Tablet - 3 columns smaller */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .stat-cards-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+    margin-bottom: 20px;
+  }
+}
+
+/* Medium screens - 2 columns */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stat-cards-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+}
+
+/* Small devices */
+@media (min-width: 640px) and (max-width: 767px) {
+  .stat-cards-section {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
   }
 }
 
 /* Mobile */
 @media (max-width: 639px) {
+  .stat-cards-section {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+}
+
+/* Summary Cards Styling (Services / Staff / Cash) */
+.summary-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0;
+  width: 100%;
+  max-width: 100%;
+  grid-auto-rows: 1fr;
+}
+
+/* Large screens (2xl) */
+@media (min-width: 1536px) {
+  .summary-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+  }
+}
+
+/* XL screens */
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .summary-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+}
+
+/* Large screens (lg) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .summary-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+}
+
+/* Medium screens (md) - 3 columns with smaller gap */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .summary-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+}
+
+/* Tablet-small - 2 columns */
+@media (min-width: 640px) and (max-width: 767px) {
+  .summary-section {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  .summary-section > div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile - single column */
+@media (max-width: 639px) {
   .summary-section {
     grid-template-columns: 1fr;
     gap: 12px;
+    margin: 12px 0;
   }
 }
 
@@ -173,55 +274,128 @@
   border-radius: 16px;
 }
 
-/* Chart Container to mimic soft red area chart background */
+/* Chart Container - Sales Graph */
 .chart-container {
   background: linear-gradient(135deg, var(--brand-soft) 0%, #ffffff 100%);
-  border-radius: 24px;
-  padding: 32px;
+  border-radius: 12px;
+  padding: 18px;
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
   border: 1px solid var(--line);
   box-sizing: border-box;
+  position: relative;
+  margin-top: 14px;
+}
+
+.chart-container h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chart-container .time-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.chart-container button {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: #6b7280;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chart-container button:hover,
+.chart-container button.active {
+  background: var(--brand);
+  color: white;
+  border-color: var(--brand);
 }
 
 /* Large screens */
 @media (min-width: 1200px) {
   .chart-container {
-    padding: 36px;
-    border-radius: 28px;
+    padding: 28px;
+    border-radius: 18px;
+  }
+
+  .chart-container h3 {
+    font-size: 20px;
+    margin-bottom: 24px;
   }
 }
 
 /* Tablet-large */
 @media (min-width: 1024px) and (max-width: 1199px) {
   .chart-container {
-    padding: 28px;
-    border-radius: 20px;
+    padding: 24px;
+    border-radius: 18px;
+  }
+
+  .chart-container h3 {
+    font-size: 18px;
+    margin-bottom: 20px;
   }
 }
 
 /* Tablet-medium */
 @media (min-width: 768px) and (max-width: 1023px) {
   .chart-container {
-    padding: 24px;
-    border-radius: 18px;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .chart-container h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
   }
 }
 
 /* Tablet-small */
 @media (min-width: 640px) and (max-width: 767px) {
   .chart-container {
-    padding: 20px;
-    border-radius: 16px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .chart-container h3 {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .chart-container button {
+    padding: 6px 12px;
+    font-size: 12px;
   }
 }
 
 /* Mobile */
 @media (max-width: 639px) {
   .chart-container {
-    padding: 16px;
-    border-radius: 14px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .chart-container h3 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .chart-container button {
+    padding: 6px 10px;
+    font-size: 11px;
   }
 }
 
@@ -252,7 +426,7 @@
 
 @media (max-width: 639px) {
   .chart-container [style*="min-height"] {
-    min-height: 240px !important;
+    min-height: 220px !important;
   }
 }
 
@@ -328,6 +502,15 @@
   box-sizing: border-box;
 }
 
+/* Ensure admin main and children do not allow horizontal overflow */
+.admin-main-container > .relative,
+.admin-main-container main,
+.admin-main-container .admin-grid,
+.admin-main-container .admin-grid > * {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
 main {
   width: 100%;
   max-width: 100%;
@@ -339,24 +522,79 @@ main {
   overflow-x: hidden;
 }
 
-/* Appointments panel styling inspired by the screenshot */
+/* Appointments panel styling */
 .appointments-panel {
-  background: #f8f0f0;
+  background: white;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 16px;
+  width: 100%;
+  max-width: 100%;
 }
+
+/* Desktop: right column behaves like a column; make it sticky for larger screens */
+@media (min-width: 1200px) {
+  .appointments-panel {
+    padding: 18px;
+    border-radius: 14px;
+    position: sticky;
+    top: 80px;
+    width: 100%;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 60;
+  }
+}
+
+/* Tablet-large */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .appointments-panel {
+    padding: 20px;
+    border-radius: 16px;
+  }
+}
+
+/* Tablet-medium */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .appointments-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+}
+
+/* Tablet-small */
+@media (min-width: 640px) and (max-width: 767px) {
+  .appointments-panel {
+    padding: 14px;
+    border-radius: 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 639px) {
+  .appointments-panel {
+    padding: 12px;
+    border-radius: 10px;
+  }
+}
+
 .appointments-panel .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
+
 .appointments-panel .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
+
 .appointments-panel .days .day {
   background: #fff;
   border: 1px solid var(--line);
@@ -365,11 +603,19 @@ main {
   text-align: center;
   font-weight: 600;
   color: var(--ink-2);
+  transition: all 0.2s ease;
 }
-.appointments-panel .days .day.active {
-  background: var(--brand-soft);
+
+.appointments-panel .days .day:hover {
   border-color: var(--brand);
-  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.appointments-panel .days .day.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: white;
+  box-shadow: 0 2px 8px rgba(115, 46, 155, 0.3);
 }
 
 /* Scrollbar adjustments (subtle) */
@@ -547,4 +793,28 @@ main {
     border: 1px solid #e5e7eb;
     overflow: hidden;
   }
+}
+/* Custom scrollbar styling */
+.scroll-custom {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db #f3f4f6;
+}
+
+.scroll-custom::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-custom::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 10px;
+}
+
+.scroll-custom::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 10px;
+}
+
+.scroll-custom::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }

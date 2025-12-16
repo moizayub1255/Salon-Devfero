@@ -11,6 +11,11 @@ const PrebookingItemSchema = new mongoose.Schema(
       default: "unassigned",
     },
     price: { type: Number, required: false, default: 0 },
+    payment: {
+      type: String,
+      enum: ["Cash", "Bank Transfer", "Not Paid"],
+      default: "Not Paid",
+    },
   },
   { _id: false }
 );

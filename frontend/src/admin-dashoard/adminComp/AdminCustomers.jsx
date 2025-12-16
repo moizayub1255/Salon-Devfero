@@ -197,7 +197,7 @@ const AdminCustomers = ({
             staffId: it.staffId,
             date: pDate,
             timeSlot: it.timeSlot,
-            payment: "Not Paid",
+            payment: it.payment || "Not Paid",
             bookingType: "Prebook",
             prebookingId: p._id,
           });
@@ -1093,8 +1093,11 @@ const ServiceModal = ({
   const [form, setForm] = useState({
     serviceId: booking?.serviceId || "",
     staffId: booking?.staffId || "",
-    payment: booking?.payment || "Cash",
+    payment:
+      booking?.payment ||
+      (booking?.bookingType === "Prebook" ? "Not Paid" : "Cash"),
     bookingType: booking?.bookingType || "Walkin",
+    timeSlot: booking?.timeSlot || "09:00-10:00",
     date: booking?.date
       ? new Date(booking.date).toISOString().slice(0, 10)
       : "",
@@ -1157,58 +1160,124 @@ const ServiceModal = ({
         ? JSON.parse(localStorage.getItem("user")).token
         : null;
       if (mode === "edit" && booking) {
-        // Build payload with only changed fields so admin can update payment without triggering availability checks
-        const payload = {};
-        // serviceId (compare by string)
-        const existingServiceId = booking.serviceId || booking.service || "";
-        if (
-          form.serviceId &&
-          String(form.serviceId) !== String(existingServiceId)
-        ) {
-          payload.serviceId = form.serviceId;
-        }
-        // staffId
-        const existingStaffId = booking.staffId || booking.staff || "";
-        if ((form.staffId || "") !== (existingStaffId || "")) {
-          payload.staffId = form.staffId || null;
-        }
-        // date (compare YYYY-MM-DD)
-        const existingDate = booking.date
-          ? new Date(booking.date).toISOString().slice(0, 10)
-          : "";
-        if (form.date && String(form.date) !== String(existingDate)) {
-          payload.date = form.date;
-          // include default timeSlot when changing date
-          payload.timeSlot = "09:00-10:00";
-        }
-        // payment
-        if (form.payment && form.payment !== booking.payment) {
-          payload.payment = form.payment;
-        }
-        // bookingType
-        if (form.bookingType && form.bookingType !== booking.bookingType) {
-          payload.bookingType = form.bookingType;
-        }
+        // Check if this is a prebook item (format: {prebookingId}_itm_{itemIndex})
+        const isPrebookItem = booking._id && booking._id.includes("_itm_");
 
-        const res = await fetch(
-          `${API_BASE}/bookings/${booking._id || booking.id}`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify(payload),
+        if (isPrebookItem) {
+          // Handle prebook item update
+          const parts = booking._id.split("_itm_");
+          const prebookingId = parts[0];
+          const itemIndex = parseInt(parts[1], 10);
+
+          // Build payload with only changed fields
+          const payload = {};
+
+          // serviceId (compare by string)
+          const existingServiceId = booking.serviceId || booking.service || "";
+          if (
+            form.serviceId &&
+            String(form.serviceId) !== String(existingServiceId)
+          ) {
+            payload.serviceId = form.serviceId;
           }
-        );
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          toast.push(data.message || "Failed to update booking", "error");
-          setLoading(false);
-          return;
+
+          // staffId
+          const existingStaffId = booking.staffId || booking.staff || "";
+          if ((form.staffId || "") !== (existingStaffId || "")) {
+            payload.staffId = form.staffId || null;
+          }
+
+          // timeSlot
+          const existingTimeSlot = booking.timeSlot || "";
+          if (
+            form.timeSlot &&
+            String(form.timeSlot) !== String(existingTimeSlot)
+          ) {
+            payload.timeSlot = form.timeSlot;
+          }
+
+          // payment
+          if (form.payment && form.payment !== booking.payment) {
+            payload.payment = form.payment;
+          }
+
+          const res = await fetch(
+            `${API_BASE}/prebookings/${prebookingId}/items/${itemIndex}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify(payload),
+            }
+          );
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            toast.push(
+              data.message || "Failed to update prebook item",
+              "error"
+            );
+            setLoading(false);
+            return;
+          }
+          toast.push("Prebook item updated successfully", "success");
+          onSaved && onSaved();
+        } else {
+          // Handle regular booking update
+          // Build payload with only changed fields so admin can update payment without triggering availability checks
+          const payload = {};
+          // serviceId (compare by string)
+          const existingServiceId = booking.serviceId || booking.service || "";
+          if (
+            form.serviceId &&
+            String(form.serviceId) !== String(existingServiceId)
+          ) {
+            payload.serviceId = form.serviceId;
+          }
+          // staffId
+          const existingStaffId = booking.staffId || booking.staff || "";
+          if ((form.staffId || "") !== (existingStaffId || "")) {
+            payload.staffId = form.staffId || null;
+          }
+          // date (compare YYYY-MM-DD)
+          const existingDate = booking.date
+            ? new Date(booking.date).toISOString().slice(0, 10)
+            : "";
+          if (form.date && String(form.date) !== String(existingDate)) {
+            payload.date = form.date;
+            // include default timeSlot when changing date
+            payload.timeSlot = "09:00-10:00";
+          }
+          // payment
+          if (form.payment && form.payment !== booking.payment) {
+            payload.payment = form.payment;
+          }
+          // bookingType
+          if (form.bookingType && form.bookingType !== booking.bookingType) {
+            payload.bookingType = form.bookingType;
+          }
+
+          const res = await fetch(
+            `${API_BASE}/bookings/${booking._id || booking.id}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify(payload),
+            }
+          );
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            toast.push(data.message || "Failed to update booking", "error");
+            setLoading(false);
+            return;
+          }
+          toast.push("Booking updated successfully", "success");
+          onSaved && onSaved();
         }
-        toast.push("Booking updated successfully", "success");
-        onSaved && onSaved();
       } else {
         const res = await fetch(`${API_BASE}/bookings`, {
           method: "POST",
@@ -1396,6 +1465,16 @@ const ServiceModal = ({
               type="date"
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
+              className="w-full border p-2 rounded"
+            />
+          </div>
+          <div>
+            <label className="block text-sm">Time Slot</label>
+            <input
+              type="text"
+              placeholder="e.g., 09:00-10:00"
+              value={form.timeSlot}
+              onChange={(e) => setForm({ ...form, timeSlot: e.target.value })}
               className="w-full border p-2 rounded"
             />
           </div>

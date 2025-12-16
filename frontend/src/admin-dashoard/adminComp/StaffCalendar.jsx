@@ -52,14 +52,13 @@ export default function StaffCalendar({
   const calendarRef = useRef(null);
   const miniRef = useRef(null);
   const [events, setEvents] = useState([]);
-  const [selectedStaff, setSelectedStaff] = useState(
-    () =>
-      new Set(
-        (staffUsers || []).map(
-          (s) => s.name || s.staffId || String(s._id || "")
-        )
-      )
-  );
+  const [selectedStaff, setSelectedStaff] = useState(() => new Set());
+  // normalize identifiers for tolerant matching (e.g. STAFF_001 vs STAFF001)
+  const normalizeKey = (v) =>
+    (v || "")
+      .toString()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
   const [hoverInfo, setHoverInfo] = useState(null);
 
   // map of staffId/_id -> name for bookings that reference staff by id
@@ -84,17 +83,27 @@ export default function StaffCalendar({
   }, [staffUsers, usersById]);
 
   useEffect(() => {
-    const names = (staffUsers || []).map(
-      (s) => s.name || s.staffId || String(s._id || "")
-    );
     console.log("[StaffCalendar] staffUsers:", staffUsers);
-    console.log("[StaffCalendar] staff names:", names);
+    // if nothing selected yet, default to selecting all staff (normalized)
     setSelectedStaff((prev) => {
-      if (prev.size === 0) return new Set(names);
-      const next = new Set(prev);
-      names.forEach((n) => {
-        if (!next.has(n)) next.add(n);
-      });
+      const next = new Set(prev || []);
+      if (next.size === 0) {
+        (staffUsers || []).forEach((st) => {
+          const display = st.name || st.staffId || String(st._id || "");
+          if (display) next.add(normalizeKey(display));
+          if (st.staffId) next.add(normalizeKey(st.staffId));
+          if (st._id) next.add(normalizeKey(String(st._id)));
+        });
+      } else {
+        // ensure any new staff entries are added in normalized form
+        (staffUsers || []).forEach((st) => {
+          const display = st.name || st.staffId || String(st._id || "");
+          if (!display) return;
+          next.add(normalizeKey(display));
+          if (st.staffId) next.add(normalizeKey(st.staffId));
+          if (st._id) next.add(normalizeKey(String(st._id)));
+        });
+      }
       return next;
     });
   }, [staffUsers]);
@@ -127,13 +136,18 @@ export default function StaffCalendar({
         const staffIdentifier =
           b.staffName || b.staff || b.staffId || b.staffIdName || "";
         const staffName = staffMap[staffIdentifier] || staffIdentifier || "";
+        const color = getStaffColor(staffName);
         return {
           id,
           title: b.title || b.serviceName || b.type || "Booking",
           start,
           end,
+          backgroundColor: color,
+          borderColor: color,
           extendedProps: {
             staffName,
+            staffId: staffIdentifier,
+            staffKey: normalizeKey(staffIdentifier),
             type: b.type || b.serviceName || "",
             location: b.location || b.station || "",
             raw: b,
@@ -172,13 +186,18 @@ export default function StaffCalendar({
           const staffIdentifier =
             b.staffName || b.staff || b.staffId || b.staffIdName || "";
           const staffName = staffMap[staffIdentifier] || staffIdentifier || "";
+          const color = getStaffColor(staffName);
           return {
             id,
             title: b.title || b.serviceName || b.type || "Booking",
             start,
             end,
+            backgroundColor: color,
+            borderColor: color,
             extendedProps: {
               staffName,
+              staffId: staffIdentifier,
+              staffKey: normalizeKey(staffIdentifier),
               type: b.type || b.serviceName || "",
               location: b.location || b.station || "",
               raw: b,
@@ -208,18 +227,26 @@ export default function StaffCalendar({
     );
     console.log("[StaffCalendar] total events:", events.length);
     if (!selectedStaff || selectedStaff.size === 0) {
-      console.log("[StaffCalendar] no staff selected, returning empty");
-      return [];
+      console.log("[StaffCalendar] no staff selected, returning all events");
+      return events;
     }
     const filtered = events.filter((e) => {
-      const sn = staffNameForEvent(e);
-      const has = selectedStaff.has(sn);
+      const sn = staffNameForEvent(e) || "";
+      const raw = e.extendedProps?.raw || {};
+      const staffIdInRaw =
+        raw.staffId || raw.staff || raw.staffIdName || raw.staffName || "";
+      const snKey = normalizeKey(sn);
+      const idKey = normalizeKey(staffIdInRaw);
+      const hasByName = sn && selectedStaff.has(snKey);
+      const hasById = staffIdInRaw && selectedStaff.has(idKey);
+      // also allow matching when staffName is actually an id-like value
+      const has = hasByName || hasById;
       if (!has)
         console.log(
           "[StaffCalendar] event",
           e.id,
           "staff:",
-          sn,
+          sn || staffIdInRaw,
           "NOT in selectedStaff"
         );
       return has;
@@ -234,10 +261,35 @@ export default function StaffCalendar({
   }
 
   function toggleStaff(name) {
+    const key = normalizeKey(name);
     setSelectedStaff((prev) => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
+      const next = new Set(prev || []);
+      // find matching staff user and toggle all its normalized identifiers
+      const matching = (staffUsers || []).find((st) => {
+        const display = st.name || st.staffId || String(st._id || "");
+        const keys = [display, st.staffId, st._id]
+          .filter(Boolean)
+          .map((k) => normalizeKey(String(k)));
+        return keys.includes(key);
+      });
+      if (matching) {
+        const rawKeys = [matching.name, matching.staffId, matching._id]
+          .filter(Boolean)
+          .map((k) => String(k));
+        const normKeys = rawKeys.map((k) => normalizeKey(k));
+        const anyPresent = rawKeys.concat(normKeys).some((k) => next.has(k));
+        if (anyPresent) rawKeys.concat(normKeys).forEach((k) => next.delete(k));
+        else rawKeys.concat(normKeys).forEach((k) => next.add(k));
+        return next;
+      }
+      // also toggle raw form for direct matches
+      if (next.has(key) || next.has(name)) {
+        next.delete(key);
+        next.delete(name);
+      } else {
+        next.add(key);
+        next.add(name);
+      }
       return next;
     });
   }
@@ -248,7 +300,7 @@ export default function StaffCalendar({
     return (
       <div
         className="fc-event-custom"
-        style={{ borderLeft: `4px solid ${color}` }}
+        style={{ borderLeft: `4px solid ${color}`, "--staff-color": color }}
       >
         <div className="fc-event-title">{arg.event.title}</div>
         <div className="fc-event-sub">{staff}</div>
@@ -284,11 +336,12 @@ export default function StaffCalendar({
             {(staffUsers || []).map((s) => {
               const name = s.name || s.staffId || String(s._id || "");
               const color = getStaffColor(name);
+              const norm = normalizeKey(name);
               return (
                 <label key={name} className="staff-item">
                   <input
                     type="checkbox"
-                    checked={selectedStaff.has(name)}
+                    checked={selectedStaff.has(norm)}
                     onChange={() => toggleStaff(name)}
                   />
                   <span className="staff-dot" style={{ background: color }} />

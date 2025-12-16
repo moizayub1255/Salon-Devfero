@@ -821,7 +821,7 @@ const AdminDashboard = () => {
   });
 
   return (
-    <div>
+    <div className="admin-main-container">
       <div className="relative min-h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
@@ -829,8 +829,8 @@ const AdminDashboard = () => {
           adminUser={adminUser}
         />
 
-        <main className="md:ml-64 w-full flex-1 overflow-hidden">
-          <div className="px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-5 md:py-6 lg:py-8 w-full max-w-full">
+        <main className="md:ml-64 w-full flex-1 min-w-0 overflow-x-hidden">
+          <div className="px-3 sm:px-3 md:px-3 lg:px-4 py-4 sm:py-4 md:py-4 lg:py-6 w-full max-w-full">
             {/* Mobile Header - Hamburger + Notification (md and below) */}
             <div className="md:hidden flex items-center justify-between mb-6 gap-3">
               <button
@@ -1002,7 +1002,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Main Grid: Two-column dashboard layout */}
-            <div className="admin-grid mt-6 sm:mt-8 lg:mt-10 w-full max-w-full">
+            <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
               <div className="w-full min-w-0 flex flex-col gap-6 sm:gap-8">
                 {showLeavePage ? (
@@ -1028,19 +1028,17 @@ const AdminDashboard = () => {
                 ) : (
                   <>
                     {/* Stat Cards at top of left column */}
-                    <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <div className="stat-cards-section">
                       <StatCard
                         title="Appointments"
                         value={bookings.length || 0}
                         change="+12%"
-                        icon="appointments"
                         bgColor="stat-card-appointments"
                       />
                       <StatCard
                         title="Revenue"
                         value={`$${totalRevenue.toLocaleString()}`}
                         change="+8.5%"
-                        icon="revenue"
                         bgColor="stat-card-revenue"
                       />
                       <StatCard
@@ -1052,90 +1050,103 @@ const AdminDashboard = () => {
                           ).length || 0
                         }
                         change="−2%"
-                        icon="cancelled"
                         bgColor="stat-card-cancelled"
                       />
                     </div>
 
                     {/* Summary Section (small cards) */}
-                    <div className="mt-8 sm:mt-10 mb-4 sm:mb-6">
-                      <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    <div className="mt-6 sm:mt-8 md:mt-8 lg:mt-10 mb-3 sm:mb-4 md:mb-5 lg:mb-6">
+                      <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                         Summary
                       </h2>
                     </div>
                     <div className="summary-section">
-                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64">
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Services
                         </h3>
-                        <div className="space-y-3 sm:space-y-4">
-                          {services.slice(0, 5).map((service, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-2 sm:gap-4"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">
-                                  {service.name || "Service"}
+                        <div className="overflow-y-auto scroll-custom flex-1 pr-2">
+                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                            {services.slice(0, 2).map((service, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs sm:text-sm font-semibold text-purple-900 truncate">
+                                    {service.name || "Service"}
+                                  </div>
+                                  <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
+                                    {service.duration || "—"} mins
+                                  </div>
                                 </div>
-                                <div className="text-xs text-gray-500 mt-1">
-                                  {service.duration || "—"} mins
+                                <div className="text-right flex-shrink-0">
+                                  <div className="text-xs sm:text-sm font-bold text-purple-700">
+                                    ${service.price || "0"}
+                                  </div>
                                 </div>
                               </div>
-                              <div className="text-right flex-shrink-0">
-                                <div className="text-sm font-bold text-gray-900">
-                                  ${service.price || "0"}
-                                </div>
+                            ))}
+                            {services.length > 2 && (
+                              <div className="pt-2 text-xs text-purple-600 text-center border-t border-purple-200 mt-2">
+                                ↓ Scroll to see {services.length - 2} more
                               </div>
-                            </div>
-                          ))}
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64">
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Staff
                         </h3>
-                        <div className="space-y-3 sm:space-y-4">
-                          {staffUsers.slice(0, 5).map((staff, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-2 sm:gap-4"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-sm font-semibold text-gray-800 truncate">
-                                  {staff.name || "Staff Member"}
+                        <div className="overflow-y-auto scroll-custom flex-1 pr-2">
+                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                            {staffUsers.slice(0, 2).map((staff, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs sm:text-sm font-semibold text-purple-900 truncate">
+                                    {staff.name || "Staff Member"}
+                                  </div>
+                                  <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
+                                    {staff.services?.length || 0} services
+                                  </div>
                                 </div>
-                                <div className="text-xs text-gray-500 mt-1">
-                                  {staff.services?.length || 0} services
+                                <div className="text-right flex-shrink-0">
+                                  <div className="text-xs sm:text-sm font-bold text-purple-700">
+                                    Active
+                                  </div>
                                 </div>
                               </div>
-                              <div className="text-right flex-shrink-0">
-                                <div className="text-sm font-bold text-green-600">
-                                  Active
-                                </div>
+                            ))}
+                            {staffUsers.length > 2 && (
+                              <div className="pt-2 text-xs text-purple-600 text-center border-t border-purple-200 mt-2">
+                                ↓ Scroll to see {staffUsers.length - 2} more
                               </div>
-                            </div>
-                          ))}
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                        <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-4 sm:mb-5 pb-3 border-b border-gray-100">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition">
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200">
                           Cash
                         </h3>
-                        <div className="space-y-3 sm:space-y-4">
-                          <div className="flex items-center justify-between gap-2 sm:gap-4">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                          <div className="flex items-center justify-between gap-2 sm:gap-3">
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-gray-800">
+                              <div className="text-xs sm:text-sm font-semibold text-purple-900">
                                 Total Collected
                               </div>
-                              <div className="text-xs text-gray-500 mt-1">
+                              <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
                                 Today
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
-                              <div className="text-sm font-bold text-gray-900">
+                              <div className="text-xs sm:text-sm font-bold text-purple-700">
                                 $
                                 {bookings
                                   .filter((b) => b.status === "Completed")
@@ -1148,14 +1159,14 @@ const AdminDashboard = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center justify-between gap-2 sm:gap-4 border-t border-gray-100 pt-3 sm:pt-4">
+                          <div className="flex items-center justify-between gap-2 sm:gap-3 border-t border-purple-200 pt-2 sm:pt-3">
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-gray-800">
+                              <div className="text-xs sm:text-sm font-semibold text-purple-900">
                                 Total
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
-                              <div className="text-sm font-bold text-gray-900">
+                              <div className="text-xs sm:text-sm font-bold text-purple-700">
                                 ${totalRevenue.toLocaleString()}
                               </div>
                             </div>
@@ -1165,7 +1176,7 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Chart */}
-                    <div className="mt-6 sm:mt-8">
+                    <div className="mt-6 sm:mt-8 md:mt-8 lg:mt-10">
                       <LineChart data={monthlyTotals} bookings={bookings} />
                     </div>
                   </>

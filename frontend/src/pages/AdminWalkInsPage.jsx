@@ -70,7 +70,7 @@ const AdminWalkInsPage = () => {
   return (
     <div className="flex">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="md:ml-64 w-full p-6">
+      <main className="md:ml-64 w-full p-6 min-w-0 overflow-x-hidden">
         {/* Mobile top bar */}
         <div className="md:hidden flex items-center justify-between mb-4">
           <button
