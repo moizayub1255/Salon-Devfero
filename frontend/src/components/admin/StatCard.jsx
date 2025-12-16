@@ -13,10 +13,14 @@ const StatCard = ({
   const cardGradient = "from-purple-500 to-purple-700";
 
   return (
+    
+    
     <div
       className={`rounded-lg sm:rounded-lg md:rounded-lg lg:rounded-xl p-3 sm:p-4 md:p-4 lg:p-5 relative overflow-hidden bg-gradient-to-br ${cardGradient} shadow-lg hover:shadow-xl transition-all duration-300 min-h-28 sm:min-h-32 md:min-h-32 lg:min-h-36 flex flex-col justify-between group`}
     >
+      
       {/* Background pattern overlay */}
+      
       <div className="absolute inset-0 opacity-10">
         <svg
           className="w-full h-full"

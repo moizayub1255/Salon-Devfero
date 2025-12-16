@@ -986,7 +986,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* TopNav - Desktop View */}
-            <div className="hidden md:block">
+            <div className="hidden md:block bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 adminUser={adminUser}
                 onLogout={handleLogout}
@@ -1004,7 +1004,7 @@ const AdminDashboard = () => {
             {/* Main Grid: Two-column dashboard layout */}
             <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
-              <div className="w-full min-w-0 flex flex-col gap-6 sm:gap-8">
+              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6 bg-white rounded-xl p-4 sm:p-5 md:p-6 shadow-sm border border-gray-100">
                 {showLeavePage ? (
                   <div>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
@@ -1027,6 +1027,13 @@ const AdminDashboard = () => {
                   </div>
                 ) : (
                   <>
+                    {/* Overview heading */}
+                    <div className="mb-3">
+                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+                        Overview
+                      </h2>
+                    </div>
+
                     {/* Stat Cards at top of left column */}
                     <div className="stat-cards-section">
                       <StatCard
@@ -1055,19 +1062,19 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Summary Section (small cards) */}
-                    <div className="mt-6 sm:mt-8 md:mt-8 lg:mt-10 mb-3 sm:mb-4 md:mb-5 lg:mb-6">
+                    <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
                       <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                         Summary
                       </h2>
                     </div>
-                    <div className="summary-section">
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64">
+                    <div className="summary-section max-h-96 overflow-y-auto">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
                         <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Services
                         </h3>
-                        <div className="overflow-y-auto scroll-custom flex-1 pr-2">
+                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
                           <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {services.slice(0, 2).map((service, idx) => (
+                            {services.map((service, idx) => (
                               <div
                                 key={idx}
                                 className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
@@ -1087,22 +1094,18 @@ const AdminDashboard = () => {
                                 </div>
                               </div>
                             ))}
-                            {services.length > 2 && (
-                              <div className="pt-2 text-xs text-purple-600 text-center border-t border-purple-200 mt-2">
-                                ↓ Scroll to see {services.length - 2} more
-                              </div>
-                            )}
+                            {/* all services are displayed inside the scrollable card */}
                           </div>
                         </div>
                       </div>
 
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
                         <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Staff
                         </h3>
-                        <div className="overflow-y-auto scroll-custom flex-1 pr-2">
+                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
                           <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {staffUsers.slice(0, 2).map((staff, idx) => (
+                            {staffUsers.map((staff, idx) => (
                               <div
                                 key={idx}
                                 className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
@@ -1122,20 +1125,16 @@ const AdminDashboard = () => {
                                 </div>
                               </div>
                             ))}
-                            {staffUsers.length > 2 && (
-                              <div className="pt-2 text-xs text-purple-600 text-center border-t border-purple-200 mt-2">
-                                ↓ Scroll to see {staffUsers.length - 2} more
-                              </div>
-                            )}
+                            {/* all staff are displayed inside the scrollable card */}
                           </div>
                         </div>
                       </div>
 
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200">
+                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Cash
                         </h3>
-                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
                           <div className="flex items-center justify-between gap-2 sm:gap-3">
                             <div className="min-w-0">
                               <div className="text-xs sm:text-sm font-semibold text-purple-900">
@@ -1176,7 +1175,7 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Chart */}
-                    <div className="mt-6 sm:mt-8 md:mt-8 lg:mt-10">
+                    <div className="mt-4 sm:mt-5 md:mt-6">
                       <LineChart data={monthlyTotals} bookings={bookings} />
                     </div>
                   </>
@@ -1184,7 +1183,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* Right Column: Appointments Panel (Sticky on larger screens) */}
-              <aside className="admin-right w-full min-w-0 sticky top-20 max-h-screen overflow-y-auto">
+              <aside className="admin-right w-full min-w-0 sticky top-0 md:top-0 max-h-screen overflow-y-auto">
                 <UpcomingList bookings={bookings} />
               </aside>
             </div>

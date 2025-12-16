@@ -13,7 +13,7 @@ const SummaryCard = ({ title, items, icon }) => {
           </div>
         )}
         <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-900">
-          {title}
+          {title} 
         </h3>
       </div>
 

@@ -309,9 +309,9 @@ const LineChart = ({ data = [], bookings = [] }) => {
     <div className="bg-gradient-to-br from-purple-50 to-white rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 shadow-sm border border-purple-200 w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
         <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
-          Revenue Analytics
+          Sales Graph
         </h3>
-        <div className="flex gap-1.5 sm:gap-2 flex-wrap">
+        <div className="flex gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
           {["Today", "Monthly", "Yearly"].map((period) => (
             <button
               key={period}

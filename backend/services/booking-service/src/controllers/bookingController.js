@@ -131,6 +131,49 @@ export const getBookings = async (req, res) => {
     const result = await BookingService.getBookings(req.query);
 
     if (result.success) {
+      // Attach human-friendly service and staff names to each booking when available
+      try {
+        const bookings = result.data.bookings || [];
+        const serviceIds = [
+          ...new Set(bookings.map((b) => b.serviceId).filter(Boolean)),
+        ];
+        const staffIds = [
+          ...new Set(bookings.map((b) => b.staffId).filter(Boolean)),
+        ];
+
+        const services = serviceIds.length
+          ? await ServiceModel.find({
+              $or: [{ key: { $in: serviceIds } }, { _id: { $in: serviceIds } }],
+            }).lean()
+          : [];
+        const staffs = staffIds.length
+          ? await StaffModel.find({ staffId: { $in: staffIds } }).lean()
+          : [];
+
+        const serviceMap = services.reduce((acc, s) => {
+          if (s._id) acc[String(s._id)] = s.name || s.key || s._id;
+          if (s.key) acc[String(s.key)] = s.name || s.key;
+          return acc;
+        }, {});
+
+        const staffMap = staffs.reduce((acc, s) => {
+          if (s.staffId) acc[String(s.staffId)] = s.name || s.staffId;
+          if (s._id) acc[String(s._id)] = s.name || s.staffId || s._id;
+          return acc;
+        }, {});
+
+        // Attach names
+        bookings.forEach((b) => {
+          b.serviceName =
+            b.serviceName || serviceMap[String(b.serviceId)] || null;
+          b.staffName = b.staffName || staffMap[String(b.staffId)] || null;
+        });
+
+        result.data.bookings = bookings;
+      } catch (e) {
+        console.warn("Failed to attach service/staff names to bookings", e);
+      }
+
       res.status(200).json({
         success: true,
         data: result.data,

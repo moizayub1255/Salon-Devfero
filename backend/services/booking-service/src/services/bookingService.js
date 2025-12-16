@@ -140,7 +140,7 @@ class BookingService {
         dateFrom,
         dateTo,
         page = 1,
-        limit = 10,
+        limit = 100,
       } = filters;
 
       const query = {};
@@ -174,8 +174,9 @@ class BookingService {
 
       const skip = (page - 1) * limit;
 
+      // Return most recent bookings first by default (date desc, timeSlot desc, createdAt desc)
       const bookings = await Booking.find(query)
-        .sort({ date: 1, timeSlot: 1 })
+        .sort({ date: -1, timeSlot: -1, createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit));
 

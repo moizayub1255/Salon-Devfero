@@ -55,12 +55,21 @@
   box-sizing: border-box;
 }
 
-/* Desktop and laptop: left 70% content, right 30% upcoming panel */
-@media (min-width: 1024px) {
+/* Desktop and laptop: left 65% content, right 35% upcoming panel */
+@media (min-width: 1280px) {
   .admin-grid {
-    grid-template-columns: 70% 30%;
-    gap: 24px;
+    grid-template-columns: 65% 35%;
+    gap: 20px;
     padding: 0 18px;
+  }
+}
+
+/* Large screens (lg): left 65% content, right 35% upcoming panel */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .admin-grid {
+    grid-template-columns: 65% 35%;
+    gap: 18px;
+    padding: 0 16px;
   }
 }
 
@@ -136,10 +145,17 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .card {
     padding: 14px;
     border-radius: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 12px;
+    border-radius: 10px;
   }
 }
 
@@ -153,8 +169,17 @@
   max-width: 100%;
 }
 
+/* 2XL screens - standard 3 columns with larger gaps */
+@media (min-width: 1536px) {
+  .stat-cards-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+  }
+}
+
 /* XL screens - standard 3 columns */
-@media (min-width: 1280px) {
+@media (min-width: 1280px) and (max-width: 1535px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
@@ -162,7 +187,7 @@
   }
 }
 
-/* Tablet - 3 columns smaller */
+/* Large screens - 3 columns */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -171,10 +196,10 @@
   }
 }
 
-/* Medium screens - 2 columns */
+/* Medium screens - 3 columns */
 @media (min-width: 768px) and (max-width: 1023px) {
   .stat-cards-section {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 18px;
   }
@@ -214,7 +239,7 @@
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
-    margin: 22px 0;
+    margin: 18px 0;
   }
 }
 
@@ -222,8 +247,8 @@
 @media (min-width: 1280px) and (max-width: 1535px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 20px 0;
+    gap: 14px;
+    margin: 16px 0;
   }
 }
 
@@ -231,8 +256,8 @@
 @media (min-width: 1024px) and (max-width: 1279px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 16px 0;
+    gap: 12px;
+    margin: 14px 0;
   }
 }
 
@@ -240,21 +265,17 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0;
+    gap: 10px;
+    margin: 12px 0;
   }
 }
 
-/* Tablet-small - 2 columns */
+/* Tablet-small - 3 columns */
 @media (min-width: 640px) and (max-width: 767px) {
   .summary-section {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    margin: 14px 0;
-  }
-
-  .summary-section > div:nth-child(3) {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 12px 0;
   }
 }
 
@@ -262,8 +283,8 @@
 @media (max-width: 639px) {
   .summary-section {
     grid-template-columns: 1fr;
-    gap: 12px;
-    margin: 12px 0;
+    gap: 10px;
+    margin: 10px 0;
   }
 }
 
@@ -285,7 +306,16 @@
   border: 1px solid var(--line);
   box-sizing: border-box;
   position: relative;
-  margin-top: 14px;
+  margin-top: 12px;
+}
+
+/* 2XL screens */
+@media (min-width: 1536px) {
+  .chart-container {
+    padding: 30px;
+    border-radius: 16px;
+    margin-top: 14px;
+  }
 }
 
 .chart-container h3 {
@@ -388,14 +418,21 @@
   .chart-container h3 {
     font-size: 14px;
     margin-bottom: 12px;
-    flex-direction: column;
     gap: 10px;
-    align-items: flex-start;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .chart-container .time-selector,
+  .chart-container > .flex-nowrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .chart-container button {
     padding: 6px 10px;
     font-size: 11px;
+    white-space: nowrap;
   }
 }
 
@@ -511,6 +548,39 @@
   overflow-x: hidden;
 }
 
+/* Summary card scroll behavior */
+.summary-card-scrollable {
+  scroll-behavior: smooth;
+}
+
+.summary-card-scrollable:hover .summary-scroll-container {
+  /* keep hover behavior but allow scrolling by default */
+  overflow-y: auto !important;
+}
+
+.summary-scroll-container {
+  scroll-behavior: smooth;
+  overflow-y: auto; /* allow vertical scrolling inside cards */
+  /* default: show approximately two items, then scroll for more */
+  max-height: 6rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* On larger screens allow a taller view (shows ~4 items) */
+@media (min-width: 1024px) {
+  .summary-scroll-container {
+    max-height: 10rem;
+  }
+}
+
+.summary-scroll-container {
+  scrollbar-width: none;
+}
+
+.summary-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
 main {
   width: 100%;
   max-width: 100%;
@@ -532,23 +602,38 @@ main {
   max-width: 100%;
 }
 
+/* Large screens (2xl) */
+@media (min-width: 1536px) {
+  .appointments-panel {
+    padding: 20px;
+    border-radius: 16px;
+    position: sticky;
+    top: 20px;
+    width: 100%;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 10;
+  }
+}
+
 /* Desktop: right column behaves like a column; make it sticky for larger screens */
-@media (min-width: 1200px) {
+@media (min-width: 1200px) and (max-width: 1535px) {
   .appointments-panel {
     padding: 18px;
     border-radius: 14px;
     position: sticky;
-    top: 80px;
+    top: 20px;
     width: 100%;
-    max-height: calc(100vh - 100px);
+    max-height: calc(100vh - 70px);
     overflow-y: auto;
     overflow-x: hidden;
-    z-index: 60;
+    z-index: 10;
   }
 }
 
 /* Tablet-large */
-@media (min-width: 1024px) and (max-width: 1399px) {
+@media (min-width: 1024px) and (max-width: 1199px) {
   .appointments-panel {
     padding: 20px;
     border-radius: 16px;
@@ -595,6 +680,16 @@ main {
   margin-bottom: 16px;
 }
 
+/* Mobile responsive - show days in row with horizontal scroll */
+@media (max-width: 640px) {
+  .appointments-panel .days {
+    grid-template-columns: repeat(7, minmax(80px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 12px;
+  }
+}
+
 .appointments-panel .days .day {
   background: #fff;
   border: 1px solid var(--line);
@@ -604,6 +699,17 @@ main {
   font-weight: 600;
   color: var(--ink-2);
   transition: all 0.2s ease;
+  white-space: nowrap;
+  min-width: fit-content;
+}
+
+/* Mobile - smaller padding for day buttons */
+@media (max-width: 640px) {
+  .appointments-panel .days .day {
+    padding: 6px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
 }
 
 .appointments-panel .days .day:hover {
