@@ -34,79 +34,68 @@ const LineChart = ({ data = [], bookings = [] }) => {
     let newData = [];
     let newDataPrevious = [];
 
+    const safeSumForRange = (start, end) => {
+      return (bookings || []).reduce((sum, b) => {
+        const bookingDate = new Date(b.startTime || b.createdAt || 0);
+        return bookingDate >= start && bookingDate < end
+          ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
+          : sum;
+      }, 0);
+    };
+
+    const now = new Date();
+
     if (timePeriod === "today") {
       // 24 hours today vs yesterday
       newLabels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
-
-      // Today's data
-      newData = Array.from({ length: 24 }, (_, i) => {
-        const now = new Date();
-        const hour = i;
-        const todayStart = new Date(
+      newData = newLabels.map((_, i) => {
+        const start = new Date(
           now.getFullYear(),
           now.getMonth(),
           now.getDate(),
-          hour,
+          i,
           0,
           0
         );
-        const todayEnd = new Date(
+        const end = new Date(
           now.getFullYear(),
           now.getMonth(),
           now.getDate(),
-          hour + 1,
+          i + 1,
           0,
           0
         );
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingTime = new Date(b.startTime || b.createdAt || 0);
-          return bookingTime >= todayStart && bookingTime < todayEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        return Math.round(safeSumForRange(start, end));
       });
-
-      // Yesterday's data
-      newDataPrevious = Array.from({ length: 24 }, (_, i) => {
-        const now = new Date();
-        const hour = i;
-        const yesterdayStart = new Date(
+      newDataPrevious = newLabels.map((_, i) => {
+        const start = new Date(
           now.getFullYear(),
           now.getMonth(),
           now.getDate() - 1,
-          hour,
+          i,
           0,
           0
         );
-        const yesterdayEnd = new Date(
+        const end = new Date(
           now.getFullYear(),
           now.getMonth(),
           now.getDate() - 1,
-          hour + 1,
+          i + 1,
           0,
           0
         );
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingTime = new Date(b.startTime || b.createdAt || 0);
-          return bookingTime >= yesterdayStart && bookingTime < yesterdayEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        return Math.round(safeSumForRange(start, end));
       });
     } else if (timePeriod === "monthly") {
-      // 30 days this month vs last month
-      newLabels = Array.from({ length: 30 }, (_, i) => `Day ${i + 1}`);
-
-      // This month's data
-      newData = Array.from({ length: 30 }, (_, i) => {
-        const now = new Date();
-        const dayStart = new Date(
+      // Days in current month vs previous month
+      const daysInMonth = new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0
+      ).getDate();
+      newLabels = Array.from({ length: daysInMonth }, (_, i) => `Day ${i + 1}`);
+      newData = newLabels.map((_, i) => {
+        const start = new Date(
           now.getFullYear(),
           now.getMonth(),
           i + 1,
@@ -114,55 +103,38 @@ const LineChart = ({ data = [], bookings = [] }) => {
           0,
           0
         );
-        const dayEnd = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          i + 2,
-          0,
-          0,
-          0
-        );
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingDate = new Date(b.startTime || b.createdAt || 0);
-          return bookingDate >= dayStart && bookingDate < dayEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        const end = new Date(now.getFullYear(), now.getMonth(), i + 2, 0, 0, 0);
+        return Math.round(safeSumForRange(start, end));
       });
-
-      // Last month's data
-      newDataPrevious = Array.from({ length: 30 }, (_, i) => {
-        const now = new Date();
-        const dayStart = new Date(
-          now.getFullYear(),
-          now.getMonth() - 1,
+      // previous month
+      const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const daysPrev = new Date(
+        prevMonth.getFullYear(),
+        prevMonth.getMonth() + 1,
+        0
+      ).getDate();
+      newDataPrevious = Array.from({ length: daysInMonth }, (_, i) => {
+        if (i + 1 > daysPrev) return 0;
+        const start = new Date(
+          prevMonth.getFullYear(),
+          prevMonth.getMonth(),
           i + 1,
           0,
           0,
           0
         );
-        const dayEnd = new Date(
-          now.getFullYear(),
-          now.getMonth() - 1,
+        const end = new Date(
+          prevMonth.getFullYear(),
+          prevMonth.getMonth(),
           i + 2,
           0,
           0,
           0
         );
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingDate = new Date(b.startTime || b.createdAt || 0);
-          return bookingDate >= dayStart && bookingDate < dayEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        return Math.round(safeSumForRange(start, end));
       });
-      // Yearly (12 months) this year vs last year
+    } else if (timePeriod === "yearly") {
+      // 12 months this year vs last year
       newLabels = [
         "Jan",
         "Feb",
@@ -177,37 +149,15 @@ const LineChart = ({ data = [], bookings = [] }) => {
         "Nov",
         "Dec",
       ];
-
-      // This year's data
-      newData = Array.from({ length: 12 }, (_, i) => {
-        const now = new Date();
+      newData = newLabels.map((_, i) => {
         const monthStart = new Date(now.getFullYear(), i, 1);
         const monthEnd = new Date(now.getFullYear(), i + 1, 1);
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingDate = new Date(b.startTime || b.createdAt || 0);
-          return bookingDate >= monthStart && bookingDate < monthEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        return Math.round(safeSumForRange(monthStart, monthEnd));
       });
-
-      // Last year's data
-      newDataPrevious = Array.from({ length: 12 }, (_, i) => {
-        const now = new Date();
+      newDataPrevious = newLabels.map((_, i) => {
         const monthStart = new Date(now.getFullYear() - 1, i, 1);
         const monthEnd = new Date(now.getFullYear() - 1, i + 1, 1);
-
-        const total = (bookings || []).reduce((sum, b) => {
-          const bookingDate = new Date(b.startTime || b.createdAt || 0);
-          return bookingDate >= monthStart && bookingDate < monthEnd
-            ? sum + (parseFloat(b.amount || b.price || b.total || 0) || 0)
-            : sum;
-        }, 0);
-
-        return Math.round(total);
+        return Math.round(safeSumForRange(monthStart, monthEnd));
       });
     }
 
@@ -290,7 +240,13 @@ const LineChart = ({ data = [], bookings = [] }) => {
         ticks: {
           font: { size: 11 },
           color: "#9ca3af",
-          callback: (value) => `$${(value / 1000).toFixed(0)}k`,
+          callback: (value) => {
+            try {
+              return `$${Number(value).toLocaleString()}`;
+            } catch (e) {
+              return `$${value}`;
+            }
+          },
         },
         beginAtZero: true,
       },

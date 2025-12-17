@@ -226,6 +226,9 @@ const ServiceModal = ({
           return;
         }
         toast.push("Booking created successfully", "success");
+        try {
+          window.dispatchEvent(new Event("bookingCreated"));
+        } catch (e) {}
         onSaved && onSaved();
       }
     } catch (err) {

@@ -207,7 +207,8 @@ const AdminDashboard = () => {
               const d = new Date(b.date);
               if (!isNaN(d)) {
                 const ds = d.toDateString();
-                const ts = b.timeSlot || "00:00";
+                const rawTs = b.timeSlot || "00:00";
+                const ts = String(rawTs).split("-")[0].trim();
                 const dt = new Date(`${ds} ${ts}`);
                 if (!isNaN(dt)) startTime = dt.toISOString();
               }
@@ -222,7 +223,6 @@ const AdminDashboard = () => {
               (localUsersById[b.userId] && localUsersById[b.userId].name) ||
               (usersById[b.userId] && usersById[b.userId].name) ||
               b.userName ||
-              b.userId ||
               "Guest",
           };
         })
@@ -241,7 +241,7 @@ const AdminDashboard = () => {
         return {
           ...b,
           userInfo: info || b.userInfo || null,
-          userName: (info && info.name) || b.userName || b.userId || "Guest",
+          userName: (info && info.name) || b.userName || "Guest",
         };
       })
     );
@@ -403,15 +403,16 @@ const AdminDashboard = () => {
     loadWalkInCustomers();
     loadUsers();
     loadLeaveRequests();
-    // Subscribe to SSE for real-time leave updates
+    // Subscribe to SSE for real-time leave updates (if token available)
     const stored = localStorage.getItem("user");
     const token = stored ? JSON.parse(stored).token : null;
+    let es = null;
     if (token) {
       try {
         const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
           token
         )}`;
-        const es = new EventSource(streamUrl);
+        es = new EventSource(streamUrl);
         es.addEventListener("leave-created", (ev) => {
           try {
             const data = JSON.parse(ev.data);
@@ -431,16 +432,24 @@ const AdminDashboard = () => {
           }
         });
         es.onerror = (err) => console.warn("SSE error (admin):", err);
-        // cleanup
-        return () => {
-          try {
-            es.close();
-          } catch (e) {}
-        };
       } catch (e) {
         console.warn("Failed to open SSE for leave updates", e);
       }
     }
+
+    // Listen for a frontend booking-created signal so dashboard updates immediately
+    const handleBookingCreated = () => loadBookings();
+    window.addEventListener("bookingCreated", handleBookingCreated);
+
+    // cleanup
+    return () => {
+      try {
+        if (es) es.close();
+      } catch (e) {}
+      try {
+        window.removeEventListener("bookingCreated", handleBookingCreated);
+      } catch (e) {}
+    };
   }, []);
 
   const handleCreateService = async (e) => {

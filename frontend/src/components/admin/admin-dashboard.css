@@ -293,6 +293,10 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 8px;
 }
 
 /* Chart Container - Sales Graph */
@@ -594,7 +598,7 @@ main {
 
 /* Appointments panel styling */
 .appointments-panel {
-  background: white;
+  background: #f6f0fb; /* soft light purple */
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
@@ -701,6 +705,7 @@ main {
   transition: all 0.2s ease;
   white-space: nowrap;
   min-width: fit-content;
+  position: relative; /* allow z-index on active */
 }
 
 /* Mobile - smaller padding for day buttons */
@@ -721,7 +726,17 @@ main {
   background: var(--brand);
   border-color: var(--brand);
   color: white;
-  box-shadow: 0 2px 8px rgba(115, 46, 155, 0.3);
+  box-shadow: 0 4px 12px rgba(115, 46, 155, 0.12);
+  z-index: 10;
+}
+
+/* Ensure only active date visually overlaps neighbors */
+.appointments-panel .days .day.active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
 }
 
 /* Scrollbar adjustments (subtle) */

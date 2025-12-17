@@ -51,7 +51,8 @@ const AdminBookingsPage = () => {
         const d = new Date(b.date);
         if (isNaN(d)) return null;
         const ds = d.toDateString();
-        const ts = b.timeSlot || "00:00";
+        const rawTs = b.timeSlot || "00:00";
+        const ts = String(rawTs).split("-")[0].trim();
         const dt = new Date(`${ds} ${ts}`);
         if (isNaN(dt)) return null;
         return dt;

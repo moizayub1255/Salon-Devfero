@@ -81,7 +81,7 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
             payment: form.payment,
             bookingType: form.type,
           };
-          await fetch(`${API_BASE}/bookings`, {
+          const bres = await fetch(`${API_BASE}/bookings`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -89,6 +89,14 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
             },
             body: JSON.stringify(bookingPayload),
           });
+          try {
+            const bdata = await bres.json().catch(() => null);
+            if (bres.ok && bdata && bdata.success) {
+              try {
+                window.dispatchEvent(new Event("bookingCreated"));
+              } catch (e) {}
+            }
+          } catch (e) {}
         } catch (e) {
           console.warn("Failed to create initial booking", e);
         }

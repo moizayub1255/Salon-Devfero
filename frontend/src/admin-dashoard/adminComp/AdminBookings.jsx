@@ -208,16 +208,10 @@ const AdminBookings = ({
                   (b.userInfo && b.userInfo) ||
                   (b.userId && usersById[b.userId]) ||
                   null;
-                const isGuest = !b.userId || b.guest;
 
-                let displayName = "";
-                if (user?.name) {
-                  displayName = user.name;
-                } else if (b.name) {
-                  displayName = b.name;
-                } else {
-                  displayName = b.userName || b.userId || "";
-                }
+                // Display name: prefer resolved user name, then booking name, then a safe Guest fallback
+                const displayName =
+                  user?.name || b.name || b.userName || b.userId || "Guest";
 
                 const svc = services.find(
                   (s) =>
@@ -248,7 +242,7 @@ const AdminBookings = ({
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm font-medium text-gray-800">
-                        {isGuest ? `Guest: ${displayName}` : displayName}
+                        {displayName}
                       </div>
                       <div className="text-xs text-gray-500 mt-1">
                         {user?.email || b.email ? (

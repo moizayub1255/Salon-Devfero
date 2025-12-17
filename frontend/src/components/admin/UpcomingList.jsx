@@ -5,30 +5,41 @@ const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
 
-  // Get dates for the current week
+  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  // compute start-of-week (Monday) and the week's dates
   const weekDates = useMemo(() => {
     const dates = [];
     const today = new Date(currentDate);
-    const currentDay = today.getDay(); // 0 = Sunday
-
-    // Calculate Monday of the current week robustly (works when today is Sunday)
-    const diffFromMonday = (currentDay + 6) % 7; // 0 => Monday, 6 => Sunday
+    const currentDay = today.getDay();
+    const diffFromMonday = (currentDay + 6) % 7;
     const monday = new Date(today);
     monday.setDate(today.getDate() - diffFromMonday);
-
-    // Get all 7 days starting from Monday
     for (let i = 0; i < 7; i++) {
-      const date = new Date(monday);
-      date.setDate(monday.getDate() + i);
-      dates.push(date);
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      dates.push(d);
     }
-
     return dates;
   }, [currentDate]);
 
-  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const resolveStart = (b) => {
+    try {
+      if (b.startTime) return new Date(b.startTime);
+      if (b.date) {
+        const d = new Date(b.date);
+        if (!isNaN(d)) {
+          const ds = d.toDateString();
+          const rawTs = b.timeSlot || "00:00";
+          const ts = String(rawTs).split("-")[0].trim();
+          const dt = new Date(`${ds} ${ts}`);
+          if (!isNaN(dt)) return dt;
+        }
+      }
+    } catch (e) {}
+    return new Date(b.createdAt || 0);
+  };
 
-  // Filter bookings to current visible week AND include recent bookings (last 30 days as fallback)
   const weekAppointments = useMemo(() => {
     if (!weekDates.length) return [];
     const weekStart = new Date(weekDates[0]);
@@ -36,25 +47,7 @@ const UpcomingList = ({ bookings = [] }) => {
     const weekEnd = new Date(weekDates[6]);
     weekEnd.setHours(23, 59, 59, 999);
 
-    const resolveStart = (b) => {
-      try {
-        if (b.startTime) return new Date(b.startTime);
-        if (b.date) {
-          const d = new Date(b.date);
-          if (!isNaN(d)) {
-            const ds = d.toDateString();
-            const ts = b.timeSlot || "00:00";
-            const dt = new Date(`${ds} ${ts}`);
-            if (!isNaN(dt)) return dt;
-          }
-        }
-      } catch {}
-      return new Date(b.createdAt || 0);
-    };
-
     const exclude = new Set(["cancelled", "completed", "no-show"]);
-
-    // Filter: show bookings within the current week OR recently created (last 30 days)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -63,55 +56,29 @@ const UpcomingList = ({ bookings = [] }) => {
         const status = String(b.status || "").toLowerCase();
         if (exclude.has(status)) return false;
         const st = resolveStart(b);
-        // Include if: within week range OR created within last 30 days
         const inWeek = st >= weekStart && st <= weekEnd;
         const recentlyCreated = new Date(b.createdAt || 0) >= thirtyDaysAgo;
         return inWeek || recentlyCreated;
       })
-      .sort((a, b) => {
-        // Sort by creation date descending (newest first) to show latest bookings prominently
-        const aCreated = new Date(a.createdAt || 0).getTime();
-        const bCreated = new Date(b.createdAt || 0).getTime();
-        return bCreated - aCreated;
-      });
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime()
+      );
   }, [bookings, weekDates]);
 
-  // Appointments to display depending on selectedDate (null = whole week)
   const displayedAppointments = useMemo(() => {
     if (!selectedDate) return weekAppointments;
     const sd = new Date(selectedDate);
     sd.setHours(0, 0, 0, 0);
     const ed = new Date(sd);
     ed.setHours(23, 59, 59, 999);
-    const resolveStart = (b) => {
-      try {
-        if (b.startTime) return new Date(b.startTime);
-        if (b.date) {
-          const d = new Date(b.date);
-          if (!isNaN(d)) {
-            const ds = d.toDateString();
-            const ts = b.timeSlot || "00:00";
-            const dt = new Date(`${ds} ${ts}`);
-            if (!isNaN(dt)) return dt;
-          }
-        }
-      } catch {}
-      return new Date(b.createdAt || 0);
-    };
-    return (bookings || [])
-      .filter((b) => {
-        const st = resolveStart(b);
-        return st >= sd && st <= ed;
-      })
-      .sort((a, b) => {
-        // Sort by creation date descending (newest first)
-        const aCreated = new Date(a.createdAt || 0).getTime();
-        const bCreated = new Date(b.createdAt || 0).getTime();
-        return bCreated - aCreated;
-      });
-  }, [selectedDate, weekAppointments, bookings]);
+    return (weekAppointments || []).filter((b) => {
+      const st = resolveStart(b);
+      return st >= sd && st <= ed;
+    });
+  }, [selectedDate, weekAppointments]);
 
-  // ID of most recently created booking in the displayed list (for highlight)
   const newestBookingId = useMemo(() => {
     try {
       if (!displayedAppointments || !displayedAppointments.length) return null;
@@ -146,13 +113,12 @@ const UpcomingList = ({ bookings = [] }) => {
           minute: "2-digit",
           hour12: true,
         });
-    } catch {}
+    } catch (e) {}
     return b.timeSlot || "N/A";
   };
 
   return (
     <div className="appointments-panel bg-purple-50 rounded-xl p-5 sm:p-6 md:p-7 shadow-sm w-full min-h-[360px]">
-      {/* Header with title and navigation */}
       <div className="flex items-center justify-between mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6">
         <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
           Appointments
@@ -201,7 +167,6 @@ const UpcomingList = ({ bookings = [] }) => {
         </div>
       </div>
 
-      {/* Day chips with better styling */}
       <div className="flex gap-2 mb-5 sm:mb-6 overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible">
         {weekDates.map((date, idx) => {
           const isToday =
@@ -217,26 +182,27 @@ const UpcomingList = ({ bookings = [] }) => {
             <button
               key={idx}
               onClick={() => {
-                // toggle selection for this date
                 const ds = date.toDateString();
                 if (
                   selectedDate &&
                   new Date(selectedDate).toDateString() === ds
-                ) {
+                )
                   setSelectedDate(null);
-                } else setSelectedDate(date);
+                else setSelectedDate(date);
               }}
               className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] ${
-                isToday || isSelected
-                  ? "bg-purple-600 text-white shadow-md"
+                isSelected
+                  ? "bg-purple-600 text-white shadow-sm z-10"
+                  : isToday && !selectedDate
+                  ? "bg-white border border-purple-200 text-purple-700"
                   : "bg-white/60 text-gray-800 hover:brightness-95"
               }`}
+              style={{ position: "relative" }}
             >
               <div className="text-[10px] sm:text-xs font-semibold mb-1">
                 {dayLabels[idx]}
               </div>
               <div className="text-xs sm:text-sm font-bold">{day}</div>
-              {/* month first letter on small and md screens, hidden on mobile(xs) and lg+ */}
               <div className="hidden sm:block lg:hidden text-[10px] mt-1 text-gray-600">
                 {monthLetter}
               </div>
@@ -245,73 +211,94 @@ const UpcomingList = ({ bookings = [] }) => {
         })}
       </div>
 
-      {/* Appointments List with card layout */}
       <div className="space-y-0 sm:space-y-1 md:space-y-2 max-h-96 overflow-y-auto scroll-custom">
-        {displayedAppointments.length > 0 ? (
-          displayedAppointments.map((booking, idx) => (
-            <div
-              key={booking._id || booking.id || idx}
-              className={`flex items-center gap-3 sm:gap-4 py-3 ${
-                (booking._id || booking.id) === newestBookingId
-                  ? "bg-white/80 rounded-md shadow-sm"
-                  : ""
-              }`}
-            >
-              {/* Avatar */}
-              <Avatar
-                user={{
-                  name: booking.userName || booking.userId || "U",
-                  profileImage: booking.userInfo?.profileImage || null,
-                }}
-                size="md"
-                className="flex-shrink-0"
-                square={true}
-                accent="#732E9B"
-              />
+        {displayedAppointments && displayedAppointments.length > 0 ? (
+          displayedAppointments.map((booking, idx) => {
+            // Determine if this is a guest booking (no userId means guest)
+            const isGuest = !booking.userId;
 
-              {/* Booking Details */}
-              <div className="flex-1 min-w-0">
-                <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
-                  {booking.userName || booking.userId || "Guest"}
+            // Resolve display name
+            let displayName = "Guest";
+            if (isGuest) {
+              // For guests: use booking.name (provided at booking time)
+              displayName = booking.name || "Guest";
+            } else {
+              // For logged-in users: use userInfo.name (fetched by AdminDashboard)
+              if (booking.userInfo?.name) {
+                displayName = booking.userInfo.name;
+              } else if (booking.userName) {
+                displayName = booking.userName;
+              }
+            }
+
+            // Get service name from backend enrichment
+            // serviceName is set by booking controller from Service model
+            const svcLabel =
+              booking.serviceName || booking.service || booking.title || "";
+
+            return (
+              <div
+                key={booking._id || booking.id || idx}
+                className={`flex items-center gap-3 sm:gap-4 py-3 ${
+                  (booking._id || booking.id) === newestBookingId
+                    ? "bg-white/80 rounded-md shadow-sm"
+                    : ""
+                }`}
+              >
+                <Avatar
+                  user={{
+                    name: displayName || "Guest",
+                    profileImage: booking.userInfo?.profileImage || null,
+                  }}
+                  size="md"
+                  className="flex-shrink-0"
+                  square={true}
+                  accent="#732E9B"
+                />
+
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
+                    {displayName}
+                    {isGuest && displayName !== "Guest" && (
+                      <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
+                        Guest
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs sm:text-sm text-purple-600 font-semibold truncate mt-0.5">
+                    {svcLabel}
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                    <span className="font-medium">📱</span>
+                    <span className="truncate">
+                      {booking.userInfo?.phone || booking.phone || "No phone"}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-xs sm:text-sm text-purple-600 font-semibold truncate mt-0.5">
-                  {booking.serviceName ||
-                    booking.service ||
-                    booking.title ||
-                    "Service"}
+
+                <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
+                  <div className="text-sm sm:text-base font-bold text-purple-600 whitespace-nowrap">
+                    {getPrice(booking)}
+                  </div>
+                  <div className="text-xs sm:text-sm text-gray-500">
+                    {getTime(booking)}
+                  </div>
                 </div>
-                <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                  <span className="font-medium">📱</span>
-                  <span className="truncate">
-                    {booking.userInfo?.phone || booking.phone || "No phone"}
-                  </span>
-                </div>
+
+                <button className="p-1.5 sm:p-2 rounded-lg text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
+                  <svg
+                    className="w-4 h-4 sm:w-5 sm:h-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="12" cy="5" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="12" cy="19" r="2" />
+                  </svg>
+                </button>
               </div>
-
-              {/* Price and Time */}
-              <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
-                <div className="text-sm sm:text-base font-bold text-purple-600 whitespace-nowrap">
-                  {getPrice(booking)}
-                </div>
-                <div className="text-xs sm:text-sm text-gray-500">
-                  {getTime(booking)}
-                </div>
-              </div>
-
-              {/* More options button */}
-              <button className="p-1.5 sm:p-2 rounded-lg text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
-                <svg
-                  className="w-4 h-4 sm:w-5 sm:h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <circle cx="12" cy="5" r="2" />
-                  <circle cx="12" cy="12" r="2" />
-                  <circle cx="12" cy="19" r="2" />
-                </svg>
-              </button>
-            </div>
-          ))
+            );
+          })
         ) : (
           <div className="text-center py-8 sm:py-10 text-gray-400 text-sm sm:text-base">
             <svg

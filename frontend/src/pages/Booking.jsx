@@ -131,6 +131,10 @@ const Booking = () => {
       const data = await res.json();
       if (data.success) {
         toast.push("Booking created successfully", "success");
+        // notify dashboard to reload bookings immediately
+        try {
+          window.dispatchEvent(new Event("bookingCreated"));
+        } catch (e) {}
         if (user) {
           navigate("/user-dashboard");
         } else {
