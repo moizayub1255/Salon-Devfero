@@ -5,6 +5,8 @@ import interactionPlugin from "@fullcalendar/interaction";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import listPlugin from "@fullcalendar/list";
 import BookingModal from "./BookingModal";
+import { getStaffColor } from "../admin-dashoard/adminComp/staffColors";
+import "./AdminCalendar.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -127,11 +129,15 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
       titleParts.push(uname);
       titleParts.push(serviceName);
 
+      const staffColor = getStaffColor(staffName);
+
       return {
         id: b._id || b.id,
         title: titleParts.join(" — "),
         start,
         end,
+        backgroundColor: staffColor,
+        borderColor: staffColor,
         extendedProps: { booking: b, staffName, serviceName },
       };
     });
@@ -161,7 +167,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
   return (
     <div className={className}>
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+      <div className="admin-calendar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
         <FullCalendar
           plugins={[
             timeGridPlugin,

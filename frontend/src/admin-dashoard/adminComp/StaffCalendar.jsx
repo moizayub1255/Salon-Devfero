@@ -53,13 +53,17 @@ export default function StaffCalendar({
   const miniRef = useRef(null);
   const [events, setEvents] = useState([]);
   const [selectedStaff, setSelectedStaff] = useState(() => new Set());
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [miniCalendarDate, setMiniCalendarDate] = useState(() => new Date());
+  const [hoverInfo, setHoverInfo] = useState(null);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
   // normalize identifiers for tolerant matching (e.g. STAFF_001 vs STAFF001)
   const normalizeKey = (v) =>
     (v || "")
       .toString()
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
-  const [hoverInfo, setHoverInfo] = useState(null);
 
   // map of staffId/_id -> name for bookings that reference staff by id
   const staffMap = useMemo(() => {
@@ -296,11 +300,15 @@ export default function StaffCalendar({
 
   function eventContent(arg) {
     const staff = arg.event.extendedProps.staffName || "";
-    const color = getStaffColor(staff);
+    const color = arg.event.backgroundColor || getStaffColor(staff);
     return (
       <div
         className="fc-event-custom"
-        style={{ borderLeft: `4px solid ${color}`, "--staff-color": color }}
+        style={{
+          backgroundColor: color,
+          borderColor: color,
+          "--staff-color": color,
+        }}
       >
         <div className="fc-event-title">{arg.event.title}</div>
         <div className="fc-event-sub">{staff}</div>
@@ -311,6 +319,30 @@ export default function StaffCalendar({
   function onEventMouseEnter(info) {
     const ev = info.event;
     const rect = info.el.getBoundingClientRect();
+
+    // Calculate popover dimensions (estimated)
+    const popoverWidth = 260;
+    const popoverHeight = 180;
+
+    // Get viewport dimensions
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // Smart positioning - try right first, then left
+    let x = rect.right + 8;
+    if (x + popoverWidth > viewportWidth - 10) {
+      x = rect.left - popoverWidth - 8;
+    }
+    if (x < 10) {
+      x = 10;
+    }
+
+    // Smart vertical positioning - try top, then adjust down if needed
+    let y = rect.top;
+    if (y + popoverHeight > viewportHeight - 10) {
+      y = Math.max(10, viewportHeight - popoverHeight - 10);
+    }
+
     setHoverInfo({
       title: ev.title,
       staff: ev.extendedProps.staffName,
@@ -318,8 +350,8 @@ export default function StaffCalendar({
       location: ev.extendedProps.location,
       start: ev.start,
       end: ev.end,
-      x: rect.right + 8,
-      y: rect.top,
+      x: x,
+      y: y,
     });
   }
 
@@ -327,9 +359,70 @@ export default function StaffCalendar({
     setHoverInfo(null);
   }
 
+  function onEventClick(info) {
+    const booking =
+      info.event.extendedProps.booking || info.event.extendedProps.raw || {};
+    setSelectedBooking({
+      title: info.event.title,
+      name: booking.userName || booking.name || "Guest",
+      email: booking.email || booking.userInfo?.email || "",
+      phone: booking.phone || booking.userInfo?.phone || "",
+      service:
+        info.event.extendedProps.serviceName ||
+        booking.serviceName ||
+        "Service",
+      staff: info.event.extendedProps.staffName || booking.staffName || "Staff",
+      date: booking.date ? new Date(booking.date).toLocaleDateString() : "",
+      time: booking.timeSlot || "",
+      notes: booking.notes || "",
+      status: booking.status || "Pending",
+    });
+    setModalOpen(true);
+  }
+
   return (
     <div className="staff-calendar-grid">
       <aside className="staff-calendar-sidebar">
+        <div className="sidebar-section">
+          <h3 className="sidebar-title">Mini Calendar</h3>
+          <div className="mini-calendar-header">
+            <button
+              onClick={() => miniRef.current.getApi().prev()}
+              className="mini-nav-btn"
+              title="Previous month"
+            >
+              ◀
+            </button>
+            <div className="mini-calendar-month-title">
+              {miniCalendarDate.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })}
+            </div>
+            <button
+              onClick={() => miniRef.current.getApi().next()}
+              className="mini-nav-btn"
+              title="Next month"
+            >
+              ▶
+            </button>
+          </div>
+          <div className="mini-calendar">
+            <FullCalendar
+              plugins={[dayGridPlugin, interactionPlugin]}
+              initialView="dayGridMonth"
+              height={280}
+              dateClick={handleMiniDateClick}
+              datesSet={(dateInfo) =>
+                setMiniCalendarDate(dateInfo.view.currentStart)
+              }
+              headerToolbar={{ left: "", center: "", right: "" }}
+              dayHeaderFormat={{ weekday: "narrow" }}
+              ref={miniRef}
+            />
+          </div>
+        </div>
+
         <div className="sidebar-section">
           <h3 className="sidebar-title">Staff</h3>
           <div className="staff-list">
@@ -337,32 +430,32 @@ export default function StaffCalendar({
               const name = s.name || s.staffId || String(s._id || "");
               const color = getStaffColor(name);
               const norm = normalizeKey(name);
+              const isSelected = selectedStaff.has(norm);
               return (
-                <label key={name} className="staff-item">
+                <div
+                  key={name}
+                  className={`staff-item-bar ${isSelected ? "selected" : ""}`}
+                  style={{ backgroundColor: color }}
+                  onClick={() => toggleStaff(name)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleStaff(name);
+                    }
+                  }}
+                >
                   <input
                     type="checkbox"
-                    checked={selectedStaff.has(norm)}
+                    className="staff-checkbox"
+                    checked={isSelected}
                     onChange={() => toggleStaff(name)}
                   />
-                  <span className="staff-dot" style={{ background: color }} />
-                  <span className="staff-name">{name}</span>
-                </label>
+                  <span className="staff-name-text">{name}</span>
+                </div>
               );
             })}
-          </div>
-        </div>
-
-        <div className="sidebar-section">
-          <h3 className="sidebar-title">Mini Calendar</h3>
-          <div className="mini-calendar">
-            <FullCalendar
-              plugins={[dayGridPlugin, interactionPlugin]}
-              initialView="dayGridMonth"
-              height={300}
-              dateClick={handleMiniDateClick}
-              headerToolbar={{ left: "", center: "", right: "" }}
-              ref={miniRef}
-            />
           </div>
         </div>
       </aside>
@@ -420,15 +513,27 @@ export default function StaffCalendar({
             interactionPlugin,
             listPlugin,
           ]}
-          initialView="timeGridWeek"
+          initialView="timeGridDay"
           headerToolbar={false}
           events={filteredEvents}
           eventContent={eventContent}
           eventMouseEnter={onEventMouseEnter}
           eventMouseLeave={onEventMouseLeave}
+          eventClick={onEventClick}
           selectable={true}
           nowIndicator={true}
           height="auto"
+          slotDuration="00:30:00"
+          slotLabelInterval="00:30:00"
+          slotLabelFormat={{
+            hour: "numeric",
+            minute: "2-digit",
+            meridiem: "short",
+          }}
+          slotMinTime="09:00"
+          slotMaxTime="17:00"
+          allDaySlot={false}
+          eventDisplay="block"
         />
 
         {hoverInfo && (
@@ -455,6 +560,137 @@ export default function StaffCalendar({
             <div className="pop-line">
               <strong>To:</strong>{" "}
               {hoverInfo.end ? new Date(hoverInfo.end).toLocaleString() : "—"}
+            </div>
+          </div>
+        )}
+
+        {modalOpen && selectedBooking && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black opacity-40"
+              onClick={() => setModalOpen(false)}
+            />
+            <div className="relative max-w-lg w-full bg-white rounded-lg shadow-lg p-6 z-10 mx-4">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-800">
+                    Booking Details
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {selectedBooking.name} • {selectedBooking.service}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setModalOpen(false)}
+                  className="p-1 rounded hover:bg-gray-100 transition-colors"
+                  aria-label="Close"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      Date
+                    </div>
+                    <div className="font-medium text-gray-800 mt-1">
+                      {selectedBooking.date || "—"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      Time
+                    </div>
+                    <div className="font-medium text-gray-800 mt-1">
+                      {selectedBooking.time || "—"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-3">
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      Customer Name
+                    </div>
+                    <div className="font-medium text-gray-800 mt-1">
+                      {selectedBooking.name || "—"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-3">
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      Service
+                    </div>
+                    <div className="font-medium text-gray-800 mt-1">
+                      {selectedBooking.service || "—"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-3">
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      Staff Member
+                    </div>
+                    <div className="font-medium text-gray-800 mt-1">
+                      {selectedBooking.staff || "—"}
+                    </div>
+                  </div>
+                </div>
+
+                {(selectedBooking.email || selectedBooking.phone) && (
+                  <div className="border-t border-gray-200 pt-3">
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      Contact Info
+                    </div>
+                    {selectedBooking.email && (
+                      <div className="text-gray-700">
+                        {selectedBooking.email}
+                      </div>
+                    )}
+                    {selectedBooking.phone && (
+                      <div className="text-gray-700">
+                        {selectedBooking.phone}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {selectedBooking.notes && (
+                  <div className="border-t border-gray-200 pt-3">
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      Notes
+                    </div>
+                    <div className="text-gray-700 p-2 bg-amber-50 border-l-2 border-amber-300 rounded">
+                      {selectedBooking.notes}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t border-gray-200 pt-3">
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Status
+                  </div>
+                  <div className="mt-1">
+                    <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
+                      {selectedBooking.status || "Pending"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end">
+                <button
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         )}

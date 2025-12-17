@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import CreateBookingModal from "./CreateBookingModal";
 
 const AdminBookings = ({
   bookings,
@@ -9,11 +10,16 @@ const AdminBookings = ({
   services = [],
   staffUsers = [],
   limit = null,
+  onBookingCreated,
+  users = [],
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [staffQuery, setStaffQuery] = useState("");
   const [serviceQuery, setServiceQuery] = useState("");
   const [sortBy, setSortBy] = useState("recent");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [createBookingOpen, setCreateBookingOpen] = useState(false);
+  const itemsPerPage = 10;
 
   const filtered = useMemo(() => {
     let list = (bookings || []).slice();
@@ -73,22 +79,56 @@ const AdminBookings = ({
       list.sort((a, b) => new Date(a.date) - new Date(b.date));
     }
 
-    return limit ? list.slice(0, limit) : list;
+    // Apply limit if specified (for Recent Bookings section)
+    if (limit) {
+      return list.slice(0, limit);
+    }
+
+    return list;
   }, [bookings, staffQuery, serviceQuery, sortBy, limit, services, staffUsers]);
+
+  // Pagination calculations (only for full bookings list, not limited view)
+  const paginatedItems = useMemo(() => {
+    if (limit) return filtered;
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filtered.slice(startIndex, startIndex + itemsPerPage);
+  }, [filtered, currentPage, limit, itemsPerPage]);
+
+  const totalPages = limit ? 1 : Math.ceil(filtered.length / itemsPerPage);
+
+  // Reset to page 1 when filters change
+  const handleFilterChange = (callback) => {
+    setCurrentPage(1);
+    callback();
+  };
+
+  const handleBookingCreated = (newBooking) => {
+    onBookingCreated && onBookingCreated(newBooking);
+  };
 
   return (
     <section className="mb-8">
-      <div className="flex items-center justify-between mb-6">
+      <CreateBookingModal
+        open={createBookingOpen}
+        onClose={() => setCreateBookingOpen(false)}
+        services={services}
+        staffUsers={staffUsers}
+        users={users}
+        onBookingCreated={handleBookingCreated}
+      />
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
         <h2 className="text-2xl font-bold text-gray-800">
           {limit ? "Recent Bookings" : "Bookings"}
         </h2>
         {!limit && (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-wrap">
             <div>
               <label className="text-sm text-gray-600 mr-2">Sort by</label>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) =>
+                  handleFilterChange(() => setSortBy(e.target.value))
+                }
                 className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
               >
                 <option value="recent">Recent</option>
@@ -123,7 +163,10 @@ const AdminBookings = ({
                 />
               </svg>
             </button>
-            <button className="px-6 py-2 bg-gradient-to-r from-rose-400 to-pink-400 text-white rounded-lg font-semibold hover:from-rose-500 hover:to-pink-500 transition-all shadow-md hover:shadow-lg cursor-pointer">
+            <button
+              onClick={() => setCreateBookingOpen(true)}
+              className="px-6 py-2 bg-gradient-to-r from-purple-500 to-violet-500 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-violet-600 transition-all shadow-md hover:shadow-lg cursor-pointer"
+            >
               New Booking
             </button>
           </div>
@@ -135,20 +178,26 @@ const AdminBookings = ({
           <input
             placeholder="Search by staff name..."
             value={staffQuery}
-            onChange={(e) => setStaffQuery(e.target.value)}
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 flex-1 min-w-xs"
+            onChange={(e) =>
+              handleFilterChange(() => setStaffQuery(e.target.value))
+            }
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
           />
           <input
             placeholder="Search by service name..."
             value={serviceQuery}
-            onChange={(e) => setServiceQuery(e.target.value)}
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 flex-1 min-w-xs"
+            onChange={(e) =>
+              handleFilterChange(() => setServiceQuery(e.target.value))
+            }
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
           />
           <button
-            onClick={() => {
-              setStaffQuery("");
-              setServiceQuery("");
-            }}
+            onClick={() =>
+              handleFilterChange(() => {
+                setStaffQuery("");
+                setServiceQuery("");
+              })
+            }
             className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer whitespace-nowrap"
           >
             Clear
@@ -160,7 +209,7 @@ const AdminBookings = ({
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-rose-100 to-pink-100 border-b border-gray-200">
+              <tr className="bg-gradient-to-r from-purple-100 to-violet-100 border-b border-gray-200">
                 <th className="px-6 py-4 text-left">
                   <span className="text-sm font-semibold text-gray-700">
                     Date & Time
@@ -196,14 +245,14 @@ const AdminBookings = ({
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 && (
+              {paginatedItems.length === 0 && (
                 <tr>
                   <td colSpan={limit ? 5 : 6} className="px-6 py-8 text-center">
                     <p className="text-gray-400">No bookings available</p>
                   </td>
                 </tr>
               )}
-              {filtered.map((b) => {
+              {paginatedItems.map((b) => {
                 const user =
                   (b.userInfo && b.userInfo) ||
                   (b.userId && usersById[b.userId]) ||
@@ -270,7 +319,7 @@ const AdminBookings = ({
                     </td>
                     <td className="px-6 py-4">
                       {limit ? (
-                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-rose-50 text-rose-700">
+                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
                           {b.status || "Pending"}
                         </span>
                       ) : (
@@ -279,7 +328,7 @@ const AdminBookings = ({
                           onChange={(e) =>
                             onUpdateBookingStatus(b._id, e.target.value)
                           }
-                          className="border border-gray-300 p-2 rounded-lg text-sm cursor-pointer"
+                          className="border border-gray-300 p-2 rounded-lg text-sm cursor-pointer focus:ring-2 focus:ring-purple-400"
                         >
                           {STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -310,13 +359,57 @@ const AdminBookings = ({
         </div>
       </div>
 
-      <div className="mt-4 text-sm text-gray-600">
-        {limit ? (
-          <span>Showing {filtered.length} recent bookings</span>
-        ) : (
-          <span>
-            Showing {filtered.length} of {bookings?.length || 0} bookings
-          </span>
+      <div className="mt-6 flex items-center justify-between flex-wrap gap-4">
+        <div className="text-sm text-gray-600">
+          {limit ? (
+            <span>Showing {paginatedItems.length} recent bookings</span>
+          ) : (
+            <span>
+              Showing {(currentPage - 1) * itemsPerPage + 1}-
+              {Math.min(currentPage * itemsPerPage, filtered.length)} of{" "}
+              {filtered.length} bookings
+            </span>
+          )}
+        </div>
+
+        {!limit && totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              ◀ Previous
+            </button>
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page
+                        ? "bg-purple-500 text-white"
+                        : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+            </div>
+
+            <button
+              onClick={() =>
+                setCurrentPage(Math.min(totalPages, currentPage + 1))
+              }
+              disabled={currentPage === totalPages}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Next ▶
+            </button>
+          </div>
         )}
       </div>
     </section>

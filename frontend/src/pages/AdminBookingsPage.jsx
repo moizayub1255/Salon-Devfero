@@ -32,6 +32,9 @@ const AdminBookingsPage = () => {
   const [services, setServices] = useState([]);
   const [staffUsers, setStaffUsers] = useState([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [selectedStaff, setSelectedStaff] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
   const toast = useToast();
   const STATUSES = [
     "Pending",
@@ -60,21 +63,38 @@ const AdminBookingsPage = () => {
         return null;
       }
     };
-    return (bookings || [])
-      .filter((b) => {
-        const dt = toDateTime(b);
-        if (!dt) return false;
-        const status = (b.status || "").toLowerCase();
-        if (["cancelled", "completed", "no-show"].includes(status))
-          return false;
-        return dt.getTime() > now;
-      })
-      .sort((a, b) => {
-        const da = toDateTime(a)?.getTime() || 0;
-        const db = toDateTime(b)?.getTime() || 0;
-        return da - db;
+
+    let filtered = (bookings || []).filter((b) => {
+      const dt = toDateTime(b);
+      if (!dt) return false;
+      const status = (b.status || "").toLowerCase();
+      if (["cancelled", "completed", "no-show"].includes(status)) return false;
+      return dt.getTime() > now;
+    });
+
+    // Apply staff filter
+    if (selectedStaff) {
+      filtered = filtered.filter(
+        (b) =>
+          String(b.staffId) === String(selectedStaff) ||
+          String(b.staff?.id) === String(selectedStaff)
+      );
+    }
+
+    // Apply date filter
+    if (selectedDate) {
+      filtered = filtered.filter((b) => {
+        const bookingDate = new Date(b.date).toISOString().split("T")[0];
+        return bookingDate === selectedDate;
       });
-  }, [bookings]);
+    }
+
+    return filtered.sort((a, b) => {
+      const da = toDateTime(a)?.getTime() || 0;
+      const db = toDateTime(b)?.getTime() || 0;
+      return da - db;
+    });
+  }, [bookings, selectedStaff, selectedDate]);
 
   const loadBookings = async () => {
     try {
@@ -304,37 +324,62 @@ const AdminBookingsPage = () => {
 
       <div className="flex-1 md:ml-64 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              {/* <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  Bookings Management
-                </h1>
-                <p className="text-gray-600 mt-2">
-                  Track and manage all customer appointments
-                </p>
-              </div> */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+          <div className="max-w-7xl mx-auto space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                Appointments
+              </h1>
+              <div className="flex items-center gap-2">
+                {/* Filters button - Mobile only */}
+                <button
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+                  aria-label="Open filters"
+                  title="Open filters"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
+                  <svg
+                    className="w-6 h-6 text-gray-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+                  aria-label="Toggle menu"
+                >
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+           
+
+            {/* Calendar Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+              <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
+                Calendar View
+              </h2>
               <StaffCalendar
                 rawBookings={bookings}
                 services={services}
@@ -343,9 +388,10 @@ const AdminBookingsPage = () => {
               />
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                Future Appointments
+            {/* Future Appointments Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+              <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
+                Upcoming Appointments
               </h2>
               <AdminBookings
                 bookings={futureBookings}
@@ -355,6 +401,11 @@ const AdminBookingsPage = () => {
                 usersById={usersById}
                 services={services}
                 staffUsers={staffUsers}
+                users={Object.values(usersById)}
+                onBookingCreated={(newBooking) => {
+                  toast.push("Booking created successfully!", "success");
+                  loadBookings();
+                }}
               />
             </div>
           </div>

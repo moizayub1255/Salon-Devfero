@@ -1,0 +1,97 @@
+/* ===== ADMIN CALENDAR ENHANCEMENTS ===== */
+
+/* Increase time slot height for better readability in week/day views */
+.admin-calendar .fc-timegrid-slot {
+  height: 12em;
+}
+
+/* Ensure responsive behavior on smaller screens */
+@media (max-width: 768px) {
+  .admin-calendar .fc-timegrid-slot {
+    height: 11em;
+  }
+}
+
+/* On tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .admin-calendar .fc-timegrid-slot {
+    height: 12.5em;
+  }
+}
+
+/* On desktop, even larger for maximum clarity */
+@media (min-width: 1024px) {
+  .admin-calendar .fc-timegrid-slot {
+    height: 14em;
+  }
+}
+
+/* On large desktop */
+@media (min-width: 1440px) {
+  .admin-calendar .fc-timegrid-slot {
+    height: 15em;
+  }
+}
+
+/* Event styling improvements */
+.admin-calendar .fc-event {
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.admin-calendar .fc-event:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  opacity: 0.95;
+}
+
+/* Event text styling */
+.admin-calendar .fc-event-title {
+  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Ensure proper text contrast on colored backgrounds */
+.admin-calendar .fc-event-main {
+  padding: 3px 4px;
+}
+
+/* Calendar header styling */
+.admin-calendar .fc-col-header-cell {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+  color: #6b21a8;
+  font-weight: 600;
+  border-color: #ddd6fe;
+}
+
+/* Month view optimization (do not change) */
+.admin-calendar .fc-daygrid-day {
+  border: 1px solid #e0e0e0;
+}
+
+.admin-calendar .fc-daygrid-day-frame {
+  min-height: 100px;
+}
+
+/* Today indicator styling */
+.admin-calendar .fc-now-indicator {
+  background-color: #a855f7;
+  opacity: 0.7;
+}
+
+/* Button styling */
+.admin-calendar .fc-button-primary {
+  background-color: #a855f7 !important;
+  border-color: #a855f7 !important;
+  font-weight: 600;
+}
+
+.admin-calendar .fc-button-primary:not(:disabled).fc-button-active {
+  background-color: #9333ea !important;
+  border-color: #9333ea !important;
+}
+
+.admin-calendar .fc-button-primary:hover:not(:disabled) {
+  background-color: #9333ea !important;
+  border-color: #9333ea !important;
+}
