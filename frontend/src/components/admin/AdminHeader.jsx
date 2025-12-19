@@ -5,12 +5,14 @@ import LeaveNotificationDropdown from "./LeaveNotificationDropdown";
 const AdminHeader = ({ adminUser, onLogout, leaveRequests, ...rest }) => {
   return (
     <div className="w-full">
-      <TopNav
-        adminUser={adminUser}
-        onLogout={onLogout}
-        leaveRequests={leaveRequests}
-        {...rest}
-      />
+      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+        <TopNav
+          adminUser={adminUser}
+          onLogout={onLogout}
+          leaveRequests={leaveRequests}
+          {...rest}
+        />
+      </div>
 
       {/* Secondary compact leave dropdown (kept available) */}
       <div className="hidden md:block mt-2 ml-auto w-fit">

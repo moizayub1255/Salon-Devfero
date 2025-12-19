@@ -2,6 +2,7 @@ import BookingService from "../services/bookingService.js";
 import AvailabilityService from "../services/availabilityService.js";
 import ServiceModel from "../models/Service.js";
 import StaffModel from "../models/Staff.js";
+import ServiceCollectionModel from "../models/ServiceCollection.js";
 
 export const createBooking = async (req, res) => {
   try {
@@ -363,12 +364,27 @@ export const getServiceCatalog = async (req, res) => {
 // Admin: create a new service
 export const createService = async (req, res) => {
   try {
-    const { key, name, duration, price, staffIds } = req.body;
+    const { key, name, duration, price, staffIds, collectionId, description } =
+      req.body;
 
     if (!key || !name || !duration || !price) {
       return res
         .status(400)
-        .json({ success: false, message: "Missing fields" });
+        .json({ success: false, message: "Missing required fields" });
+    }
+
+    if (!collectionId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Collection ID is required" });
+    }
+
+    // Verify collection exists
+    const collection = await ServiceCollectionModel.findById(collectionId);
+    if (!collection) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Collection not found" });
     }
 
     const existing = await ServiceModel.findOne({ key });
@@ -383,7 +399,9 @@ export const createService = async (req, res) => {
       name,
       duration,
       price,
+      description: description || "",
       staffIds: Array.isArray(staffIds) ? staffIds : [],
+      collectionId,
     });
 
     // If staffIds were provided, ensure each Staff document has this service in its services list
@@ -799,6 +817,132 @@ export const getAllWalkInPayments = async (req, res) => {
     });
   } catch (error) {
     console.error("getAllWalkInPayments error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// Service Collections Controllers
+
+export const createServiceCollection = async (req, res) => {
+  try {
+    const { name } = req.body;
+
+    if (!name || !name.trim()) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Collection name is required" });
+    }
+
+    const collection = await ServiceCollectionModel.create({
+      name: name.trim(),
+    });
+
+    res.status(201).json({ success: true, data: collection });
+  } catch (error) {
+    console.error("createServiceCollection error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const getAllServiceCollections = async (req, res) => {
+  try {
+    const collections = await ServiceCollectionModel.find({}).sort({
+      createdAt: 1,
+    });
+
+    // Fetch services for each collection
+    const collectionsWithServices = await Promise.all(
+      collections.map(async (collection) => {
+        const services = await ServiceModel.find({
+          collectionId: collection._id,
+        }).lean();
+        return {
+          ...collection.toObject(),
+          services,
+        };
+      })
+    );
+
+    res.status(200).json({ success: true, data: collectionsWithServices });
+  } catch (error) {
+    console.error("getAllServiceCollections error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const updateServiceCollection = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name } = req.body;
+
+    if (!name || !name.trim()) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Collection name is required" });
+    }
+
+    const collection = await ServiceCollectionModel.findByIdAndUpdate(
+      id,
+      { name: name.trim() },
+      { new: true }
+    );
+
+    if (!collection) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Collection not found" });
+    }
+
+    res.status(200).json({ success: true, data: collection });
+  } catch (error) {
+    console.error("updateServiceCollection error", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const deleteServiceCollection = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Check if collection has services
+    const serviceCount = await ServiceModel.countDocuments({
+      collectionId: id,
+    });
+
+    if (serviceCount > 0) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Cannot delete collection with services. Delete services first.",
+      });
+    }
+
+    const collection = await ServiceCollectionModel.findByIdAndDelete(id);
+
+    if (!collection) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Collection not found" });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Collection deleted",
+    });
+  } catch (error) {
+    console.error("deleteServiceCollection error", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",

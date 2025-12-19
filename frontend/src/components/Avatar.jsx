@@ -46,6 +46,13 @@ const Avatar = ({
   const handleError = () => setImgError(true);
 
   const showImage = Boolean(user.profileImage) && !imgError;
+  // Normalize profileImage path: if it's a simple filename, ensure it points to public root
+  const resolvedImage = (() => {
+    const p = user.profileImage || "";
+    if (!p) return null;
+    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
+    return isAbsolute ? p : `/${p}`;
+  })();
 
   return (
     <div className="relative group">
@@ -60,7 +67,7 @@ const Avatar = ({
             />
           )}
           <img
-            src={user.profileImage}
+            src={resolvedImage}
             alt={user.name || "User avatar"}
             className={`${sizeClass} ${roundedClass} object-cover border-2 ${className}`}
             onClick={onClick}

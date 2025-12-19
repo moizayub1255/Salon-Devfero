@@ -18,6 +18,10 @@ import {
   createWalkInPayment,
   getWalkInPayments,
   getAllWalkInPayments,
+  createServiceCollection,
+  getAllServiceCollections,
+  updateServiceCollection,
+  deleteServiceCollection,
 } from "../controllers/bookingController.js";
 import {
   createPrebooking,
@@ -49,6 +53,12 @@ router.delete("/admin/bookings/:id", validateBookingId, deleteBooking);
 // Availability routes
 router.get("/availability", getAvailability);
 router.get("/services", getServiceCatalog);
+
+// Admin: Service Collections endpoints
+router.post("/admin/collections", createServiceCollection);
+router.get("/admin/collections", getAllServiceCollections);
+router.put("/admin/collections/:id", updateServiceCollection);
+router.delete("/admin/collections/:id", deleteServiceCollection);
 
 // Admin management endpoints (unprotected for now - add auth in future)
 router.post("/admin/services", createService);

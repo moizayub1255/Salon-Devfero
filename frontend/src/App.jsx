@@ -18,6 +18,7 @@ import Booking from "./pages/Booking";
 import AdminDashboard from "./admin-dashoard/AdminDashboard";
 import AdminBookingsPage from "./pages/AdminBookingsPage";
 import AdminStaffPage from "./pages/AdminStaffPage";
+import ServicesPage from "./admin-dashoard/ServicesPage";
 import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
@@ -176,7 +177,7 @@ function App() {
         <Route
           path="/admin/service"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <ServicesPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route

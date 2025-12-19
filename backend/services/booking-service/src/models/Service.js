@@ -9,10 +9,17 @@ const ServiceSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     // list of staffIds (business-facing IDs) assigned to this service
     staffIds: { type: [String], default: [] },
+    // Reference to ServiceCollection
+    collectionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ServiceCollection",
+      required: false,
+    },
   },
   { timestamps: true }
 );
 
 ServiceSchema.index({ key: 1 });
+ServiceSchema.index({ collectionId: 1 });
 
 export default mongoose.model("Service", ServiceSchema);

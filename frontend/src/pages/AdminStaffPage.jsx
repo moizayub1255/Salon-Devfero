@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminStaff from "../admin-dashoard/adminComp/AdminStaff";
+import TopNav from "../components/admin/TopNav";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -95,13 +96,13 @@ const AdminStaffPage = () => {
   }, []);
 
   return (
-    <div className="flex bg-gray-50 min-h-screen">
+    <div className="admin-main-container min-h-screen">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 md:ml-64 min-w-0 overflow-x-hidden">
+      <div className="flex-1 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
@@ -131,6 +132,21 @@ const AdminStaffPage = () => {
                   />
                 </svg>
               </button>
+            </div>
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+              <TopNav
+                title="Staff"
+                adminUser={
+                  (JSON.parse(localStorage.getItem("user") || "null") || {})
+                    .user || JSON.parse(localStorage.getItem("user") || "null")
+                }
+                onLogout={() => {
+                  try {
+                    localStorage.removeItem("user");
+                  } catch (e) {}
+                  window.location.href = "/signin";
+                }}
+              />
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

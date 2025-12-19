@@ -192,12 +192,19 @@ const UpcomingList = ({ bookings = [] }) => {
               }}
               className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] ${
                 isSelected
-                  ? "bg-purple-600 text-white shadow-sm z-10"
+                  ? "text-white shadow-sm z-10"
                   : isToday && !selectedDate
-                  ? "bg-white border border-purple-200 text-purple-700"
+                  ? "bg-white border text-gray-800"
                   : "bg-white/60 text-gray-800 hover:brightness-95"
               }`}
-              style={{ position: "relative" }}
+              style={{
+                ...(isSelected
+                  ? { background: "var(--brand)", borderColor: "var(--brand)" }
+                  : isToday && !selectedDate
+                  ? { borderColor: "var(--line)", color: "var(--brand)" }
+                  : {}),
+                position: "relative",
+              }}
             >
               <div className="text-[10px] sm:text-xs font-semibold mb-1">
                 {dayLabels[idx]}
@@ -265,7 +272,10 @@ const UpcomingList = ({ bookings = [] }) => {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs sm:text-sm text-purple-600 font-semibold truncate mt-0.5">
+                  <div
+                    className="text-xs sm:text-sm font-semibold truncate mt-0.5"
+                    style={{ color: "var(--brand)" }}
+                  >
                     {svcLabel}
                   </div>
                   <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
@@ -277,7 +287,10 @@ const UpcomingList = ({ bookings = [] }) => {
                 </div>
 
                 <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
-                  <div className="text-sm sm:text-base font-bold text-purple-600 whitespace-nowrap">
+                  <div
+                    className="text-sm sm:text-base font-bold whitespace-nowrap"
+                    style={{ color: "var(--brand)" }}
+                  >
                     {getPrice(booking)}
                   </div>
                   <div className="text-xs sm:text-sm text-gray-500">

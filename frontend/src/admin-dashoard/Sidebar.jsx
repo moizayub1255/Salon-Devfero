@@ -260,7 +260,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
     return location.pathname === path;
   };
 
-  // Determine classes for responsive behavior
+  // Determine classes for responsive behavior; width is controlled by CSS var --admin-sidebar-width
   const desktopClass =
     "hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:bottom-0 md:w-64 md:bg-white md:shadow-lg md:border-r md:border-gray-100 md:z-40 md:overflow-y-auto";
   const mobileClass = mobileOpen

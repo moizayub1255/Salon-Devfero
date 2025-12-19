@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminWalkIns from "../admin-dashoard/adminComp/AdminWalkIns";
+import TopNav from "../components/admin/TopNav";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -68,9 +69,9 @@ const AdminWalkInsPage = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex">
+    <div className="admin-main-container min-h-screen">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="md:ml-64 w-full p-6 min-w-0 overflow-x-hidden">
+      <main className="w-full p-6 min-w-0 overflow-x-hidden">
         {/* Mobile top bar */}
         <div className="md:hidden flex items-center justify-between mb-4">
           <button
@@ -99,6 +100,22 @@ const AdminWalkInsPage = () => {
         <div className="max-w-7xl mx-auto">
           <div className="hidden md:flex items-center justify-between mb-8">
             <h1 className="text-4xl font-bold">Walk-In Payments</h1>
+          </div>
+
+          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            <TopNav
+              title="Walk-In Payments"
+              adminUser={
+                (JSON.parse(localStorage.getItem("user") || "null") || {})
+                  .user || JSON.parse(localStorage.getItem("user") || "null")
+              }
+              onLogout={() => {
+                try {
+                  localStorage.removeItem("user");
+                } catch (e) {}
+                window.location.href = "/signin";
+              }}
+            />
           </div>
 
           <AdminWalkIns

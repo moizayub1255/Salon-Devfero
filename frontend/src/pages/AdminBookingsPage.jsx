@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useToast } from "../components/Toast";
+import TopNav from "../components/admin/TopNav";
 import Sidebar from "../admin-dashoard/Sidebar";
 import StaffCalendar from "../admin-dashoard/adminComp/StaffCalendar";
 import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
@@ -316,19 +317,19 @@ const AdminBookingsPage = () => {
   }, [bookings, services, staffUsers, usersById]);
 
   return (
-    <div className="flex bg-gray-50 min-h-screen">
+    <div className="admin-main-container min-h-screen">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 md:ml-64 min-w-0 overflow-x-hidden">
+      <div className="flex-1 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              {/* <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                 Appointments
-              </h1>
+              </h1> */}
               <div className="flex items-center gap-2">
                 {/* Filters button - Mobile only */}
                 <button
@@ -373,7 +374,22 @@ const AdminBookingsPage = () => {
               </div>
             </div>
 
-           
+            {/* Top header with notifications + avatar */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+              <TopNav
+                title="Appointments"
+                adminUser={
+                  (JSON.parse(localStorage.getItem("user") || "null") || {})
+                    .user || JSON.parse(localStorage.getItem("user") || "null")
+                }
+                onLogout={() => {
+                  try {
+                    localStorage.removeItem("user");
+                  } catch (e) {}
+                  window.location.href = "/signin";
+                }}
+              />
+            </div>
 
             {/* Calendar Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">

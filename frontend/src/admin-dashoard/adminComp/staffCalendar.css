@@ -11,6 +11,50 @@
   background: linear-gradient(135deg, #f5f3ff 0%, #f9f5ff 100%);
 }
 
+/* Additional tweaks: ensure mini calendar & staff list don't show scrollbars and columns stay top-aligned */
+.staff-calendar-sidebar,
+.mini-calendar,
+.staff-list {
+  overflow: visible !important;
+}
+
+/* Hide scrollbars in mini calendar and staff list on common browsers */
+.mini-calendar,
+.mini-calendar .fc,
+.staff-list {
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.mini-calendar::-webkit-scrollbar,
+.mini-calendar .fc::-webkit-scrollbar,
+.staff-list::-webkit-scrollbar {
+  display: none; /* Safari/Chrome */
+}
+
+/* Ensure sidebar and main align to top on all breakpoints */
+.staff-calendar-grid {
+  align-items: start !important;
+}
+
+/* Force FullCalendar internals to fill available width in main column */
+.staff-calendar-main > .fc,
+.staff-calendar-main .fc,
+.staff-calendar-main .calendar-toolbar,
+.staff-calendar-main .fc .fc-view,
+.staff-calendar-main .fc .fc-scrollgrid,
+.staff-calendar-main .fc .fc-scroller {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure grid children align at top so main calendar lines up with sidebar */
+.staff-calendar-grid {
+  align-items: start;
+}
+
 .staff-calendar-sidebar {
   order: 1;
   background: white;
@@ -32,6 +76,37 @@
   min-height: 400px;
   display: flex;
   flex-direction: column;
+}
+
+/* Make sure FullCalendar uses full width and no extra margins inside the main area */
+.staff-calendar-main .fc {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* prevent inner FullCalendar elements from forcing overflow; allow them to shrink within grid */
+.staff-calendar-main,
+.staff-calendar-main .fc {
+  min-width: 0;
+}
+
+/* Force FullCalendar internals to expand to available width to avoid a narrow, centered calendar */
+.staff-calendar-main .fc,
+.staff-calendar-main .fc .fc-view,
+.staff-calendar-main .fc .fc-timegrid,
+.staff-calendar-main .fc .fc-daygrid,
+.staff-calendar-main .fc .fc-scrollgrid,
+.staff-calendar-main .fc .fc-scroller,
+.staff-calendar-main .fc .fc-scroller-harness {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.staff-calendar-main {
+  /* ensure the main column uses full available width and doesn't horizontally center inner content */
+  align-items: stretch;
 }
 
 .sidebar-section {
@@ -64,6 +139,27 @@
   max-height: none;
   overflow-y: visible;
   padding: 0;
+}
+
+.staff-calendar-main{
+  left: -100%;
+}
+
+.staff-calendar-main .calendar-toolbar,
+.staff-calendar-main .fc .fc-toolbar,
+.staff-calendar-main > .fc,
+.staff-calendar-main .fc {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  top: -100px !important;
+}
+
+/* extra guard: ensure no inner FullCalendar element introduces vertical offset */
+.staff-calendar-main .fc .fc-view,
+.staff-calendar-main .fc .fc-scrollgrid,
+.staff-calendar-main .fc .fc-scroller {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 
 /* Staff Item Bar - Horizontal colored bar with white text */
@@ -212,6 +308,7 @@
   padding: 8px;
   box-shadow: 0 2px 6px rgba(168, 85, 247, 0.1);
   font-size: 11px;
+  overflow: visible;
 }
 
 .mini-calendar .fc {
@@ -347,6 +444,32 @@
 .fc-timegrid-slot {
   height: 12em;
   border: none;
+}
+
+/* FORCE BOTH COLUMNS TO START AT THE SAME VERTICAL POSITION */
+/* This ensures the sidebar (mini calendar + staff list) and main calendar
+   are perfectly parallel and flush at the top on all breakpoints. */
+.staff-calendar-grid > * {
+  align-self: start !important;
+}
+
+.staff-calendar-main {
+  /* ensure children stack from the top and do not center vertically */
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+}
+
+.staff-calendar-main .fc,
+.staff-calendar-main > .fc,
+.staff-calendar-main .calendar-toolbar,
+.staff-calendar-main .fc .fc-view,
+.staff-calendar-main .fc .fc-scrollgrid,
+.staff-calendar-main .fc .fc-scroller {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .fc-timegrid-slot:not(:last-child) {
@@ -511,25 +634,30 @@
 @media (min-width: 768px) {
   .staff-calendar-grid {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    /* fixed-width sidebar, flexible main column that can shrink properly */
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 16px;
     padding: 16px;
     min-height: calc(100vh - 200px);
     overflow: hidden;
+    justify-items: stretch;
   }
 
   .staff-calendar-sidebar {
     order: 1;
     max-height: none;
     height: 100%;
-    overflow-y: auto;
+    overflow-y: visible;
     padding: 16px;
   }
 
   .staff-calendar-main {
     order: 2;
     min-height: auto;
+    padding: 16px; /* match sidebar padding to keep columns visually aligned */
     flex: 1;
+    min-width: 0; /* allow this grid column to shrink and prevent overflow causing centering */
+    align-self: start; /* keep top-aligned with sidebar */
   }
 
   .sidebar-title {
@@ -554,7 +682,7 @@
     border: 2px solid #d8b4fe;
     border-radius: 8px;
     padding: 14px;
-    margin-top: 16px;
+    margin-top: 0;
     box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
   }
 
@@ -698,10 +826,49 @@
   }
 }
 
+/* Additional breakpoint to handle near-desktop widths where grid can misbehave (e.g. 1000-1200px) */
+@media (min-width: 1000px) and (max-width: 1439px) {
+  /* Use flex layout here to avoid grid column sizing/centering oddities */
+  .staff-calendar-grid {
+    display: flex;
+    gap: 16px;
+    padding: 14px;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .staff-calendar-sidebar {
+    flex: 0 0 280px;
+    max-width: 280px;
+    min-width: 220px;
+  }
+
+  .staff-calendar-main {
+    flex: 1 1 auto;
+    min-width: 0; /* allow shrinking */
+    padding: 12px;
+  }
+
+  /* Ensure FullCalendar expands to fill the flex column */
+  .staff-calendar-main > .fc,
+  .staff-calendar-main .fc,
+  .staff-calendar-main .calendar-toolbar,
+  .staff-calendar-main .fc .fc-view,
+  .staff-calendar-main .fc .fc-scrollgrid,
+  .staff-calendar-main .fc .fc-scroller {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    display: block !important;
+  }
+}
+
 /* ===== DESKTOP: 1024px and up ===== */
 @media (min-width: 1024px) {
   .staff-calendar-grid {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 256px 1fr;
     gap: 18px;
     padding: 18px;
   }
@@ -782,7 +949,7 @@
 /* ===== LARGE DESKTOP: 1440px and up ===== */
 @media (min-width: 1440px) {
   .staff-calendar-grid {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 256px 1fr;
     gap: 20px;
     padding: 20px;
   }

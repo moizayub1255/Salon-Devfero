@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "../admin-dashoard/Sidebar";
+import TopNav from "../components/admin/TopNav";
 import AdminCustomers from "../admin-dashoard/adminComp/AdminCustomers";
 import { useToast } from "../components/Toast";
 
@@ -198,24 +199,16 @@ const AdminCustomersPage = () => {
   }, [page]);
 
   return (
-    <div className="flex bg-gray-50 min-h-screen">
+    <div className="admin-main-container min-h-screen">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 md:ml-64 min-w-0 overflow-x-hidden">
+      <div className="flex-1 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
-              {/* <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  Customers Management
-                </h1>
-                <p className="text-gray-600 mt-2">
-                  View and manage all your customers
-                </p>
-              </div> */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
@@ -234,6 +227,23 @@ const AdminCustomersPage = () => {
                   />
                 </svg>
               </button>
+            </div>
+
+            {/* Top header with notifications + avatar */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+              <TopNav
+                title="Customers"
+                adminUser={
+                  (JSON.parse(localStorage.getItem("user") || "null") || {})
+                    .user || JSON.parse(localStorage.getItem("user") || "null")
+                }
+                onLogout={() => {
+                  try {
+                    localStorage.removeItem("user");
+                  } catch (e) {}
+                  window.location.href = "/signin";
+                }}
+              />
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

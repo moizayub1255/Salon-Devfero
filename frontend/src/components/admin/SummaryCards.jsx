@@ -7,13 +7,16 @@ const SummaryCard = ({ title, items, icon }) => {
       <div className="flex items-start gap-3 mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6 border-b border-gray-200">
         {icon && (
           <div className="flex-shrink-0 p-2 sm:p-2.5 md:p-3 bg-purple-100 rounded-lg">
-            <span className="text-lg sm:text-xl md:text-2xl text-purple-600">
+            <span
+              className="text-lg sm:text-xl md:text-2xl"
+              style={{ color: "var(--brand)" }}
+            >
               {icon}
             </span>
           </div>
         )}
         <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-900">
-          {title} 
+          {title}
         </h3>
       </div>
 
@@ -36,7 +39,10 @@ const SummaryCard = ({ title, items, icon }) => {
                 )}
               </div>
               <div className="text-right flex-shrink-0">
-                <div className="text-xs sm:text-sm font-bold text-purple-600">
+                <div
+                  className="text-xs sm:text-sm font-bold"
+                  style={{ color: "var(--brand)" }}
+                >
                   {item.value}
                 </div>
               </div>

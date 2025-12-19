@@ -26,9 +26,7 @@ ChartJS.register(
 const LineChart = ({ data = [], bookings = [] }) => {
   const [timePeriod, setTimePeriod] = useState("yearly");
   const [chartData, setChartData] = useState(null);
-  const [labels, setLabels] = useState([]);
 
-  // Generate real data based on bookings and time period
   useEffect(() => {
     let newLabels = [];
     let newData = [];
@@ -45,123 +43,77 @@ const LineChart = ({ data = [], bookings = [] }) => {
 
     const now = new Date();
 
-    if (timePeriod === "today") {
-      // 24 hours today vs yesterday
-      newLabels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+    if (timePeriod === "weekly") {
+      const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      newLabels = dayLabels;
+      const today = new Date();
+      const currentDay = today.getDay();
+      const diffFromMonday = (currentDay + 6) % 7;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - diffFromMonday);
       newData = newLabels.map((_, i) => {
-        const start = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          i,
-          0,
-          0
-        );
-        const end = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          i + 1,
-          0,
-          0
-        );
+        const start = new Date(monday);
+        start.setDate(monday.getDate() + i);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setHours(23, 59, 59, 999);
         return Math.round(safeSumForRange(start, end));
       });
+      const prevMonday = new Date(monday);
+      prevMonday.setDate(monday.getDate() - 7);
       newDataPrevious = newLabels.map((_, i) => {
-        const start = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() - 1,
-          i,
-          0,
-          0
-        );
-        const end = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate() - 1,
-          i + 1,
-          0,
-          0
-        );
+        const start = new Date(prevMonday);
+        start.setDate(prevMonday.getDate() + i);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setHours(23, 59, 59, 999);
         return Math.round(safeSumForRange(start, end));
       });
     } else if (timePeriod === "monthly") {
-      // Days in current month vs previous month
-      const daysInMonth = new Date(
-        now.getFullYear(),
-        now.getMonth() + 1,
-        0
-      ).getDate();
-      newLabels = Array.from({ length: daysInMonth }, (_, i) => `Day ${i + 1}`);
-      newData = newLabels.map((_, i) => {
-        const start = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          i + 1,
-          0,
-          0,
-          0
-        );
-        const end = new Date(now.getFullYear(), now.getMonth(), i + 2, 0, 0, 0);
-        return Math.round(safeSumForRange(start, end));
+      const monthNames = (dt) =>
+        dt.toLocaleString(undefined, { month: "long" });
+      const months = Array.from({ length: 12 }).map((_, idx) => {
+        const d = new Date(now.getFullYear(), now.getMonth() - (11 - idx), 1);
+        return d;
       });
-      // previous month
-      const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const daysPrev = new Date(
-        prevMonth.getFullYear(),
-        prevMonth.getMonth() + 1,
-        0
-      ).getDate();
-      newDataPrevious = Array.from({ length: daysInMonth }, (_, i) => {
-        if (i + 1 > daysPrev) return 0;
-        const start = new Date(
-          prevMonth.getFullYear(),
-          prevMonth.getMonth(),
-          i + 1,
-          0,
-          0,
-          0
-        );
-        const end = new Date(
-          prevMonth.getFullYear(),
-          prevMonth.getMonth(),
-          i + 2,
-          0,
-          0,
-          0
-        );
-        return Math.round(safeSumForRange(start, end));
+      newLabels = months.map((m) => monthNames(m));
+
+      if (Array.isArray(data) && data.length === 12) {
+        newData = data.map((v) => Math.round(v || 0));
+      } else {
+        newData = months.map((m) => {
+          const monthStart = new Date(m.getFullYear(), m.getMonth(), 1);
+          const monthEnd = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+          return Math.round(safeSumForRange(monthStart, monthEnd));
+        });
+      }
+
+      newDataPrevious = months.map((m, i) => {
+        if (i === 0) {
+          const prevStart = new Date(m.getFullYear(), m.getMonth() - 1, 1);
+          const prevEnd = new Date(m.getFullYear(), m.getMonth(), 1);
+          return Math.round(safeSumForRange(prevStart, prevEnd));
+        }
+        return Math.round(newData[i - 1] || 0);
       });
     } else if (timePeriod === "yearly") {
-      // 12 months this year vs last year
-      newLabels = [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ];
-      newData = newLabels.map((_, i) => {
-        const monthStart = new Date(now.getFullYear(), i, 1);
-        const monthEnd = new Date(now.getFullYear(), i + 1, 1);
-        return Math.round(safeSumForRange(monthStart, monthEnd));
+      const years = Array.from({ length: 5 }).map(
+        (_, i) => now.getFullYear() - (4 - i)
+      );
+      newLabels = years.map((y) => String(y));
+      newData = years.map((y) => {
+        const start = new Date(y, 0, 1);
+        const end = new Date(y + 1, 0, 1);
+        return Math.round(safeSumForRange(start, end));
       });
-      newDataPrevious = newLabels.map((_, i) => {
-        const monthStart = new Date(now.getFullYear() - 1, i, 1);
-        const monthEnd = new Date(now.getFullYear() - 1, i + 1, 1);
-        return Math.round(safeSumForRange(monthStart, monthEnd));
+      const prevYears = years.map((y) => y - 1);
+      newDataPrevious = prevYears.map((y) => {
+        const start = new Date(y, 0, 1);
+        const end = new Date(y + 1, 0, 1);
+        return Math.round(safeSumForRange(start, end));
       });
     }
 
-    setLabels(newLabels);
     setChartData({
       labels: newLabels,
       datasets: [
@@ -206,7 +158,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
         },
       ],
     });
-  }, [timePeriod, bookings]);
+  }, [timePeriod, bookings, data]);
 
   const options = {
     responsive: true,
@@ -264,23 +216,41 @@ const LineChart = ({ data = [], bookings = [] }) => {
   return (
     <div className="bg-gradient-to-br from-purple-50 to-white rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 shadow-sm border border-purple-200 w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
-        <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
-          Sales Graph
-        </h3>
+        <div>
+          <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
+            Sales Graph
+          </h3>
+          {timePeriod === "monthly" && (
+            <div className="text-sm text-gray-500">Compared to last month</div>
+          )}
+        </div>
         <div className="flex gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
-          {["Today", "Monthly", "Yearly"].map((period) => (
-            <button
-              key={period}
-              onClick={() => setTimePeriod(period.toLowerCase())}
-              className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
-                timePeriod === period.toLowerCase()
-                  ? "bg-purple-700 text-white shadow-md"
-                  : "bg-white text-gray-700 border border-gray-200 hover:border-purple-200"
-              }`}
-            >
-              {period}
-            </button>
-          ))}
+          {["Weekly", "Monthly", "Yearly"].map((period) => {
+            const key = period.toLowerCase();
+            const active = timePeriod === key;
+            return (
+              <button
+                key={period}
+                onClick={() => setTimePeriod(key)}
+                style={
+                  active
+                    ? {
+                        background: "var(--brand)",
+                        color: "#fff",
+                        borderColor: "var(--brand)",
+                      }
+                    : {}
+                }
+                className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap border ${
+                  active
+                    ? "shadow-md"
+                    : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                {period}
+              </button>
+            );
+          })}
         </div>
       </div>
 

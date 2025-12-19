@@ -258,7 +258,7 @@ const AdminCustomers = ({
     <section className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-gray-800">
-          {limit ? "Recent Customers" : "Customers"}
+          {/* {limit ? "Recent Customers" : "Customers"} */}
         </h2>
         {!limit && (
           <div className="flex items-center gap-4">

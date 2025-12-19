@@ -829,6 +829,39 @@ const AdminDashboard = () => {
     return Math.round(total);
   });
 
+  // Today's range
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEnd = new Date();
+  todayEnd.setHours(23, 59, 59, 999);
+
+  // Compute summary counts for services and staff for today
+  const serviceCounts = {};
+  const staffCounts = {};
+  const staffCash = {};
+
+  (bookings || []).forEach((b) => {
+    try {
+      const st = new Date(b.startTime || b.createdAt || 0);
+      if (st >= todayStart && st <= todayEnd) {
+        const svc = b.serviceName || b.service || b.title || null;
+        if (svc) serviceCounts[svc] = (serviceCounts[svc] || 0) + 1;
+
+        const staffKey =
+          b.staffId ||
+          b.staff ||
+          b.staffName ||
+          b.provider ||
+          b.providerName ||
+          null;
+        if (staffKey) staffCounts[staffKey] = (staffCounts[staffKey] || 0) + 1;
+
+        const amount = parseFloat(b.amount || b.price || b.total || 0) || 0;
+        if (staffKey) staffCash[staffKey] = (staffCash[staffKey] || 0) + amount;
+      }
+    } catch (e) {}
+  });
+
   return (
     <div className="admin-main-container">
       <div className="relative min-h-screen">
@@ -838,7 +871,7 @@ const AdminDashboard = () => {
           adminUser={adminUser}
         />
 
-        <main className="md:ml-64 w-full flex-1 min-w-0 overflow-x-hidden">
+        <main className="w-full flex-1 min-w-0 overflow-x-hidden">
           <div className="px-3 sm:px-3 md:px-3 lg:px-4 py-4 sm:py-4 md:py-4 lg:py-6 w-full max-w-full">
             {/* Mobile Header - Hamburger + Notification (md and below) */}
             <div className="md:hidden flex items-center justify-between mb-6 gap-3">
@@ -994,8 +1027,8 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* TopNav - Desktop View */}
-            <div className="hidden md:block bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            {/* TopNav - Desktop & Mobile View */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 adminUser={adminUser}
                 onLogout={handleLogout}
@@ -1048,14 +1081,12 @@ const AdminDashboard = () => {
                       <StatCard
                         title="Appointments"
                         value={bookings.length || 0}
-                        change="+12%"
-                        bgColor="stat-card-appointments"
+                        bgImage="/appointment.jpg"
                       />
                       <StatCard
                         title="Revenue"
                         value={`$${totalRevenue.toLocaleString()}`}
-                        change="+8.5%"
-                        bgColor="stat-card-revenue"
+                        bgImage="/revenue.jpg"
                       />
                       <StatCard
                         title="Cancelled/No-Shows"
@@ -1065,8 +1096,7 @@ const AdminDashboard = () => {
                               b.status === "Cancelled" || b.status === "No-Show"
                           ).length || 0
                         }
-                        change="−2%"
-                        bgColor="stat-card-cancelled"
+                        bgImage="/canceled.jpg"
                       />
                     </div>
 
@@ -1083,27 +1113,34 @@ const AdminDashboard = () => {
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
                           <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {services.map((service, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
-                              >
-                                <div className="min-w-0">
-                                  <div className="text-xs sm:text-sm font-semibold text-purple-900 truncate">
-                                    {service.name || "Service"}
-                                  </div>
-                                  <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
-                                    {service.duration || "—"} mins
+                            {services.map((service, idx) => {
+                              const name =
+                                service.name || service.key || "Service";
+                              const count = serviceCounts[name] || 0;
+                              return (
+                                <div
+                                  key={idx}
+                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                                >
+                                  <div className="min-w-0">
+                                    <div
+                                      className="text-xs sm:text-sm font-semibold truncate"
+                                      style={{ color: "var(--brand)" }}
+                                    >
+                                      <span
+                                        style={{
+                                          fontWeight: 700,
+                                          marginRight: 8,
+                                        }}
+                                      >
+                                        {count}
+                                      </span>
+                                      {name}
+                                    </div>
                                   </div>
                                 </div>
-                                <div className="text-right flex-shrink-0">
-                                  <div className="text-xs sm:text-sm font-bold text-purple-700">
-                                    ${service.price || "0"}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                            {/* all services are displayed inside the scrollable card */}
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
@@ -1114,27 +1151,40 @@ const AdminDashboard = () => {
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
                           <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {staffUsers.map((staff, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
-                              >
-                                <div className="min-w-0">
-                                  <div className="text-xs sm:text-sm font-semibold text-purple-900 truncate">
-                                    {staff.name || "Staff Member"}
-                                  </div>
-                                  <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
-                                    {staff.services?.length || 0} services
+                            {staffUsers.map((staff, idx) => {
+                              const key =
+                                staff.staffId ||
+                                staff.id ||
+                                staff._id ||
+                                staff.name;
+                              const count =
+                                staffCounts[key] ||
+                                staffCounts[staff.name] ||
+                                0;
+                              return (
+                                <div
+                                  key={idx}
+                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                                >
+                                  <div className="min-w-0">
+                                    <div
+                                      className="text-xs sm:text-sm font-semibold truncate"
+                                      style={{ color: "var(--brand)" }}
+                                    >
+                                      <span
+                                        style={{
+                                          fontWeight: 700,
+                                          marginRight: 8,
+                                        }}
+                                      >
+                                        {count}
+                                      </span>
+                                      {staff.name || "Staff Member"}
+                                    </div>
                                   </div>
                                 </div>
-                                <div className="text-right flex-shrink-0">
-                                  <div className="text-xs sm:text-sm font-bold text-purple-700">
-                                    Active
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                            {/* all staff are displayed inside the scrollable card */}
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
@@ -1144,41 +1194,38 @@ const AdminDashboard = () => {
                           Cash
                         </h3>
                         <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
-                          <div className="flex items-center justify-between gap-2 sm:gap-3">
-                            <div className="min-w-0">
-                              <div className="text-xs sm:text-sm font-semibold text-purple-900">
-                                Total Collected
+                          {(staffUsers || []).map((staff, idx) => {
+                            const key =
+                              staff.staffId ||
+                              staff.id ||
+                              staff._id ||
+                              staff.name;
+                            const cash =
+                              staffCash[key] || staffCash[staff.name] || 0;
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
+                              >
+                                <div className="min-w-0">
+                                  <div
+                                    className="text-xs sm:text-sm font-semibold truncate"
+                                    style={{ color: "var(--brand)" }}
+                                  >
+                                    {staff.name || "Staff"}
+                                  </div>
+                                </div>
+                                <div className="text-right flex-shrink-0">
+                                  <div
+                                    className="text-xs sm:text-sm font-bold"
+                                    style={{ color: "var(--brand)" }}
+                                  >
+                                    ${cash.toFixed(2)}
+                                  </div>
+                                </div>
                               </div>
-                              <div className="text-xs text-purple-600 mt-0.5 sm:mt-1">
-                                Today
-                              </div>
-                            </div>
-                            <div className="text-right flex-shrink-0">
-                              <div className="text-xs sm:text-sm font-bold text-purple-700">
-                                $
-                                {bookings
-                                  .filter((b) => b.status === "Completed")
-                                  .reduce(
-                                    (sum, b) =>
-                                      sum + (parseFloat(b.price) || 0),
-                                    0
-                                  )
-                                  .toFixed(2)}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 sm:gap-3 border-t border-purple-200 pt-2 sm:pt-3">
-                            <div className="min-w-0">
-                              <div className="text-xs sm:text-sm font-semibold text-purple-900">
-                                Total
-                              </div>
-                            </div>
-                            <div className="text-right flex-shrink-0">
-                              <div className="text-xs sm:text-sm font-bold text-purple-700">
-                                ${totalRevenue.toLocaleString()}
-                              </div>
-                            </div>
-                          </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
