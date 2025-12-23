@@ -20,11 +20,17 @@ const ServiceCollectionContainer = ({
   const [showAddServiceModal, setShowAddServiceModal] = useState(false);
 
   const handleAddService = async (serviceData) => {
-    const payload = {
-      ...serviceData,
-      collectionId: collection._id,
-    };
-    await onCreateService(payload);
+    if (serviceData instanceof FormData) {
+      // form data already contains fields; append collectionId for backend
+      serviceData.append("collectionId", collection._id);
+      await onCreateService(serviceData);
+    } else {
+      const payload = {
+        ...serviceData,
+        collectionId: collection._id,
+      };
+      await onCreateService(payload);
+    }
     setShowAddServiceModal(false);
     loadCollections();
   };

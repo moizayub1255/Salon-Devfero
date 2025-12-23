@@ -8,6 +8,8 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
     price: service.price,
     staffIds: service.staffIds || [],
   });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(service.imageUrl || null);
   const [loading, setLoading] = useState(false);
 
   const handleInputChange = (e) => {
@@ -16,6 +18,24 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImageFile(file);
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   const handleStaffToggle = (staffId) => {
@@ -37,11 +57,19 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
 
     setLoading(true);
     try {
-      await onSave({
-        ...formData,
-        duration: parseInt(formData.duration),
-        price: parseFloat(formData.price),
-      });
+      // Create FormData to potentially send file
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("description", formData.description);
+      formDataToSend.append("duration", parseInt(formData.duration));
+      formDataToSend.append("price", parseFloat(formData.price));
+      formDataToSend.append("staffIds", JSON.stringify(formData.staffIds));
+
+      if (imageFile) {
+        formDataToSend.append("image", imageFile);
+      }
+
+      await onSave(formDataToSend);
     } catch (error) {
       console.error("Error updating service:", error);
       alert("Failed to update service");
@@ -116,6 +144,43 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
                 className="form-input"
                 required
               />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Service Image (Optional)</label>
+            <div className="image-upload-section">
+              <input
+                type="file"
+                id="service-image-edit"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="image-input"
+                disabled={loading}
+              />
+              <label
+                htmlFor="service-image-edit"
+                className="image-upload-label"
+              >
+                Choose Image
+              </label>
+              {imagePreview && (
+                <div className="image-preview-container">
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="image-preview"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="remove-image-btn"
+                    title="Remove image"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

@@ -411,7 +411,7 @@ export default function StaffCalendar({
             <FullCalendar
               plugins={[dayGridPlugin, interactionPlugin]}
               initialView="dayGridMonth"
-              height={280}
+              height="auto"
               dateClick={handleMiniDateClick}
               datesSet={(dateInfo) =>
                 setMiniCalendarDate(dateInfo.view.currentStart)

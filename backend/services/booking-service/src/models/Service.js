@@ -15,6 +15,15 @@ const ServiceSchema = new mongoose.Schema(
       ref: "ServiceCollection",
       required: false,
     },
+    // Image fields (optional)
+    imageUrl: {
+      type: String,
+      default: null,
+    },
+    imagePublicId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );

@@ -299,11 +299,23 @@ const ServicesPage = () => {
   // Create service
   const handleCreateService = async (serviceData) => {
     try {
-      const res = await fetch(`${API_BASE}/admin/services`, {
+      // Check if serviceData is FormData (for image uploads)
+      const isFormData = serviceData instanceof FormData;
+
+      const options = {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serviceData),
-      });
+      };
+
+      if (isFormData) {
+        // FormData handles multipart/form-data automatically
+        options.body = serviceData;
+      } else {
+        // Regular JSON for backward compatibility
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(serviceData);
+      }
+
+      const res = await fetch(`${API_BASE}/admin/services`, options);
       const data = await parseJsonSafely(res);
       if (res.ok && data && data.success) {
         toast.push("Service created", "success");
@@ -324,11 +336,26 @@ const ServicesPage = () => {
   // Update service
   const handleUpdateService = async (serviceId, updates) => {
     try {
-      const res = await fetch(`${API_BASE}/admin/services/${serviceId}`, {
+      // Check if updates is FormData (for image uploads)
+      const isFormData = updates instanceof FormData;
+
+      const options = {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      });
+      };
+
+      if (isFormData) {
+        // FormData handles multipart/form-data automatically
+        options.body = updates;
+      } else {
+        // Regular JSON for backward compatibility
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(updates);
+      }
+
+      const res = await fetch(
+        `${API_BASE}/admin/services/${serviceId}`,
+        options
+      );
       const data = await parseJsonSafely(res);
       if (res.ok && data && data.success) {
         toast.push("Service updated", "success");

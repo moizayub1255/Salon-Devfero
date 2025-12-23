@@ -3,6 +3,10 @@ import AvailabilityService from "../services/availabilityService.js";
 import ServiceModel from "../models/Service.js";
 import StaffModel from "../models/Staff.js";
 import ServiceCollectionModel from "../models/ServiceCollection.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/cloudinary.js";
 
 export const createBooking = async (req, res) => {
   try {
@@ -364,8 +368,28 @@ export const getServiceCatalog = async (req, res) => {
 // Admin: create a new service
 export const createService = async (req, res) => {
   try {
-    const { key, name, duration, price, staffIds, collectionId, description } =
-      req.body;
+    const {
+      key,
+      name,
+      duration,
+      price,
+      staffIds: staffIdsRaw,
+      collectionId,
+      description,
+    } = req.body;
+
+    // Normalize staffIds: frontend may send a JSON string when using FormData
+    let staffIds = [];
+    if (Array.isArray(staffIdsRaw)) {
+      staffIds = staffIdsRaw;
+    } else if (typeof staffIdsRaw === "string" && staffIdsRaw.trim()) {
+      try {
+        const parsed = JSON.parse(staffIdsRaw);
+        if (Array.isArray(parsed)) staffIds = parsed;
+      } catch (e) {
+        // ignore parse error and fall back to empty array
+      }
+    }
 
     if (!key || !name || !duration || !price) {
       return res
@@ -394,14 +418,42 @@ export const createService = async (req, res) => {
         .json({ success: false, message: "Service key already exists" });
     }
 
+    // Handle image upload if provided
+    let imageUrl = null;
+    let imagePublicId = null;
+
+    if (req.file) {
+      try {
+        // Convert buffer to base64 data URI for Cloudinary
+        const dataURI = `data:${
+          req.file.mimetype
+        };base64,${req.file.buffer.toString("base64")}`;
+        const uploadResult = await uploadToCloudinary(
+          dataURI,
+          "saloon/services",
+          `service_${key}`
+        );
+        imageUrl = uploadResult.url;
+        imagePublicId = uploadResult.publicId;
+      } catch (uploadError) {
+        console.error("Image upload failed:", uploadError);
+        return res.status(400).json({
+          success: false,
+          message: "Failed to upload image. " + uploadError.message,
+        });
+      }
+    }
+
     const service = await ServiceModel.create({
       key,
       name,
       duration,
       price,
       description: description || "",
-      staffIds: Array.isArray(staffIds) ? staffIds : [],
+      staffIds,
       collectionId,
+      imageUrl,
+      imagePublicId,
     });
 
     // If staffIds were provided, ensure each Staff document has this service in its services list
@@ -431,6 +483,15 @@ export const createService = async (req, res) => {
 export const updateService = async (req, res) => {
   try {
     const updates = req.body;
+    // Normalize updates.staffIds: when FormData is used, this may be a JSON string
+    if (typeof updates.staffIds === "string" && updates.staffIds.trim()) {
+      try {
+        const parsed = JSON.parse(updates.staffIds);
+        if (Array.isArray(parsed)) updates.staffIds = parsed;
+      } catch (e) {
+        // leave as-is on parse error
+      }
+    }
     // Load current service to compute diffs for staff assignment sync
     const service = await ServiceModel.findById(req.params.id);
     if (!service) {
@@ -443,6 +504,34 @@ export const updateService = async (req, res) => {
     const newStaffIds = Array.isArray(updates.staffIds)
       ? updates.staffIds
       : oldStaffIds;
+
+    // Handle image upload if provided
+    if (req.file) {
+      try {
+        // Delete old image if it exists
+        if (service.imagePublicId) {
+          await deleteFromCloudinary(service.imagePublicId);
+        }
+
+        // Upload new image
+        const dataURI = `data:${
+          req.file.mimetype
+        };base64,${req.file.buffer.toString("base64")}`;
+        const uploadResult = await uploadToCloudinary(
+          dataURI,
+          "saloon/services",
+          `service_${service.key}`
+        );
+        updates.imageUrl = uploadResult.url;
+        updates.imagePublicId = uploadResult.publicId;
+      } catch (uploadError) {
+        console.error("Image upload failed:", uploadError);
+        return res.status(400).json({
+          success: false,
+          message: "Failed to upload image. " + uploadError.message,
+        });
+      }
+    }
 
     // Apply updates to service
     service.set({ ...updates, staffIds: newStaffIds });
@@ -487,6 +576,15 @@ export const deleteService = async (req, res) => {
       return res
         .status(404)
         .json({ success: false, message: "Service not found" });
+    }
+
+    // Delete image from Cloudinary if it exists
+    if (service.imagePublicId) {
+      try {
+        await deleteFromCloudinary(service.imagePublicId);
+      } catch (e) {
+        console.warn("Failed to delete image from Cloudinary:", e);
+      }
     }
 
     // Remove this service key from any Staff.services arrays

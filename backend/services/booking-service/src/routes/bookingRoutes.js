@@ -1,4 +1,5 @@
 import express from "express";
+import upload from "../middleware/uploadMiddleware.js";
 import {
   createBooking,
   getBookings,
@@ -61,8 +62,8 @@ router.put("/admin/collections/:id", updateServiceCollection);
 router.delete("/admin/collections/:id", deleteServiceCollection);
 
 // Admin management endpoints (unprotected for now - add auth in future)
-router.post("/admin/services", createService);
-router.put("/admin/services/:id", updateService);
+router.post("/admin/services", upload.single("image"), createService);
+router.put("/admin/services/:id", upload.single("image"), updateService);
 router.delete("/admin/services/:id", deleteService);
 router.post("/admin/staff", createStaff);
 router.put("/admin/staff/:id", updateStaff);
