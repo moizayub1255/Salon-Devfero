@@ -227,12 +227,12 @@ const TopNav = ({
   };
 
   return (
-    <header className="w-full flex items-center justify-between py-4 px-0 bg-transparent">
-      <div className="flex items-center gap-4">
-        <h1 className="text-4xl font-bold text-gray-800">{title}</h1>
+    <header className="w-full flex items-center justify-between py-3 px-0 bg-transparent">
+      <div className="flex items-center gap-4 flex-1 min-w-0">
+        <h1 className="text-4xl font-bold text-gray-800 truncate">{title}</h1>
       </div>
 
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-5 flex-shrink-0">
         {/* Notification Bell */}
         <div className="relative" ref={ref}>
           <button
@@ -413,8 +413,8 @@ const TopNav = ({
             aria-haspopup="true"
             aria-expanded={profileOpen}
           >
-            <div className="text-right">
-              <div className="text-sm font-semibold text-gray-800">
+            <div className="text-right hidden sm:block">
+              <div className="text-sm font-semibold text-gray-800 truncate">
                 {adminUser?.name || "Admin"}
               </div>
               <div className="text-xs text-gray-500">Administrator</div>

@@ -10,61 +10,7 @@
   padding: 8px;
   width: 100%;
   min-height: auto;
-  background: linear-gradient(135deg, #f5f3ff 0%, #f9f5ff 100%);
   box-sizing: border-box;
-}
-
-/* Additional tweaks: ensure mini calendar & staff list don't show scrollbars and columns stay top-aligned */
-.staff-calendar-sidebar,
-.mini-calendar,
-.staff-list {
-  overflow: visible !important;
-}
-
-/* Hide scrollbars in mini calendar and staff list on common browsers */
-.mini-calendar,
-.mini-calendar .fc,
-.staff-list {
-  -ms-overflow-style: none; /* IE/Edge */
-  scrollbar-width: none; /* Firefox */
-}
-.mini-calendar::-webkit-scrollbar,
-.mini-calendar .fc::-webkit-scrollbar,
-.staff-list::-webkit-scrollbar {
-  display: none; /* Safari/Chrome */
-}
-
-/* Ensure sidebar and main align to top on all breakpoints */
-.staff-calendar-grid {
-  align-items: start !important;
-}
-
-/* Force FullCalendar internals to fill available width in main column */
-.staff-calendar-main > .fc,
-.staff-calendar-main .fc,
-.staff-calendar-main .calendar-toolbar,
-.staff-calendar-main .fc .fc-view,
-.staff-calendar-main .fc .fc-scrollgrid,
-.staff-calendar-main .fc .fc-scroller {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* Ensure grid children align at top so main calendar lines up with sidebar */
-.staff-calendar-grid {
-  align-items: start;
-}
-
-.staff-calendar-sidebar {
-  order: 1;
-  background: white;
-  border: 1px solid #e9d5ff;
-  border-radius: 10px 0 0 10px; /* left rounded only when flush */
-  padding: 12px;
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
   max-height: none;
   overflow-y: visible;
   position: static; /* ensure sidebar scrolls normally on small screens */
@@ -190,6 +136,36 @@
   align-items: stretch;
 }
 
+.staff-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.unselect-all-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #732e9b; /* requested purple */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+  flex-shrink: 0;
+}
+
+.unselect-all-btn:hover {
+  background: #5a2275;
+  transform: translateY(-1px);
+}
+
+.unselect-all-btn:active {
+  transform: scale(0.95);
+}
+
 .sidebar-section {
   margin-bottom: 14px;
 }
@@ -217,9 +193,10 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: none;
-  overflow-y: visible;
+  max-height: 220px;
+  overflow-y: auto;
   padding: 0;
+  padding-right: 4px;
 }
 
 .staff-calendar-main {
@@ -372,21 +349,23 @@
 }
 
 .mini-calendar-month-title {
+  display: block !important;
   text-align: center;
   font-weight: 700;
   font-size: 13px;
-  color: #6b21a8;
+  color: #5a5460;
   flex: 1;
   min-width: 120px;
+  margin: 0 8px;
 }
 
 .mini-calendar {
   display: block;
-  background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%);
-  border: 2px solid #d8b4fe;
+  background: linear-gradient(135deg, #cac4d0 0%, #d4cdd8 100%);
+  border: 2px solid #cac4d0;
   border-radius: 8px;
   padding: 8px;
-  box-shadow: 0 2px 6px rgba(168, 85, 247, 0.1);
+  box-shadow: 0 2px 6px rgba(202, 196, 208, 0.1);
   font-size: 11px;
   overflow: visible;
 }
@@ -397,6 +376,66 @@
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+}
+
+/* Desktop / large screens: split into sidebar (left) and main calendar (right) */
+@media (min-width: 768px) {
+  .staff-calendar-grid {
+    flex-direction: row;
+    gap: 16px !important;
+    column-gap: 16px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  /* Sidebar: fixed-ish width (approx 25-30%) */
+  .staff-calendar-sidebar {
+    flex: 0 0 28%;
+    max-width: 28%;
+    min-width: 220px;
+    margin: 0 !important;
+    height: auto;
+    overflow: auto;
+    align-self: stretch;
+    border-radius: 10px; /* keep rounded corners */
+  }
+
+  /* Main: take remaining width and full available height */
+  .staff-calendar-main {
+    flex: 1 1 72%;
+    max-width: 72%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px !important;
+    height: 640px; /* provide sufficient height so calendar fills space */
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  /* Ensure FullCalendar fills the right column height/width without overflow */
+  .staff-calendar-main > .fc,
+  .staff-calendar-main .fc {
+    height: 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .staff-calendar-main .fc .fc-scroller,
+  .staff-calendar-main .fc .fc-scrollgrid,
+  .staff-calendar-main .fc .fc-view,
+  .staff-calendar-main .fc .fc-scroller-harness {
+    height: 100% !important;
+  }
+
+  /* Stack sidebar elements vertically and keep spacing consistent */
+  .staff-calendar-sidebar .sidebar-section {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* On larger viewports make the mini calendar a fixed box so it doesn't scroll internally */
@@ -420,12 +459,12 @@
   padding: 6px 2px !important;
   font-weight: 600;
   font-size: 11px;
-  background: rgba(168, 85, 247, 0.05);
-  color: #6b21a8;
+  background: rgba(202, 196, 208, 0.3);
+  color: #5a5460;
 }
 
 .mini-calendar .fc-daygrid-day {
-  border: 1px solid #e9d5ff;
+  border: 1px solid #cac4d0;
 }
 
 .mini-calendar .fc-daygrid-day-number {
@@ -439,7 +478,7 @@
 }
 
 .mini-calendar .fc-daygrid-day.fc-day-today {
-  background-color: rgba(168, 85, 247, 0.1);
+  background-color: rgba(202, 196, 208, 0.3);
 }
 
 .mini-calendar .fc-button-primary {
@@ -454,17 +493,18 @@
   display: flex;
   gap: 6px;
   margin-bottom: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding: 10px 12px;
   align-items: center;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .view-buttons,
 .goto-controls {
   display: flex;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .view-buttons button,
@@ -668,7 +708,7 @@
 
   .staff-calendar-sidebar {
     max-height: none;
-    padding: 16px;
+    padding: 0;
   }
 
   .staff-item-bar {
@@ -720,6 +760,65 @@
     font-size: 12px;
   }
 
+  /* Strong override: keep calendar toolbar controls on a single row */
+  .staff-calendar-main .calendar-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 8px 12px !important;
+  }
+
+  .staff-calendar-main .view-buttons,
+  .staff-calendar-main .goto-controls {
+    display: flex !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .staff-calendar-main .view-buttons button,
+  .staff-calendar-main .goto-controls button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* Tighter buttons on very small screens to help keep them on one line */
+  @media (max-width: 420px) {
+    .staff-calendar-main .view-buttons button,
+    .staff-calendar-main .goto-controls button {
+      padding: 4px 6px !important;
+      font-size: 11px !important;
+    }
+  }
+
+  /* Strong override: ensure toolbar groups do not expand and stay on single row */
+  .staff-calendar-main .calendar-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+  }
+
+  .staff-calendar-main .calendar-toolbar .view-buttons,
+  .staff-calendar-main .calendar-toolbar .goto-controls {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    gap: 8px !important;
+  }
+
+  .staff-calendar-main .calendar-toolbar .view-buttons {
+    margin-right: 8px !important;
+  }
+
+  /* ensure arrows group stays compact */
+  .staff-calendar-main .calendar-toolbar .goto-controls button {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
   .event-popover {
     max-width: 350px;
     min-width: 200px;
@@ -765,7 +864,7 @@
   .staff-calendar-main {
     order: 2;
     min-height: auto;
-    padding: 16px; /* match sidebar padding to keep columns visually aligned */
+    padding: 0; /* remove inner padding so calendar touches container edge */
     flex: 1 1 auto;
     min-width: 0; /* allow this grid column to shrink and prevent overflow causing centering */
     align-self: start; /* keep top-aligned with sidebar */
@@ -777,6 +876,74 @@
   .sidebar-title {
     font-size: 12px;
     margin-bottom: 10px;
+  }
+
+  /* Strong desktop override: ensure parent is flex, left section fixed, right section flexible and fills height */
+  @media (min-width: 768px) {
+    .staff-calendar-grid {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 12px !important;
+      align-items: stretch !important;
+      padding: 0 !important;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .staff-calendar-sidebar {
+      flex: 0 0 280px !important;
+      width: 280px !important;
+      max-width: 280px !important;
+      min-width: 260px !important;
+      padding: 16px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+      align-self: stretch !important;
+    }
+
+    .staff-calendar-main {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      box-sizing: border-box !important;
+      height: 100% !important;
+    }
+
+    /* Toolbar stays auto height; calendar fills remaining vertical space */
+    .staff-calendar-main .calendar-toolbar {
+      flex: 0 0 auto !important;
+    }
+
+    .staff-calendar-main > .fc,
+    .staff-calendar-main .fc {
+      flex: 1 1 auto !important;
+      height: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+    }
+
+    .staff-calendar-main .fc .fc-scroller,
+    .staff-calendar-main .fc .fc-scrollgrid,
+    .staff-calendar-main .fc .fc-view,
+    .staff-calendar-main .fc .fc-scroller-harness {
+      height: 100% !important;
+    }
+
+    /* remove any right-side gap coming from inner FullCalendar wrappers */
+    .staff-calendar-main .fc .fc-scrollgrid-section,
+    .staff-calendar-main .fc .fc-scrollgrid-section > * {
+      padding: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
   }
 
   .staff-list {
@@ -937,6 +1104,103 @@
     max-width: 350px;
     min-width: 200px;
     font-size: 12px;
+  }
+}
+
+/* ===== RESPONSIVE ADJUSTMENTS ===== */
+/* Mobile: stack everything vertically and allow calendar to size naturally */
+@media (max-width: 767px) {
+  .staff-calendar-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+
+  .staff-calendar-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    border-radius: 10px !important;
+  }
+
+  .staff-calendar-main {
+    width: 100% !important;
+    padding: 12px !important;
+    min-height: 360px !important;
+    height: auto !important;
+  }
+
+  .staff-calendar-main > .fc,
+  .staff-calendar-main .fc {
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  .staff-calendar-main .fc .fc-scroller,
+  .staff-calendar-main .fc .fc-scrollgrid {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .mini-calendar {
+    max-width: 100% !important;
+    height: auto !important;
+    padding: 8px !important;
+  }
+}
+
+/* Tablet: slightly larger fixed sidebar but let calendar grow */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .staff-calendar-grid {
+    padding: 8px 12px !important;
+  }
+
+  .staff-calendar-sidebar {
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    max-width: 260px !important;
+    padding: 14px !important;
+  }
+
+  .staff-calendar-main {
+    padding: 0 !important;
+    height: 640px !important;
+  }
+
+  .staff-calendar-main > .fc,
+  .staff-calendar-main .fc {
+    height: 100% !important;
+  }
+}
+
+/* Desktop / large: use slightly wider sidebar but keep main fully flexible */
+@media (min-width: 1024px) {
+  .staff-calendar-grid {
+    padding: 12px 16px !important;
+  }
+
+  .staff-calendar-sidebar {
+    flex: 0 0 300px !important;
+    width: 300px !important;
+    max-width: 300px !important;
+    padding: 16px !important;
+  }
+
+  .staff-calendar-main {
+    padding: 0 !important;
+    height: 820px !important;
+  }
+
+  .staff-calendar-main > .fc,
+  .staff-calendar-main .fc {
+    height: 100% !important;
+  }
+
+  .staff-calendar-main .fc .fc-scroller {
+    overflow: auto !important;
   }
 }
 

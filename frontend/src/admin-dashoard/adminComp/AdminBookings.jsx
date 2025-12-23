@@ -165,7 +165,8 @@ const AdminBookings = ({
             </button>
             <button
               onClick={() => setCreateBookingOpen(true)}
-              className="px-6 py-2 bg-gradient-to-r from-purple-500 to-violet-500 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-violet-600 transition-all shadow-md hover:shadow-lg cursor-pointer"
+              className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
+              style={{ background: "#732E9B" }}
             >
               New Booking
             </button>

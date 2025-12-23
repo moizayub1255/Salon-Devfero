@@ -58,6 +58,15 @@ export default function StaffCalendar({
   const [hoverInfo, setHoverInfo] = useState(null);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [todayDate] = useState(() => {
+    // Logic: compute today's date in 'DD Month, YYYY' format (e.g., '12 May, 2024')
+    const today = new Date();
+    return today.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  });
   // normalize identifiers for tolerant matching (e.g. STAFF_001 vs STAFF001)
   const normalizeKey = (v) =>
     (v || "")
@@ -298,6 +307,11 @@ export default function StaffCalendar({
     });
   }
 
+  // Logic: clear all staff selections when Unselect All is clicked
+  function handleUnselectAll() {
+    setSelectedStaff(new Set());
+  }
+
   function eventContent(arg) {
     const staff = arg.event.extendedProps.staffName || "";
     const color = arg.event.backgroundColor || getStaffColor(staff);
@@ -384,7 +398,6 @@ export default function StaffCalendar({
     <div className="staff-calendar-grid">
       <aside className="staff-calendar-sidebar">
         <div className="sidebar-section">
-          <h3 className="sidebar-title">Mini Calendar</h3>
           <div className="mini-calendar-header">
             <button
               onClick={() => miniRef.current.getApi().prev()}
@@ -393,12 +406,7 @@ export default function StaffCalendar({
             >
               ◀
             </button>
-            <div className="mini-calendar-month-title">
-              {miniCalendarDate.toLocaleDateString("en-US", {
-                month: "long",
-                year: "numeric",
-              })}
-            </div>
+            <div className="mini-calendar-month-title">{todayDate}</div>
             <button
               onClick={() => miniRef.current.getApi().next()}
               className="mini-nav-btn"
@@ -424,7 +432,16 @@ export default function StaffCalendar({
         </div>
 
         <div className="sidebar-section">
-          <h3 className="sidebar-title">Staff</h3>
+          <div className="staff-section-header">
+            <h3 className="sidebar-title">Staff</h3>
+            <button
+              onClick={handleUnselectAll}
+              className="unselect-all-btn"
+              title="Unselect all staff"
+            >
+              Unselect All
+            </button>
+          </div>
           <div className="staff-list">
             {(staffUsers || []).map((s) => {
               const name = s.name || s.staffId || String(s._id || "");

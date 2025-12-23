@@ -393,9 +393,6 @@ const AdminBookingsPage = () => {
 
             {/* Calendar Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
-              <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
-                Calendar View
-              </h2>
               <StaffCalendar
                 rawBookings={bookings}
                 services={services}
