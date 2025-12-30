@@ -19,12 +19,12 @@
 
 .staff-calendar-main {
   order: 2;
-  background: white;
-  border: 1px solid #e9d5ff;
+  background: linear-gradient(180deg, #1a1423 0%, #0f0d13 100%);
+  border: 1px solid #3a2949;
   border-left: 0; /* merge border with sidebar to remove visual gap */
   border-radius: 0 10px 10px 0; /* right rounded only when flush */
   padding: 10px 0 0 0;
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
   min-height: 400px;
   display: flex;
   flex-direction: column;

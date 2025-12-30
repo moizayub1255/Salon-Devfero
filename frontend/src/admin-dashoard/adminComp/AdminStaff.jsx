@@ -18,7 +18,6 @@ const AdminStaff = ({
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [localStaff, setLocalStaff] = useState(staffUsers || []);
-  const [specialistFilter, setSpecialistFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [activityFilter, setActivityFilter] = useState("all");
   const [showMenuId, setShowMenuId] = useState(null);
@@ -33,25 +32,11 @@ const AdminStaff = ({
     setLocalStaff(staffUsers || []);
   }, [staffUsers]);
 
-  // Get unique specializations for filter dropdown
-  const getUniqueSpecializations = useMemo(() => {
-    const specs = new Set();
-    localStaff.forEach((staff) => {
-      if (staff.specialization) {
-        specs.add(staff.specialization);
-      }
-    });
-    return Array.from(specs).sort();
-  }, [localStaff]);
+  // (Specialist filter removed)
 
-  // Filter staff based on specialist and status
+  // Filter staff based on status and activity
   const filtered = useMemo(() => {
     let source = localStaff || [];
-
-    // Apply specialist filter
-    if (specialistFilter !== "all") {
-      source = source.filter((s) => s.specialization === specialistFilter);
-    }
 
     // Apply status filter (based on role)
     if (statusFilter !== "all") {
@@ -72,7 +57,7 @@ const AdminStaff = ({
     }
 
     return source;
-  }, [localStaff, specialistFilter, statusFilter, usersMap, activityFilter]);
+  }, [localStaff, statusFilter, usersMap, activityFilter]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -270,6 +255,35 @@ const AdminStaff = ({
           );
         }
 
+        // If role was changed, refetch and update the user's session in localStorage
+        // so their dashboard access is immediately updated
+        const roleChanged = formData.role !== (selectedStaff.role || "Staff");
+        if (roleChanged && userObj && token) {
+          try {
+            const profileRes = await fetch(`${USER_API_BASE}/auth/profile`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (profileRes.ok) {
+              const profileData = await profileRes.json();
+              const updatedUser = profileData.user || profileData.data;
+              if (updatedUser && updatedUser.role) {
+                // Update localStorage with the new role
+                const stored = JSON.parse(localStorage.getItem("user") || "{}");
+                const newUser = {
+                  ...stored,
+                  ...updatedUser,
+                  token: token,
+                };
+                localStorage.setItem("user", JSON.stringify(newUser));
+                // Emit event so other components/windows know user changed
+                window.dispatchEvent(new Event("userChanged"));
+              }
+            }
+          } catch (e) {
+            console.warn("Failed to refresh user session after role change", e);
+          }
+        }
+
         toast.push("Staff member updated successfully!", "success");
         setShowEditModal(false);
         setSelectedStaff(null);
@@ -321,25 +335,6 @@ const AdminStaff = ({
 
           {/* Filter Section */}
           <div className="flex flex-wrap gap-4 items-center">
-            {/* Specialist Filter */}
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-300">
-                Specialist
-              </label>
-              <select
-                value={specialistFilter}
-                onChange={(e) => setSpecialistFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer transition-all"
-              >
-                <option value="all">All Specialists</option>
-                {getUniqueSpecializations.map((spec) => (
-                  <option key={spec} value={spec}>
-                    {spec}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Status Filter */}
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-gray-300">

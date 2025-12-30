@@ -131,6 +131,9 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
       const staffColor = getStaffColor(staffName);
 
+      // determine readable text color (use white for dark staff colors)
+      const textColor = "#ffffff";
+
       return {
         id: b._id || b.id,
         title: titleParts.join(" — "),
@@ -138,6 +141,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
         end,
         backgroundColor: staffColor,
         borderColor: staffColor,
+        textColor,
         extendedProps: { booking: b, staffName, serviceName },
       };
     });
@@ -155,10 +159,30 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
     const b = arg.event.extendedProps.booking || {};
     const svc = arg.event.extendedProps.serviceName || "";
     const staff = arg.event.extendedProps.staffName || "";
+    const color = arg.event.textColor || "#fff";
+    const subColor = "rgba(230, 220, 255, 0.9)";
     return (
-      <div className="fc-event-custom">
-        <div className="text-sm font-semibold truncate">{arg.event.title}</div>
-        <div className="text-xs text-gray-600 truncate">
+      <div className="fc-event-custom" style={{ color }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {arg.event.title}
+        </div>
+        <div
+          style={{
+            fontSize: 11,
+            color: subColor,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
           {svc} • {staff}
         </div>
       </div>

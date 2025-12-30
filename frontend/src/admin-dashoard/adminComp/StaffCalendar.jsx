@@ -147,6 +147,7 @@ export default function StaffCalendar({
           b.staffName || b.staff || b.staffId || b.staffIdName || "";
         const staffName = staffMap[staffIdentifier] || staffIdentifier || "";
         const color = getStaffColor(staffName);
+        const textColor = "#ffffff";
         return {
           id,
           title: b.title || b.serviceName || b.type || "Booking",
@@ -154,6 +155,7 @@ export default function StaffCalendar({
           end,
           backgroundColor: color,
           borderColor: color,
+          textColor,
           extendedProps: {
             staffName,
             staffId: staffIdentifier,
@@ -204,6 +206,7 @@ export default function StaffCalendar({
             end,
             backgroundColor: color,
             borderColor: color,
+            textColor: "#ffffff",
             extendedProps: {
               staffName,
               staffId: staffIdentifier,
@@ -321,17 +324,24 @@ export default function StaffCalendar({
   function eventContent(arg) {
     const staff = arg.event.extendedProps.staffName || "";
     const color = arg.event.backgroundColor || getStaffColor(staff);
+    const textColor = arg.event.textColor || "#ffffff";
+    const subColor = "rgba(230,220,255,0.95)";
     return (
       <div
         className="fc-event-custom"
         style={{
           backgroundColor: color,
           borderColor: color,
+          color: textColor,
           "--staff-color": color,
         }}
       >
-        <div className="fc-event-title">{arg.event.title}</div>
-        <div className="fc-event-sub">{staff}</div>
+        <div className="fc-event-title" style={{ color: textColor }}>
+          {arg.event.title}
+        </div>
+        <div className="fc-event-sub" style={{ color: subColor }}>
+          {staff}
+        </div>
       </div>
     );
   }

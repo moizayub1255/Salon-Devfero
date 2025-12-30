@@ -69,7 +69,19 @@ const getProfile = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      user,
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        profileImage: user.profileImage,
+        staffId: user.staffId || null,
+        role: user.role,
+        membership: user.membership,
+        loyaltyPoints: user.loyaltyPoints,
+        status: user.status,
+      },
     });
   } catch (error) {
     res.status(404).json({

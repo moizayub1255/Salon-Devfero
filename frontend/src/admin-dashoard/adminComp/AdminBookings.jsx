@@ -25,6 +25,24 @@ const AdminBookings = ({
   const filtered = useMemo(() => {
     let list = (bookings || []).slice();
 
+    // Helper: determine booking start timestamp using date + timeSlot when possible
+    const bookingStartTs = (b) => {
+      try {
+        if (!b) return 0;
+        const d = new Date(b.date);
+        if (isNaN(d)) return 0;
+        const ds = d.toDateString();
+        const rawTs = b.timeSlot || "";
+        const tsPart = String(rawTs).split("-")[0].trim();
+        if (!tsPart) return d.getTime();
+        const dt = new Date(`${ds} ${tsPart}`);
+        if (isNaN(dt)) return d.getTime();
+        return dt.getTime();
+      } catch (e) {
+        return new Date(b.date).getTime() || 0;
+      }
+    };
+
     const resolveStaffName = (b) => {
       if (b.staffName) return b.staffName;
       const st = staffUsers.find(
@@ -73,11 +91,11 @@ const AdminBookings = ({
       });
     }
 
-    // Sort
+    // Sort using booking start timestamp (date + timeSlot) for correct ordering
     if (sortBy === "recent") {
-      list.sort((a, b) => new Date(b.date) - new Date(a.date));
+      list.sort((a, b) => bookingStartTs(b) - bookingStartTs(a));
     } else if (sortBy === "oldest") {
-      list.sort((a, b) => new Date(a.date) - new Date(b.date));
+      list.sort((a, b) => bookingStartTs(a) - bookingStartTs(b));
     }
 
     // Apply limit if specified (for Recent Bookings section)

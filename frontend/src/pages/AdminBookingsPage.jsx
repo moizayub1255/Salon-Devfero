@@ -55,7 +55,8 @@ const AdminBookingsPage = () => {
         const d = new Date(b.date);
         if (isNaN(d)) return null;
         const ds = d.toDateString();
-        const rawTs = b.timeSlot || "00:00";
+        // If timeSlot missing, treat booking as end of day so "upcoming" includes same-day bookings
+        const rawTs = b.timeSlot || "23:59";
         const ts = String(rawTs).split("-")[0].trim();
         const dt = new Date(`${ds} ${ts}`);
         if (isNaN(dt)) return null;
