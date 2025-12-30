@@ -58,7 +58,7 @@ export default function StaffCalendar({
   const [hoverInfo, setHoverInfo] = useState(null);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [todayDate] = useState(() => {
+  const [todayDate, setTodayDate] = useState(() => {
     // Logic: compute today's date in 'DD Month, YYYY' format (e.g., '12 May, 2024')
     const today = new Date();
     return today.toLocaleDateString("en-US", {
@@ -97,25 +97,22 @@ export default function StaffCalendar({
 
   useEffect(() => {
     console.log("[StaffCalendar] staffUsers:", staffUsers);
-    // if nothing selected yet, default to selecting all staff (normalized)
+    // Preserve existing selections when users select staff, but do NOT
+    // auto-select all staff by default. If user already had selections,
+    // normalize and keep them; otherwise remain empty.
     setSelectedStaff((prev) => {
       const next = new Set(prev || []);
-      if (next.size === 0) {
-        (staffUsers || []).forEach((st) => {
-          const display = st.name || st.staffId || String(st._id || "");
-          if (display) next.add(normalizeKey(display));
-          if (st.staffId) next.add(normalizeKey(st.staffId));
-          if (st._id) next.add(normalizeKey(String(st._id)));
-        });
-      } else {
-        // ensure any new staff entries are added in normalized form
+      // If there are already selections, ensure they stay normalized
+      if (next.size > 0) {
+        const additions = [];
         (staffUsers || []).forEach((st) => {
           const display = st.name || st.staffId || String(st._id || "");
           if (!display) return;
-          next.add(normalizeKey(display));
-          if (st.staffId) next.add(normalizeKey(st.staffId));
-          if (st._id) next.add(normalizeKey(String(st._id)));
+          additions.push(normalizeKey(display));
+          if (st.staffId) additions.push(normalizeKey(st.staffId));
+          if (st._id) additions.push(normalizeKey(String(st._id)));
         });
+        additions.forEach((k) => next.add(k));
       }
       return next;
     });
@@ -271,6 +268,15 @@ export default function StaffCalendar({
   function handleMiniDateClick(arg) {
     const cal = calendarRef.current?.getApi();
     if (cal) cal.gotoDate(arg.date);
+    // Update the displayed date
+    const newDate = new Date(arg.date);
+    setTodayDate(
+      newDate.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    );
   }
 
   function toggleStaff(name) {
@@ -587,7 +593,7 @@ export default function StaffCalendar({
               className="absolute inset-0 bg-black opacity-40"
               onClick={() => setModalOpen(false)}
             />
-            <div className="relative max-w-lg w-full bg-white rounded-lg shadow-lg p-6 z-10 mx-4">
+            <div className="relative max-w-lg w-full card rounded-lg shadow-lg p-6 z-10 mx-4">
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-gray-800">

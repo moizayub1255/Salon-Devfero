@@ -69,14 +69,17 @@ const AdminWalkInsPage = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="admin-main-container min-h-screen">
+    <div
+      className="admin-main-container min-h-screen"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="w-full p-6 min-w-0 overflow-x-hidden">
         {/* Mobile top bar */}
         <div className="md:hidden flex items-center justify-between mb-4">
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-md bg-white shadow-sm"
+            className="p-2 rounded-md bg-transparent shadow-sm"
             aria-label="Open menu"
           >
             <svg
@@ -102,7 +105,7 @@ const AdminWalkInsPage = () => {
             <h1 className="text-4xl font-bold">Walk-In Payments</h1>
           </div>
 
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+          <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
             <TopNav
               title="Walk-In Payments"
               adminUser={

@@ -96,7 +96,10 @@ const AdminStaffPage = () => {
   }, []);
 
   return (
-    <div className="admin-main-container min-h-screen">
+    <div
+      className="admin-main-container min-h-screen"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -116,7 +119,7 @@ const AdminStaffPage = () => {
               </div> */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
+                className="md:hidden p-2 rounded-lg bg-transparent hover:bg-gray-100 cursor-pointer"
               >
                 <svg
                   className="w-6 h-6"
@@ -133,7 +136,7 @@ const AdminStaffPage = () => {
                 </svg>
               </button>
             </div>
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 title="Staff"
                 adminUser={
@@ -149,7 +152,7 @@ const AdminStaffPage = () => {
               />
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-6">
               <AdminStaff
                 staffUsers={staffUsers}
                 services={services}

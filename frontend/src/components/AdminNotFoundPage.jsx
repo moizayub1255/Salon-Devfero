@@ -9,11 +9,14 @@ const AdminNotFoundPage = () => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
-    <div className="admin-main-container min-h-screen">
+    <div
+      className="admin-main-container min-h-screen"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="w-full p-6 min-w-0 overflow-x-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+          <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
             <TopNav
               title="Admin"
               adminUser={
@@ -29,7 +32,7 @@ const AdminNotFoundPage = () => {
             />
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+          <div className="card rounded-xl shadow-sm border border-gray-100 p-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Admin</h1>
             <p className="text-gray-600">This section is currently empty.</p>
           </div>

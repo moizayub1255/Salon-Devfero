@@ -81,7 +81,7 @@ const AdminWalkIns = ({ walkInCustomers, staffUsers }) => {
           return (
             <div
               key={w._id}
-              className="bg-white rounded-lg shadow-md border border-gray-200 p-4 space-y-3"
+              className="card rounded-lg shadow-md border border-gray-200 p-4 space-y-3"
             >
               <div className="flex justify-between items-start">
                 <div>

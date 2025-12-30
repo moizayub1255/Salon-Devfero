@@ -5,7 +5,7 @@ import LeaveNotificationDropdown from "./LeaveNotificationDropdown";
 const AdminHeader = ({ adminUser, onLogout, leaveRequests, ...rest }) => {
   return (
     <div className="w-full">
-      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+      <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
         <TopNav
           adminUser={adminUser}
           onLogout={onLogout}

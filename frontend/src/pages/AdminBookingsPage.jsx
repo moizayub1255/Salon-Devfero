@@ -317,7 +317,10 @@ const AdminBookingsPage = () => {
   }, [bookings, services, staffUsers, usersById]);
 
   return (
-    <div className="admin-main-container min-h-screen">
+    <div
+      className="admin-main-container min-h-screen"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -375,7 +378,7 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Top header with notifications + avatar */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 title="Appointments"
                 adminUser={
@@ -392,7 +395,7 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Calendar Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
               <StaffCalendar
                 rawBookings={bookings}
                 services={services}
@@ -402,7 +405,7 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Future Appointments Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
               <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
                 Upcoming Appointments
               </h2>

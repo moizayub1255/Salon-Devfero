@@ -86,7 +86,7 @@ const AdminLeaveRequests = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+      <div className="card rounded-lg border border-gray-200 p-4 mb-6">
         <div className="flex gap-2 overflow-x-auto">
           {["All", "Pending", "Approved", "Rejected"].map((status) => (
             <button
@@ -112,11 +112,11 @@ const AdminLeaveRequests = ({
       {/* Leave Requests List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-gray-600">
+          <div className="card rounded-lg border border-gray-200 p-6 text-center text-gray-600">
             Loading leave requests...
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+          <div className="card rounded-lg border border-gray-200 p-8 text-center">
             <p className="text-gray-600 mb-2">
               No {filterStatus.toLowerCase()} leave requests
             </p>
@@ -130,7 +130,7 @@ const AdminLeaveRequests = ({
           filteredRequests.map((request) => (
             <div
               key={request._id || request.id}
-              className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow"
+              className="card rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div className="flex-1">
@@ -220,7 +220,7 @@ const AdminLeaveRequests = ({
       {/* Rejection Modal */}
       {showRejectModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
+          <div className="card rounded-lg p-6 max-w-md w-full shadow-xl">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-red-100 rounded-lg">
                 <svg
@@ -260,7 +260,7 @@ const AdminLeaveRequests = ({
                     setShowRejectModal(false);
                     setRejectionReason("");
                   }}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                  className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
                 >
                   Cancel
                 </button>

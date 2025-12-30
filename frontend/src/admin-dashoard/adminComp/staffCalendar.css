@@ -353,7 +353,7 @@
   text-align: center;
   font-weight: 700;
   font-size: 13px;
-  color: #5a5460;
+  color: #ffffff;
   flex: 1;
   min-width: 120px;
   margin: 0 8px;
@@ -361,11 +361,11 @@
 
 .mini-calendar {
   display: block;
-  background: linear-gradient(135deg, #cac4d0 0%, #d4cdd8 100%);
-  border: 2px solid #cac4d0;
+  background: linear-gradient(135deg, #1a1423 0%, #0f0d13 100%);
+  border: 2px solid #3a2949;
   border-radius: 8px;
   padding: 8px;
-  box-shadow: 0 2px 6px rgba(202, 196, 208, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   font-size: 11px;
   overflow: visible;
 }
@@ -459,18 +459,19 @@
   padding: 6px 2px !important;
   font-weight: 600;
   font-size: 11px;
-  background: rgba(202, 196, 208, 0.3);
-  color: #5a5460;
+  background: rgba(58, 41, 73, 0.5);
+  color: #e9d5ff;
 }
 
 .mini-calendar .fc-daygrid-day {
-  border: 1px solid #cac4d0;
+  border: 1px solid #3a2949;
+  background-color: #1a1423;
 }
 
 .mini-calendar .fc-daygrid-day-number {
   padding: 3px;
   font-size: 10px;
-  color: #333;
+  color: #e9d5ff;
 }
 
 .mini-calendar .fc-daygrid-day-frame {
@@ -478,7 +479,12 @@
 }
 
 .mini-calendar .fc-daygrid-day.fc-day-today {
-  background-color: rgba(202, 196, 208, 0.3);
+  background-color: #4a2866;
+}
+
+.mini-calendar .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .mini-calendar .fc-button-primary {
@@ -901,6 +907,18 @@
       align-self: stretch !important;
     }
 
+    /* Hide visible scrollbar but keep scroll functionality */
+    .staff-calendar-sidebar {
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .staff-calendar-sidebar::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+      background: transparent;
+    }
+
     .staff-calendar-main {
       flex: 1 1 auto !important;
       min-width: 0 !important;
@@ -959,12 +977,12 @@
 
   .mini-calendar {
     display: block;
-    background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%);
-    border: 2px solid #d8b4fe;
+    background: linear-gradient(135deg, #1a1423 0%, #0f0d13 100%);
+    border: 2px solid #3a2949;
     border-radius: 8px;
     padding: 14px;
     margin-top: 0;
-    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
 
   .mini-calendar-header {
@@ -972,11 +990,11 @@
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
-    border-bottom: 2px solid #d8b4fe;
+    border-bottom: 2px solid #3a2949;
     margin-bottom: 10px;
     font-weight: 700;
     font-size: 13px;
-    color: #6b21a8;
+    color: #e9d5ff;
   }
 
   .mini-calendar-header button {
@@ -995,8 +1013,8 @@
   }
 
   .mini-calendar-header button:hover {
-    background: rgba(168, 85, 247, 0.1);
-    color: #7c3aed;
+    background: rgba(168, 85, 247, 0.2);
+    color: #c084fc;
   }
 
   .mini-calendar-header button:active {
@@ -1012,12 +1030,12 @@
     font-weight: 700;
     font-size: 11px;
     text-align: center;
-    color: #7c3aed;
+    color: #a78bdf;
   }
 
   .mini-calendar-day {
     padding: 4px 0;
-    color: #7c3aed;
+    color: #a78bdf;
   }
 
   .mini-calendar-dates {
@@ -1035,7 +1053,7 @@
     border-radius: 5px;
     cursor: pointer;
     user-select: none;
-    color: #6b21a8;
+    color: #e9d5ff;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 2px solid transparent;
     background: transparent;
@@ -1043,21 +1061,21 @@
   }
 
   .mini-calendar-date:hover {
-    background: rgba(168, 85, 247, 0.15);
-    border-color: #e9d5ff;
+    background: rgba(168, 85, 247, 0.25);
+    border-color: #7c3aed;
   }
 
   .mini-calendar-date:active {
-    background: rgba(168, 85, 247, 0.2);
-    border-color: #d8b4fe;
+    background: rgba(168, 85, 247, 0.35);
+    border-color: #a855f7;
     transform: scale(0.95);
   }
 
   .mini-calendar-date.today {
-    background: #fce7f3;
+    background: #4a2866;
     font-weight: 700;
-    color: #9333ea;
-    border-color: #c084fc;
+    color: #ffffff;
+    border-color: #a855f7;
   }
 
   .mini-calendar-date.selected {

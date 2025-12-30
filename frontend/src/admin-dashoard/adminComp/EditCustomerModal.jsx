@@ -47,7 +47,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-xl">
+      <div className="card rounded-2xl p-8 w-full max-w-md shadow-xl">
         <h3 className="text-xl font-semibold text-center text-purple-700 mb-6">
           Edit Customer
         </h3>

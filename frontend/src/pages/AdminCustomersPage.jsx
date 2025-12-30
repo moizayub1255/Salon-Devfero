@@ -199,7 +199,10 @@ const AdminCustomersPage = () => {
   }, [page]);
 
   return (
-    <div className="admin-main-container min-h-screen">
+    <div
+      className="admin-main-container min-h-screen"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -230,7 +233,7 @@ const AdminCustomersPage = () => {
             </div>
 
             {/* Top header with notifications + avatar */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 title="Customers"
                 adminUser={
@@ -246,50 +249,16 @@ const AdminCustomersPage = () => {
               />
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-6">
               <AdminCustomers
                 users={users}
                 onUpdateUserRole={handleUpdateUserRole}
                 onUpdateUserProfile={handleUpdateUserProfile}
                 refreshUsers={loadUsers}
+                page={page}
+                totalUsers={totalUsers}
+                onPageChange={(p) => setPage(p)}
               />
-              {/* Server-side pagination controls */}
-              {totalUsers > PAGE_SIZE && (
-                <div className="mt-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      className={`px-3 py-1 rounded-lg border ${
-                        page <= 1
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      Previous
-                    </button>
-                    <button
-                      onClick={() =>
-                        setPage((p) =>
-                          Math.min(Math.ceil(totalUsers / PAGE_SIZE), p + 1)
-                        )
-                      }
-                      disabled={page >= Math.ceil(totalUsers / PAGE_SIZE)}
-                      className={`px-3 py-1 rounded-lg border ${
-                        page >= Math.ceil(totalUsers / PAGE_SIZE)
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      Next
-                    </button>
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    Page {page} of{" "}
-                    {Math.max(1, Math.ceil(totalUsers / PAGE_SIZE))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </main>

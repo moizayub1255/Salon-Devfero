@@ -6,6 +6,7 @@ const UpcomingList = ({ bookings = [] }) => {
   const [selectedDate, setSelectedDate] = useState(null);
 
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayLabelsShort = ["M", "T", "W", "T", "F", "S", "S"];
 
   // compute start-of-week (Monday) and the week's dates
   const weekDates = useMemo(() => {
@@ -194,8 +195,8 @@ const UpcomingList = ({ bookings = [] }) => {
                 isSelected
                   ? "text-white shadow-sm z-10"
                   : isToday && !selectedDate
-                  ? "bg-white border text-gray-800"
-                  : "bg-white/60 text-gray-800 hover:brightness-95"
+                  ? "bg-transparent border text-gray-800"
+                  : "bg-transparent text-gray-800 hover:brightness-95"
               }`}
               style={{
                 ...(isSelected
@@ -207,7 +208,8 @@ const UpcomingList = ({ bookings = [] }) => {
               }}
             >
               <div className="text-[10px] sm:text-xs font-semibold mb-1">
-                {dayLabels[idx]}
+                <span className="lg:hidden">{dayLabelsShort[idx]}</span>
+                <span className="hidden lg:inline">{dayLabels[idx]}</span>
               </div>
               <div className="text-xs sm:text-sm font-bold">{day}</div>
               <div className="hidden sm:block lg:hidden text-[10px] mt-1 text-gray-600">
@@ -248,7 +250,7 @@ const UpcomingList = ({ bookings = [] }) => {
                 key={booking._id || booking.id || idx}
                 className={`flex items-center gap-3 sm:gap-4 py-3 ${
                   (booking._id || booking.id) === newestBookingId
-                    ? "bg-white/80 rounded-md shadow-sm"
+                    ? "card rounded-md shadow-sm"
                     : ""
                 }`}
               >
@@ -267,7 +269,7 @@ const UpcomingList = ({ bookings = [] }) => {
                   <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
                     {displayName}
                     {isGuest && displayName !== "Guest" && (
-                      <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
+                      <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded bg-card-alt text-gray-300 font-medium">
                         Guest
                       </span>
                     )}

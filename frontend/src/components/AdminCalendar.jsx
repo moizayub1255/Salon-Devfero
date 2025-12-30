@@ -167,7 +167,10 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
   return (
     <div className={className}>
-      <div className="admin-calendar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+      <div
+        className="admin-calendar card rounded-xl shadow-sm border border-gray-900 p-4"
+        style={{ backgroundColor: "#1a1423", borderColor: "#3a2949" }}
+      >
         <FullCalendar
           plugins={[
             timeGridPlugin,

@@ -241,13 +241,13 @@ const CreateBookingModal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black opacity-40" onClick={onClose} />
-      <div className="relative w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-y-auto z-10">
+      <div className="relative w-full max-w-2xl max-h-[90vh] card rounded-2xl shadow-2xl overflow-y-auto z-10">
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-violet-600 p-6 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-white">Create New Booking</h2>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-white/20 transition-colors text-white"
+            className="p-1 rounded-lg hover:bg-card-alt transition-colors text-white"
             aria-label="Close"
           >
             <svg
@@ -471,7 +471,7 @@ const CreateBookingModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-semibold transition-colors"
+              className="px-6 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card font-semibold transition-colors"
             >
               Cancel
             </button>

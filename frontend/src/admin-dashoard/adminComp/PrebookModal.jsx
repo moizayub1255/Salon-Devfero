@@ -264,7 +264,7 @@ const PrebookModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-8 bg-black/40">
-      <div className="bg-white rounded-lg p-6 w-full max-w-lg shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
+      <div className="card rounded-lg p-6 w-full max-w-lg shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="mb-6 text-center">
           <h3 className="text-2xl font-bold text-black">Pre Booking</h3>
@@ -286,7 +286,7 @@ const PrebookModal = ({
               </div>
             </div>
           </div>
-          
+
           <div className="p-4">
             <table className="w-full">
               <tbody>
@@ -298,7 +298,8 @@ const PrebookModal = ({
                           <td className="py-3">
                             <div className="text-sm text-gray-500">Service</div>
                             <div className="font-medium">
-                              {row.serviceName || row.serviceId} ${row.price || 0}
+                              {row.serviceName || row.serviceId} $
+                              {row.price || 0}
                             </div>
                           </td>
                           <td className="py-3 text-right">
@@ -312,8 +313,12 @@ const PrebookModal = ({
                           <td className="py-3">
                             <div className="text-sm text-gray-500">Staff</div>
                             <div className="font-medium">
-                              {row.staffId ? 
-                                staffList.find(s => (s._id || s.id || s.staffId) === row.staffId)?.name || "Selected staff" 
+                              {row.staffId
+                                ? staffList.find(
+                                    (s) =>
+                                      (s._id || s.id || s.staffId) ===
+                                      row.staffId
+                                  )?.name || "Selected staff"
                                 : "Any available staff"}
                             </div>
                           </td>
@@ -366,12 +371,15 @@ const PrebookModal = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full p-3 border rounded-lg bg-white text-sm"
+                className="w-full p-3 border rounded-lg bg-card-alt text-sm"
               />
             </div>
 
             {rows.map((r, idx) => (
-              <div key={idx} className="space-y-4 p-4 border rounded-lg bg-gray-50">
+              <div
+                key={idx}
+                className="space-y-4 p-4 border rounded-lg bg-gray-50"
+              >
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Service
@@ -379,7 +387,7 @@ const PrebookModal = ({
                   <select
                     value={r.serviceId}
                     onChange={(e) => onServiceSelected(idx, e.target.value)}
-                    className="w-full p-3 border rounded-lg bg-white text-sm"
+                    className="w-full p-3 border rounded-lg bg-card-alt text-sm"
                   >
                     <option value="">Select service</option>
                     {servicesList.map((s) => (
@@ -401,7 +409,7 @@ const PrebookModal = ({
                     <select
                       value={r.timeSlot}
                       onChange={(e) => onTimeSelected(idx, e.target.value)}
-                      className="w-full p-3 border rounded-lg bg-white text-sm appearance-none"
+                      className="w-full p-3 border rounded-lg bg-card-alt text-sm appearance-none"
                     >
                       <option value="">Select time</option>
                       {(r.availableSlots || []).map((ts) => (
@@ -444,7 +452,7 @@ const PrebookModal = ({
                     onChange={(e) =>
                       updateRow(idx, { staffId: e.target.value })
                     }
-                    className="w-full p-3 border rounded-lg bg-white text-sm"
+                    className="w-full p-3 border rounded-lg bg-card-alt text-sm"
                   >
                     <option value="">Any staff</option>
                     {(() => {
@@ -487,7 +495,8 @@ const PrebookModal = ({
 
                 {r.conflict && (
                   <div className="text-sm text-red-600 p-3 bg-red-50 rounded-lg">
-                    ⚠️ {r.serviceName || r.serviceId} is not available at this time.
+                    ⚠️ {r.serviceName || r.serviceId} is not available at this
+                    time.
                   </div>
                 )}
               </div>
@@ -496,7 +505,7 @@ const PrebookModal = ({
         </div>
 
         {/* Footer Buttons */}
-        <div className="sticky bottom-0 bg-white pt-4 border-t">
+        <div className="sticky bottom-0 card pt-4 border-t">
           <div className="flex flex-col gap-4">
             <button
               type="button"
@@ -505,7 +514,7 @@ const PrebookModal = ({
             >
               Add More
             </button>
-            
+
             <div className="flex justify-between items-center">
               <div className="font-semibold text-lg">
                 Total ${rows.reduce((s, rr) => s + (Number(rr.price) || 0), 0)}

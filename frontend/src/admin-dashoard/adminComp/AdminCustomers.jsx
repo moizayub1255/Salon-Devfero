@@ -16,6 +16,10 @@ const AdminCustomers = ({
   onUpdateUserRole,
   onUpdateUserProfile,
   refreshUsers,
+  // Optional server-side pagination props
+  page: serverPage,
+  totalUsers: serverTotalUsers,
+  onPageChange,
 }) => {
   const toast = useToast();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -257,17 +261,17 @@ const AdminCustomers = ({
   return (
     <section className="mb-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">
+        <h2 className="text-2xl font-bold text-slate-100">
           {/* {limit ? "Recent Customers" : "Customers"} */}
         </h2>
         {!limit && (
           <div className="flex items-center gap-4">
             <div>
-              <label className="text-sm text-gray-600 mr-2">Sort by</label>
+              <label className="text-sm text-slate-400 mr-2">Sort by</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
+                className="p-2 border border-slate-600 rounded-lg text-sm cursor-pointer bg-slate-800 text-slate-100"
               >
                 <option value="recent">Recent</option>
                 <option value="name">Name (A-Z)</option>
@@ -276,10 +280,10 @@ const AdminCustomers = ({
             <button
               title="Search customers"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+              className="p-2 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer"
             >
               <svg
-                className="w-5 h-5 text-gray-600"
+                className="w-5 h-5 text-slate-400"
                 viewBox="0 0 24 24"
                 fill="none"
               >
@@ -303,7 +307,7 @@ const AdminCustomers = ({
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-[#732E9B] border-2 border-purple-300 text-white rounded-lg font-semibold  transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              className="px-6 py-2 bg-transparent border-2 border-purple-300 text-gray-200 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
             >
               <svg
                 className="w-5 h-5 text-white"
@@ -324,39 +328,39 @@ const AdminCustomers = ({
             placeholder="Search Here"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="flex-1 border border-slate-600 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-800 text-slate-100"
           />
           <button
             onClick={() => setQuery("")}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors cursor-pointer border border-slate-600"
           >
             Clear
           </button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-purple-100 to-purple-100 border-b border-gray-200">
+              <tr className="bg-gradient-to-r from-purple-900 to-purple-800 border-b border-slate-700">
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-purple-200">
                     Name
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-purple-200">
                     Phone number
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-purple-200">
                     Email
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-purple-200">
                     Last Activity
                   </span>
                 </th>
@@ -364,11 +368,10 @@ const AdminCustomers = ({
             </thead>
             <tbody>
               {sorted.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center">
-                    <p className="text-gray-400">No customers found</p>
-                  </td>
-                </tr>
+                <tr
+                  onClick={() => toggleExpand(customer)}
+                  className="border-b border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
+                ></tr>
               ) : (
                 pageItems.map((customer) => {
                   const id = customer._id || customer.id;
@@ -378,7 +381,7 @@ const AdminCustomers = ({
                     <React.Fragment key={id}>
                       <tr
                         onClick={() => toggleExpand(customer)}
-                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="border-b border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer\"
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
@@ -389,46 +392,46 @@ const AdminCustomers = ({
                               }}
                               size="sm"
                             />
-                            <span className="text-sm font-medium text-gray-800">
+                            <span className="text-sm font-medium text-slate-100">
                               {customer.name || "N/A"}
                             </span>
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-slate-400">
                             {customer.phone || "N/A"}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-slate-400">
                             {customer.email || "N/A"}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-slate-400">
                             {getLastActivityDate(customer)}
                           </span>
                         </td>
                       </tr>
 
                       {isOpen && (
-                        <tr className="bg-white">
+                        <tr className="card">
                           <td
                             colSpan={4}
-                            className="px-6 py-6 border-t-2 border-gray-200"
+                            className="px-6 py-6 border-t-2 border-slate-700"
                           >
                             <div className="space-y-4 animate-in fade-in duration-300 ease-out">
                               {bookings.length === 0 ? (
                                 <div className="text-center py-8">
-                                  <p className="text-sm text-gray-500">
+                                  <p className="text-sm text-slate-400">
                                     No booking history
                                   </p>
                                 </div>
                               ) : (
-                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50">
+                                <div className="overflow-x-auto rounded-lg border border-slate-700 bg-slate-800">
                                   <table className="w-full text-sm">
                                     <thead>
-                                      <tr className="bg-gradient-to-r from-gray-100 to-gray-200 border-b border-gray-200">
+                                      <tr className="bg-gradient-to-r from-slate-700 to-slate-700 border-b border-slate-700">
                                         <th className="px-4 py-3 text-left font-semibold text-gray-700">
                                           Service
                                         </th>
@@ -449,39 +452,39 @@ const AdminCustomers = ({
                                         </th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-gray-200">
+                                    <tbody className="divide-y divide-slate-700">
                                       {bookings.map((b) => (
                                         <tr
                                           key={b._id || b.id}
-                                          className="hover:bg-gray-100 transition-colors"
+                                          className="hover:bg-slate-700 transition-colors"
                                         >
-                                          <td className="px-4 py-3 text-gray-800">
+                                          <td className="px-4 py-3 text-slate-200">
                                             {getServiceName(
                                               b.serviceId || b.service
                                             )}
                                           </td>
-                                          <td className="px-4 py-3 text-gray-800">
+                                          <td className="px-4 py-3 text-slate-200">
                                             {getStaffName(b.staffId || b.staff)}
                                           </td>
                                           <td className="px-4 py-3">
-                                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                                            <span className="px-2 py-1 bg-blue-900 text-blue-200 rounded text-xs font-medium">
                                               {b.bookingType || b.type || "N/A"}
                                             </span>
                                           </td>
-                                          <td className="px-4 py-3 text-gray-600">
+                                          <td className="px-4 py-3 text-slate-400">
                                             {formatDate(b.date || b.createdAt)}
                                           </td>
                                           <td className="px-4 py-3">
                                             <span
                                               className={`px-3 py-1 rounded text-xs font-medium inline-block ${
                                                 b.payment === "Cash"
-                                                  ? "bg-green-100 text-green-700"
+                                                  ? "bg-green-900 text-green-200"
                                                   : b.payment ===
                                                     "Bank Transfer"
-                                                  ? "bg-green-100 text-green-700"
+                                                  ? "bg-green-900 text-green-200"
                                                   : b.payment === "Not Paid"
-                                                  ? "bg-red-100 text-red-700"
-                                                  : "bg-gray-100 text-gray-700"
+                                                  ? "bg-red-900 text-red-200"
+                                                  : "bg-slate-700 text-slate-200"
                                               }`}
                                             >
                                               {b.payment || "N/A"}
@@ -580,7 +583,7 @@ const AdminCustomers = ({
                                       mode: "add",
                                     });
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
                                   <svg
                                     className="w-5 h-5 text-[#732E9B]"
@@ -596,7 +599,7 @@ const AdminCustomers = ({
                                     e.stopPropagation();
                                     setEditCustomer(customer);
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
                                   <svg
                                     className="w-5 h-5 text-[#732E9B]"
@@ -619,7 +622,7 @@ const AdminCustomers = ({
                                     setPrebookUser(customer);
                                     setShowPrebookModal(true);
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
                                 >
                                   <svg
                                     className="w-5 h-5 text-[#732E9B]"
@@ -650,37 +653,82 @@ const AdminCustomers = ({
         </div>
       </div>
 
-      {/* Pagination controls (only when not in `limit` mode) */}
-      {!limit && sorted.length > PAGE_SIZE && (
+      {/* Pagination controls: prefer server-side controls when parent provides totals */}
+      {!limit && serverTotalUsers && typeof onPageChange === "function" ? (
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              disabled={page <= 0}
+              onClick={() => onPageChange(Math.max(1, (serverPage || 1) - 1))}
+              disabled={(serverPage || 1) <= 1}
               className={`px-3 py-1 rounded-lg border ${
-                page <= 0
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-white hover:bg-gray-50"
-              } `}
+                (serverPage || 1) <= 1
+                  ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                  : "bg-transparent hover:brightness-95"
+              }`}
             >
               Previous
             </button>
             <button
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              disabled={page >= totalPages - 1}
+              onClick={() =>
+                onPageChange(
+                  Math.min(
+                    Math.ceil((serverTotalUsers || 0) / PAGE_SIZE),
+                    (serverPage || 1) + 1
+                  )
+                )
+              }
+              disabled={
+                (serverPage || 1) >=
+                Math.ceil((serverTotalUsers || 0) / PAGE_SIZE)
+              }
               className={`px-3 py-1 rounded-lg border ${
-                page >= totalPages - 1
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-white hover:bg-gray-50"
-              } `}
+                (serverPage || 1) >=
+                Math.ceil((serverTotalUsers || 0) / PAGE_SIZE)
+                  ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                  : "bg-transparent hover:brightness-95"
+              }`}
             >
               Next
             </button>
           </div>
           <div className="text-sm text-gray-600">
-            Page {page + 1} of {totalPages}
+            Page {serverPage || 1} of{" "}
+            {Math.max(1, Math.ceil((serverTotalUsers || 0) / PAGE_SIZE))}
           </div>
         </div>
+      ) : (
+        !limit &&
+        sorted.length > PAGE_SIZE && (
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page <= 0}
+                className={`px-3 py-1 rounded-lg border ${
+                  page <= 0
+                    ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                    : "bg-transparent hover:brightness-95"
+                } `}
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}
+                className={`px-3 py-1 rounded-lg border ${
+                  page >= totalPages - 1
+                    ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                    : "bg-transparent hover:brightness-95"
+                } `}
+              >
+                Next
+              </button>
+            </div>
+            <div className="text-sm text-gray-600">
+              Page {page + 1} of {totalPages}
+            </div>
+          </div>
+        )
       )}
 
       {/* Add Customer Modal */}

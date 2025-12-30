@@ -26,6 +26,14 @@ ChartJS.register(
 const LineChart = ({ data = [], bookings = [] }) => {
   const [timePeriod, setTimePeriod] = useState("yearly");
   const [chartData, setChartData] = useState(null);
+  // derive admin theme colors from CSS vars so chart matches dark theme
+  const cssVars =
+    typeof window !== "undefined" && window.getComputedStyle
+      ? window.getComputedStyle(document.documentElement)
+      : null;
+  const inkColor = (cssVars && cssVars.getPropertyValue("--ink")) || "#f1f5f9";
+  const cardColor =
+    (cssVars && cssVars.getPropertyValue("--card")) || "#1e293b";
 
   useEffect(() => {
     let newLabels = [];
@@ -119,7 +127,9 @@ const LineChart = ({ data = [], bookings = [] }) => {
       datasets: [
         {
           label:
-            timePeriod === "today"
+            timePeriod === "weekly"
+              ? "This Week"
+              : timePeriod === "today"
               ? "Today"
               : timePeriod === "monthly"
               ? "This Month"
@@ -138,7 +148,9 @@ const LineChart = ({ data = [], bookings = [] }) => {
         },
         {
           label:
-            timePeriod === "today"
+            timePeriod === "weekly"
+              ? "Previous Week"
+              : timePeriod === "today"
               ? "Yesterday"
               : timePeriod === "monthly"
               ? "Last Month"
@@ -169,7 +181,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
         position: "top",
         labels: {
           font: { size: 12, weight: 500 },
-          color: "#6b7280",
+          color: inkColor || "#6b7280",
           usePointStyle: true,
           padding: 15,
         },
@@ -186,12 +198,12 @@ const LineChart = ({ data = [], bookings = [] }) => {
     scales: {
       y: {
         grid: {
-          color: "rgba(0, 0, 0, 0.05)",
+          color: "rgba(255,255,255,0.04)",
           drawBorder: false,
         },
         ticks: {
           font: { size: 11 },
-          color: "#9ca3af",
+          color: inkColor || "#9ca3af",
           callback: (value) => {
             try {
               return `$${Number(value).toLocaleString()}`;
@@ -206,7 +218,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
         grid: { display: false },
         ticks: {
           font: { size: 11 },
-          color: "#9ca3af",
+          color: inkColor || "#9ca3af",
           maxTicksLimit: window.innerWidth < 768 ? 5 : 12,
         },
       },
@@ -214,14 +226,28 @@ const LineChart = ({ data = [], bookings = [] }) => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-white rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 shadow-sm border border-purple-200 w-full">
+    <div
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+      className="rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 w-full"
+    >
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
         <div>
-          <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-800">
+          <h3
+            className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold"
+            style={{ color: "var(--ink)" }}
+          >
             Sales Graph
           </h3>
+          {timePeriod === "weekly" && (
+            <div className="text-sm text-gray-500">
+              Compared to previous week
+            </div>
+          )}
           {timePeriod === "monthly" && (
             <div className="text-sm text-gray-500">Compared to last month</div>
+          )}
+          {timePeriod === "yearly" && (
+            <div className="text-sm text-gray-500">Compared to last year</div>
           )}
         </div>
         <div className="flex gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto">
@@ -244,7 +270,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
                 className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap border ${
                   active
                     ? "shadow-md"
-                    : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                    : "bg-transparent text-gray-300 border-gray-700 hover:border-gray-600"
                 }`}
               >
                 {period}
@@ -255,7 +281,14 @@ const LineChart = ({ data = [], bookings = [] }) => {
       </div>
 
       {chartData && (
-        <div className="bg-white rounded-lg sm:rounded-xl md:rounded-2xl p-2 sm:p-3 md:p-4 lg:p-6 shadow-sm w-full overflow-x-auto">
+        <div
+          className="rounded-lg sm:rounded-xl md:rounded-2xl p-2 sm:p-3 md:p-4 lg:p-6 shadow-sm w-full overflow-x-auto"
+          style={{
+            background: "var(--card)",
+            color: "var(--ink)",
+            borderColor: "rgba(255,255,255,0.04)",
+          }}
+        >
           <div
             style={{
               minHeight: "clamp(200px, 50vw, 350px)",

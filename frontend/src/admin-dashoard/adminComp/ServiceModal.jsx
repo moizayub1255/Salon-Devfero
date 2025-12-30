@@ -275,7 +275,7 @@ const ServiceModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-lg p-6 w-full max-w-lg">
+      <div className="card rounded-lg p-6 w-full max-w-lg">
         <h3 className="text-lg font-semibold mb-4">
           {mode === "edit"
             ? "Edit Service"
@@ -435,7 +435,7 @@ const ServiceModal = ({
 
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-lg p-6 w-full max-w-sm">
+          <div className="card rounded-lg p-6 w-full max-w-sm">
             <h3 className="text-lg font-semibold mb-4 text-red-600">
               Delete Booking
             </h3>

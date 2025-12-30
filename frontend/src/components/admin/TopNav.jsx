@@ -227,9 +227,9 @@ const TopNav = ({
   };
 
   return (
-    <header className="w-full flex items-center justify-between py-3 px-0 bg-transparent">
+    <header className="sticky top-0 z-40 w-full flex items-center justify-between py-3 px-6 bg-slate-900 border-b border-slate-700 shadow-lg">
       <div className="flex items-center gap-4 flex-1 min-w-0">
-        <h1 className="text-4xl font-bold text-gray-800 truncate">{title}</h1>
+        <h1 className="text-4xl font-bold text-slate-100 truncate">{title}</h1>
       </div>
 
       <div className="flex items-center gap-5 flex-shrink-0">
@@ -251,7 +251,7 @@ const TopNav = ({
               }
               setOpen((v) => !v);
             }}
-            className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="relative p-2 text-slate-400 hover:bg-slate-800 rounded-lg transition-colors"
             aria-haspopup="true"
             aria-expanded={open}
           >
@@ -280,7 +280,7 @@ const TopNav = ({
             ReactDOM.createPortal(
               <div
                 ref={bellMenuRef}
-                className="bg-white rounded-lg shadow-lg border border-gray-100 z-50"
+                className="bg-slate-800 rounded-lg shadow-lg border border-slate-700 z-50"
                 style={{
                   position: "fixed",
                   width: 320,
@@ -299,7 +299,7 @@ const TopNav = ({
                     48,
                 }}
               >
-                <div className="p-3 border-b border-gray-100 flex items-center justify-between">
+                <div className="p-3 border-b border-slate-700 flex items-center justify-between">
                   <div className="text-sm font-semibold">Leave Requests</div>
                   <button
                     onClick={() => {
@@ -390,7 +390,7 @@ const TopNav = ({
 
         {/* Profile Section with dropdown */}
         <div
-          className="relative flex items-center gap-3 pl-3 border-l border-gray-200"
+          className="relative flex items-center gap-3 pl-3 border-l border-slate-700"
           ref={profileRef}
         >
           <button
@@ -438,7 +438,7 @@ const TopNav = ({
             ReactDOM.createPortal(
               <div
                 ref={profileMenuRef}
-                className="bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1"
+                className="bg-slate-800 border border-slate-700 rounded-lg shadow-lg z-50 py-1"
                 style={{
                   position: "fixed",
                   width: 176,
@@ -459,7 +459,7 @@ const TopNav = ({
               >
                 <button
                   onClick={() => (onLogout ? onLogout() : defaultLogout())}
-                  className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-slate-700"
                 >
                   Logout
                 </button>

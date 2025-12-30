@@ -46,6 +46,15 @@ const AdminDashboard = () => {
   const [showCardRejectModal, setShowCardRejectModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileNotifOpen, setMobileNotifOpen] = useState(false);
+
+  // State for tracking previous values and calculating trends
+  const [previousStats, setPreviousStats] = useState({
+    bookings: 0,
+    revenue: 0,
+    cancelledNoShows: 0,
+  });
+  const [statsLoaded, setStatsLoaded] = useState(false);
+
   const STATUSES = [
     "Pending",
     "Confirmed",
@@ -183,6 +192,7 @@ const AdminDashboard = () => {
                   name,
                   email: u.email,
                   phone: u.phone || u.mobile || "",
+                  profileImage: u.profileImage || null,
                 };
                 if (u._id) localUsersById[u._id] = userObj;
                 if (u.id) localUsersById[u.id] = userObj;
@@ -246,6 +256,46 @@ const AdminDashboard = () => {
       })
     );
   }, [usersById]);
+
+  // Initialize previous stats on first load
+  useEffect(() => {
+    if (!statsLoaded && bookings.length > 0) {
+      const cancelledNoShowsCount = bookings.filter(
+        (b) => b.status === "Cancelled" || b.status === "No-Show"
+      ).length;
+      const revenueTotal = bookings.reduce(
+        (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
+        0
+      );
+      setPreviousStats({
+        bookings: bookings.length,
+        revenue: revenueTotal,
+        cancelledNoShows: cancelledNoShowsCount,
+      });
+      setStatsLoaded(true);
+    }
+  }, [statsLoaded]);
+
+  // Update previous stats after displaying trend for 3 seconds
+  useEffect(() => {
+    if (statsLoaded && bookings.length > 0) {
+      const timer = setTimeout(() => {
+        const cancelledNoShowsCount = bookings.filter(
+          (b) => b.status === "Cancelled" || b.status === "No-Show"
+        ).length;
+        setPreviousStats({
+          bookings: bookings.length,
+          revenue: bookings.reduce(
+            (s, b) =>
+              s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
+            0
+          ),
+          cancelledNoShows: cancelledNoShowsCount,
+        });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [bookings, statsLoaded]);
 
   const handleUpdateService = async (id, updates) => {
     try {
@@ -803,6 +853,25 @@ const AdminDashboard = () => {
     (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
     0
   );
+
+  // Helper function to calculate trend percentage
+  const calculateTrend = (current, previous) => {
+    if (!previous || previous === 0) return 0;
+    return ((current - previous) / previous) * 100;
+  };
+
+  const bookingsCount = bookings.length || 0;
+  const cancelledNoShowsCount =
+    bookings.filter((b) => b.status === "Cancelled" || b.status === "No-Show")
+      .length || 0;
+
+  const bookingsTrend = calculateTrend(bookingsCount, previousStats.bookings);
+  const revenueTrend = calculateTrend(totalRevenue, previousStats.revenue);
+  const cancelledTrend = calculateTrend(
+    cancelledNoShowsCount,
+    previousStats.cancelledNoShows
+  );
+
   const appointmentsToday = (bookings || []).filter((b) => {
     try {
       return (
@@ -863,7 +932,10 @@ const AdminDashboard = () => {
   });
 
   return (
-    <div className="admin-main-container">
+    <div
+      className="admin-main-container"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <div className="relative min-h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
@@ -877,7 +949,7 @@ const AdminDashboard = () => {
             <div className="md:hidden flex items-center justify-between mb-6 gap-3">
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="p-2 rounded-lg bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors z-40 flex-shrink-0"
+                className="p-2 rounded-lg card border border-gray-700 shadow-md transition-colors z-40 flex-shrink-0"
               >
                 <svg
                   className="w-6 h-6 text-gray-700"
@@ -934,8 +1006,8 @@ const AdminDashboard = () => {
                 )}
 
                 {mobileNotifOpen && (
-                  <div className="fixed left-3 right-3 top-16 bg-white rounded-lg shadow-2xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
-                    <div className="p-3 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+                  <div className="fixed left-3 right-3 top-16 card rounded-lg shadow-2xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
+                    <div className="p-3 border-b border-gray-100 flex items-center justify-between sticky top-0 card">
                       <div className="text-sm font-semibold">
                         Leave Requests
                       </div>
@@ -1028,7 +1100,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* TopNav - Desktop & Mobile View */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
+            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
               <TopNav
                 adminUser={adminUser}
                 onLogout={handleLogout}
@@ -1046,7 +1118,7 @@ const AdminDashboard = () => {
             {/* Main Grid: Two-column dashboard layout */}
             <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
-              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6 bg-white rounded-xl p-4 sm:p-5 md:p-6 shadow-sm border border-gray-100">
+              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6 card rounded-xl p-4 sm:p-5 md:p-6 shadow-sm border border-gray-100">
                 {showLeavePage ? (
                   <div>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
@@ -1069,33 +1141,26 @@ const AdminDashboard = () => {
                   </div>
                 ) : (
                   <>
-                    {/* Overview heading */}
-                    <div className="mb-3">
-                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                        Overview
-                      </h2>
-                    </div>
+                    {/* Overview heading removed per dark-theme UI update */}
 
                     {/* Stat Cards at top of left column */}
                     <div className="stat-cards-section">
                       <StatCard
                         title="Appointments"
-                        value={bookings.length || 0}
+                        value={bookingsCount}
+                        change={12}
                         bgImage="/appointment.jpg"
                       />
                       <StatCard
                         title="Revenue"
                         value={`$${totalRevenue.toLocaleString()}`}
+                        change={18}
                         bgImage="/revenue.jpg"
                       />
                       <StatCard
                         title="Cancelled/No-Shows"
-                        value={
-                          bookings.filter(
-                            (b) =>
-                              b.status === "Cancelled" || b.status === "No-Show"
-                          ).length || 0
-                        }
+                        value={cancelledNoShowsCount}
+                        change={-8}
                         bgImage="/canceled.jpg"
                       />
                     </div>
@@ -1107,8 +1172,11 @@ const AdminDashboard = () => {
                       </h2>
                     </div>
                     <div className="summary-section max-h-96 overflow-y-auto">
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                      <div
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{ backgroundColor: "#1B2535" }}
+                      >
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Services
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
@@ -1120,22 +1188,22 @@ const AdminDashboard = () => {
                               return (
                                 <div
                                   key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                                 >
                                   <div className="min-w-0">
                                     <div
                                       className="text-xs sm:text-sm font-semibold truncate"
                                       style={{ color: "var(--brand)" }}
                                     >
-                                      <span
-                                        style={{
-                                          fontWeight: 700,
-                                          marginRight: 8,
-                                        }}
-                                      >
-                                        {count}
-                                      </span>
                                       {name}
+                                    </div>
+                                  </div>
+                                  <div className="text-right flex-shrink-0">
+                                    <div
+                                      className="text-xs sm:text-sm font-bold"
+                                      style={{ color: "var(--brand)" }}
+                                    >
+                                      {count}
                                     </div>
                                   </div>
                                 </div>
@@ -1145,8 +1213,11 @@ const AdminDashboard = () => {
                         </div>
                       </div>
 
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                      <div
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{ backgroundColor: "#1B2535" }}
+                      >
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Staff
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
@@ -1164,22 +1235,22 @@ const AdminDashboard = () => {
                               return (
                                 <div
                                   key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
+                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                                 >
                                   <div className="min-w-0">
                                     <div
                                       className="text-xs sm:text-sm font-semibold truncate"
                                       style={{ color: "var(--brand)" }}
                                     >
-                                      <span
-                                        style={{
-                                          fontWeight: 700,
-                                          marginRight: 8,
-                                        }}
-                                      >
-                                        {count}
-                                      </span>
                                       {staff.name || "Staff Member"}
+                                    </div>
+                                  </div>
+                                  <div className="text-right flex-shrink-0">
+                                    <div
+                                      className="text-xs sm:text-sm font-bold"
+                                      style={{ color: "var(--brand)" }}
+                                    >
+                                      {count}
                                     </div>
                                   </div>
                                 </div>
@@ -1189,8 +1260,11 @@ const AdminDashboard = () => {
                         </div>
                       </div>
 
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                      <div
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{ backgroundColor: "#1B2535" }}
+                      >
+                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
                           Cash
                         </h3>
                         <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
@@ -1249,7 +1323,7 @@ const AdminDashboard = () => {
       {/* Card Reject Modal */}
       {showCardRejectModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
+          <div className="card rounded-lg p-6 max-w-md w-full shadow-xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               Reject Leave Request
             </h3>
@@ -1274,6 +1348,7 @@ const AdminDashboard = () => {
                     setCardRejectId(null);
                   }}
                   className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                  className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
                 >
                   Cancel
                 </button>

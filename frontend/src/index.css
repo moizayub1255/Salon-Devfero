@@ -1,5 +1,82 @@
 @import "tailwindcss";
 
-*{
-  font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif
+* {
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+}
+
+/* Global Dark Theme for Admin Panel */
+.admin-main-container {
+  --bg: #161616;
+  --card: #1e293b;
+  --ink: #f1f5f9;
+  --tw-text-opacity: 1;
+  background-color: var(--bg);
+  color: rgb(241 245 249 / var(--tw-text-opacity));
+}
+
+.admin-main-container input[type="text"],
+.admin-main-container input[type="email"],
+.admin-main-container input[type="password"],
+.admin-main-container input[type="number"],
+.admin-main-container input[type="date"],
+.admin-main-container input[type="time"],
+.admin-main-container textarea,
+.admin-main-container select {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+.admin-main-container input[type="text"]:focus,
+.admin-main-container input[type="email"]:focus,
+.admin-main-container input[type="password"]:focus,
+.admin-main-container input[type="number"]:focus,
+.admin-main-container input[type="date"]:focus,
+.admin-main-container input[type="time"]:focus,
+.admin-main-container textarea:focus,
+.admin-main-container select:focus {
+  border-color: #9d4edd;
+  box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.1);
+}
+
+/* Admin button styles */
+.admin-main-container
+  button:not([class*="btn-"]):not([class*="collection-"]):not(
+    [class*="edit-"]
+  ):not([class*="delete-"]):not([class*="add-"]):not(.modal-close-btn) {
+  transition: all 0.2s ease;
+}
+
+/* Tables in admin */
+.admin-main-container table {
+  color: #f1f5f9;
+}
+
+.admin-main-container thead {
+  background-color: #1e293b;
+}
+
+.admin-main-container tbody tr {
+  border-bottom-color: #334155;
+}
+
+/* Modals */
+.admin-main-container .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.admin-main-container [role="dialog"] {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+/* Utility to hide native scrollbars while preserving scroll behavior */
+.hide-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
 }

@@ -610,7 +610,7 @@ export const deleteService = async (req, res) => {
 // Admin: create staff member
 export const createStaff = async (req, res) => {
   try {
-    const { staffId, name, services, email, phone, role } = req.body;
+    const { staffId, name, services, email, phone, role, isActive } = req.body;
     if (!staffId || !name) {
       return res
         .status(400)
@@ -631,6 +631,7 @@ export const createStaff = async (req, res) => {
       phone: phone || "",
       role: role || "Staff",
       services: services || [],
+      isActive: typeof isActive === "boolean" ? isActive : true,
     });
 
     // Ensure Service documents include this staffId where applicable
@@ -660,7 +661,15 @@ export const createStaff = async (req, res) => {
 export const updateStaff = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, services, email, phone, role } = req.body;
+    const {
+      name,
+      services,
+      email,
+      phone,
+      role,
+      staffId: newStaffId,
+      isActive,
+    } = req.body;
 
     const staff = await StaffModel.findById(id);
     if (!staff)
@@ -669,11 +678,26 @@ export const updateStaff = async (req, res) => {
     const oldServices = Array.isArray(staff.services) ? staff.services : [];
     const newServices = Array.isArray(services) ? services : oldServices;
 
+    // Keep track of old staffId to sync Service.staffIds if it changes
+    const oldStaffId = staff.staffId;
+
+    // Validate staffId uniqueness if it's being changed
+    if (newStaffId !== undefined && newStaffId !== oldStaffId) {
+      const exists = await StaffModel.findOne({ staffId: newStaffId });
+      if (exists && String(exists._id) !== String(staff._id)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Staff ID already exists" });
+      }
+      staff.staffId = newStaffId;
+    }
+
     staff.name = name !== undefined ? name : staff.name;
     staff.email = email !== undefined ? email : staff.email;
     staff.phone = phone !== undefined ? phone : staff.phone;
     staff.role = role !== undefined ? role : staff.role;
     staff.services = newServices;
+    if (typeof isActive === "boolean") staff.isActive = isActive;
 
     const updatedStaff = await staff.save();
 
@@ -682,17 +706,45 @@ export const updateStaff = async (req, res) => {
       const toAdd = newServices.filter((k) => !oldServices.includes(k));
       const toRemove = oldServices.filter((k) => !newServices.includes(k));
 
+      // Add new staffId to newly assigned services
       if (toAdd.length) {
         await ServiceModel.updateMany(
           { key: { $in: toAdd } },
           { $addToSet: { staffIds: updatedStaff.staffId } }
         );
       }
+
+      // Remove this staffId from services that were unassigned
       if (toRemove.length) {
         await ServiceModel.updateMany(
           { key: { $in: toRemove } },
           { $pull: { staffIds: updatedStaff.staffId } }
         );
+      }
+
+      // If staffId changed, remove oldStaffId from any Service documents
+      if (newStaffId !== undefined && newStaffId !== oldStaffId) {
+        try {
+          await ServiceModel.updateMany(
+            { staffIds: oldStaffId },
+            { $pull: { staffIds: oldStaffId } }
+          );
+          // Ensure the updated staffId is present on currently assigned services
+          if (
+            Array.isArray(updatedStaff.services) &&
+            updatedStaff.services.length
+          ) {
+            await ServiceModel.updateMany(
+              { key: { $in: updatedStaff.services } },
+              { $addToSet: { staffIds: updatedStaff.staffId } }
+            );
+          }
+        } catch (e) {
+          console.warn(
+            "Failed to fully sync staffId changes across services",
+            e
+          );
+        }
       }
     } catch (e) {
       console.warn(

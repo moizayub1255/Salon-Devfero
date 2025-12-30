@@ -262,9 +262,9 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
 
   // Determine classes for responsive behavior; width is controlled by CSS var --admin-sidebar-width
   const desktopClass =
-    "hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:bottom-0 md:w-64 md:bg-white md:shadow-lg md:border-r md:border-gray-100 md:z-40 md:overflow-y-auto";
+    "hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:bottom-0 md:w-64 md:bg-slate-900 md:shadow-lg md:border-r md:border-slate-700 md:z-40 md:overflow-y-auto hide-scrollbar";
   const mobileClass = mobileOpen
-    ? "fixed inset-0 z-50 bg-white p-5 overflow-auto"
+    ? "fixed inset-0 z-50 bg-slate-900 p-5 overflow-auto"
     : "hidden";
 
   const SidebarContent = () => (
@@ -280,8 +280,8 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
           size="md"
         />
         <div>
-          <div className="text-xs text-gray-500 font-medium">glowFlow</div>
-          <div className="text-sm font-bold text-gray-800">
+          <div className="text-xs text-purple-400 font-medium">glowFlow</div>
+          <div className="text-sm font-bold text-slate-100">
             {adminUser?.name || "Admin"}
           </div>
         </div>
@@ -296,13 +296,13 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
               onClick={() => handleClick(it.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#e9d5ff] to-[#f3e8fa] text-[#732E9B] font-semibold shadow-sm"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+                  ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white font-semibold shadow-lg shadow-purple-500/30"
+                  : "text-slate-300 bg-slate-900 hover:bg-slate-800 hover:text-slate-100"
               }`}
             >
               <span
                 className={`shrink-0 w-5 h-5 flex items-center justify-center ${
-                  active ? "text-[#732E9B]" : "text-gray-400"
+                  active ? "text-white" : "text-slate-500"
                 }`}
               >
                 {it.icon}
@@ -313,8 +313,8 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
         })}
       </nav>
 
-      <div className="mt-auto pt-8 border-t border-gray-200">
-        <div className="text-xs text-gray-400 font-medium">© glowFlow</div>
+      <div className="mt-auto pt-8 border-t border-slate-700">
+        <div className="text-xs text-slate-500 font-medium">© glowFlow</div>
       </div>
     </>
   );
@@ -328,7 +328,11 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
             className={`mobile-sidebar-overlay ${isClosing ? "closing" : ""}`}
             onClick={handleClose}
           />
-          <div className={`mobile-sidebar-panel ${isClosing ? "closing" : ""}`}>
+          <div
+            className={`mobile-sidebar-panel hide-scrollbar ${
+              isClosing ? "closing" : ""
+            }`}
+          >
             <div className="mobile-sidebar-header">
               <div className="flex items-center gap-3">
                 <Avatar
@@ -341,10 +345,10 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                   size="md"
                 />
                 <div>
-                  <div className="text-xs text-gray-500 font-medium">
+                  <div className="text-xs text-purple-400 font-medium">
                     glowFlow
                   </div>
-                  <div className="text-sm font-bold text-gray-800">
+                  <div className="text-sm font-bold text-slate-100">
                     {adminUser?.name || "Admin"}
                   </div>
                 </div>
@@ -381,7 +385,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                         active
                           ? "bg-gradient-to-r from-[#e9d5ff] to-[#f3e8fa] text-[#732E9B] font-semibold shadow-sm"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+                          : "text-slate-300 bg-slate-900"
                       }`}
                     >
                       <span

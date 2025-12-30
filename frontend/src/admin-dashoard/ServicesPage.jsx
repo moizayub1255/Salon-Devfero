@@ -431,14 +431,17 @@ const ServicesPage = () => {
   }
 
   return (
-    <div className="admin-main-container">
+    <div
+      className="admin-main-container"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <div className="relative min-h-screen">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
         <main className="main-content">
           <div className="navbar-wrapper">
             <div
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4"
+              className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4"
               style={{ margin: "12px 12px 0" }}
             >
               <TopNav

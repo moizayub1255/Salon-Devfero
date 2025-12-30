@@ -124,7 +124,7 @@ const ServiceCollectionContainer = ({
         {services.length === 0 ? (
           <div className="empty-collection">
             <p>No services in this collection yet.</p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-400">
               Click "Add Service" to add one
             </p>
           </div>

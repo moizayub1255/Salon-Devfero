@@ -29,7 +29,7 @@ const DaySchedule = ({ bookings = [] }) => {
   }));
 
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+    <div className="card rounded-2xl p-5 shadow-sm border border-gray-100">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-800">Day Schedule</h3>
         <div className="text-sm text-gray-500">Today</div>

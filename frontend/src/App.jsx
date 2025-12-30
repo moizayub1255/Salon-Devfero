@@ -6,6 +6,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import Home from "./pages/Home";
+import "./components/admin/admin-dashboard.css";
 import NotFoundPage from "./components/NotFoundPage";
 import AdminNotFoundPage from "./components/AdminNotFoundPage";
 import ScrollToTop from "./components/ScrollToTop";

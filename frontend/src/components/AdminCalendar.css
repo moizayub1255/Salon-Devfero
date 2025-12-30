@@ -1,8 +1,21 @@
 /* ===== ADMIN CALENDAR ENHANCEMENTS ===== */
 
+/* Main calendar container dark theme */
+.admin-calendar {
+  background-color: #1a1423 !important;
+}
+
+.admin-calendar .fc {
+  background-color: #1a1423 !important;
+  color: #e9d5ff;
+}
+
 /* Increase time slot height for better readability in week/day views */
 .admin-calendar .fc-timegrid-slot {
   height: 12em;
+  background-color: #1a1423;
+  border-color: #3a2949;
+  color: #a78bdf;
 }
 
 /* Ensure responsive behavior on smaller screens */
@@ -58,19 +71,21 @@
 
 /* Calendar header styling */
 .admin-calendar .fc-col-header-cell {
-  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
-  color: #6b21a8;
+  background: linear-gradient(135deg, #2d1b4e 0%, #1f1229 100%);
+  color: #e9d5ff;
   font-weight: 600;
-  border-color: #ddd6fe;
+  border-color: #4a2866;
 }
 
 /* Month view optimization (do not change) */
 .admin-calendar .fc-daygrid-day {
-  border: 1px solid #e0e0e0;
+  border: 1px solid #3a2949;
+  background-color: #1a1423;
 }
 
 .admin-calendar .fc-daygrid-day-frame {
   min-height: 100px;
+  background-color: #1a1423;
 }
 
 /* Today indicator styling */
@@ -84,6 +99,7 @@
   background-color: #a855f7 !important;
   border-color: #a855f7 !important;
   font-weight: 600;
+  color: white !important;
 }
 
 .admin-calendar .fc-button-primary:not(:disabled).fc-button-active {
@@ -94,4 +110,29 @@
 .admin-calendar .fc-button-primary:hover:not(:disabled) {
   background-color: #9333ea !important;
   border-color: #9333ea !important;
+}
+
+/* Timegrid and scrollgrid dark styling */
+.admin-calendar .fc-scrollgrid {
+  background-color: #1a1423;
+  border-color: #3a2949;
+}
+
+.admin-calendar .fc-scrollgrid-sync-inner {
+  background-color: #1a1423;
+}
+
+.admin-calendar .fc-col-time-cell {
+  background-color: #1a1423;
+  color: #a78bdf;
+  border-color: #3a2949;
+}
+
+.admin-calendar .fc-daygrid-day-number {
+  color: #e9d5ff;
+}
+
+/* Dark text for better contrast */
+.admin-calendar .fc-daygrid-day.fc-day-other {
+  background-color: #0f0d13;
 }
