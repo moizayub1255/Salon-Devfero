@@ -14,8 +14,17 @@ export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const USER_API_BASE =
-    import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+  const USER_API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+
+  // If running in production and VITE_USER_API isn't set, warn the deployer
+  if (!import.meta.env.VITE_USER_API && typeof window !== "undefined") {
+    const host = window.location.hostname || "";
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      console.warn(
+        "VITE_USER_API is not set for production. Set VITE_USER_API to your backend base URL (e.g. https://api.example.com/api) in the deployment environment to avoid 404s for /api/settings"
+      );
+    }
+  }
 
   const loadSettings = async () => {
     try {
