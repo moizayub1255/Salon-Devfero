@@ -5,11 +5,14 @@ import "./index.css";
 import "./components/admin/admin-dashboard.css";
 import App from "./App.jsx";
 import { ToastProvider } from "./components/Toast";
+import { SettingsProvider } from "./context/SettingsContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <ToastProvider>
-      <App />
-    </ToastProvider>
+    <SettingsProvider>
+      <ToastProvider>
+        <App />
+      </ToastProvider>
+    </SettingsProvider>
   </StrictMode>
 );

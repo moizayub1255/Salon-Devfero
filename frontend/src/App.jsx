@@ -22,6 +22,7 @@ import AdminStaffPage from "./pages/AdminStaffPage";
 import ServicesPage from "./admin-dashoard/ServicesPage";
 import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
 import ManagerDashboard from "./manager-dashboard/ManagerDashboard";
@@ -196,7 +197,7 @@ function App() {
         <Route
           path="/admin/settings"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminSettingsPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route

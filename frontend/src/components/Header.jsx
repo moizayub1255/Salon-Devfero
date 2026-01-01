@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import UserDropdown from "./UserDropdown";
+import { useSettings } from "../context/SettingsContext";
 
 const Header = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
+  const { getSalonName, getSalonLogo } = useSettings();
 
   useEffect(() => {
     try {
@@ -35,9 +37,20 @@ const Header = () => {
           <div className="flex-1 text-center">
             <Link
               to="/"
-              className="text-3xl flex justify-center items-center font-bold text-[#3D3D3D] cursor-pointer"
+              className="text-3xl flex justify-center items-center font-bold text-[#3D3D3D] cursor-pointer gap-3"
             >
-              DEVFERO SALON
+              {getSalonLogo() ? (
+                <>
+                  <img
+                    src={getSalonLogo()}
+                    alt="Salon Logo"
+                    className="h-10 w-10 object-contain"
+                  />
+                  <span>{getSalonName()}</span>
+                </>
+              ) : (
+                <span>{getSalonName()}</span>
+              )}
             </Link>
           </div>
 
