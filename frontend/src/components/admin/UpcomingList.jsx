@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import Avatar from "../Avatar";
 
 const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
+  const [rangeOption, setRangeOption] = useState("today");
 
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -22,6 +23,28 @@ const UpcomingList = ({ bookings = [] }) => {
     }
     return dates;
   }, [currentDate]);
+
+  const touchStartX = useRef(null);
+  const mouseStartX = useRef(null);
+  const SWIPE_THRESHOLD = 50;
+
+  const handleSwipeDelta = (deltaX) => {
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+    const dir = deltaX < 0 ? 1 : -1; // left swipe -> next day (+1), right swipe -> prev day (-1)
+
+    if (selectedDate) {
+      const nd = new Date(selectedDate);
+      nd.setDate(nd.getDate() + dir);
+      setSelectedDate(nd);
+      setRangeOption("week");
+      setCurrentDate(nd);
+    } else {
+      // shift current week by one day
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir)
+      );
+    }
+  };
 
   const resolveStart = (b) => {
     try {
@@ -46,38 +69,79 @@ const UpcomingList = ({ bookings = [] }) => {
     weekStart.setHours(0, 0, 0, 0);
     const weekEnd = new Date(weekDates[6]);
     weekEnd.setHours(23, 59, 59, 999);
-
     const exclude = new Set(["cancelled", "completed", "no-show"]);
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     return (bookings || [])
       .filter((b) => {
         const status = String(b.status || "").toLowerCase();
         if (exclude.has(status)) return false;
         const st = resolveStart(b);
-        const inWeek = st >= weekStart && st <= weekEnd;
-        const recentlyCreated = new Date(b.createdAt || 0) >= thirtyDaysAgo;
-        return inWeek || recentlyCreated;
+        return st >= weekStart && st <= weekEnd;
       })
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt || 0).getTime() -
-          new Date(a.createdAt || 0).getTime()
-      );
+      .sort((a, b) => {
+        try {
+          return resolveStart(a).getTime() - resolveStart(b).getTime();
+        } catch (e) {
+          return 0;
+        }
+      });
   }, [bookings, weekDates]);
-
   const displayedAppointments = useMemo(() => {
-    if (!selectedDate) return weekAppointments;
-    const sd = new Date(selectedDate);
-    sd.setHours(0, 0, 0, 0);
-    const ed = new Date(sd);
-    ed.setHours(23, 59, 59, 999);
-    return (weekAppointments || []).filter((b) => {
+    const exclude = new Set(["cancelled", "completed", "no-show"]);
+
+    const resolveCollection = (list) =>
+      (list || [])
+        .filter((b) => {
+          const status = String(b.status || "").toLowerCase();
+          if (exclude.has(status)) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          try {
+            const ta = resolveStart(a).getTime() || 0;
+            const tb = resolveStart(b).getTime() || 0;
+            return ta - tb; // ascending by start time
+          } catch (e) {
+            return 0;
+          }
+        });
+
+    // Helper to get start of given date
+    const dayRange = (date) => {
+      const sd = new Date(date);
+      sd.setHours(0, 0, 0, 0);
+      const ed = new Date(sd);
+      ed.setHours(23, 59, 59, 999);
+      return { sd, ed };
+    };
+
+    if (rangeOption === "today") {
+      const { sd, ed } = dayRange(new Date());
+      return resolveCollection(bookings).filter((b) => {
+        const st = resolveStart(b);
+        return st >= sd && st <= ed;
+      });
+    }
+
+    if (rangeOption === "month") {
+      const now = new Date(currentDate || new Date());
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return resolveCollection(bookings).filter((b) => {
+        const st = resolveStart(b);
+        return st >= monthStart && st < monthEnd;
+      });
+    }
+
+    // default: week view
+    let base = weekAppointments || [];
+    if (!selectedDate) return resolveCollection(base);
+    const { sd, ed } = dayRange(selectedDate);
+    return (base || []).filter((b) => {
       const st = resolveStart(b);
       return st >= sd && st <= ed;
     });
-  }, [selectedDate, weekAppointments]);
+  }, [selectedDate, weekAppointments, bookings, rangeOption, currentDate]);
 
   const newestBookingId = useMemo(() => {
     try {
@@ -124,6 +188,21 @@ const UpcomingList = ({ bookings = [] }) => {
           Appointments
         </h3>
         <div className="flex items-center gap-2 sm:gap-3">
+          <select
+            value={rangeOption}
+            onChange={(e) => {
+              const v = e.target.value;
+              setRangeOption(v);
+              setSelectedDate(null);
+            }}
+            className="text-sm px-3 w-2 py-1 rounded-lg border border-transparent bg-purple-600 text-white shadow-sm hover:bg-purple-700"
+            title="Filter range"
+            aria-label="Filter appointments range"
+          >
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+          </select>
           <button
             aria-label="Previous week"
             onClick={() =>
@@ -167,7 +246,23 @@ const UpcomingList = ({ bookings = [] }) => {
         </div>
       </div>
 
-      <div className="flex gap-2 mb-5 sm:mb-6 overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible">
+      <div
+        className="flex gap-2 mb-5 sm:mb-6 overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible"
+        onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          const endX = e.changedTouches[0].clientX;
+          const delta = endX - (touchStartX.current || 0);
+          handleSwipeDelta(delta);
+          touchStartX.current = null;
+        }}
+        onMouseDown={(e) => (mouseStartX.current = e.clientX)}
+        onMouseUp={(e) => {
+          if (mouseStartX.current == null) return;
+          const delta = e.clientX - mouseStartX.current;
+          handleSwipeDelta(delta);
+          mouseStartX.current = null;
+        }}
+      >
         {weekDates.map((date, idx) => {
           const isToday =
             date.toLocaleDateString("en-US") ===
@@ -186,9 +281,13 @@ const UpcomingList = ({ bookings = [] }) => {
                 if (
                   selectedDate &&
                   new Date(selectedDate).toDateString() === ds
-                )
+                ) {
                   setSelectedDate(null);
-                else setSelectedDate(date);
+                } else {
+                  setSelectedDate(date);
+                  setRangeOption("week");
+                  setCurrentDate(date);
+                }
               }}
               className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] ${
                 isSelected

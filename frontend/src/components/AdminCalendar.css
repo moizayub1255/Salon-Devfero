@@ -1,8 +1,27 @@
 /* ===== ADMIN CALENDAR ENHANCEMENTS ===== */
 
+<<<<<<< Updated upstream
 /* Increase time slot height for better readability in week/day views */
 .admin-calendar .fc-timegrid-slot {
   height: 12em;
+=======
+/* Main calendar container white theme */
+.admin-calendar {
+  background-color: #ffffff !important;
+}
+
+.admin-calendar .fc {
+  background-color: #ffffff !important;
+  color: #1f2937;
+}
+
+/* Increase time slot height for better readability in week/day views */
+.admin-calendar .fc-timegrid-slot {
+  height: 12em;
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+  color: #6b7280;
+>>>>>>> Stashed changes
 }
 
 /* Ensure responsive behavior on smaller screens */
@@ -58,19 +77,33 @@
 
 /* Calendar header styling */
 .admin-calendar .fc-col-header-cell {
+<<<<<<< Updated upstream
   background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
   color: #6b21a8;
+=======
+  background: linear-gradient(135deg, #f3e8ff 0%, #f8f9fa 100%);
+  color: #1f2937;
+>>>>>>> Stashed changes
   font-weight: 600;
   border-color: #ddd6fe;
 }
 
 /* Month view optimization (do not change) */
 .admin-calendar .fc-daygrid-day {
+<<<<<<< Updated upstream
   border: 1px solid #e0e0e0;
+=======
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+>>>>>>> Stashed changes
 }
 
 .admin-calendar .fc-daygrid-day-frame {
   min-height: 100px;
+<<<<<<< Updated upstream
+=======
+  background-color: #ffffff;
+>>>>>>> Stashed changes
 }
 
 /* Today indicator styling */
@@ -95,3 +128,31 @@
   background-color: #9333ea !important;
   border-color: #9333ea !important;
 }
+<<<<<<< Updated upstream
+=======
+
+/* Timegrid and scrollgrid dark styling */
+.admin-calendar .fc-scrollgrid {
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+}
+
+.admin-calendar .fc-scrollgrid-sync-inner {
+  background-color: #ffffff;
+}
+
+.admin-calendar .fc-col-time-cell {
+  background-color: #ffffff;
+  color: #6b7280;
+  border-color: #e5e7eb;
+}
+
+.admin-calendar .fc-daygrid-day-number {
+  color: #1f2937;
+}
+
+/* Dark text for better contrast */
+.admin-calendar .fc-daygrid-day.fc-day-other {
+  background-color: #f8f9fa;
+}
+>>>>>>> Stashed changes

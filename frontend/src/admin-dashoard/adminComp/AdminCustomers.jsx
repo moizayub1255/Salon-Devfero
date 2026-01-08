@@ -255,9 +255,15 @@ const AdminCustomers = ({
   };
 
   return (
+<<<<<<< Updated upstream
     <section className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-gray-800">
+=======
+    <section className="mb-4">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold text-slate-100">
+>>>>>>> Stashed changes
           {/* {limit ? "Recent Customers" : "Customers"} */}
         </h2>
         {!limit && (

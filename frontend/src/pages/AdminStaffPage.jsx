@@ -96,12 +96,20 @@ const AdminStaffPage = () => {
   }, []);
 
   return (
+<<<<<<< Updated upstream
     <div className="admin-main-container min-h-screen">
+=======
+    <div
+      className="admin-main-container min-h-screen flex flex-col"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
+>>>>>>> Stashed changes
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
+<<<<<<< Updated upstream
       <div className="flex-1 min-w-0 overflow-x-hidden">
         <main className="p-4 md:p-8">
           <div className="max-w-7xl mx-auto">
@@ -150,6 +158,28 @@ const AdminStaffPage = () => {
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+=======
+      <TopNav
+        title="Staff"
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+        onLogout={() => {
+          try {
+            localStorage.removeItem("user");
+          } catch (e) {}
+          window.location.href = "/signin";
+        }}
+      />
+
+      <div className="flex-1 min-w-0 overflow-x-hidden">
+        <main className="pt-20 p-2 md:p-4 md:ml-64">
+          <div className="max-w-7xl mx-auto">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4">
+>>>>>>> Stashed changes
               <AdminStaff
                 staffUsers={staffUsers}
                 services={services}

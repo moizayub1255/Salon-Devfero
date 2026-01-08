@@ -1,4 +1,5 @@
 :root {
+<<<<<<< Updated upstream
   --bg: #f8fafc;
   --card: #ffffff;
   --muted: #6b7280;
@@ -12,6 +13,35 @@
 }
 
 /* Admin main container with background image */
+=======
+  --bg: #ffffff;
+  --card: #ffffff;
+  --card-alt: #f8f9fa;
+  --muted: #6b7280;
+  /* White theme palette */
+  --brand: #9d4edd; /* vibrant purple */
+  --brand-soft: #f3e8ff; /* light purple background */
+  --brand-light: #7c3aed; /* darker purple for text */
+  --ink: #1f2937; /* dark gray primary text */
+  --ink-2: #6b7280; /* medium gray secondary text */
+  --line: #e5e7eb; /* light gray borders */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --admin-sidebar-width: 16rem; /* 256px default sidebar width */
+}
+
+/* Make the full page background white when admin styles are loaded */
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Admin main container */
+>>>>>>> Stashed changes
 .admin-main-container {
   background-image: url("/adminbg.jpeg");
   background-size: cover;
@@ -20,6 +50,10 @@
   position: relative;
   min-height: 100vh;
   overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
+<<<<<<< Updated upstream
+=======
+  background-color: #f8f9fa;
+>>>>>>> Stashed changes
 }
 
 .admin-main-container::before {
@@ -29,11 +63,60 @@
   left: 0;
   right: 0;
   bottom: 0;
+<<<<<<< Updated upstream
   background: rgba(255, 255, 255, 0.85);
+=======
+  background: #f8f9fa;
+>>>>>>> Stashed changes
   pointer-events: none;
   z-index: -1;
 }
 
+<<<<<<< Updated upstream
+=======
+/* Override common utility classes inside admin to preserve layout while switching visuals */
+.admin-main-container .bg-white {
+  background: var(--card) !important;
+}
+.admin-main-container .bg-gray-50,
+.admin-main-container .bg-gray-100,
+.admin-main-container .bg-gray-200,
+.admin-main-container .bg-white\/60,
+.admin-main-container .bg-white\/80,
+.admin-main-container .bg-white {
+  background: var(--card) !important;
+}
+.admin-main-container .hover\:bg-gray-50:hover,
+.admin-main-container .hover\:bg-white:hover,
+.admin-main-container .hover\:bg-gray-100:hover {
+  background: var(--card-alt) !important;
+}
+.admin-main-container .text-gray-800,
+.admin-main-container .text-gray-700,
+.admin-main-container .text-gray-900 {
+  color: var(--ink) !important;
+}
+.admin-main-container .text-gray-600,
+.admin-main-container .text-gray-500,
+.admin-main-container .text-gray-400 {
+  color: var(--ink-2) !important;
+}
+.admin-main-container .border-gray-100,
+.admin-main-container .border-gray-200,
+.admin-main-container .border-gray-300 {
+  border-color: var(--line) !important;
+}
+.admin-main-container .bg-purple-50 {
+  background: var(--brand-soft) !important;
+}
+.admin-main-container header,
+.admin-main-container .sticky {
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+>>>>>>> Stashed changes
 /* Prevent any canvas from forcing horizontal scroll */
 .chart-wrapper canvas,
 .chart-container canvas {
@@ -126,6 +209,7 @@
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
+<<<<<<< Updated upstream
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(0, 0, 0, 0.04);
   transition: box-shadow 0.3s ease, transform 0.3s ease;
@@ -135,6 +219,20 @@
 
 .card:hover {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+=======
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--line);
+  transition: box-shadow 0.3s ease, transform 0.3s ease,
+    background-color 0.3s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+  color: #111827;
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(157, 78, 221, 0.12);
+  background-color: #ffffff;
+>>>>>>> Stashed changes
 }
 
 /* Responsive card padding */
@@ -341,8 +439,13 @@
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
+<<<<<<< Updated upstream
   background: white;
   color: #6b7280;
+=======
+  background: #334155;
+  color: #000000;
+>>>>>>> Stashed changes
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -675,6 +778,10 @@ main {
   margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
+<<<<<<< Updated upstream
+=======
+  color: #111827;
+>>>>>>> Stashed changes
 }
 
 .appointments-panel .days {
@@ -832,12 +939,21 @@ main {
   width: 280px;
   max-width: 85vw;
   z-index: 50;
+<<<<<<< Updated upstream
   background-color: white;
   box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+=======
+  background-color: #ffffff;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+>>>>>>> Stashed changes
   overflow-y: auto;
   animation: slideInFromRight 0.3s ease-out;
   display: flex;
   flex-direction: column;
+<<<<<<< Updated upstream
+=======
+  border-left: 1px solid #e5e7eb;
+>>>>>>> Stashed changes
 }
 
 .mobile-sidebar-panel.closing {
@@ -851,6 +967,10 @@ main {
   padding: 16px;
   border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
+<<<<<<< Updated upstream
+=======
+  color: #111827;
+>>>>>>> Stashed changes
 }
 
 .mobile-sidebar-content {
@@ -866,7 +986,11 @@ main {
   width: 36px;
   height: 36px;
   padding: 0;
+<<<<<<< Updated upstream
   background-color: transparent;
+=======
+  background-color: #f3f4f6;
+>>>>>>> Stashed changes
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   cursor: pointer;
@@ -875,9 +999,15 @@ main {
 }
 
 .mobile-sidebar-close-btn:hover {
+<<<<<<< Updated upstream
   background-color: #f3f4f6;
   border-color: #d1d5db;
   color: #374151;
+=======
+  background-color: #e5e7eb;
+  border-color: #9d4edd;
+  color: #9d4edd;
+>>>>>>> Stashed changes
 }
 
 /* Increase font sizes in mobile sidebar */
@@ -913,6 +1043,10 @@ main {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     border: 1px solid #e5e7eb;
     overflow: hidden;
+<<<<<<< Updated upstream
+=======
+    color: #111827;
+>>>>>>> Stashed changes
   }
 }
 /* Custom scrollbar styling */
@@ -939,3 +1073,61 @@ main {
 .scroll-custom::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+<<<<<<< Updated upstream
+=======
+
+/* ===== STAT CARDS IMPROVEMENTS ===== */
+/* Ensure stat card content never touches edges with responsive padding */
+.admin-main-container [class*="grid"] > div {
+  /* This targets stat cards in grid layouts */
+  overflow: hidden;
+}
+
+/* Responsive stat card styling with font scaling */
+@media (max-width: 640px) {
+  /* Small screens: reduce padding to fit compact layout */
+  .admin-main-container [class*="from-blue-900"] {
+    padding: 12px 10px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Medium screens: balanced padding */
+  .admin-main-container [class*="from-blue-900"] {
+    padding: 16px 12px;
+  }
+}
+
+@media (min-width: 1025px) {
+  /* Large screens: ample padding */
+  .admin-main-container [class*="from-blue-900"] {
+    padding: 20px 16px;
+  }
+}
+
+/* Ensure numbers don't overflow with text clipping */
+.admin-main-container .text-3xl,
+.admin-main-container .text-4xl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  word-break: break-word;
+}
+
+/* Stat card with trend indicator - ensure proper spacing */
+.admin-main-container [style*="--brand"] .flex {
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+/* ===== END STAT CARDS IMPROVEMENTS ===== */
+/* Override stat card title text color to black */
+.admin-main-container .text-blue-200,
+.admin-main-container .text-green-200,
+.admin-main-container .text-purple-200,
+.admin-main-container .text-amber-200 {
+  color: #000000 !important;
+}
+>>>>>>> Stashed changes

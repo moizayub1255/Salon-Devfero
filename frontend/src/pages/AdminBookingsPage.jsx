@@ -317,15 +317,39 @@ const AdminBookingsPage = () => {
   }, [bookings, services, staffUsers, usersById]);
 
   return (
+<<<<<<< Updated upstream
     <div className="admin-main-container min-h-screen">
+=======
+    <div
+      className="admin-main-container min-h-screen flex flex-col"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
+>>>>>>> Stashed changes
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
 
+      <TopNav
+        title="Appointments"
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+        onLogout={() => {
+          try {
+            localStorage.removeItem("user");
+          } catch (e) {}
+          window.location.href = "/signin";
+        }}
+      />
+
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="p-4 md:p-8">
+        <main className="pt-20 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto space-y-6">
+<<<<<<< Updated upstream
             <div className="flex items-center justify-between mb-6">
               {/* <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                 Appointments
@@ -393,6 +417,10 @@ const AdminBookingsPage = () => {
 
             {/* Calendar Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+=======
+            {/* Calendar Section */}
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
+>>>>>>> Stashed changes
               <StaffCalendar
                 rawBookings={bookings}
                 services={services}
@@ -402,7 +430,11 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Future Appointments Section */}
+<<<<<<< Updated upstream
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+=======
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
+>>>>>>> Stashed changes
               <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
                 Upcoming Appointments
               </h2>

@@ -167,7 +167,14 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
   return (
     <div className={className}>
+<<<<<<< Updated upstream
       <div className="admin-calendar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+=======
+      <div
+        className="admin-calendar card rounded-xl shadow-sm border border-gray-900 p-4"
+        style={{ backgroundColor: "#ffffff", borderColor: "#e5e7eb" }}
+      >
+>>>>>>> Stashed changes
         <FullCalendar
           plugins={[
             timeGridPlugin,

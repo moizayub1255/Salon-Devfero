@@ -434,7 +434,20 @@ const ServicesPage = () => {
     <div className="admin-main-container">
       <div className="relative min-h-screen">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
+          <TopNav
+            title="Services"
+            adminUser={adminUser}
+            onLogout={handleLogout}
+            leaveRequests={leaveRequests}
+            onViewAllLeave={() => {}}
+            onApproveLeave={handleApproveLeave}
+            onRejectLeave={handleRejectLeave}
+            mobileMenuOpen={mobileOpen}
+            setMobileMenuOpen={setMobileOpen}
+          />
 
+<<<<<<< Updated upstream
         <main className="main-content">
           <div className="navbar-wrapper">
             <div
@@ -455,6 +468,10 @@ const ServicesPage = () => {
 
           <div className="main-wrapper">
             <div className="content-area">
+=======
+          <main className="flex-1 overflow-auto pt-20 p-2 md:p-4 md:ml-64">
+            <div className="max-w-7xl mx-auto">
+>>>>>>> Stashed changes
               <AdminServices
                 collections={collections}
                 staffUsers={staffUsers}
@@ -467,8 +484,8 @@ const ServicesPage = () => {
                 loadCollections={loadCollections}
               />
             </div>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

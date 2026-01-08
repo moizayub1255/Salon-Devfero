@@ -19,12 +19,21 @@
 
 .staff-calendar-main {
   order: 2;
+<<<<<<< Updated upstream
   background: white;
   border: 1px solid #e9d5ff;
   border-left: 0; /* merge border with sidebar to remove visual gap */
   border-radius: 0 10px 10px 0; /* right rounded only when flush */
   padding: 10px 0 0 0;
   box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
+=======
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  border: 1px solid #e5e7eb;
+  border-left: 0; /* merge border with sidebar to remove visual gap */
+  border-radius: 0 10px 10px 0; /* right rounded only when flush */
+  padding: 10px 0 0 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+>>>>>>> Stashed changes
   min-height: 400px;
   display: flex;
   flex-direction: column;
@@ -325,7 +334,7 @@
 }
 
 .mini-nav-btn {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  background: linear-gradient(135deg, #9d4edd 0%, #7c3aed 100%);
   color: white;
   border: none;
   padding: 6px 10px;
@@ -339,7 +348,7 @@
 }
 
 .mini-nav-btn:hover {
-  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #7c3aed 0%, #7c3aed 100%);
   box-shadow: 0 2px 6px rgba(168, 85, 247, 0.4);
   transform: translateY(-1px);
 }
@@ -361,8 +370,13 @@
 
 .mini-calendar {
   display: block;
+<<<<<<< Updated upstream
   background: linear-gradient(135deg, #cac4d0 0%, #d4cdd8 100%);
   border: 2px solid #cac4d0;
+=======
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: 2px solid #e5e7eb;
+>>>>>>> Stashed changes
   border-radius: 8px;
   padding: 8px;
   box-shadow: 0 2px 6px rgba(202, 196, 208, 0.1);
@@ -459,18 +473,32 @@
   padding: 6px 2px !important;
   font-weight: 600;
   font-size: 11px;
+<<<<<<< Updated upstream
   background: rgba(202, 196, 208, 0.3);
   color: #5a5460;
 }
 
 .mini-calendar .fc-daygrid-day {
   border: 1px solid #cac4d0;
+=======
+  background: rgba(58, 41, 73, 0.5);
+  color: #1f2937;
+}
+
+.mini-calendar .fc-daygrid-day {
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+>>>>>>> Stashed changes
 }
 
 .mini-calendar .fc-daygrid-day-number {
   padding: 3px;
   font-size: 10px;
+<<<<<<< Updated upstream
   color: #333;
+=======
+  color: #1f2937;
+>>>>>>> Stashed changes
 }
 
 .mini-calendar .fc-daygrid-day-frame {
@@ -482,8 +510,8 @@
 }
 
 .mini-calendar .fc-button-primary {
-  background-color: #a855f7 !important;
-  border-color: #a855f7 !important;
+  background-color: #9d4edd !important;
+  border-color: #9d4edd !important;
   font-size: 10px;
   padding: 4px 8px !important;
 }
@@ -526,7 +554,7 @@
 .view-buttons button:hover,
 .goto-controls button:hover {
   background: #f5f5f5;
-  border-color: #a855f7;
+  border-color: #9d4edd;
 }
 
 .view-buttons button:active,
@@ -536,9 +564,9 @@
 }
 
 .view-buttons button.active {
-  background: #a855f7;
+  background: #9d4edd;
   color: white;
-  border-color: #a855f7;
+  border-color: #9d4edd;
   box-shadow: 0 2px 4px rgba(168, 85, 247, 0.3);
 }
 
@@ -549,20 +577,20 @@
 }
 
 .fc .fc-button-primary {
-  background-color: #a855f7 !important;
-  border-color: #a855f7 !important;
+  background-color: #9d4edd !important;
+  border-color: #9d4edd !important;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background-color: #9333ea !important;
-  border-color: #9333ea !important;
+  background-color: #7c3aed !important;
+  border-color: #7c3aed !important;
 }
 
 .fc-col-header-cell {
   padding: 10px 4px !important;
   font-weight: 700;
   font-size: 13px;
-  background: linear-gradient(180deg, #f3e8ff 0%, #e9d5ff 100%);
+  background: linear-gradient(180deg, #f3e8ff 0%, #1f2937 100%);
   border: 2px solid #ddd6fe;
   color: #6b21a8;
 }
@@ -959,8 +987,13 @@
 
   .mini-calendar {
     display: block;
+<<<<<<< Updated upstream
     background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%);
     border: 2px solid #d8b4fe;
+=======
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 2px solid #e5e7eb;
+>>>>>>> Stashed changes
     border-radius: 8px;
     padding: 14px;
     margin-top: 0;
@@ -972,11 +1005,19 @@
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
+<<<<<<< Updated upstream
     border-bottom: 2px solid #d8b4fe;
     margin-bottom: 10px;
     font-weight: 700;
     font-size: 13px;
     color: #6b21a8;
+=======
+    border-bottom: 2px solid #e5e7eb;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1f2937;
+>>>>>>> Stashed changes
   }
 
   .mini-calendar-header button {
@@ -986,7 +1027,7 @@
     padding: 4px 6px;
     font-size: 18px;
     line-height: 1;
-    color: #a855f7;
+    color: #9d4edd;
     transition: all 0.2s;
     border-radius: 4px;
     display: flex;
@@ -1012,12 +1053,20 @@
     font-weight: 700;
     font-size: 11px;
     text-align: center;
+<<<<<<< Updated upstream
     color: #7c3aed;
+=======
+    color: #6b7280;
+>>>>>>> Stashed changes
   }
 
   .mini-calendar-day {
     padding: 4px 0;
+<<<<<<< Updated upstream
     color: #7c3aed;
+=======
+    color: #6b7280;
+>>>>>>> Stashed changes
   }
 
   .mini-calendar-dates {
@@ -1035,7 +1084,11 @@
     border-radius: 5px;
     cursor: pointer;
     user-select: none;
+<<<<<<< Updated upstream
     color: #6b21a8;
+=======
+    color: #1f2937;
+>>>>>>> Stashed changes
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 2px solid transparent;
     background: transparent;
@@ -1048,20 +1101,30 @@
   }
 
   .mini-calendar-date:active {
+<<<<<<< Updated upstream
     background: rgba(168, 85, 247, 0.2);
     border-color: #d8b4fe;
+=======
+    background: rgba(168, 85, 247, 0.35);
+    border-color: #9d4edd;
+>>>>>>> Stashed changes
     transform: scale(0.95);
   }
 
   .mini-calendar-date.today {
     background: #fce7f3;
     font-weight: 700;
+<<<<<<< Updated upstream
     color: #9333ea;
     border-color: #c084fc;
+=======
+    color: #ffffff;
+    border-color: #9d4edd;
+>>>>>>> Stashed changes
   }
 
   .mini-calendar-date.selected {
-    background: #a855f7;
+    background: #9d4edd;
     color: white;
     font-weight: 700;
     border-color: #7c3aed;

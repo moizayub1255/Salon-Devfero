@@ -313,6 +313,7 @@ const AdminStaff = ({
   };
 
   return (
+<<<<<<< Updated upstream
     <section className="mb-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-gray-800">
@@ -331,6 +332,14 @@ const AdminStaff = ({
                 <option value="recent">Recent</option>
               </select>
             </div>
+=======
+    <section className="mb-3">
+      {/* Header and Filters */}
+      {!limit && (
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-3xl font-bold text-white">Staff Members</h2>
+>>>>>>> Stashed changes
             <button
               title="Search staff"
               onClick={() => setSearchOpen((s) => !s)}

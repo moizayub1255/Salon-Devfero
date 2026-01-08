@@ -107,7 +107,7 @@ const AdminBookings = ({
   };
 
   return (
-    <section className="mb-8">
+    <section className="mb-4">
       <CreateBookingModal
         open={createBookingOpen}
         onClose={() => setCreateBookingOpen(false)}
@@ -116,7 +116,7 @@ const AdminBookings = ({
         users={users}
         onBookingCreated={handleBookingCreated}
       />
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
         <h2 className="text-2xl font-bold text-gray-800">
           {limit ? "Recent Bookings" : "Bookings"}
         </h2>

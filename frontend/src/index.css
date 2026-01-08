@@ -1,5 +1,96 @@
 @import "tailwindcss";
 
+<<<<<<< Updated upstream
 *{
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif
 }
+=======
+* {
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+}
+
+/* Enforce global dark-ink text across the site (overrides white text rules) */
+html,
+body,
+#root {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+/* Global Admin Theme (light/white) */
+.admin-main-container {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #111827;
+  --tw-text-opacity: 1;
+  background-color: var(--bg);
+  color: rgb(17 24 39 / var(--tw-text-opacity));
+}
+
+.admin-main-container input[type="text"],
+.admin-main-container input[type="email"],
+.admin-main-container input[type="password"],
+.admin-main-container input[type="number"],
+.admin-main-container input[type="date"],
+.admin-main-container input[type="time"],
+.admin-main-container textarea,
+.admin-main-container select {
+  background-color: #ffffff;
+  color: #111827;
+  border-color: #e5e7eb;
+}
+
+.admin-main-container input[type="text"]:focus,
+.admin-main-container input[type="email"]:focus,
+.admin-main-container input[type="password"]:focus,
+.admin-main-container input[type="number"]:focus,
+.admin-main-container input[type="date"]:focus,
+.admin-main-container input[type="time"]:focus,
+.admin-main-container textarea:focus,
+.admin-main-container select:focus {
+  border-color: #9d4edd;
+  box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.08);
+}
+
+/* Admin button styles */
+.admin-main-container
+  button:not([class*="btn-"]):not([class*="collection-"]):not(
+    [class*="edit-"]
+  ):not([class*="delete-"]):not([class*="add-"]):not(.modal-close-btn) {
+  transition: all 0.15s ease;
+}
+
+/* Tables in admin */
+.admin-main-container table {
+  color: #111827;
+}
+
+.admin-main-container thead {
+  background-color: var(--card);
+}
+
+.admin-main-container tbody tr {
+  border-bottom-color: var(--line, #e5e7eb);
+}
+
+/* Modals */
+.admin-main-container .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.admin-main-container [role="dialog"] {
+  background-color: var(--card);
+  border-color: var(--line, #e5e7eb);
+  color: var(--ink);
+}
+
+/* Utility to hide native scrollbars while preserving scroll behavior */
+.hide-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+>>>>>>> Stashed changes

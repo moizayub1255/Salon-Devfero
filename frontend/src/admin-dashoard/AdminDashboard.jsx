@@ -863,7 +863,14 @@ const AdminDashboard = () => {
   });
 
   return (
+<<<<<<< Updated upstream
     <div className="admin-main-container">
+=======
+    <div
+      className="admin-main-container bg-white"
+      // style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
+>>>>>>> Stashed changes
       <div className="relative min-h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
@@ -871,6 +878,7 @@ const AdminDashboard = () => {
           adminUser={adminUser}
         />
 
+<<<<<<< Updated upstream
         <main className="w-full flex-1 min-w-0 overflow-x-hidden">
           <div className="px-3 sm:px-3 md:px-3 lg:px-4 py-4 sm:py-4 md:py-4 lg:py-6 w-full max-w-full">
             {/* Mobile Header - Hamburger + Notification (md and below) */}
@@ -1043,6 +1051,27 @@ const AdminDashboard = () => {
               />
             </div>
 
+=======
+        <main className="w-full flex-1 min-w-0 overflow-x-hidden ">
+          <div className="px-2 sm:px-2 md:px-3 py-2 sm:py-2 md:py-3 w-full max-w-full">
+            {/* TopNav handles mobile menu and notifications - removed duplicate mobile header */}
+
+            {/* TopNav - Desktop & Mobile View */}
+            <TopNav
+              adminUser={adminUser}
+              mobileMenuOpen={mobileOpen}
+              setMobileMenuOpen={setMobileOpen}
+              onLogout={handleLogout}
+              leaveRequests={leaveRequests}
+              onViewAllLeave={() => setShowLeavePage(true)}
+              onApproveLeave={handleApproveLeave}
+              onRejectLeave={handleRejectLeave}
+              onRequestRejectWithReason={(id) => {
+                setCardRejectId(id);
+                setShowCardRejectModal(true);
+              }}
+            />
+>>>>>>> Stashed changes
             {/* Main Grid: Two-column dashboard layout */}
             <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
@@ -1100,7 +1129,7 @@ const AdminDashboard = () => {
                       />
                     </div>
 
-                    {/* Summary Section (small cards) */}
+                    {/* Summary Section (small cards) - commented out for now
                     <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
                       <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                         Summary
@@ -1229,6 +1258,7 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                     </div>
+                    */}
 
                     {/* Chart */}
                     <div className="mt-4 sm:mt-5 md:mt-6">
@@ -1274,6 +1304,10 @@ const AdminDashboard = () => {
                     setCardRejectId(null);
                   }}
                   className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+<<<<<<< Updated upstream
+=======
+                  // className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
+>>>>>>> Stashed changes
                 >
                   Cancel
                 </button>
