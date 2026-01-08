@@ -84,26 +84,23 @@ const StatCard = ({ title, value, icon, change, previousValue }) => {
         <div>
           <div
             ref={valueRef}
-            className={`${fontSize} font-bold text-white leading-tight mb-2 sm:mb-3`}
+            className={`${fontSize} font-bold text-black leading-tight mb-2 sm:mb-3`}
           >
             {value}
           </div>
 
           {/* Title with inline Trend Badge */}
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <div
-              className={`${titleFontSize} font-semibold text-white opacity-95`}
-            >
+            <div className={`${titleFontSize} font-semibold text-black`}>
               {title}
             </div>
-
             {/* Inline Trend Badge */}
             {trend.showTrend && (
               <div
                 className={`inline-flex items-center gap-0.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg font-bold text-xs sm:text-xs whitespace-nowrap ${
                   trend.isPositive
-                    ? "bg-green-500/30 text-green-300"
-                    : "bg-red-500/30 text-red-300"
+                    ? "bg-green-500/30 text-black"
+                    : "bg-red-500/30 text-black"
                 }`}
               >
                 <span>{trend.isPositive ? "↑" : "↓"}</span>

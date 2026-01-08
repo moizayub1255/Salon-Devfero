@@ -98,18 +98,25 @@ const SettingsPage = () => {
 
   if (loading) {
     return (
-      <div className="admin-main-container min-h-screen bg-slate-950">
+      <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
         <Sidebar
           mobileOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           adminUser={adminUser}
         />
-        <main className="admin-content flex-1 overflow-auto">
-          <TopNav
-            title="Settings"
-            mobileMenuOpen={mobileMenuOpen}
-            setMobileMenuOpen={setMobileMenuOpen}
-          />
+        <TopNav
+          title="Settings"
+          mobileMenuOpen={mobileMenuOpen}
+          setMobileMenuOpen={setMobileMenuOpen}
+          adminUser={adminUser}
+          onLogout={() => {
+            try {
+              localStorage.removeItem("user");
+            } catch (e) {}
+            window.location.href = "/signin";
+          }}
+        />
+        <main className="flex-1 overflow-auto ">
           <div className="flex items-center justify-center min-h-[60vh]">
             <div className="text-slate-400">Loading settings...</div>
           </div>
@@ -119,23 +126,30 @@ const SettingsPage = () => {
   }
 
   return (
-    <div className="admin-main-container min-h-screen bg-slate-950">
+    <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         adminUser={adminUser}
       />
 
-      <main className="admin-content flex-1 overflow-auto">
-        <TopNav
-          title="Settings"
-          mobileMenuOpen={mobileMenuOpen}
-          setMobileMenuOpen={setMobileMenuOpen}
-        />
+      <TopNav
+        title="Settings"
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        adminUser={adminUser}
+        onLogout={() => {
+          try {
+            localStorage.removeItem("user");
+          } catch (e) {}
+          window.location.href = "/signin";
+        }}
+      />
 
-        <div className="settings-container p-4 sm:p-6 md:p-8 max-w-7xl mx-auto">
+      <main className="flex-1 overflow-auto pt-4 md:ml-64 pb-4">
+        <div className="settings-container p-2 sm:p-3 md:p-4 max-w-7xl mx-auto">
           {/* Tab Navigation */}
-          <div className="settings-tabs mb-6 border-b border-slate-700">
+          <div className="settings-tabs mb-2 border-b border-slate-700">
             <div className="flex gap-2 overflow-x-auto pb-3">
               <button
                 onClick={() => setActiveTab("general")}

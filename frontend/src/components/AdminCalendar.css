@@ -1,21 +1,21 @@
 /* ===== ADMIN CALENDAR ENHANCEMENTS ===== */
 
-/* Main calendar container dark theme */
+/* Main calendar container white theme */
 .admin-calendar {
-  background-color: #1a1423 !important;
+  background-color: #ffffff !important;
 }
 
 .admin-calendar .fc {
-  background-color: #1a1423 !important;
-  color: #e9d5ff;
+  background-color: #ffffff !important;
+  color: #1f2937;
 }
 
 /* Increase time slot height for better readability in week/day views */
 .admin-calendar .fc-timegrid-slot {
   height: 12em;
-  background-color: #1a1423;
-  border-color: #3a2949;
-  color: #a78bdf;
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+  color: #6b7280;
 }
 
 /* Ensure responsive behavior on smaller screens */
@@ -71,21 +71,21 @@
 
 /* Calendar header styling */
 .admin-calendar .fc-col-header-cell {
-  background: linear-gradient(135deg, #2d1b4e 0%, #1f1229 100%);
-  color: #e9d5ff;
+  background: linear-gradient(135deg, #f3e8ff 0%, #f8f9fa 100%);
+  color: #1f2937;
   font-weight: 600;
-  border-color: #4a2866;
+  border-color: #ddd6fe;
 }
 
 /* Month view optimization (do not change) */
 .admin-calendar .fc-daygrid-day {
-  border: 1px solid #3a2949;
-  background-color: #1a1423;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
 }
 
 .admin-calendar .fc-daygrid-day-frame {
   min-height: 100px;
-  background-color: #1a1423;
+  background-color: #ffffff;
 }
 
 /* Today indicator styling */
@@ -114,25 +114,25 @@
 
 /* Timegrid and scrollgrid dark styling */
 .admin-calendar .fc-scrollgrid {
-  background-color: #1a1423;
-  border-color: #3a2949;
+  background-color: #ffffff;
+  border-color: #e5e7eb;
 }
 
 .admin-calendar .fc-scrollgrid-sync-inner {
-  background-color: #1a1423;
+  background-color: #ffffff;
 }
 
 .admin-calendar .fc-col-time-cell {
-  background-color: #1a1423;
-  color: #a78bdf;
-  border-color: #3a2949;
+  background-color: #ffffff;
+  color: #6b7280;
+  border-color: #e5e7eb;
 }
 
 .admin-calendar .fc-daygrid-day-number {
-  color: #e9d5ff;
+  color: #1f2937;
 }
 
 /* Dark text for better contrast */
 .admin-calendar .fc-daygrid-day.fc-day-other {
-  background-color: #0f0d13;
+  background-color: #f8f9fa;
 }

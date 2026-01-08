@@ -262,7 +262,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
                   active
                     ? {
                         background: "var(--brand)",
-                        color: "#fff",
+                        color: "#000000",
                         borderColor: "var(--brand)",
                       }
                     : {}
@@ -270,7 +270,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
                 className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap border ${
                   active
                     ? "shadow-md"
-                    : "bg-transparent text-gray-300 border-gray-700 hover:border-gray-600"
+                    : "bg-transparent text-black border-gray-700 hover:border-gray-600"
                 }`}
               >
                 {period}

@@ -933,8 +933,8 @@ const AdminDashboard = () => {
 
   return (
     <div
-      className="admin-main-container"
-      style={{ background: "var(--bg)", color: "var(--ink)" }}
+      className="admin-main-container bg-white"
+      // style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
       <div className="relative min-h-screen">
         <Sidebar
@@ -943,178 +943,25 @@ const AdminDashboard = () => {
           adminUser={adminUser}
         />
 
-        <main className="w-full flex-1 min-w-0 overflow-x-hidden">
-          <div className="px-3 sm:px-3 md:px-3 lg:px-4 py-4 sm:py-4 md:py-4 lg:py-6 w-full max-w-full">
-            {/* Mobile Header - Hamburger + Notification (md and below) */}
-            <div className="md:hidden flex items-center justify-between mb-6 gap-3">
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className="p-2 rounded-lg card border border-gray-700 shadow-md transition-colors z-40 flex-shrink-0"
-              >
-                <svg
-                  className="w-6 h-6 text-gray-700"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d={
-                      mobileOpen
-                        ? "M6 18L18 6M6 6l12 12"
-                        : "M4 6h16M4 12h16M4 18h16"
-                    }
-                  ></path>
-                </svg>
-              </button>
-              <div className="flex-1 min-w-0" />
-              {/* Notification Bell for Mobile */}
-              <div className="relative flex-shrink-0">
-                <button
-                  onClick={() => setMobileNotifOpen(!mobileNotifOpen)}
-                  className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                    ></path>
-                  </svg>
-                  {leaveRequests.filter((r) => r.status === "Pending").length >
-                    0 && (
-                    <span
-                      className="absolute top-1 right-1 w-2 h-2"
-                      style={{ background: "#732E9B", borderRadius: "9999px" }}
-                    ></span>
-                  )}
-                </button>
-
-                {mobileNotifOpen && (
-                  <div
-                    className="fixed inset-0 z-50 bg-black bg-opacity-50 md:hidden"
-                    onClick={() => setMobileNotifOpen(false)}
-                  />
-                )}
-
-                {mobileNotifOpen && (
-                  <div className="fixed left-3 right-3 top-16 card rounded-lg shadow-2xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
-                    <div className="p-3 border-b border-gray-100 flex items-center justify-between sticky top-0 card">
-                      <div className="text-sm font-semibold">
-                        Leave Requests
-                      </div>
-                      <button
-                        onClick={() => {
-                          setMobileNotifOpen(false);
-                          setShowLeavePage(true);
-                        }}
-                        className="text-xs"
-                        style={{
-                          color: "#732E9B",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        View All
-                      </button>
-                    </div>
-                    <div>
-                      {leaveRequests && leaveRequests.length > 0 ? (
-                        leaveRequests.map((r) => (
-                          <div
-                            key={r._id || r.id}
-                            className="p-3 flex items-start gap-3 border-b last:border-b-0"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-semibold text-gray-800 truncate">
-                                {r.staffName || r.name || "Staff"}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {r.leaveDate
-                                  ? new Date(r.leaveDate).toLocaleDateString()
-                                  : r.requestedAt
-                                  ? new Date(r.requestedAt).toLocaleDateString()
-                                  : "—"}
-                              </div>
-                              <div className="text-xs text-gray-600 mt-1 truncate">
-                                {(r.reason || "").slice(0, 80)}
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                              {r.status === "Pending" ? (
-                                <>
-                                  <button
-                                    onClick={() => {
-                                      handleApproveLeave(r._id || r.id);
-                                      setMobileNotifOpen(false);
-                                    }}
-                                    className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded hover:bg-green-200 transition"
-                                  >
-                                    Approve
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setCardRejectId(r._id || r.id);
-                                      setShowCardRejectModal(true);
-                                      setMobileNotifOpen(false);
-                                    }}
-                                    className="px-2 py-1 text-xs rounded transition"
-                                    style={{
-                                      background: "#f3e8fa",
-                                      color: "#732E9B",
-                                    }}
-                                  >
-                                    Reject
-                                  </button>
-                                </>
-                              ) : (
-                                <span
-                                  className={`px-2 py-1 text-xs rounded font-medium text-center ${
-                                    r.status === "Approved"
-                                      ? "bg-green-100 text-green-700"
-                                      : "bg-red-100 text-red-700"
-                                  }`}
-                                >
-                                  {r.status}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="p-4 text-center text-gray-500 text-sm">
-                          No leave requests
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+        <main className="w-full flex-1 min-w-0 overflow-x-hidden ">
+          <div className="px-2 sm:px-2 md:px-3 py-2 sm:py-2 md:py-3 w-full max-w-full">
+            {/* TopNav handles mobile menu and notifications - removed duplicate mobile header */}
 
             {/* TopNav - Desktop & Mobile View */}
-            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                adminUser={adminUser}
-                onLogout={handleLogout}
-                leaveRequests={leaveRequests}
-                onViewAllLeave={() => setShowLeavePage(true)}
-                onApproveLeave={handleApproveLeave}
-                onRejectLeave={handleRejectLeave}
-                onRequestRejectWithReason={(id) => {
-                  setCardRejectId(id);
-                  setShowCardRejectModal(true);
-                }}
-              />
-            </div>
-
+            <TopNav
+              adminUser={adminUser}
+              mobileMenuOpen={mobileOpen}
+              setMobileMenuOpen={setMobileOpen}
+              onLogout={handleLogout}
+              leaveRequests={leaveRequests}
+              onViewAllLeave={() => setShowLeavePage(true)}
+              onApproveLeave={handleApproveLeave}
+              onRejectLeave={handleRejectLeave}
+              onRequestRejectWithReason={(id) => {
+                setCardRejectId(id);
+                setShowCardRejectModal(true);
+              }}
+            />
             {/* Main Grid: Two-column dashboard layout */}
             <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
@@ -1165,7 +1012,7 @@ const AdminDashboard = () => {
                       />
                     </div>
 
-                    {/* Summary Section (small cards) */}
+                    {/* Summary Section (small cards) - commented out for now
                     <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
                       <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                         Summary
@@ -1303,6 +1150,7 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                     </div>
+                    */}
 
                     {/* Chart */}
                     <div className="mt-4 sm:mt-5 md:mt-6">
@@ -1348,7 +1196,7 @@ const AdminDashboard = () => {
                     setCardRejectId(null);
                   }}
                   className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-                  className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
+                  // className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
                 >
                   Cancel
                 </button>

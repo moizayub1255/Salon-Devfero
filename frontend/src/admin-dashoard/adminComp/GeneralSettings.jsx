@@ -48,32 +48,67 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
     }));
   };
 
+  const USER_API_BASE =
+    import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+
   const uploadToCloudinary = async (file) => {
-    const cloudinaryFormData = new FormData();
-    cloudinaryFormData.append("file", file);
-    cloudinaryFormData.append("upload_preset", "devfero_salon");
-    cloudinaryFormData.append("folder", "devfero-salon/logos");
+    // If frontend Cloudinary config exists, use direct client upload
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    if (cloudName) {
+      const cloudinaryFormData = new FormData();
+      cloudinaryFormData.append("file", file);
+      cloudinaryFormData.append("upload_preset", "devfero_salon");
+      cloudinaryFormData.append("folder", "devfero-salon/logos");
 
-    try {
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${
-          import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
-        }/image/upload`,
-        {
-          method: "POST",
-          body: cloudinaryFormData,
+      try {
+        const response = await fetch(
+          `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+          {
+            method: "POST",
+            body: cloudinaryFormData,
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Upload failed");
         }
-      );
 
-      if (!response.ok) {
-        throw new Error("Upload failed");
+        const data = await response.json();
+        return data.secure_url;
+      } catch (error) {
+        console.error("Cloudinary upload error:", error);
+        throw error;
       }
+    }
 
-      const data = await response.json();
-      return data.secure_url;
-    } catch (error) {
-      console.error("Cloudinary upload error:", error);
-      throw error;
+    // Fallback: upload via backend (server-side Cloudinary)
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const token = (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem("user") || "null");
+          return u?.token || null;
+        } catch {
+          return null;
+        }
+      })();
+
+      const res = await fetch(`${USER_API_BASE}/settings/upload`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: fd,
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Server upload failed");
+      }
+      return json.url || json.data?.url || json.data?.path || null;
+    } catch (err) {
+      console.error("Server upload error:", err);
+      throw err;
     }
   };
 

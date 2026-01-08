@@ -319,7 +319,7 @@ const AdminBookingsPage = () => {
 
   return (
     <div
-      className="admin-main-container min-h-screen"
+      className="admin-main-container min-h-screen flex flex-col"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
       <Sidebar
@@ -327,76 +327,27 @@ const AdminBookingsPage = () => {
         onClose={() => setMobileMenuOpen(false)}
       />
 
+      <TopNav
+        title="Appointments"
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+        onLogout={() => {
+          try {
+            localStorage.removeItem("user");
+          } catch (e) {}
+          window.location.href = "/signin";
+        }}
+      />
+
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="p-4 md:p-8">
+        <main className="pt-20 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              {/* <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                Appointments
-              </h1> */}
-              <div className="flex items-center gap-2">
-                {/* Filters button - Mobile only */}
-                <button
-                  onClick={() => setMobileFiltersOpen(true)}
-                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                  aria-label="Open filters"
-                  title="Open filters"
-                >
-                  <svg
-                    className="w-6 h-6 text-gray-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                    />
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                  aria-label="Toggle menu"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Top header with notifications + avatar */}
-            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                title="Appointments"
-                adminUser={
-                  (JSON.parse(localStorage.getItem("user") || "null") || {})
-                    .user || JSON.parse(localStorage.getItem("user") || "null")
-                }
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem("user");
-                  } catch (e) {}
-                  window.location.href = "/signin";
-                }}
-              />
-            </div>
-
             {/* Calendar Section */}
-            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
               <StaffCalendar
                 rawBookings={bookings}
                 services={services}
@@ -406,7 +357,7 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Future Appointments Section */}
-            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
               <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
                 Upcoming Appointments
               </h2>

@@ -5,14 +5,22 @@
     "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
 }
 
-/* Global Dark Theme for Admin Panel */
+/* Enforce global dark-ink text across the site (overrides white text rules) */
+html,
+body,
+#root {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+/* Global Admin Theme (light/white) */
 .admin-main-container {
-  --bg: #161616;
-  --card: #1e293b;
-  --ink: #f1f5f9;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #111827;
   --tw-text-opacity: 1;
   background-color: var(--bg);
-  color: rgb(241 245 249 / var(--tw-text-opacity));
+  color: rgb(17 24 39 / var(--tw-text-opacity));
 }
 
 .admin-main-container input[type="text"],
@@ -23,9 +31,9 @@
 .admin-main-container input[type="time"],
 .admin-main-container textarea,
 .admin-main-container select {
-  background-color: #0f172a;
-  color: #f1f5f9;
-  border-color: #334155;
+  background-color: #ffffff;
+  color: #111827;
+  border-color: #e5e7eb;
 }
 
 .admin-main-container input[type="text"]:focus,
@@ -37,7 +45,7 @@
 .admin-main-container textarea:focus,
 .admin-main-container select:focus {
   border-color: #9d4edd;
-  box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.1);
+  box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.08);
 }
 
 /* Admin button styles */
@@ -45,31 +53,31 @@
   button:not([class*="btn-"]):not([class*="collection-"]):not(
     [class*="edit-"]
   ):not([class*="delete-"]):not([class*="add-"]):not(.modal-close-btn) {
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 /* Tables in admin */
 .admin-main-container table {
-  color: #f1f5f9;
+  color: #111827;
 }
 
 .admin-main-container thead {
-  background-color: #1e293b;
+  background-color: var(--card);
 }
 
 .admin-main-container tbody tr {
-  border-bottom-color: #334155;
+  border-bottom-color: var(--line, #e5e7eb);
 }
 
 /* Modals */
 .admin-main-container .modal-overlay {
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 0.5);
 }
 
 .admin-main-container [role="dialog"] {
-  background-color: #1e293b;
-  border-color: #334155;
-  color: #f1f5f9;
+  background-color: var(--card);
+  border-color: var(--line, #e5e7eb);
+  color: var(--ink);
 }
 
 /* Utility to hide native scrollbars while preserving scroll behavior */

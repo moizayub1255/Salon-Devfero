@@ -437,27 +437,21 @@ const ServicesPage = () => {
     >
       <div className="relative min-h-screen">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
+          <TopNav
+            title="Services"
+            adminUser={adminUser}
+            onLogout={handleLogout}
+            leaveRequests={leaveRequests}
+            onViewAllLeave={() => {}}
+            onApproveLeave={handleApproveLeave}
+            onRejectLeave={handleRejectLeave}
+            mobileMenuOpen={mobileOpen}
+            setMobileMenuOpen={setMobileOpen}
+          />
 
-        <main className="main-content">
-          <div className="navbar-wrapper">
-            <div
-              className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4"
-              style={{ margin: "12px 12px 0" }}
-            >
-              <TopNav
-                title="Services"
-                adminUser={adminUser}
-                onLogout={handleLogout}
-                leaveRequests={leaveRequests}
-                onViewAllLeave={() => {}}
-                onApproveLeave={handleApproveLeave}
-                onRejectLeave={handleRejectLeave}
-              />
-            </div>
-          </div>
-
-          <div className="main-wrapper">
-            <div className="content-area">
+          <main className="flex-1 overflow-auto pt-20 p-2 md:p-4 md:ml-64">
+            <div className="max-w-7xl mx-auto">
               <AdminServices
                 collections={collections}
                 staffUsers={staffUsers}
@@ -470,8 +464,8 @@ const ServicesPage = () => {
                 loadCollections={loadCollections}
               />
             </div>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

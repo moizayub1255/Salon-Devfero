@@ -6,7 +6,24 @@
  * Get the day of week name from a date string (YYYY-MM-DD format)
  */
 export const getDayOfWeek = (dateString) => {
-  const date = new Date(dateString + "T00:00:00Z");
+  // Parse YYYY-MM-DD as local date (avoid timezone shift caused by Z/UTC parsing)
+  const parts = String(dateString)
+    .split("-")
+    .map((s) => parseInt(s, 10));
+  if (parts.length < 3 || parts.some((p) => Number.isNaN(p))) {
+    const fallback = new Date(dateString);
+    return [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ][fallback.getDay()];
+  }
+  const [year, month, day] = parts;
+  const date = new Date(year, month - 1, day);
   const days = [
     "sunday",
     "monday",
@@ -16,7 +33,7 @@ export const getDayOfWeek = (dateString) => {
     "friday",
     "saturday",
   ];
-  return days[date.getUTCDay()];
+  return days[date.getDay()];
 };
 
 /**
@@ -103,9 +120,19 @@ export const formatBusinessHours = (dayHours) => {
  * Validate if a booking date is not in the past
  */
 export const isValidBookingDate = (dateString) => {
-  const bookingDate = new Date(dateString + "T00:00:00Z");
+  const parts = String(dateString)
+    .split("-")
+    .map((s) => parseInt(s, 10));
+  if (parts.length >= 3 && !parts.some((p) => Number.isNaN(p))) {
+    const [y, m, d] = parts;
+    const bookingDate = new Date(y, m - 1, d);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return bookingDate >= today;
+  }
+  const bookingDate = new Date(dateString);
   const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
   return bookingDate >= today;
 };
 
@@ -117,14 +144,23 @@ export const isInCustomClosure = (dateString, customClosures = []) => {
     return false;
   }
 
-  const checkDate = new Date(dateString + "T00:00:00Z");
-  checkDate.setUTCHours(0, 0, 0, 0);
+  const parts = String(dateString)
+    .split("-")
+    .map((s) => parseInt(s, 10));
+  let checkDate;
+  if (parts.length >= 3 && !parts.some((p) => Number.isNaN(p))) {
+    const [y, m, d] = parts;
+    checkDate = new Date(y, m - 1, d);
+  } else {
+    checkDate = new Date(dateString);
+  }
+  checkDate.setHours(0, 0, 0, 0);
 
   return customClosures.some((closure) => {
     const startDate = new Date(closure.startDate);
     const endDate = new Date(closure.endDate);
-    startDate.setUTCHours(0, 0, 0, 0);
-    endDate.setUTCHours(0, 0, 0, 0);
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
 
     return checkDate >= startDate && checkDate <= endDate;
   });
@@ -138,14 +174,23 @@ export const getClosureReason = (dateString, customClosures = []) => {
     return null;
   }
 
-  const checkDate = new Date(dateString + "T00:00:00Z");
-  checkDate.setUTCHours(0, 0, 0, 0);
+  const parts = String(dateString)
+    .split("-")
+    .map((s) => parseInt(s, 10));
+  let checkDate;
+  if (parts.length >= 3 && !parts.some((p) => Number.isNaN(p))) {
+    const [y, m, d] = parts;
+    checkDate = new Date(y, m - 1, d);
+  } else {
+    checkDate = new Date(dateString);
+  }
+  checkDate.setHours(0, 0, 0, 0);
 
   const closure = customClosures.find((closure) => {
     const startDate = new Date(closure.startDate);
     const endDate = new Date(closure.endDate);
-    startDate.setUTCHours(0, 0, 0, 0);
-    endDate.setUTCHours(0, 0, 0, 0);
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
 
     return checkDate >= startDate && checkDate <= endDate;
   });

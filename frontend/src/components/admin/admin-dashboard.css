@@ -1,22 +1,22 @@
 :root {
-  --bg: #161616;
-  --card: #1e1e1e;
-  --card-alt: #2a2a2a;
-  --muted: #d1d5db;
-  /* Dark theme palette */
+  --bg: #ffffff;
+  --card: #ffffff;
+  --card-alt: #f8f9fa;
+  --muted: #6b7280;
+  /* White theme palette */
   --brand: #9d4edd; /* vibrant purple */
-  --brand-soft: #4c1d95; /* dark purple */
-  --brand-light: #e9d5ff; /* light purple text */
-  --ink: #ffffff; /* primary text */
-  --ink-2: #dadada; /* secondary lighter white */
-  --line: #334155; /* gray-700 borders */
+  --brand-soft: #f3e8ff; /* light purple background */
+  --brand-light: #7c3aed; /* darker purple for text */
+  --ink: #1f2937; /* dark gray primary text */
+  --ink-2: #6b7280; /* medium gray secondary text */
+  --line: #e5e7eb; /* light gray borders */
   --success: #10b981;
   --warning: #f59e0b;
   --error: #ef4444;
   --admin-sidebar-width: 16rem; /* 256px default sidebar width */
 }
 
-/* Make the full page background dark when admin styles are loaded */
+/* Make the full page background white when admin styles are loaded */
 html,
 body {
   background: var(--bg) !important;
@@ -30,7 +30,7 @@ body {
   position: relative;
   min-height: 100vh;
   overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
-  background-color: var(--bg);
+  background-color: #f8f9fa;
 }
 
 .admin-main-container::before {
@@ -40,7 +40,7 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(22, 22, 22, 1);
+  background: #f8f9fa;
   pointer-events: none;
   z-index: -1;
 }
@@ -60,7 +60,7 @@ body {
 .admin-main-container .hover\:bg-gray-50:hover,
 .admin-main-container .hover\:bg-white:hover,
 .admin-main-container .hover\:bg-gray-100:hover {
-  background: var(--card) !important;
+  background: var(--card-alt) !important;
 }
 .admin-main-container .text-gray-800,
 .admin-main-container .text-gray-700,
@@ -75,16 +75,16 @@ body {
 .admin-main-container .border-gray-100,
 .admin-main-container .border-gray-200,
 .admin-main-container .border-gray-300 {
-  border-color: #2b2b2b !important;
+  border-color: var(--line) !important;
 }
 .admin-main-container .bg-purple-50 {
-  background: transparent !important;
+  background: var(--brand-soft) !important;
 }
 .admin-main-container header,
 .admin-main-container .sticky {
   background: var(--card) !important;
   color: var(--ink) !important;
-  border-bottom-color: #2b2b2b !important;
+  border-bottom-color: var(--line) !important;
 }
 
 /* Prevent any canvas from forcing horizontal scroll */
@@ -179,18 +179,18 @@ body {
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--line);
   transition: box-shadow 0.3s ease, transform 0.3s ease,
     background-color 0.3s ease;
   box-sizing: border-box;
   max-width: 100%;
-  color: var(--ink);
+  color: #111827;
 }
 
 .card:hover {
-  box-shadow: 0 8px 24px rgba(157, 78, 221, 0.15);
-  background-color: #2d3748;
+  box-shadow: 0 8px 16px rgba(157, 78, 221, 0.12);
+  background-color: #ffffff;
 }
 
 /* Responsive card padding */
@@ -381,7 +381,7 @@ body {
 .chart-container h3 {
   font-size: 18px;
   font-weight: 700;
-  color: var(--ink);
+  color: #111827;
   margin-bottom: 20px;
   display: flex;
   justify-content: space-between;
@@ -398,7 +398,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #334155;
-  color: var(--muted);
+  color: #000000;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -731,7 +731,7 @@ main {
   margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
-  color: var(--ink);
+  color: #111827;
 }
 
 .appointments-panel .days {
@@ -902,13 +902,13 @@ main {
   width: 280px;
   max-width: 85vw;
   z-index: 50;
-  background-color: #1e293b;
-  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.5);
+  background-color: #ffffff;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
   animation: slideInFromRight 0.3s ease-out;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid #e5e7eb;
 }
 
 .mobile-sidebar-panel.closing {
@@ -920,9 +920,9 @@ main {
   align-items: center;
   justify-content: space-between;
   padding: 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
-  color: var(--ink);
+  color: #111827;
 }
 
 .mobile-sidebar-content {
@@ -938,18 +938,18 @@ main {
   width: 36px;
   height: 36px;
   padding: 0;
-  background-color: #334155;
-  border: 1px solid var(--line);
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: var(--muted);
+  color: #6b7280;
 }
 
 .mobile-sidebar-close-btn:hover {
-  background-color: #475569;
-  border-color: var(--brand);
-  color: var(--brand-light);
+  background-color: #e5e7eb;
+  border-color: #9d4edd;
+  color: #9d4edd;
 }
 
 /* Increase font sizes in mobile sidebar */
@@ -985,7 +985,7 @@ main {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     border: 1px solid var(--line);
     overflow: hidden;
-    color: var(--ink);
+    color: #111827;
   }
 }
 
@@ -1061,3 +1061,10 @@ main {
 }
 
 /* ===== END STAT CARDS IMPROVEMENTS ===== */
+/* Override stat card title text color to black */
+.admin-main-container .text-blue-200,
+.admin-main-container .text-green-200,
+.admin-main-container .text-purple-200,
+.admin-main-container .text-amber-200 {
+  color: #000000 !important;
+}

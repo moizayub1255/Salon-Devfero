@@ -10,6 +10,8 @@ const AdminHeader = ({ adminUser, onLogout, leaveRequests, ...rest }) => {
           adminUser={adminUser}
           onLogout={onLogout}
           leaveRequests={leaveRequests}
+          mobileMenuOpen={rest.mobileMenuOpen}
+          setMobileMenuOpen={rest.setMobileMenuOpen}
           {...rest}
         />
       </div>

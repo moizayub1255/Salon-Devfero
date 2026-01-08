@@ -3,7 +3,7 @@
 .settings-container {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 0.5rem 1rem 1rem 1rem;
 }
 
 .settings-tabs {
@@ -11,8 +11,8 @@
   gap: 0.5rem;
   overflow-x: auto;
   padding-bottom: 0.75rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #d1d5db;
 }
 
 .settings-tab {
@@ -22,17 +22,17 @@
   transition: all 0.3s ease;
   white-space: nowrap;
   cursor: pointer;
-  background-color: rgba(30, 41, 59, 0.5);
-  color: rgba(148, 163, 184, 1);
+  background-color: #f8f9fa;
+  color: #9ca3af;
 }
 
 .settings-tab:hover {
-  color: rgba(226, 232, 240, 1);
-  background-color: rgba(30, 41, 59, 0.8);
+  color: #1f2937;
+  background-color: #f3f4f6;
 }
 
 .settings-tab.active {
-  background: linear-gradient(to right, rgb(147, 51, 234), rgb(126, 34, 206));
+  background: linear-gradient(to right, #9d4edd, rgb(126, 34, 206));
   color: white;
   box-shadow: 0 10px 15px -3px rgba(147, 51, 234, 0.3);
 }
@@ -53,11 +53,11 @@
 }
 
 .settings-section {
-  background-color: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(71, 85, 105, 0.3);
+  background-color: #f8f9fa;
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   padding: 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 0.5rem;
 }
 
 .settings-section h3 {
@@ -70,14 +70,14 @@
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1rem;
 }
 
 .settings-form label {
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(203, 213, 225, 1);
+  color: #6b7280;
   margin-bottom: 0.5rem;
 }
 
@@ -89,8 +89,8 @@
 .settings-form select {
   width: 100%;
   padding: 0.5rem 1rem;
-  background-color: rgba(51, 65, 85, 1);
-  border: 1px solid rgba(71, 85, 105, 1);
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
   color: white;
   border-radius: 0.5rem;
   font-size: 0.875rem;
@@ -106,7 +106,7 @@
   outline: none;
   border-color: rgba(168, 85, 247, 1);
   box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1);
-  background-color: rgba(51, 65, 85, 1);
+  background-color: #ffffff;
 }
 
 .settings-form textarea {
@@ -115,15 +115,15 @@
 
 /* Business Hours Styles */
 .business-hours-day {
-  border: 1px solid rgba(71, 85, 105, 1);
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
-  background-color: rgba(51, 65, 85, 0.3);
+  background-color: rgba(247, 248, 250, 0.6);
   overflow: hidden;
   transition: all 0.3s ease;
 }
 
 .business-hours-day:hover {
-  background-color: rgba(51, 65, 85, 0.5);
+  background-color: rgba(243, 244, 246, 0.8);
 }
 
 .business-hours-day-header {
@@ -136,13 +136,13 @@
 }
 
 .business-hours-day-header:hover {
-  background-color: rgba(51, 65, 85, 0.2);
+  background-color: rgba(243, 244, 246, 0.4);
 }
 
 .business-hours-day-content {
-  border-top: 1px solid rgba(71, 85, 105, 1);
+  border-top: 1px solid #e5e7eb;
   padding: 1rem;
-  background-color: rgba(51, 65, 85, 0.2);
+  background-color: rgba(243, 244, 246, 0.4);
 }
 
 /* Toggle Switch Styles */
@@ -158,11 +158,11 @@
 }
 
 .toggle-switch.enabled {
-  background-color: rgb(147, 51, 234);
+  background-color: #9d4edd;
 }
 
 .toggle-switch.disabled {
-  background-color: rgba(71, 85, 105, 1);
+  background-color: #e5e7eb;
 }
 
 .toggle-switch-thumb {

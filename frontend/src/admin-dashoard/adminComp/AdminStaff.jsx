@@ -308,11 +308,11 @@ const AdminStaff = ({
   };
 
   return (
-    <section className="mb-8">
+    <section className="mb-3">
       {/* Header and Filters */}
       {!limit && (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-3">
             <h2 className="text-3xl font-bold text-white">Staff Members</h2>
             <button
               onClick={() => setShowAddModal(true)}

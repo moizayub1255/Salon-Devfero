@@ -97,7 +97,7 @@ const AdminStaffPage = () => {
 
   return (
     <div
-      className="admin-main-container min-h-screen"
+      className="admin-main-container min-h-screen flex flex-col"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
       <Sidebar
@@ -105,54 +105,26 @@ const AdminStaffPage = () => {
         onClose={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="p-4 md:p-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              {/* <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  Staff Management
-                </h1>
-                <p className="text-gray-600 mt-2">
-                  Manage your team members and their assigned services
-                </p>
-              </div> */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg bg-transparent hover:bg-gray-100 cursor-pointer"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div className="card rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                title="Staff"
-                adminUser={
-                  (JSON.parse(localStorage.getItem("user") || "null") || {})
-                    .user || JSON.parse(localStorage.getItem("user") || "null")
-                }
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem("user");
-                  } catch (e) {}
-                  window.location.href = "/signin";
-                }}
-              />
-            </div>
+      <TopNav
+        title="Staff"
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+        onLogout={() => {
+          try {
+            localStorage.removeItem("user");
+          } catch (e) {}
+          window.location.href = "/signin";
+        }}
+      />
 
-            <div className="card rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="flex-1 min-w-0 overflow-x-hidden">
+        <main className="pt-20 p-2 md:p-4 md:ml-64">
+          <div className="max-w-7xl mx-auto">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4">
               <AdminStaff
                 staffUsers={staffUsers}
                 services={services}

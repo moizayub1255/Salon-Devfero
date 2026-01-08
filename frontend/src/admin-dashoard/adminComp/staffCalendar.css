@@ -19,12 +19,12 @@
 
 .staff-calendar-main {
   order: 2;
-  background: linear-gradient(180deg, #1a1423 0%, #0f0d13 100%);
-  border: 1px solid #3a2949;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  border: 1px solid #e5e7eb;
   border-left: 0; /* merge border with sidebar to remove visual gap */
   border-radius: 0 10px 10px 0; /* right rounded only when flush */
   padding: 10px 0 0 0;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   min-height: 400px;
   display: flex;
   flex-direction: column;
@@ -325,7 +325,7 @@
 }
 
 .mini-nav-btn {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  background: linear-gradient(135deg, #9d4edd 0%, #7c3aed 100%);
   color: white;
   border: none;
   padding: 6px 10px;
@@ -339,7 +339,7 @@
 }
 
 .mini-nav-btn:hover {
-  background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #7c3aed 0%, #7c3aed 100%);
   box-shadow: 0 2px 6px rgba(168, 85, 247, 0.4);
   transform: translateY(-1px);
 }
@@ -361,8 +361,8 @@
 
 .mini-calendar {
   display: block;
-  background: linear-gradient(135deg, #1a1423 0%, #0f0d13 100%);
-  border: 2px solid #3a2949;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: 2px solid #e5e7eb;
   border-radius: 8px;
   padding: 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
@@ -460,18 +460,18 @@
   font-weight: 600;
   font-size: 11px;
   background: rgba(58, 41, 73, 0.5);
-  color: #e9d5ff;
+  color: #1f2937;
 }
 
 .mini-calendar .fc-daygrid-day {
-  border: 1px solid #3a2949;
-  background-color: #1a1423;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
 }
 
 .mini-calendar .fc-daygrid-day-number {
   padding: 3px;
   font-size: 10px;
-  color: #e9d5ff;
+  color: #1f2937;
 }
 
 .mini-calendar .fc-daygrid-day-frame {
@@ -488,8 +488,8 @@
 }
 
 .mini-calendar .fc-button-primary {
-  background-color: #a855f7 !important;
-  border-color: #a855f7 !important;
+  background-color: #9d4edd !important;
+  border-color: #9d4edd !important;
   font-size: 10px;
   padding: 4px 8px !important;
 }
@@ -532,7 +532,7 @@
 .view-buttons button:hover,
 .goto-controls button:hover {
   background: #f5f5f5;
-  border-color: #a855f7;
+  border-color: #9d4edd;
 }
 
 .view-buttons button:active,
@@ -542,9 +542,9 @@
 }
 
 .view-buttons button.active {
-  background: #a855f7;
+  background: #9d4edd;
   color: white;
-  border-color: #a855f7;
+  border-color: #9d4edd;
   box-shadow: 0 2px 4px rgba(168, 85, 247, 0.3);
 }
 
@@ -555,20 +555,20 @@
 }
 
 .fc .fc-button-primary {
-  background-color: #a855f7 !important;
-  border-color: #a855f7 !important;
+  background-color: #9d4edd !important;
+  border-color: #9d4edd !important;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background-color: #9333ea !important;
-  border-color: #9333ea !important;
+  background-color: #7c3aed !important;
+  border-color: #7c3aed !important;
 }
 
 .fc-col-header-cell {
   padding: 10px 4px !important;
   font-weight: 700;
   font-size: 13px;
-  background: linear-gradient(180deg, #f3e8ff 0%, #e9d5ff 100%);
+  background: linear-gradient(180deg, #f3e8ff 0%, #1f2937 100%);
   border: 2px solid #ddd6fe;
   color: #6b21a8;
 }
@@ -977,8 +977,8 @@
 
   .mini-calendar {
     display: block;
-    background: linear-gradient(135deg, #1a1423 0%, #0f0d13 100%);
-    border: 2px solid #3a2949;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 2px solid #e5e7eb;
     border-radius: 8px;
     padding: 14px;
     margin-top: 0;
@@ -990,11 +990,11 @@
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
-    border-bottom: 2px solid #3a2949;
+    border-bottom: 2px solid #e5e7eb;
     margin-bottom: 10px;
     font-weight: 700;
     font-size: 13px;
-    color: #e9d5ff;
+    color: #1f2937;
   }
 
   .mini-calendar-header button {
@@ -1004,7 +1004,7 @@
     padding: 4px 6px;
     font-size: 18px;
     line-height: 1;
-    color: #a855f7;
+    color: #9d4edd;
     transition: all 0.2s;
     border-radius: 4px;
     display: flex;
@@ -1030,12 +1030,12 @@
     font-weight: 700;
     font-size: 11px;
     text-align: center;
-    color: #a78bdf;
+    color: #6b7280;
   }
 
   .mini-calendar-day {
     padding: 4px 0;
-    color: #a78bdf;
+    color: #6b7280;
   }
 
   .mini-calendar-dates {
@@ -1053,7 +1053,7 @@
     border-radius: 5px;
     cursor: pointer;
     user-select: none;
-    color: #e9d5ff;
+    color: #1f2937;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 2px solid transparent;
     background: transparent;
@@ -1067,7 +1067,7 @@
 
   .mini-calendar-date:active {
     background: rgba(168, 85, 247, 0.35);
-    border-color: #a855f7;
+    border-color: #9d4edd;
     transform: scale(0.95);
   }
 
@@ -1075,11 +1075,11 @@
     background: #4a2866;
     font-weight: 700;
     color: #ffffff;
-    border-color: #a855f7;
+    border-color: #9d4edd;
   }
 
   .mini-calendar-date.selected {
-    background: #a855f7;
+    background: #9d4edd;
     color: white;
     font-weight: 700;
     border-color: #7c3aed;

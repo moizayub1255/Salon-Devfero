@@ -32,7 +32,8 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
       >
         <div className="relative">
           <p
-            className={`${textColor} text-xs md:text-sm font-semibold mb-2 md:mb-3`}
+            className={`text-xs md:text-sm font-semibold mb-2 md:mb-3`}
+            style={{ color: "#000000" }}
           >
             {title}
           </p>
@@ -64,7 +65,7 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
           value={bookings.length}
           gradient="from-blue-900 to-blue-800"
           borderColor="border-blue-700"
-          textColor="text-blue-200"
+          // textColor={black}
           trend={calculateTrend(bookings)}
         />
         <StatCard
@@ -72,7 +73,6 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
           value={staffUsers.length}
           gradient="from-green-900 to-green-800"
           borderColor="border-green-700"
-          textColor="text-green-200"
           trend={calculateTrend(staffUsers)}
         />
         <StatCard
@@ -80,7 +80,6 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
           value={users.length}
           gradient="from-purple-900 to-purple-800"
           borderColor="border-purple-700"
-          textColor="text-purple-200"
           trend={calculateTrend(users)}
         />
         <StatCard
@@ -88,7 +87,6 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
           value={services.length}
           gradient="from-amber-900 to-amber-800"
           borderColor="border-amber-700"
-          textColor="text-amber-200"
           trend={calculateTrend(services)}
         />
       </div>
