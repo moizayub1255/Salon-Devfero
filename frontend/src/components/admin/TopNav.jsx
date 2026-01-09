@@ -425,16 +425,17 @@ const TopNav = ({
               )}
           </div>
 
-          <div className="relative" ref={profileRef}>
+          <div className="relative cursor-pointer" ref={profileRef}>
             <button
               onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-2 p-1 rounded-md hover:bg-slate-800 transition-colors"
+              className="flex items-center gap-2 p-1 rounded-md  transition-colors"
               title={adminUser?.name || "Admin Menu"}
             >
               <Avatar
                 src={adminUser?.avatar || adminUser?.photo || ""}
                 alt={adminUser?.name || "Admin"}
                 size={32}
+                
               />
             </button>
 

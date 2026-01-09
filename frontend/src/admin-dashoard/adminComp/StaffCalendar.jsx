@@ -709,7 +709,13 @@ export default function StaffCalendar({
                     Status
                   </div>
                   <div className="mt-1">
-                    <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
+                    <span
+                      className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
+                      style={{
+                        backgroundColor: "rgba(212, 51, 101, 0.15)",
+                        color: "#D43365",
+                      }}
+                    >
                       {selectedBooking.status || "Pending"}
                     </span>
                   </div>

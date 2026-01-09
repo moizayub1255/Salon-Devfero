@@ -100,7 +100,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
               key={option.key}
               className="flex items-start gap-4 p-4 rounded-lg border border-slate-700 bg-slate-700/30 hover:bg-slate-700/50 transition-colors"
             >
-              <div className="flex-shrink-0 text-purple-400 mt-1">
+              <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
                 {option.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -116,10 +116,16 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
                   type="button"
                   onClick={() => handleToggle(option.key)}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                    notificationSettings[option.key]
-                      ? "bg-purple-600"
-                      : "bg-slate-600"
+                    notificationSettings[option.key] ? "" : "bg-slate-600"
                   }`}
+                  style={
+                    notificationSettings[option.key]
+                      ? {
+                          background:
+                            "linear-gradient(to right, #E993AE, #D43365)",
+                        }
+                      : {}
+                  }
                 >
                   <span
                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -163,7 +169,11 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:from-purple-700 hover:to-purple-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/30"
+          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(to right, #E993AE, #D43365)",
+            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+          }}
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>

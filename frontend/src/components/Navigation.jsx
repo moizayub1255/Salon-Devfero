@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import UserDropdown from "./UserDropdown";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -7,6 +8,13 @@ const Navigation = () => {
   const navigate = useNavigate();
   const mobileMenuRef = useRef(null);
   const dropdownTimeoutRef = useRef(null);
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch (e) {
+      return null;
+    }
+  });
 
   const navItems = [
     {
@@ -127,6 +135,20 @@ const Navigation = () => {
     };
   }, []);
 
+  // Update user when auth changes elsewhere in the app
+  useEffect(() => {
+    const onUserChanged = () => {
+      try {
+        setUser(JSON.parse(localStorage.getItem("user")) || null);
+      } catch (e) {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener("userChanged", onUserChanged);
+    return () => window.removeEventListener("userChanged", onUserChanged);
+  }, []);
+
   return (
     <>
       <nav className="bg-[#F7E9E3] py-4 hidden lg:block">
@@ -192,8 +214,10 @@ const Navigation = () => {
               ))}
             </ul>
 
-            {/* Right side spacer for layout balance */}
-            <div className="ml-8"></div>
+            {/* Right side - admin avatar / user menu */}
+            <div className="ml-8">
+              <UserDropdown user={user || { name: "Admin" }} />
+            </div>
           </div>
         </div>
       </nav>
@@ -221,8 +245,10 @@ const Navigation = () => {
               </svg>
             </button>
 
-            {/* Right side spacer for mobile layout */}
-            <div className="flex items-center"></div>
+            {/* Right side - avatar for mobile */}
+            <div className="flex items-center">
+              <UserDropdown user={user || { name: "Admin" }} />
+            </div>
           </div>
         </div>
       </nav>

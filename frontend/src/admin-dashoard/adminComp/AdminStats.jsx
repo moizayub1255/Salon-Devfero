@@ -78,8 +78,8 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
         <StatCard
           title="Total Users"
           value={users.length}
-          gradient="from-purple-900 to-purple-800"
-          borderColor="border-purple-700"
+          gradient="from-pink-600 to-rose-600"
+          borderColor="border-rose-700"
           trend={calculateTrend(users)}
         />
         <StatCard

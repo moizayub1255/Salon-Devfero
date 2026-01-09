@@ -243,7 +243,10 @@ const CreateBookingModal = ({
       <div className="absolute inset-0 bg-black opacity-40" onClick={onClose} />
       <div className="relative w-full max-w-2xl max-h-[90vh] card rounded-2xl shadow-2xl overflow-y-auto z-10">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-violet-600 p-6 flex items-center justify-between">
+        <div
+          className="sticky top-0 p-6 flex items-center justify-between text-white"
+          style={{ background: "linear-gradient(to right, #E993AE, #D43365)" }}
+        >
           <h2 className="text-2xl font-bold text-white">Create New Booking</h2>
           <button
             onClick={onClose}
@@ -279,7 +282,8 @@ const CreateBookingModal = ({
                   type="radio"
                   checked={isGuest}
                   onChange={() => setIsGuest(true)}
-                  className="w-4 h-4 text-purple-600"
+                  className="w-4 h-4 rounded cursor-pointer"
+                  style={{ accentColor: "#D43365" }}
                 />
                 <span className="text-sm text-gray-700">Guest</span>
               </label>
@@ -288,7 +292,8 @@ const CreateBookingModal = ({
                   type="radio"
                   checked={!isGuest}
                   onChange={() => setIsGuest(false)}
-                  className="w-4 h-4 text-purple-600"
+                  className="w-4 h-4 rounded cursor-pointer"
+                  style={{ accentColor: "#D43365" }}
                 />
                 <span className="text-sm text-gray-700">Registered User</span>
               </label>

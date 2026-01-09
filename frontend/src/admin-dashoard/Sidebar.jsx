@@ -158,7 +158,9 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
           size="md"
         />
         <div>
-          <div className="text-xs text-purple-600 font-medium">glowFlow</div>
+          <div className="text-xs font-medium" style={{ color: "#D43365" }}>
+            glowFlow
+          </div>
           <div className="text-sm font-bold text-gray-900">
             {adminUser?.name || "Admin"}
           </div>
@@ -174,13 +176,20 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
               onClick={() => handleClick(it.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-purple-100 to-purple-50 text-purple-700 font-semibold shadow-sm"
+                  ? "font-semibold shadow-sm text-white"
                   : "text-gray-900 bg-transparent hover:bg-gray-50 hover:text-gray-900"
               }`}
+              style={
+                active
+                  ? {
+                      background: "linear-gradient(to right, #E993AE, #D43365)",
+                    }
+                  : {}
+              }
             >
               <span
                 className={`shrink-0 w-5 h-5 flex items-center justify-center ${
-                  active ? "text-purple-700" : "text-gray-500"
+                  active ? "text-white" : "text-gray-500"
                 }`}
               >
                 {it.icon}
@@ -223,7 +232,10 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                   size="md"
                 />
                 <div>
-                  <div className="text-xs text-purple-600 font-medium">
+                  <div
+                    className="text-xs font-medium"
+                    style={{ color: "#D43365" }}
+                  >
                     glowFlow
                   </div>
                   <div className="text-sm font-bold text-gray-900">
@@ -262,13 +274,21 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                       onClick={() => handleClick(it.path)}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
                         active
-                          ? "bg-gradient-to-r from-purple-100 to-purple-50 text-purple-700 font-semibold shadow-sm"
+                          ? "font-semibold shadow-sm text-white"
                           : "text-gray-900 bg-transparent hover:bg-gray-50 hover:text-gray-900"
                       }`}
+                      style={
+                        active
+                          ? {
+                              background:
+                                "linear-gradient(to right, #E993AE, #D43365)",
+                            }
+                          : {}
+                      }
                     >
                       <span
                         className={`shrink-0 w-5 h-5 flex items-center justify-center ${
-                          active ? "text-purple-700" : "text-gray-500"
+                          active ? "text-white" : "text-gray-500"
                         }`}
                       >
                         {it.icon}

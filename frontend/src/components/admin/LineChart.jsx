@@ -135,13 +135,13 @@ const LineChart = ({ data = [], bookings = [] }) => {
               ? "This Month"
               : "This Year",
           data: newData,
-          borderColor: "#732E9B",
-          backgroundColor: "rgba(115, 46, 155, 0.15)",
+          borderColor: "#D43365",
+          backgroundColor: "rgba(217, 51, 101, 0.12)",
           borderWidth: 2.5,
           fill: true,
           tension: 0.4,
           pointRadius: 4,
-          pointBackgroundColor: "#732E9B",
+          pointBackgroundColor: "#D43365",
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 6,
@@ -156,14 +156,14 @@ const LineChart = ({ data = [], bookings = [] }) => {
               ? "Last Month"
               : "Last Year",
           data: newDataPrevious,
-          borderColor: "#c4b5fd",
-          backgroundColor: "rgba(196, 181, 253, 0.1)",
+          borderColor: "#E993AE",
+          backgroundColor: "rgba(233, 147, 174, 0.08)",
           borderWidth: 2.5,
           borderDash: [5, 5],
           fill: true,
           tension: 0.4,
           pointRadius: 4,
-          pointBackgroundColor: "#c4b5fd",
+          pointBackgroundColor: "#E993AE",
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 6,
@@ -181,7 +181,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
         position: "top",
         labels: {
           font: { size: 12, weight: 500 },
-          color: inkColor || "#6b7280",
+          color: "#374151",
           usePointStyle: true,
           padding: 15,
         },
@@ -198,12 +198,12 @@ const LineChart = ({ data = [], bookings = [] }) => {
     scales: {
       y: {
         grid: {
-          color: "rgba(255,255,255,0.04)",
+          color: "rgba(0,0,0,0.04)",
           drawBorder: false,
         },
         ticks: {
           font: { size: 11 },
-          color: inkColor || "#9ca3af",
+          color: "#6b7280",
           callback: (value) => {
             try {
               return `$${Number(value).toLocaleString()}`;
@@ -218,7 +218,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
         grid: { display: false },
         ticks: {
           font: { size: 11 },
-          color: inkColor || "#9ca3af",
+          color: "#6b7280",
           maxTicksLimit: window.innerWidth < 768 ? 5 : 12,
         },
       },
@@ -227,14 +227,14 @@ const LineChart = ({ data = [], bookings = [] }) => {
 
   return (
     <div
-      style={{ background: "var(--bg)", color: "var(--ink)" }}
+      style={{ background: "#ffffff", color: "#1f2937" }}
       className="rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 w-full"
     >
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
         <div>
           <h3
             className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold"
-            style={{ color: "var(--ink)" }}
+            style={{ color: "#1f2937" }}
           >
             Sales Graph
           </h3>
@@ -282,11 +282,11 @@ const LineChart = ({ data = [], bookings = [] }) => {
 
       {chartData && (
         <div
-          className="rounded-lg sm:rounded-xl md:rounded-2xl p-2 sm:p-3 md:p-4 lg:p-6 shadow-sm w-full overflow-x-auto"
+          className="rounded-lg sm:rounded-xl md:rounded-2xl p-2 sm:p-3 md:p-4 lg:p-6 w-full overflow-x-auto card elev-3 shadow-lg"
           style={{
-            background: "var(--card)",
-            color: "var(--ink)",
-            borderColor: "rgba(255,255,255,0.04)",
+            background: "#ffffff",
+            color: "#1f2937",
+            borderColor: "#e5e7eb",
           }}
         >
           <div

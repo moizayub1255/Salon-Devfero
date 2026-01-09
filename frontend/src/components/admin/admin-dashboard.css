@@ -3,10 +3,12 @@
   --card: #ffffff;
   --card-alt: #f8f9fa;
   --muted: #6b7280;
-  /* White theme palette */
-  --brand: #9d4edd; /* vibrant purple */
-  --brand-soft: #f3e8ff; /* light purple background */
-  --brand-light: #7c3aed; /* darker purple for text */
+  /* Gradient pink/coral theme */
+  --gradient-start: #e993ae;
+  --gradient-end: #d43365;
+  --brand: linear-gradient(to right, #e993ae, #d43365); /* new gradient */
+  --brand-soft: #fdf0f5; /* very light pink background */
+  --brand-light: #d43365; /* darker coral for text */
   --ink: #1f2937; /* dark gray primary text */
   --ink-2: #6b7280; /* medium gray secondary text */
   --line: #e5e7eb; /* light gray borders */
@@ -30,19 +32,7 @@ body {
   position: relative;
   min-height: 100vh;
   overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
-  background-color: #f8f9fa;
-}
-
-.admin-main-container::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: #f8f9fa;
-  pointer-events: none;
-  z-index: -1;
+  background-color: #ffffff;
 }
 
 /* Override common utility classes inside admin to preserve layout while switching visuals */
@@ -179,7 +169,7 @@ body {
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--line);
   transition: box-shadow 0.3s ease, transform 0.3s ease,
     background-color 0.3s ease;
@@ -189,7 +179,7 @@ body {
 }
 
 .card:hover {
-  box-shadow: 0 8px 16px rgba(157, 78, 221, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   background-color: #ffffff;
 }
 
@@ -364,6 +354,7 @@ body {
   max-width: 100%;
   overflow-x: hidden;
   border: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
   position: relative;
   margin-top: 12px;
@@ -397,8 +388,8 @@ body {
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #334155;
-  color: #000000;
+  background: #f0f0f0;
+  color: #333333;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -406,9 +397,9 @@ body {
 
 .chart-container button:hover,
 .chart-container button.active {
-  background: var(--brand);
+  background: linear-gradient(to right, #e993ae, #d43365);
   color: white;
-  border-color: var(--brand);
+  border-color: #d43365;
 }
 
 /* Large screens */
@@ -654,12 +645,13 @@ main {
 
 /* Appointments panel styling */
 .appointments-panel {
-  background: var(--card);
-  border: 1px solid #2b2b2b;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 14px;
   padding: 16px;
   width: 100%;
   max-width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 /* Large screens (2xl) */
@@ -752,13 +744,13 @@ main {
 }
 
 .appointments-panel .days .day {
-  background: #334155;
+  background: #f3f4f6;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px;
   text-align: center;
   font-weight: 600;
-  color: var(--muted);
+  color: #6b7280;
   transition: all 0.2s ease;
   white-space: nowrap;
   min-width: fit-content;
@@ -775,15 +767,15 @@ main {
 }
 
 .appointments-panel .days .day:hover {
-  border-color: var(--brand);
-  background: #4c1d95;
+  border-color: #d43365;
+  background: #fdf0f5;
 }
 
 .appointments-panel .days .day.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: linear-gradient(to right, #e993ae, #d43365);
+  border-color: #d43365;
   color: white;
-  box-shadow: 0 4px 12px rgba(157, 78, 221, 0.3);
+  box-shadow: 0 4px 12px rgba(212, 51, 101, 0.25);
   z-index: 10;
 }
 
@@ -948,8 +940,8 @@ main {
 
 .mobile-sidebar-close-btn:hover {
   background-color: #e5e7eb;
-  border-color: #9d4edd;
-  color: #9d4edd;
+  border-color: #d43365;
+  color: #d43365;
 }
 
 /* Increase font sizes in mobile sidebar */

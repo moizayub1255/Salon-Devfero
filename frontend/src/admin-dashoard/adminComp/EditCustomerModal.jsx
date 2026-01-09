@@ -48,7 +48,10 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="card rounded-2xl p-8 w-full max-w-md shadow-xl">
-        <h3 className="text-xl font-semibold text-center text-purple-700 mb-6">
+        <h3
+          className="text-xl font-semibold text-center mb-6"
+          style={{ color: "#D43365" }}
+        >
           Edit Customer
         </h3>
 
@@ -59,7 +62,8 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
+              style={{ focusRingColor: "#D43365" }}
             />
           </div>
 
@@ -70,7 +74,8 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
+              style={{ focusRingColor: "#D43365" }}
             />
           </div>
 
@@ -80,7 +85,8 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
             <input
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
+              style={{ focusRingColor: "#D43365" }}
             />
           </div>
 
@@ -88,7 +94,10 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-6 bg-purple-700 hover:bg-purple-800 text-white py-2.5 rounded-lg font-semibold transition disabled:opacity-60"
+            className="w-full mt-6 text-white py-2.5 rounded-lg font-semibold transition disabled:opacity-60"
+            style={{
+              background: "linear-gradient(to right, #E993AE, #D43365)",
+            }}
           >
             {loading ? "Saving..." : "Done"}
           </button>

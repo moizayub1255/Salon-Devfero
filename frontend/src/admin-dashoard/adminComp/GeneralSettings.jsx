@@ -236,9 +236,16 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               value={formData.salonName}
               onChange={handleInputChange}
               placeholder="Enter salon name"
-              className={`w-full px-4 py-2 bg-slate-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white ${
-                errors.salonName ? "border-red-500" : "border-slate-600"
+              className={`w-full px-4 py-2 bg-slate-700 border rounded-lg focus:outline-none text-white focus:ring-2 ${
+                errors.businessName ? "border-red-500" : "border-slate-600"
               }`}
+              style={{ boxShadow: "inset 0 0 0 0px transparent" }}
+              onFocus={(e) =>
+                (e.target.style.boxShadow = "inset 0 0 0 2px #D43365")
+              }
+              onBlur={(e) =>
+                (e.target.style.boxShadow = "inset 0 0 0 0px transparent")
+              }
             />
             {errors.salonName && (
               <p className="text-red-400 text-xs mt-1">{errors.salonName}</p>
@@ -266,7 +273,11 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
                   accept="image/*"
                   onChange={handleLogoChange}
                   disabled={uploading || saving}
-                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 disabled:opacity-50"
+                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-300 rounded-lg focus:outline-none cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:text-white hover:file:shadow-md disabled:opacity-50 transition-all"
+                  style={{
+                    "--file-bg": "linear-gradient(to right, #E993AE, #D43365)",
+                    "--focus-ring-color": "#D43365",
+                  }}
                 />
                 <p className="text-xs text-slate-400 mt-2">
                   Recommended: 200x200px (PNG, JPG, or WebP). Max 5MB.
@@ -405,7 +416,11 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving || uploading}
-          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:from-purple-700 hover:to-purple-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/30"
+          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(to right, #E993AE, #D43365)",
+            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+          }}
         >
           {uploading ? "Uploading..." : saving ? "Saving..." : "Save Changes"}
         </button>

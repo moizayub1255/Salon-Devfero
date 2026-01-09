@@ -155,9 +155,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("general")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "general"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
+                    ? "text-white shadow-lg"
                     : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
                 }`}
+                style={
+                  activeTab === "general"
+                    ? {
+                        background:
+                          "linear-gradient(to right, #E993AE, #D43365)",
+                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                      }
+                    : {}
+                }
               >
                 General Settings
               </button>
@@ -165,9 +174,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("businessHours")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "businessHours"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
+                    ? "text-white shadow-lg"
                     : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
                 }`}
+                style={
+                  activeTab === "businessHours"
+                    ? {
+                        background:
+                          "linear-gradient(to right, #E993AE, #D43365)",
+                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                      }
+                    : {}
+                }
               >
                 Business Hours
               </button>
@@ -175,9 +193,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("notifications")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "notifications"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
+                    ? "text-white shadow-lg"
                     : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
                 }`}
+                style={
+                  activeTab === "notifications"
+                    ? {
+                        background:
+                          "linear-gradient(to right, #E993AE, #D43365)",
+                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                      }
+                    : {}
+                }
               >
                 Notifications
               </button>
@@ -185,9 +212,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("payments")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "payments"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
+                    ? "text-white shadow-lg"
                     : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
                 }`}
+                style={
+                  activeTab === "payments"
+                    ? {
+                        background:
+                          "linear-gradient(to right, #E993AE, #D43365)",
+                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                      }
+                    : {}
+                }
               >
                 Payments
               </button>

@@ -276,7 +276,10 @@ const AddStaffModal = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-400 to-purple-500 text-white rounded-lg hover:from-purple-500 hover:to-purple-600 transition-all font-medium disabled:opacity-50 cursor-pointer"
+                className="flex-1 px-4 py-2 text-white rounded-lg hover:shadow-md transition-all font-medium disabled:opacity-50 cursor-pointer"
+                style={{
+                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                }}
               >
                 {isLoading ? "Creating..." : "Add Staff"}
               </button>

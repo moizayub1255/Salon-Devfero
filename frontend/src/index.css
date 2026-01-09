@@ -88,3 +88,61 @@ body,
 .hide-scrollbar::-webkit-scrollbar {
   display: none; /* Safari and Chrome */
 }
+
+/* Unified soft shadow system for admin cards and UI elements */
+:root {
+  --shadow-subtle: 0 6px 16px rgba(0, 0, 0, 0.08);
+  --shadow-regular: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-strong: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+/* Apply a balanced, soft shadow for any element using these utility classes."
+   The shadows are designed to feel omnidirectional (even spread on all sides). */
+.card,
+.elev-1,
+.shadow-sm {
+  box-shadow: var(--shadow-subtle) !important;
+}
+
+.elev-2,
+.shadow-md {
+  box-shadow: var(--shadow-regular) !important;
+}
+
+.elev-3,
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl {
+  box-shadow: var(--shadow-strong) !important;
+}
+
+/* Specific panel variations used in admin components */
+.appointments-panel {
+  box-shadow: var(--shadow-regular);
+}
+
+/* Ensure commonly used scrollable admin card containers hide native scrollbars */
+.scroll-custom,
+.summary-card-scrollable,
+.modal-scrollable,
+.hide-scrollbar-all {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scroll-custom::-webkit-scrollbar,
+.summary-card-scrollable::-webkit-scrollbar,
+.modal-scrollable::-webkit-scrollbar,
+.hide-scrollbar-all::-webkit-scrollbar {
+  display: none;
+}
+
+/* Small touch: keep smooth shadow transitions */
+.card,
+.elev-1,
+.elev-2,
+.elev-3,
+.shadow-sm,
+.shadow-md,
+.shadow-lg {
+  transition: box-shadow 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}

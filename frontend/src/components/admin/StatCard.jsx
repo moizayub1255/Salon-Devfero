@@ -67,7 +67,7 @@ const StatCard = ({ title, value, icon, change, previousValue }) => {
   }, [value]);
 
   const containerStyle = {
-    background: "var(--card)",
+    background: "#ffffff",
     backgroundSize: "cover",
     backgroundPosition: "center",
   };
@@ -75,10 +75,11 @@ const StatCard = ({ title, value, icon, change, previousValue }) => {
   return (
     <div
       ref={containerRef}
-      className="rounded-lg sm:rounded-lg md:rounded-lg lg:rounded-xl p-3 sm:p-4 md:p-4 lg:p-5 relative overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 min-h-28 sm:min-h-32 md:min-h-32 lg:min-h-36 flex flex-col justify-between group"
-      style={containerStyle}
+      className="card elev-2 rounded-lg sm:rounded-lg md:rounded-lg lg:rounded-xl p-3 sm:p-4 md:p-4 lg:p-5 relative overflow-hidden transition-all duration-300 min-h-28 sm:min-h-32 md:min-h-32 lg:min-h-36 flex flex-col justify-between group"
+      style={{
+        ...containerStyle,
+      }}
     >
-      <div className="absolute inset-0 opacity-10 bg-black" />
       <div className="relative z-10 flex flex-col justify-between h-full w-full">
         {/* Value Section */}
         <div>

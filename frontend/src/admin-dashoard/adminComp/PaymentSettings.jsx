@@ -95,7 +95,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
               key={method.key}
               className="flex items-start gap-4 p-4 rounded-lg border border-slate-700 bg-slate-700/30 hover:bg-slate-700/50 transition-colors"
             >
-              <div className="flex-shrink-0 text-purple-400 mt-1">
+              <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
                 {method.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -111,10 +111,16 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   type="button"
                   onClick={() => handleToggle(method.key)}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                    paymentSettings[method.key]
-                      ? "bg-purple-600"
-                      : "bg-slate-600"
+                    paymentSettings[method.key] ? "" : "bg-slate-600"
                   }`}
+                  style={
+                    paymentSettings[method.key]
+                      ? {
+                          background:
+                            "linear-gradient(to right, #E993AE, #D43365)",
+                        }
+                      : {}
+                  }
                 >
                   <span
                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -148,7 +154,10 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   <label className="block text-sm font-medium text-slate-300">
                     Advance Payment Percentage
                   </label>
-                  <span className="text-lg font-bold text-purple-400">
+                  <span
+                    className="text-lg font-bold"
+                    style={{ color: "#D43365" }}
+                  >
                     {paymentSettings.advancePaymentPercentage}%
                   </span>
                 </div>
@@ -159,7 +168,10 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   step="5"
                   value={paymentSettings.advancePaymentPercentage}
                   onChange={handlePercentageChange}
-                  className="w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                  className="w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer"
+                  style={{
+                    "--color": "linear-gradient(to right, #E993AE, #D43365)",
+                  }}
                 />
                 <div className="flex justify-between text-xs text-slate-500 mt-2">
                   <span>No advance</span>
@@ -167,8 +179,17 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                 </div>
               </div>
 
-              <div className="p-3 bg-purple-600/10 border border-purple-600/30 rounded-lg">
-                <p className="text-sm text-purple-300">
+              <div
+                className="p-3 rounded-lg border"
+                style={{
+                  backgroundColor: "rgba(233, 147, 174, 0.1)",
+                  borderColor: "rgba(212, 51, 101, 0.3)",
+                }}
+              >
+                <p
+                  className="text-sm"
+                  style={{ color: "rgba(233, 147, 174, 0.9)" }}
+                >
                   Example: If a service costs $100 and advance payment is set to
                   30%, customers must pay $30 upfront when booking.
                 </p>
@@ -208,7 +229,11 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:from-purple-700 hover:to-purple-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/30"
+          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(to right, #E993AE, #D43365)",
+            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+          }}
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>

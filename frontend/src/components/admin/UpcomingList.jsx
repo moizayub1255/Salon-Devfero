@@ -124,6 +124,16 @@ const UpcomingList = ({ bookings = [] }) => {
       });
     }
 
+    if (rangeOption === "tomorrow") {
+      const t = new Date();
+      t.setDate(t.getDate() + 1);
+      const { sd, ed } = dayRange(t);
+      return resolveCollection(bookings).filter((b) => {
+        const st = resolveStart(b);
+        return st >= sd && st <= ed;
+      });
+    }
+
     if (rangeOption === "month") {
       const now = new Date(currentDate || new Date());
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -182,69 +192,133 @@ const UpcomingList = ({ bookings = [] }) => {
     return b.timeSlot || "N/A";
   };
 
+  const handleNavigate = (dir) => {
+    // dir: -1 for previous, +1 for next
+    const opt = rangeOption;
+    if (opt === "today" || opt === "tomorrow") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir)
+      );
+      if (selectedDate) {
+        setSelectedDate((s) => {
+          const nd = new Date(s);
+          nd.setDate(nd.getDate() + dir);
+          return nd;
+        });
+      }
+      return;
+    }
+
+    if (opt === "week") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir * 7)
+      );
+      if (selectedDate) {
+        setSelectedDate((s) => {
+          const nd = new Date(s);
+          nd.setDate(nd.getDate() + dir * 7);
+          return nd;
+        });
+      }
+      return;
+    }
+
+    if (opt === "month") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth() + dir, d.getDate())
+      );
+      if (selectedDate) {
+        setSelectedDate(
+          (s) => new Date(s.getFullYear(), s.getMonth() + dir, s.getDate())
+        );
+      }
+      return;
+    }
+  };
+
   return (
-    <div className="appointments-panel bg-purple-50 rounded-xl p-5 sm:p-6 md:p-7 shadow-sm w-full min-h-[360px]">
+    <div className="appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
       <div className="flex items-center justify-between mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6">
-        <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
-          Appointments
-        </h3>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <select
-            value={rangeOption}
-            onChange={(e) => {
-              const v = e.target.value;
-              setRangeOption(v);
-              setSelectedDate(null);
-            }}
-            className="text-sm px-3 w-2 py-1 rounded-lg border border-transparent bg-purple-600 text-white shadow-sm hover:bg-purple-700"
-            title="Filter range"
-            aria-label="Filter appointments range"
+        <div className="flex items-center justify-between w-full">
+  <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
+    Appointments
+  </h3>
+
+  <select
+    value={rangeOption}
+    onChange={(e) => {
+      const v = e.target.value;
+      setRangeOption(v);
+      setSelectedDate(null);
+    }}
+    className="text-sm px-4 py-2 w-24 rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md transition-all"
+    title="Filter range"
+    aria-label="Filter appointments range"
+  >
+    <option value="today">Today</option>
+    <option value="tomorrow">Tomorrow</option>
+    <option value="week">Weekly</option>
+    <option value="month">Monthly</option>
+  </select>
+</div>
+
+        <div />
+      </div>
+
+      <div className="flex items-center justify-between mb-4 sm:mb-5">
+        <button
+          aria-label="Previous"
+          title="Previous"
+          onClick={() => handleNavigate(-1)}
+          className="p-2.5 sm:p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors focus:outline-none"
+        >
+          <svg
+            className="w-5 h-5 sm:w-6 sm:h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
           >
-            <option value="today">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-          </select>
-          <button
-            aria-label="Previous week"
-            onClick={() =>
-              setCurrentDate(
-                (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7)
-              )
-            }
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-            title="Previous week"
-          >
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button
-            aria-label="Next week"
-            onClick={() =>
-              setCurrentDate(
-                (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)
-              )
-            }
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-            title="Next week"
-          >
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+            <path d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className="text-sm text-gray-600 font-medium">
+          {rangeOption === "today" &&
+            new Date(currentDate).toLocaleDateString()}
+          {rangeOption === "tomorrow" &&
+            new Date(
+              new Date().getFullYear(),
+              new Date().getMonth(),
+              new Date().getDate() + 1
+            ).toLocaleDateString()}
+          {rangeOption === "month" &&
+            new Date(currentDate).toLocaleString("en-US", {
+              month: "long",
+              year: "numeric",
+            })}
+          {rangeOption === "week" &&
+            weekDates &&
+            weekDates[0] &&
+            `Week of ${weekDates[0].toLocaleDateString()}`}
         </div>
+
+        <button
+          aria-label="Next"
+          title="Next"
+          onClick={() => handleNavigate(1)}
+          className="p-2.5 sm:p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors focus:outline-none"
+        >
+          <svg
+            className="w-5 h-5 sm:w-6 sm:h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
 
       <div
@@ -319,7 +393,7 @@ const UpcomingList = ({ bookings = [] }) => {
         })}
       </div>
 
-      <div className="space-y-0 sm:space-y-1 md:space-y-2 max-h-96 overflow-y-auto scroll-custom">
+      <div className="space-y-0 sm:space-y-1 md:space-y-2 max-h-96 overflow-y-auto scroll-custom hide-scrollbar">
         {displayedAppointments && displayedAppointments.length > 0 ? (
           displayedAppointments.map((booking, idx) => {
             // Determine if this is a guest booking (no userId means guest)
@@ -349,7 +423,7 @@ const UpcomingList = ({ bookings = [] }) => {
                 key={booking._id || booking.id || idx}
                 className={`flex items-center gap-3 sm:gap-4 py-3 ${
                   (booking._id || booking.id) === newestBookingId
-                    ? "card rounded-md shadow-sm"
+                    ? "card rounded-md elev-3 shadow-lg"
                     : ""
                 }`}
               >
@@ -361,7 +435,7 @@ const UpcomingList = ({ bookings = [] }) => {
                   size="md"
                   className="flex-shrink-0"
                   square={true}
-                  accent="#732E9B"
+                  accent="#D43365"
                 />
 
                 <div className="flex-1 min-w-0">

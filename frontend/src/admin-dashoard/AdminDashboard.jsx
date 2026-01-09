@@ -965,7 +965,7 @@ const AdminDashboard = () => {
             {/* Main Grid: Two-column dashboard layout */}
             <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
               {/* Left Column: Primary Dashboard Content */}
-              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6 card rounded-xl p-4 sm:p-5 md:p-6 shadow-sm border border-gray-100">
+              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6">
                 {showLeavePage ? (
                   <div>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
@@ -1012,7 +1012,7 @@ const AdminDashboard = () => {
                       />
                     </div>
 
-                    {/* Summary Section (small cards) - commented out for now
+                    {/* Summary Section (small cards) */}
                     <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
                       <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                         Summary
@@ -1020,10 +1020,19 @@ const AdminDashboard = () => {
                     </div>
                     <div className="summary-section max-h-96 overflow-y-auto">
                       <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
-                        style={{ backgroundColor: "#1B2535" }}
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                        }}
                       >
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                        <h3
+                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                          style={{
+                            borderBottomColor: "#E5E7EB",
+                            borderBottomWidth: "1px",
+                          }}
+                        >
                           Services
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
@@ -1040,7 +1049,7 @@ const AdminDashboard = () => {
                                   <div className="min-w-0">
                                     <div
                                       className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "var(--brand)" }}
+                                      style={{ color: "#D43365" }}
                                     >
                                       {name}
                                     </div>
@@ -1048,7 +1057,7 @@ const AdminDashboard = () => {
                                   <div className="text-right flex-shrink-0">
                                     <div
                                       className="text-xs sm:text-sm font-bold"
-                                      style={{ color: "var(--brand)" }}
+                                      style={{ color: "#D43365" }}
                                     >
                                       {count}
                                     </div>
@@ -1061,10 +1070,19 @@ const AdminDashboard = () => {
                       </div>
 
                       <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
-                        style={{ backgroundColor: "#1B2535" }}
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                        }}
                       >
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                        <h3
+                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                          style={{
+                            borderBottomColor: "#E5E7EB",
+                            borderBottomWidth: "1px",
+                          }}
+                        >
                           Staff
                         </h3>
                         <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
@@ -1087,7 +1105,7 @@ const AdminDashboard = () => {
                                   <div className="min-w-0">
                                     <div
                                       className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "var(--brand)" }}
+                                      style={{ color: "#D43365" }}
                                     >
                                       {staff.name || "Staff Member"}
                                     </div>
@@ -1095,7 +1113,7 @@ const AdminDashboard = () => {
                                   <div className="text-right flex-shrink-0">
                                     <div
                                       className="text-xs sm:text-sm font-bold"
-                                      style={{ color: "var(--brand)" }}
+                                      style={{ color: "#D43365" }}
                                     >
                                       {count}
                                     </div>
@@ -1108,10 +1126,19 @@ const AdminDashboard = () => {
                       </div>
 
                       <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
-                        style={{ backgroundColor: "#1B2535" }}
+                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                        }}
                       >
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-white mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
+                        <h3
+                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                          style={{
+                            borderBottomColor: "#E5E7EB",
+                            borderBottomWidth: "1px",
+                          }}
+                        >
                           Cash
                         </h3>
                         <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
@@ -1131,7 +1158,7 @@ const AdminDashboard = () => {
                                 <div className="min-w-0">
                                   <div
                                     className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: "var(--brand)" }}
+                                    style={{ color: "#D43365" }}
                                   >
                                     {staff.name || "Staff"}
                                   </div>
@@ -1139,7 +1166,7 @@ const AdminDashboard = () => {
                                 <div className="text-right flex-shrink-0">
                                   <div
                                     className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "var(--brand)" }}
+                                    style={{ color: "#D43365" }}
                                   >
                                     ${cash.toFixed(2)}
                                   </div>
@@ -1150,7 +1177,6 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                     </div>
-                    */}
 
                     {/* Chart */}
                     <div className="mt-4 sm:mt-5 md:mt-6">

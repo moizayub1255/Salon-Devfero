@@ -217,7 +217,8 @@ const EditStaffModal = ({
                         checked={formData.services.includes(service.key)}
                         onChange={() => handleServiceToggle(service.key)}
                         disabled={isLoading}
-                        className="w-4 h-4 text-purple-400 rounded cursor-pointer"
+                        className="w-4 h-4 rounded cursor-pointer"
+                        style={{ accentColor: "#D43365" }}
                       />
                       <span className="text-sm text-gray-700 flex-1">
                         {service.name}
@@ -283,7 +284,10 @@ const EditStaffModal = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-400 to-purple-500 text-white rounded-lg hover:from-purple-500 hover:to-purple-600 transition-all font-medium disabled:opacity-50 cursor-pointer"
+                className="flex-1 px-4 py-2 text-white rounded-lg hover:shadow-md transition-all font-medium disabled:opacity-50 cursor-pointer"
+                style={{
+                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                }}
               >
                 {isLoading ? "Saving..." : "Save Changes"}
               </button>

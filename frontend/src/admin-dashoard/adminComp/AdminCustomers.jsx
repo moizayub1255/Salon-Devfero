@@ -343,24 +343,27 @@ const AdminCustomers = ({
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-purple-900 to-purple-800 border-b border-slate-700">
+              <tr
+                className="border-b border-slate-700"
+                style={{
+                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                }}
+              >
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
-                    Name
-                  </span>
+                  <span className="text-sm font-semibold text-white">Name</span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Phone number
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Email
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Last Activity
                   </span>
                 </th>

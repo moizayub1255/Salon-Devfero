@@ -146,7 +146,9 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                     <span className="font-medium text-white min-w-24">
                       {dayLabels[day]}
                     </span>
-                    <span className={`font-bold ${getStatusColor(dayHours.isOpen)}`}>
+                    <span
+                      className={`font-bold ${getStatusColor(dayHours.isOpen)}`}
+                    >
                       {getStatusIcon(dayHours.isOpen)}
                     </span>
                     {dayHours.isOpen && (
@@ -185,16 +187,12 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                         type="button"
                         onClick={() => handleDayToggle(day)}
                         className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                          dayHours.isOpen
-                            ? "bg-green-600"
-                            : "bg-slate-600"
+                          dayHours.isOpen ? "bg-green-600" : "bg-slate-600"
                         }`}
                       >
                         <span
                           className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                            dayHours.isOpen
-                              ? "translate-x-5"
-                              : "translate-x-0"
+                            dayHours.isOpen ? "translate-x-5" : "translate-x-0"
                           }`}
                         />
                       </button>
@@ -210,7 +208,11 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                             type="time"
                             value={dayHours.openingTime}
                             onChange={(e) =>
-                              handleTimeChange(day, "openingTime", e.target.value)
+                              handleTimeChange(
+                                day,
+                                "openingTime",
+                                e.target.value
+                              )
                             }
                             className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           />
@@ -223,7 +225,11 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                             type="time"
                             value={dayHours.closingTime}
                             onChange={(e) =>
-                              handleTimeChange(day, "closingTime", e.target.value)
+                              handleTimeChange(
+                                day,
+                                "closingTime",
+                                e.target.value
+                              )
                             }
                             className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           />
@@ -234,7 +240,8 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                     {!dayHours.isOpen && (
                       <div className="p-3 bg-red-600/20 border border-red-600/30 rounded-lg">
                         <p className="text-sm text-red-300">
-                          This day is marked as closed. No bookings will be accepted.
+                          This day is marked as closed. No bookings will be
+                          accepted.
                         </p>
                       </div>
                     )}
@@ -248,9 +255,9 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         {/* Info Box */}
         <div className="mt-6 p-4 bg-blue-600/10 border border-blue-600/30 rounded-lg">
           <p className="text-sm text-blue-300">
-            <strong>Note:</strong> These business hours will be enforced across the
-            entire website. Customers will not be able to book appointments outside
-            these hours or on closed days.
+            <strong>Note:</strong> These business hours will be enforced across
+            the entire website. Customers will not be able to book appointments
+            outside these hours or on closed days.
           </p>
         </div>
       </div>
@@ -263,13 +270,17 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
               Special Closures & Holidays
             </h3>
             <p className="text-sm text-slate-400 mt-1">
-              Add dates when the salon will be closed (e.g., holidays, maintenance)
+              Add dates when the salon will be closed (e.g., holidays,
+              maintenance)
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowClosureForm(!showClosureForm)}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+            className="px-4 py-2 text-white rounded-lg text-sm font-medium hover:shadow-md transition-all"
+            style={{
+              background: "linear-gradient(to right, #E993AE, #D43365)",
+            }}
           >
             {showClosureForm ? "Cancel" : "+ Add Closure"}
           </button>
@@ -339,7 +350,10 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
               <button
                 type="button"
                 onClick={handleAddClosure}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                className="px-4 py-2 text-white rounded-lg hover:shadow-md transition-all"
+                style={{
+                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                }}
               >
                 Add Closure
               </button>
@@ -381,7 +395,9 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         )}
 
         {customClosures.length === 0 && !showClosureForm && (
-          <p className="text-sm text-slate-400">No special closures added yet.</p>
+          <p className="text-sm text-slate-400">
+            No special closures added yet.
+          </p>
         )}
 
         <div className="mt-4 p-4 bg-amber-600/10 border border-amber-600/30 rounded-lg">
@@ -397,7 +413,11 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:from-purple-700 hover:to-purple-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/30"
+          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(to right, #E993AE, #D43365)",
+            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+          }}
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>
