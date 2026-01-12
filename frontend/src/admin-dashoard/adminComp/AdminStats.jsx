@@ -59,7 +59,7 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
   return (
     <section className="mb-8 md:mb-12">
       {/* Stats Numbers - No section background */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 justify-items-center">
         <StatCard
           title="Total Bookings"
           value={bookings.length}

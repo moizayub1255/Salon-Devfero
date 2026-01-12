@@ -136,10 +136,12 @@ const Booking = () => {
       let slots = payload.data.availableSlots || [];
       if (settings && settings.businessHours && form.date) {
         slots = slots.filter((slot) => {
+          // Extract start time from slot range (e.g., "09:00-10:00" -> "09:00")
+          const startTime = slot.split("-")[0];
           const { isWithinHours } = isWithinBusinessHours(
             settings.businessHours,
             form.date,
-            slot
+            startTime
           );
           return isWithinHours;
         });

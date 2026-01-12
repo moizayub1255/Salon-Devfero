@@ -148,7 +148,7 @@ const AdminBookings = ({
                 onChange={(e) =>
                   handleFilterChange(() => setSortBy(e.target.value))
                 }
-                className="p-2 border border-slate-600 rounded-lg text-sm cursor-pointer bg-slate-800 text-slate-100"
+                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer bg-white text-gray-800"
               >
                 <option value="recent">Recent</option>
                 <option value="oldest">Oldest</option>
@@ -157,10 +157,10 @@ const AdminBookings = ({
             <button
               title="Search bookings"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
             >
               <svg
-                className="w-5 h-5 text-slate-400"
+                className="w-5 h-5 text-gray-600"
                 viewBox="0 0 24 24"
                 fill="none"
               >
@@ -185,7 +185,9 @@ const AdminBookings = ({
             <button
               onClick={() => setCreateBookingOpen(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
-              style={{ background: "#732E9B" }}
+              style={{
+                background: "linear-gradient(135deg, #e993ae, #d43365)",
+              }}
             >
               New Booking
             </button>
@@ -201,7 +203,7 @@ const AdminBookings = ({
             onChange={(e) =>
               handleFilterChange(() => setStaffQuery(e.target.value))
             }
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 flex-1 min-w-xs bg-white text-gray-800"
           />
           <input
             placeholder="Search by service name..."
@@ -209,7 +211,7 @@ const AdminBookings = ({
             onChange={(e) =>
               handleFilterChange(() => setServiceQuery(e.target.value))
             }
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 flex-1 min-w-xs bg-white text-gray-800"
           />
           <button
             onClick={() =>
@@ -218,46 +220,51 @@ const AdminBookings = ({
                 setServiceQuery("");
               })
             }
-            className="px-4 py-2 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors cursor-pointer whitespace-nowrap border border-slate-600"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer whitespace-nowrap border border-gray-300"
           >
             Clear
           </button>
         </div>
       )}
 
-      <div className="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-purple-900 to-purple-800 border-b border-slate-700">
+              <tr
+                className="border-b border-gray-200"
+                style={{
+                  background: "linear-gradient(135deg, #e993ae, #d43365)",
+                }}
+              >
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Date & Time
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Customer
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Service
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Staff
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-purple-200">
+                  <span className="text-sm font-semibold text-white">
                     Status
                   </span>
                 </th>
                 {!limit && (
                   <th className="px-6 py-4 text-center">
-                    <span className="text-sm font-semibold text-gray-700">
+                    <span className="text-sm font-semibold text-white">
                       Action
                     </span>
                   </th>
@@ -299,13 +306,13 @@ const AdminBookings = ({
                 return (
                   <tr
                     key={b._id}
-                    className="border-b border-slate-700 hover:bg-slate-700 transition-colors"
+                    className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-slate-100">
+                      <div className="text-sm font-medium text-gray-800">
                         {new Date(b.date).toLocaleDateString()}
                       </div>
-                      <div className="text-sm text-slate-400">
+                      <div className="text-sm text-gray-600">
                         {b.timeSlot || "N/A"}
                       </div>
                     </td>
@@ -319,10 +326,10 @@ const AdminBookings = ({
                           size="sm"
                         />
                         <div>
-                          <div className="text-sm font-medium text-slate-100">
+                          <div className="text-sm font-medium text-gray-800">
                             {displayName}
                           </div>
-                          <div className="text-xs text-slate-400 mt-1">
+                          <div className="text-xs text-gray-600 mt-1">
                             {user?.email || b.email ? (
                               <div>{user?.email || b.email}</div>
                             ) : null}
@@ -333,24 +340,30 @@ const AdminBookings = ({
                         </div>
                       </div>
                       {b.notes ? (
-                        <div className="text-xs text-amber-300 mt-2 p-2 bg-amber-900/20 border-l-2 border-amber-600 rounded">
+                        <div className="text-xs text-amber-700 mt-2 p-2 bg-amber-100 border-l-2 border-amber-600 rounded">
                           <strong>Note:</strong> {b.notes}
                         </div>
                       ) : null}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-sm text-slate-100">
+                      <span className="text-sm text-gray-800">
                         {svc?.name || b.serviceName || b.serviceId || "N/A"}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-sm text-slate-100">
+                      <span className="text-sm text-gray-800">
                         {staff?.name || b.staffName || b.staffId || "N/A"}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       {limit ? (
-                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
+                        <span
+                          className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
+                          style={{
+                            background:
+                              "linear-gradient(135deg, #e993ae, #d43365)",
+                          }}
+                        >
                           {b.status || "Pending"}
                         </span>
                       ) : (
@@ -359,7 +372,7 @@ const AdminBookings = ({
                           onChange={(e) =>
                             onUpdateBookingStatus(b._id, e.target.value)
                           }
-                          className="border border-slate-600 bg-slate-700 text-slate-100 p-2 rounded-lg text-sm cursor-pointer focus:ring-2 focus:ring-purple-500"
+                          className="border border-gray-300 bg-white text-gray-800 p-2 rounded-lg text-sm cursor-pointer focus:ring-2 focus:ring-pink-400"
                         >
                           {STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -391,7 +404,7 @@ const AdminBookings = ({
       </div>
 
       <div className="mt-6 flex items-center justify-between flex-wrap gap-4">
-        <div className="text-sm text-slate-400">
+        <div className="text-sm text-gray-600">
           {limit ? (
             <span>Showing {paginatedItems.length} recent bookings</span>
           ) : (
@@ -408,7 +421,7 @@ const AdminBookings = ({
             <button
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-2 border border-slate-600 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-slate-800"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-white"
             >
               ◀ Previous
             </button>
@@ -421,9 +434,17 @@ const AdminBookings = ({
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       currentPage === page
-                        ? "bg-purple-600 text-white"
-                        : "border border-slate-600 text-slate-300 hover:bg-slate-700 bg-slate-800"
+                        ? "text-white"
+                        : "border border-gray-300 text-gray-700 hover:bg-gray-100 bg-white"
                     }`}
+                    style={
+                      currentPage === page
+                        ? {
+                            background:
+                              "linear-gradient(135deg, #e993ae, #d43365)",
+                          }
+                        : {}
+                    }
                   >
                     {page}
                   </button>
@@ -436,7 +457,7 @@ const AdminBookings = ({
                 setCurrentPage(Math.min(totalPages, currentPage + 1))
               }
               disabled={currentPage === totalPages}
-              className="px-3 py-2 border border-slate-600 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-slate-800"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-white"
             >
               Next ▶
             </button>

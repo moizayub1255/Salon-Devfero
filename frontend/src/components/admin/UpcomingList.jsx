@@ -3,7 +3,7 @@ import Avatar from "../Avatar";
 
 const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [rangeOption, setRangeOption] = useState("today");
 
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -237,30 +237,37 @@ const UpcomingList = ({ bookings = [] }) => {
   };
 
   return (
-    <div className="appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
+    <div className="mb-8 appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
       <div className="flex items-center justify-between mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6">
         <div className="flex items-center justify-between w-full">
-  <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
-    Appointments
-  </h3>
+          <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
+            Appointments
+          </h3>
 
-  <select
-    value={rangeOption}
-    onChange={(e) => {
-      const v = e.target.value;
-      setRangeOption(v);
-      setSelectedDate(null);
-    }}
-    className="text-sm px-4 py-2 w-24 rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md transition-all"
-    title="Filter range"
-    aria-label="Filter appointments range"
-  >
-    <option value="today">Today</option>
-    <option value="tomorrow">Tomorrow</option>
-    <option value="week">Weekly</option>
-    <option value="month">Monthly</option>
-  </select>
-</div>
+          <select
+            value={rangeOption}
+            onChange={(e) => {
+              const v = e.target.value;
+              setRangeOption(v);
+              setSelectedDate(null);
+            }}
+            className="text-sm px-4 py-2.5 w-28 rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 appearance-none bg-no-repeat font-medium cursor-pointer hover:border-gray-300"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+              backgroundPosition: "right 10px center",
+              backgroundSize: "16px",
+              paddingRight: "32px",
+              focusRing: "2px solid var(--brand-light)",
+            }}
+            title="Filter range"
+            aria-label="Filter appointments range"
+          >
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+          </select>
+        </div>
 
         <div />
       </div>
@@ -364,18 +371,18 @@ const UpcomingList = ({ bookings = [] }) => {
                   setCurrentDate(date);
                 }
               }}
-              className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] ${
+              className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] font-medium ${
                 isSelected
-                  ? "text-white shadow-sm z-10"
-                  : isToday && !selectedDate
-                  ? "bg-transparent border text-gray-800"
-                  : "bg-transparent text-gray-800 hover:brightness-95"
+                  ? "text-white shadow-md z-10"
+                  : "bg-transparent text-gray-800 hover:bg-gray-50"
               }`}
               style={{
                 ...(isSelected
-                  ? { background: "var(--brand)", borderColor: "var(--brand)" }
-                  : isToday && !selectedDate
-                  ? { borderColor: "var(--line)", color: "var(--brand)" }
+                  ? {
+                      background: "linear-gradient(135deg, #e993ae, #d43365)",
+                      borderColor: "transparent",
+                      boxShadow: "0 4px 12px rgba(212, 51, 101, 0.3)",
+                    }
                   : {}),
                 position: "relative",
               }}

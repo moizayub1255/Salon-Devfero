@@ -936,220 +936,112 @@ const AdminDashboard = () => {
       className="admin-main-container bg-white"
       // style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
-      <div className="relative min-h-screen">
+      <div className="relative flex flex-col h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
           adminUser={adminUser}
         />
 
-        <main className="w-full flex-1 min-w-0 overflow-x-hidden ">
-          <div className="px-2 sm:px-2 md:px-3 py-2 sm:py-2 md:py-3 w-full max-w-full">
-            {/* TopNav handles mobile menu and notifications - removed duplicate mobile header */}
+        {/* TopNav - Desktop & Mobile View (Fixed at top) */}
+        <TopNav
+          adminUser={adminUser}
+          mobileMenuOpen={mobileOpen}
+          setMobileMenuOpen={setMobileOpen}
+          onLogout={handleLogout}
+          leaveRequests={leaveRequests}
+          onViewAllLeave={() => setShowLeavePage(true)}
+          onApproveLeave={handleApproveLeave}
+          onRejectLeave={handleRejectLeave}
+          onRequestRejectWithReason={(id) => {
+            setCardRejectId(id);
+            setShowCardRejectModal(true);
+          }}
+        />
 
-            {/* TopNav - Desktop & Mobile View */}
-            <TopNav
-              adminUser={adminUser}
-              mobileMenuOpen={mobileOpen}
-              setMobileMenuOpen={setMobileOpen}
-              onLogout={handleLogout}
-              leaveRequests={leaveRequests}
-              onViewAllLeave={() => setShowLeavePage(true)}
-              onApproveLeave={handleApproveLeave}
-              onRejectLeave={handleRejectLeave}
-              onRequestRejectWithReason={(id) => {
-                setCardRejectId(id);
-                setShowCardRejectModal(true);
-              }}
-            />
-            {/* Main Grid: Two-column dashboard layout */}
-            <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
-              {/* Left Column: Primary Dashboard Content */}
-              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6">
-                {showLeavePage ? (
-                  <div>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
-                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                        Leave Requests
-                      </h2>
-                      <button
-                        onClick={() => setShowLeavePage(false)}
-                        className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
-                      >
-                        Back to Dashboard
-                      </button>
-                    </div>
-                    <AdminLeaveRequests
-                      leaveRequests={leaveRequests}
-                      onApprove={handleApproveLeave}
-                      onReject={handleRejectLeave}
-                      loading={false}
+        <main className="w-full flex-1 min-w-0 overflow-x-hidden overflow-y-hidden h-full">
+          {/* Main Grid: Two-column dashboard layout with independent scrolling */}
+          <div className="admin-grid w-full max-w-full h-full">
+            {/* Left Column: Primary Dashboard Content - Scrollable */}
+            <div
+              className="min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6"
+              style={{ flex: "0 0 65%", minHeight: 0, overflowY: "auto" }}
+            >
+              {showLeavePage ? (
+                <div>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+                      Leave Requests
+                    </h2>
+                    <button
+                      onClick={() => setShowLeavePage(false)}
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
+                    >
+                      Back to Dashboard
+                    </button>
+                  </div>
+                  <AdminLeaveRequests
+                    leaveRequests={leaveRequests}
+                    onApprove={handleApproveLeave}
+                    onReject={handleRejectLeave}
+                    loading={false}
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Overview heading removed per dark-theme UI update */}
+
+                  {/* Stat Cards at top of left column */}
+                  <div className="stat-cards-section">
+                    <StatCard
+                      title="Appointments"
+                      value={bookingsCount}
+                      change={12}
+                      bgImage="/appointment.jpg"
+                    />
+                    <StatCard
+                      title="Revenue"
+                      value={`$${totalRevenue.toLocaleString()}`}
+                      change={18}
+                      bgImage="/revenue.jpg"
+                    />
+                    <StatCard
+                      title="Cancelled/No-Shows"
+                      value={cancelledNoShowsCount}
+                      change={-8}
+                      bgImage="/canceled.jpg"
                     />
                   </div>
-                ) : (
-                  <>
-                    {/* Overview heading removed per dark-theme UI update */}
 
-                    {/* Stat Cards at top of left column */}
-                    <div className="stat-cards-section">
-                      <StatCard
-                        title="Appointments"
-                        value={bookingsCount}
-                        change={12}
-                        bgImage="/appointment.jpg"
-                      />
-                      <StatCard
-                        title="Revenue"
-                        value={`$${totalRevenue.toLocaleString()}`}
-                        change={18}
-                        bgImage="/revenue.jpg"
-                      />
-                      <StatCard
-                        title="Cancelled/No-Shows"
-                        value={cancelledNoShowsCount}
-                        change={-8}
-                        bgImage="/canceled.jpg"
-                      />
-                    </div>
-
-                    {/* Summary Section (small cards) */}
-                    <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
-                      <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
-                        Summary
-                      </h2>
-                    </div>
-                    <div className="summary-section max-h-96 overflow-y-auto">
-                      <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                  {/* Summary Section (small cards) */}
+                  <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
+                    <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
+                      Summary
+                    </h2>
+                  </div>
+                  <div className="summary-section">
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
                         style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
                         }}
                       >
-                        <h3
-                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
-                          style={{
-                            borderBottomColor: "#E5E7EB",
-                            borderBottomWidth: "1px",
-                          }}
-                        >
-                          Services
-                        </h3>
-                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
-                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {services.map((service, idx) => {
-                              const name =
-                                service.name || service.key || "Service";
-                              const count = serviceCounts[name] || 0;
-                              return (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
-                                >
-                                  <div className="min-w-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "#D43365" }}
-                                    >
-                                      {name}
-                                    </div>
-                                  </div>
-                                  <div className="text-right flex-shrink-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-bold"
-                                      style={{ color: "#D43365" }}
-                                    >
-                                      {count}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-                        }}
-                      >
-                        <h3
-                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
-                          style={{
-                            borderBottomColor: "#E5E7EB",
-                            borderBottomWidth: "1px",
-                          }}
-                        >
-                          Staff
-                        </h3>
-                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
-                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {staffUsers.map((staff, idx) => {
-                              const key =
-                                staff.staffId ||
-                                staff.id ||
-                                staff._id ||
-                                staff.name;
-                              const count =
-                                staffCounts[key] ||
-                                staffCounts[staff.name] ||
-                                0;
-                              return (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
-                                >
-                                  <div className="min-w-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "#D43365" }}
-                                    >
-                                      {staff.name || "Staff Member"}
-                                    </div>
-                                  </div>
-                                  <div className="text-right flex-shrink-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-bold"
-                                      style={{ color: "#D43365" }}
-                                    >
-                                      {count}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div
-                        className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-                        }}
-                      >
-                        <h3
-                          className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
-                          style={{
-                            borderBottomColor: "#E5E7EB",
-                            borderBottomWidth: "1px",
-                          }}
-                        >
-                          Cash
-                        </h3>
-                        <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
-                          {(staffUsers || []).map((staff, idx) => {
-                            const key =
-                              staff.staffId ||
-                              staff.id ||
-                              staff._id ||
-                              staff.name;
-                            const cash =
-                              staffCash[key] || staffCash[staff.name] || 0;
+                        Services
+                      </h3>
+                      <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                          {services.map((service, idx) => {
+                            const name =
+                              service.name || service.key || "Service";
+                            const count = serviceCounts[name] || 0;
                             return (
                               <div
                                 key={idx}
@@ -1160,7 +1052,7 @@ const AdminDashboard = () => {
                                     className="text-xs sm:text-sm font-semibold truncate"
                                     style={{ color: "#D43365" }}
                                   >
-                                    {staff.name || "Staff"}
+                                    {name}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
@@ -1168,7 +1060,7 @@ const AdminDashboard = () => {
                                     className="text-xs sm:text-sm font-bold"
                                     style={{ color: "#D43365" }}
                                   >
-                                    ${cash.toFixed(2)}
+                                    {count}
                                   </div>
                                 </div>
                               </div>
@@ -1178,22 +1070,129 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Chart */}
-                    <div className="mt-4 sm:mt-5 md:mt-6">
-                      <LineChart data={monthlyTotals} bookings={bookings} />
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                        style={{
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
+                        Staff
+                      </h3>
+                      <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                          {staffUsers.map((staff, idx) => {
+                            const key =
+                              staff.staffId ||
+                              staff.id ||
+                              staff._id ||
+                              staff.name;
+                            const count =
+                              staffCounts[key] || staffCounts[staff.name] || 0;
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
+                              >
+                                <div className="min-w-0">
+                                  <div
+                                    className="text-xs sm:text-sm font-semibold truncate"
+                                    style={{ color: "#D43365" }}
+                                  >
+                                    {staff.name || "Staff Member"}
+                                  </div>
+                                </div>
+                                <div className="text-right flex-shrink-0">
+                                  <div
+                                    className="text-xs sm:text-sm font-bold"
+                                    style={{ color: "#D43365" }}
+                                  >
+                                    {count}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  </>
-                )}
-              </div>
 
-              {/* Right Column: Appointments Panel (Sticky on larger screens) */}
-              <aside className="admin-right w-full min-w-0 sticky top-0 md:top-0 max-h-screen overflow-y-auto">
-                <UpcomingList bookings={bookings} />
-              </aside>
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                        style={{
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
+                        Cash
+                      </h3>
+                      <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
+                        {(staffUsers || []).map((staff, idx) => {
+                          const key =
+                            staff.staffId ||
+                            staff.id ||
+                            staff._id ||
+                            staff.name;
+                          const cash =
+                            staffCash[key] || staffCash[staff.name] || 0;
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
+                            >
+                              <div className="min-w-0">
+                                <div
+                                  className="text-xs sm:text-sm font-semibold truncate"
+                                  style={{ color: "#D43365" }}
+                                >
+                                  {staff.name || "Staff"}
+                                </div>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <div
+                                  className="text-xs sm:text-sm font-bold"
+                                  style={{ color: "#D43365" }}
+                                >
+                                  ${cash.toFixed(2)}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chart */}
+                  <div className="mt-4 sm:mt-5 md:mt-6">
+                    <LineChart data={monthlyTotals} bookings={bookings} />
+                  </div>
+                </>
+              )}
             </div>
+
+            {/* Right Column: Appointments Panel (Sticky on larger screens) */}
+            <aside className="admin-right w-full min-w-0">
+              <UpcomingList bookings={bookings} />
+            </aside>
           </div>
         </main>
       </div>
+
       {/* Card Reject Modal */}
       {showCardRejectModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -1249,5 +1248,4 @@ const AdminDashboard = () => {
     </div>
   );
 };
-
 export default AdminDashboard;

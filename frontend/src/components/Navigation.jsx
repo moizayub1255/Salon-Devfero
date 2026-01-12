@@ -215,9 +215,9 @@ const Navigation = () => {
             </ul>
 
             {/* Right side - admin avatar / user menu */}
-            <div className="ml-8">
+            {/* <div className="ml-8">
               <UserDropdown user={user || { name: "Admin" }} />
-            </div>
+            </div> */}
           </div>
         </div>
       </nav>

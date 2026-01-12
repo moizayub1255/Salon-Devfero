@@ -261,17 +261,17 @@ const AdminCustomers = ({
   return (
     <section className="mb-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold text-slate-100">
+        <h2 className="text-2xl font-bold text-gray-800">
           {/* {limit ? "Recent Customers" : "Customers"} */}
         </h2>
         {!limit && (
           <div className="flex items-center gap-4">
             <div>
-              <label className="text-sm text-slate-400 mr-2">Sort by</label>
+              <label className="text-sm text-gray-600 mr-2">Sort by</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="p-2 border border-slate-600 rounded-lg text-sm cursor-pointer bg-slate-800 text-slate-100"
+                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer bg-white text-gray-800"
               >
                 <option value="recent">Recent</option>
                 <option value="name">Name (A-Z)</option>
@@ -280,10 +280,10 @@ const AdminCustomers = ({
             <button
               title="Search customers"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
             >
               <svg
-                className="w-5 h-5 text-slate-400"
+                className="w-5 h-5 text-gray-600"
                 viewBox="0 0 24 24"
                 fill="none"
               >
@@ -307,7 +307,10 @@ const AdminCustomers = ({
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-transparent border-2 border-purple-300 text-gray-200 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              style={{
+                background: "linear-gradient(135deg, #e993ae, #d43365)",
+              }}
             >
               <svg
                 className="w-5 h-5 text-white"
@@ -328,25 +331,25 @@ const AdminCustomers = ({
             placeholder="Search Here"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 border border-slate-600 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-800 text-slate-100"
+            className="flex-1 border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white text-gray-800"
           />
           <button
             onClick={() => setQuery("")}
-            className="px-4 py-2 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors cursor-pointer border border-slate-600"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer border border-gray-300"
           >
             Clear
           </button>
         </div>
       )}
 
-      <div className="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr
-                className="border-b border-slate-700"
+                className="border-b border-gray-200"
                 style={{
-                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                  background: "linear-gradient(135deg, #e993ae, #d43365)",
                 }}
               >
                 <th className="px-6 py-4 text-left">
@@ -373,7 +376,7 @@ const AdminCustomers = ({
               {sorted.length === 0 ? (
                 <tr
                   onClick={() => toggleExpand(customer)}
-                  className="border-b border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer"
                 ></tr>
               ) : (
                 pageItems.map((customer) => {
@@ -384,7 +387,7 @@ const AdminCustomers = ({
                     <React.Fragment key={id}>
                       <tr
                         onClick={() => toggleExpand(customer)}
-                        className="border-b border-slate-700 hover:bg-slate-700 transition-colors cursor-pointer\"
+                        className="border-b border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer"
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
@@ -395,23 +398,23 @@ const AdminCustomers = ({
                               }}
                               size="sm"
                             />
-                            <span className="text-sm font-medium text-slate-100">
+                            <span className="text-sm font-medium text-gray-800">
                               {customer.name || "N/A"}
                             </span>
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-slate-400">
+                          <span className="text-sm text-gray-600">
                             {customer.phone || "N/A"}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-slate-400">
+                          <span className="text-sm text-gray-600">
                             {customer.email || "N/A"}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="text-sm text-slate-400">
+                          <span className="text-sm text-gray-600">
                             {getLastActivityDate(customer)}
                           </span>
                         </td>
@@ -421,73 +424,73 @@ const AdminCustomers = ({
                         <tr className="card">
                           <td
                             colSpan={4}
-                            className="px-6 py-6 border-t-2 border-slate-700"
+                            className="px-6 py-6 border-t-2 border-gray-200"
                           >
                             <div className="space-y-4 animate-in fade-in duration-300 ease-out">
                               {bookings.length === 0 ? (
                                 <div className="text-center py-8">
-                                  <p className="text-sm text-slate-400">
+                                  <p className="text-sm text-gray-600">
                                     No booking history
                                   </p>
                                 </div>
                               ) : (
-                                <div className="overflow-x-auto rounded-lg border border-slate-700 bg-slate-800">
+                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                                   <table className="w-full text-sm">
                                     <thead>
-                                      <tr className="bg-gradient-to-r from-slate-700 to-slate-700 border-b border-slate-700">
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                      <tr className="bg-gray-100 border-b border-gray-200">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Service
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Staff
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Type
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Date
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Payment Status
                                         </th>
-                                        <th className="px-4 py-3 text-center font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-center font-semibold text-gray-800">
                                           Actions
                                         </th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-700">
+                                    <tbody className="divide-y divide-gray-200">
                                       {bookings.map((b) => (
                                         <tr
                                           key={b._id || b.id}
-                                          className="hover:bg-slate-700 transition-colors"
+                                          className="hover:bg-gray-50 transition-colors"
                                         >
-                                          <td className="px-4 py-3 text-slate-200">
+                                          <td className="px-4 py-3 text-gray-800">
                                             {getServiceName(
                                               b.serviceId || b.service
                                             )}
                                           </td>
-                                          <td className="px-4 py-3 text-slate-200">
+                                          <td className="px-4 py-3 text-gray-800">
                                             {getStaffName(b.staffId || b.staff)}
                                           </td>
                                           <td className="px-4 py-3">
-                                            <span className="px-2 py-1 bg-blue-900 text-blue-200 rounded text-xs font-medium">
+                                            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">
                                               {b.bookingType || b.type || "N/A"}
                                             </span>
                                           </td>
-                                          <td className="px-4 py-3 text-slate-400">
+                                          <td className="px-4 py-3 text-gray-600">
                                             {formatDate(b.date || b.createdAt)}
                                           </td>
                                           <td className="px-4 py-3">
                                             <span
                                               className={`px-3 py-1 rounded text-xs font-medium inline-block ${
                                                 b.payment === "Cash"
-                                                  ? "bg-green-900 text-green-200"
+                                                  ? "bg-green-100 text-green-800"
                                                   : b.payment ===
                                                     "Bank Transfer"
-                                                  ? "bg-green-900 text-green-200"
+                                                  ? "bg-green-100 text-green-800"
                                                   : b.payment === "Not Paid"
-                                                  ? "bg-red-900 text-red-200"
-                                                  : "bg-slate-700 text-slate-200"
+                                                  ? "bg-red-100 text-red-800"
+                                                  : "bg-gray-100 text-gray-800"
                                               }`}
                                             >
                                               {b.payment || "N/A"}
@@ -586,10 +589,14 @@ const AdminCustomers = ({
                                       mode: "add",
                                     });
                                   }}
-                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 text-white rounded-lg font-medium flex items-center gap-2"
+                                  style={{
+                                    background:
+                                      "linear-gradient(135deg, #e993ae, #d43365)",
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="currentColor"
                                   >
@@ -602,10 +609,14 @@ const AdminCustomers = ({
                                     e.stopPropagation();
                                     setEditCustomer(customer);
                                   }}
-                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
+                                  style={{
+                                    borderColor: "#e993ae",
+                                    color: "#d43365",
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                   >
@@ -625,10 +636,14 @@ const AdminCustomers = ({
                                     setPrebookUser(customer);
                                     setShowPrebookModal(true);
                                   }}
-                                  className="px-4 py-2 bg-transparent border-2 border-gray-700 text-gray-200 rounded-lg hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
+                                  style={{
+                                    borderColor: "#e993ae",
+                                    color: "#d43365",
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                   >

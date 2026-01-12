@@ -27,12 +27,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Admin main container */
+/* Admin main container - base styles only */
 .admin-main-container {
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
   background-color: #ffffff;
+}
+
+/* DASHBOARD-SPECIFIC: Prevent body scroll only for dashboard with admin-grid */
+.admin-main-container:has(.admin-grid) {
+  overflow: hidden;
+}
+
+.admin-main-container:has(.admin-grid) main {
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
 /* Override common utility classes inside admin to preserve layout while switching visuals */
@@ -86,42 +95,76 @@ body {
 }
 
 /* Main two-column layout with fixed sidebar */
+/* CRITICAL: Two-column layout with independent scrolling */
 .admin-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: start;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  align-items: stretch;
   max-width: 100%;
   width: 100%;
-  overflow-x: hidden;
-  padding: 0 8px;
+  height: 100%;
   box-sizing: border-box;
+  overflow: hidden; /* Prevent body scroll */
 }
 
-/* Desktop and laptop: left 65% content, right 35% upcoming panel */
+/* Desktop and laptop: left 65% content (scrollable), right 35% upcoming panel (static) */
 @media (min-width: 1280px) {
   .admin-grid {
-    grid-template-columns: 65% 35%;
-    gap: 20px;
-    padding: 0 18px;
+    flex-direction: row;
+    gap: 0;
   }
 }
 
 /* Large screens (lg): left 65% content, right 35% upcoming panel */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .admin-grid {
-    grid-template-columns: 65% 35%;
-    gap: 18px;
-    padding: 0 16px;
+    flex-direction: row;
+    gap: 0;
   }
 }
 
-/* Ensure main area width accounts for the fixed sidebar so right column stays visible */
+/* Ensure main area width accounts for the fixed sidebar - ONLY for dashboard grid */
 @media (min-width: 1024px) {
-  .admin-main-container main {
+  .admin-main-container:has(.admin-grid) main {
     width: calc(100% - var(--admin-sidebar-width));
     margin-left: var(--admin-sidebar-width);
     box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: hidden; /* Prevent body scroll */
+    margin-top: 64px; /* Account for fixed TopNav */
+    height: calc(100vh - 64px); /* Remaining height after TopNav */
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* On mobile, account for TopNav margin - ONLY for dashboard grid */
+@media (max-width: 1023px) {
+  .admin-main-container:has(.admin-grid) main {
+    margin-top: 64px;
+    height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* DEFAULT: Normal pages without admin-grid should have normal scrolling */
+@media (min-width: 1024px) {
+  .admin-main-container:not(:has(.admin-grid)) main {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+    box-sizing: border-box;
+    margin-top: 64px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin-main-container:not(:has(.admin-grid)) main {
+    margin-top: 64px;
+    overflow-y: auto;
     overflow-x: hidden;
   }
 }
@@ -129,39 +172,102 @@ body {
 /* Tablet (md): Single column stacked layout */
 @media (min-width: 768px) and (max-width: 1023px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
 /* Small devices (sm-md): Single column with padding */
 @media (min-width: 640px) and (max-width: 767px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
 /* Mobile (xs-sm): Single column minimal gaps */
 @media (max-width: 639px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
+/* Left column content wrapper - ensure tight integration with scrollable container */
+.admin-grid > div:first-child {
+  flex: 0 0 65%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  padding: 12px 12px 40px 16px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.admin-grid > div:first-child::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-grid > div:first-child > * {
+  flex-shrink: 0;
+}
+
+/* On tablets and smaller, left column is 100% */
+@media (max-width: 1023px) {
+  .admin-grid > div:first-child {
+    flex: 0 0 100%;
+    height: auto;
+    max-height: none;
+    min-height: auto;
+    padding: 16px 16px 40px 16px;
+    overflow: visible;
+    scrollbar-width: auto;
+    -ms-overflow-style: auto;
+  }
+
+  .admin-grid > div:first-child > * {
+    flex-shrink: auto;
+  }
+}
+
+/* RIGHT COLUMN: Static, always visible, never scrolls */
 .admin-right {
+  flex: 0 0 35%;
   position: relative;
   width: 100%;
   max-width: 100%;
-  display: block; /* render in flow; mobile will show below main */
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-left: 1px solid #e5e7eb;
+  padding: 12px 12px 40px 12px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (min-width: 1024px) {
+/* On smaller screens, show right column below left column */
+@media (max-width: 1023px) {
   .admin-right {
-    display: block;
-    width: 100%;
-    position: relative;
+    flex: 0 0 100%;
+    height: auto;
+    overflow: visible;
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 16px 40px 16px;
   }
 }
 
@@ -278,6 +384,7 @@ body {
   width: 100%;
   max-width: 100%;
   grid-auto-rows: 1fr;
+  flex-shrink: 0;
 }
 
 /* Large screens (2xl) */
@@ -643,7 +750,7 @@ main {
   overflow-x: hidden;
 }
 
-/* Appointments panel styling */
+/* Appointments panel styling - STATIC, NEVER MOVES */
 .appointments-panel {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -652,34 +759,34 @@ main {
   width: 100%;
   max-width: 100%;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
-/* Large screens (2xl) */
+/* Large screens (2xl) - stays fixed, right column content scrolls internally */
 @media (min-width: 1536px) {
   .appointments-panel {
     padding: 20px;
     border-radius: 16px;
-    position: sticky;
-    top: 20px;
+    position: relative; /* Stay in normal flow, right column handles the overflow */
     width: 100%;
-    max-height: calc(100vh - 80px);
-    overflow-y: auto;
-    overflow-x: hidden;
+    max-height: 100%;
+    overflow: hidden; /* Panel itself doesn't scroll */
     z-index: 10;
   }
 }
 
-/* Desktop: right column behaves like a column; make it sticky for larger screens */
+/* Desktop: right column behaves like a static column; content inside can scroll */
 @media (min-width: 1200px) and (max-width: 1535px) {
   .appointments-panel {
     padding: 18px;
     border-radius: 14px;
-    position: sticky;
-    top: 20px;
+    position: relative;
     width: 100%;
-    max-height: calc(100vh - 70px);
-    overflow-y: auto;
-    overflow-x: hidden;
+    max-height: 100%;
+    overflow: hidden;
     z-index: 10;
   }
 }
