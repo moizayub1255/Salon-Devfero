@@ -44,8 +44,8 @@ body,
 .admin-main-container input[type="time"]:focus,
 .admin-main-container textarea:focus,
 .admin-main-container select:focus {
-  border-color: #9d4edd;
-  box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.08);
+  border-color: #dc557f;
+  box-shadow: 0 0 0 3px rgba(220, 85, 127, 0.08);
 }
 
 /* Admin button styles */

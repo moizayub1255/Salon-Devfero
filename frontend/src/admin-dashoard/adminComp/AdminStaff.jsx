@@ -308,15 +308,15 @@ const AdminStaff = ({
   };
 
   return (
-    <section className="mb-3">
+    <>
       {/* Header and Filters */}
       {!limit && (
-        <div className="mb-3">
+        <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-3xl font-bold text-white">Staff Members</h2>
+            <h2 className="text-3xl font-bold text-black">Staff Members</h2>
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg font-semibold hover:from-purple-600 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl cursor-pointer"
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl cursor-pointer"
               title="Add new staff member"
             >
               <svg
@@ -334,16 +334,16 @@ const AdminStaff = ({
           </div>
 
           {/* Filter Section */}
-          <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex flex-wrap gap-3 items-end">
             {/* Status Filter */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-300">
-                Status
+              <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                Role
               </label>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer transition-all"
+                className="px-4 py-2.5 bg-white border border-gray-300 text-black text-sm rounded-lg hover:border-pink-400 focus:outline-none focus:ring-0 focus:border-pink-500 cursor-pointer transition-all font-medium"
               >
                 <option value="all">All Roles</option>
                 <option value="manager">Manager</option>
@@ -353,17 +353,17 @@ const AdminStaff = ({
 
             {/* Activity Filter (All / Active / Inactive) */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-300">
-                Activity
+              <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                Status
               </label>
               <select
                 value={activityFilter}
                 onChange={(e) => setActivityFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer transition-all"
+                className="px-4 py-2.5 bg-white border border-gray-300 text-black text-sm rounded-lg hover:border-pink-400 focus:outline-none focus:ring-0 focus:border-pink-500 cursor-pointer transition-all font-medium"
               >
-                <option value="all">All staff</option>
-                <option value="active">Active staff</option>
-                <option value="inactive">Inactive staff</option>
+                <option value="all">All Staff</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
               </select>
             </div>
           </div>
@@ -373,7 +373,7 @@ const AdminStaff = ({
       {/* Grid of Staff Cards */}
       {sorted.length === 0 ? (
         <div className="flex items-center justify-center py-16">
-          <p className="text-center text-gray-400 text-lg">
+          <p className="text-center text-gray-500 text-lg">
             {limit
               ? "No staff members available"
               : "No staff members found. Click 'Add Staff' to create one."}
@@ -395,7 +395,7 @@ const AdminStaff = ({
             return (
               <div
                 key={staff._id}
-                className={`relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-6 shadow-lg border border-gray-700 hover:border-purple-500 transition-all hover:shadow-xl hover:shadow-purple-500/10 ${
+                className={`relative bg-white rounded-2xl p-6 shadow-md border border-gray-200 hover:border-pink-500 transition-all hover:shadow-lg ${
                   (typeof staff.isActive === "boolean"
                     ? staff.isActive
                     : true) === false
@@ -409,7 +409,7 @@ const AdminStaff = ({
                     onClick={() =>
                       setShowMenuId(showMenuId === staff._id ? null : staff._id)
                     }
-                    className="p-2 hover:bg-gray-700 rounded-lg transition-colors text-gray-300 hover:text-white"
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 hover:text-gray-900"
                     title="More options"
                   >
                     <svg
@@ -425,13 +425,13 @@ const AdminStaff = ({
 
                   {/* Dropdown Menu */}
                   {showMenuId === staff._id && (
-                    <div className="absolute top-12 right-0 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-10 overflow-hidden min-w-max">
+                    <div className="absolute top-12 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-10 overflow-hidden min-w-max">
                       <button
                         onClick={() => {
                           openEditModal(staff);
                           setShowMenuId(null);
                         }}
-                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-purple-600 hover:text-white transition-colors flex items-center gap-2"
+                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors flex items-center gap-2"
                       >
                         <svg
                           className="w-4 h-4"
@@ -457,10 +457,10 @@ const AdminStaff = ({
                       <img
                         src={staff.profileImage}
                         alt={staffName}
-                        className="w-14 h-14 rounded-full object-cover border-2 border-purple-500"
+                        className="w-14 h-14 rounded-full object-cover border-2 border-pink-500"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-lg border-2 border-purple-500 flex-shrink-0">
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white font-bold text-lg border-2 border-pink-500 flex-shrink-0">
                         {firstLetter}
                       </div>
                     )}
@@ -468,10 +468,10 @@ const AdminStaff = ({
 
                   {/* Name and Details */}
                   <div className="flex-1 pr-8">
-                    <h3 className="text-lg font-bold text-white mb-1 line-clamp-1">
+                    <h3 className="text-lg font-bold text-black mb-1 line-clamp-1">
                       {staffName}
                     </h3>
-                    <p className="text-sm text-gray-400 mb-2 line-clamp-1">
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-1">
                       {staffEmail}
                     </p>
                     <p className="text-xs text-gray-500 font-mono">
@@ -485,8 +485,8 @@ const AdminStaff = ({
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${
                       staffRole === "Manager" || staffRole === "manager"
-                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/50"
-                        : "bg-blue-500/20 text-blue-300 border border-blue-500/50"
+                        ? "bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-blue-100 text-blue-800 border border-blue-300"
                     }`}
                   >
                     {staffRole}
@@ -496,7 +496,7 @@ const AdminStaff = ({
                   {(typeof staff.isActive === "boolean"
                     ? staff.isActive
                     : true) === false && (
-                    <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-gray-700 text-gray-300 border border-gray-600">
+                    <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-gray-200 text-gray-700 border border-gray-300">
                       Inactive
                     </span>
                   )}
@@ -505,9 +505,9 @@ const AdminStaff = ({
                 {/* Specialization Pill */}
                 {staff.specialization && (
                   <div className="mb-4">
-                    <p className="text-xs text-gray-400 mb-2">Specialization</p>
-                    <div className="bg-gray-700/50 px-3 py-2 rounded-full border border-gray-600">
-                      <p className="text-sm text-gray-200 text-center">
+                    <p className="text-xs text-gray-600 mb-2">Specialization</p>
+                    <div className="bg-gray-50 px-3 py-2 rounded-full border border-gray-200">
+                      <p className="text-sm text-gray-700 text-center">
                         {staff.specialization}
                       </p>
                     </div>
@@ -516,21 +516,21 @@ const AdminStaff = ({
 
                 {/* Services */}
                 {assignedServices.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-700">
-                    <p className="text-xs text-gray-400 mb-2">
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <p className="text-xs text-gray-600 mb-2">
                       Services Assigned
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {assignedServices.slice(0, 3).map((svc) => (
                         <span
                           key={svc.key}
-                          className="inline-block px-2 py-1 bg-purple-500/20 text-purple-300 text-xs font-medium rounded-md border border-purple-500/30"
+                          className="inline-block px-2 py-1 bg-pink-100 text-pink-700 text-xs font-medium rounded-md border border-pink-300"
                         >
                           {svc.name}
                         </span>
                       ))}
                       {assignedServices.length > 3 && (
-                        <span className="inline-block px-2 py-1 text-xs text-gray-400">
+                        <span className="inline-block px-2 py-1 text-xs text-gray-600">
                           +{assignedServices.length - 3} more
                         </span>
                       )}
@@ -544,7 +544,7 @@ const AdminStaff = ({
       )}
 
       {/* Summary */}
-      <div className="mt-8 text-sm text-gray-400 text-center">
+      <div className="mt-8 text-sm text-gray-600 text-center">
         {limit ? (
           <span>Showing {sorted.length} staff members</span>
         ) : (
@@ -578,7 +578,7 @@ const AdminStaff = ({
       )}
 
       {/* Deleted functionality removed: staff cannot be deleted from UI */}
-    </section>
+    </>
   );
 };
 

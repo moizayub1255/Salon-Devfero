@@ -6,7 +6,7 @@
   --ink-2: #6b7280; /* secondary text */
   --brand: linear-gradient(135deg, #e993ae, #d43365); /* pinkish gradient */
   padding: 24px;
-  background-color: #f8f9fa;
+  background-color: #ffffff;
   min-height: 100vh;
   color: var(--ink);
 }
@@ -74,7 +74,7 @@
   background-color: #ffffff;
   border-radius: 10px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
   border: 1px solid #e5e7eb;
 }
 
@@ -233,7 +233,7 @@
 .service-card {
   /* Clean white background for service cards */
   background-color: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1.5px solid #c5cbd2;
   border-radius: 10px;
   padding: 14px;
   transition: box-shadow 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
@@ -242,25 +242,7 @@
   flex-direction: column;
   gap: 12px;
   color: var(--ink-2);
-}
-
-/* Top-right badge for counts on service cards */
-.service-card-top-right {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.service-count-badge {
-  background: transparent;
-  color: #1f2937;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .service-card:hover {

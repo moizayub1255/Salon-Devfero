@@ -262,7 +262,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
                   active
                     ? {
                         background: "var(--brand)",
-                        color: "#000000",
+                        color: "#ffffff",
                         borderColor: "var(--brand)",
                       }
                     : {}

@@ -114,11 +114,13 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
 
   return (
     <form onSubmit={handleSubmit} className="settings-form space-y-6">
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
+      <div className="settings-section bg-white rounded-lg p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-semibold text-white">Business Hours</h3>
-            <p className="text-sm text-slate-400 mt-1">
+            <h3 className="text-lg font-semibold text-gray-900">
+              Business Hours
+            </h3>
+            <p className="text-sm text-gray-600 mt-1">
               Define when your salon is open or closed
             </p>
           </div>
@@ -136,14 +138,14 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
             return (
               <div
                 key={day}
-                className="border border-slate-700 rounded-lg overflow-hidden bg-slate-700/30 hover:bg-slate-700/50 transition-colors"
+                className="border border-gray-200 rounded-lg overflow-hidden bg-white hover:shadow-md transition-shadow"
               >
                 <div
                   onClick={() => setExpandedDay(isExpanded ? null : day)}
-                  className="flex items-center justify-between px-4 py-3 cursor-pointer"
+                  className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-gray-50"
                 >
                   <div className="flex items-center gap-3 flex-1">
-                    <span className="font-medium text-white min-w-24">
+                    <span className="font-medium text-gray-900 min-w-24">
                       {dayLabels[day]}
                     </span>
                     <span
@@ -152,16 +154,16 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                       {getStatusIcon(dayHours.isOpen)}
                     </span>
                     {dayHours.isOpen && (
-                      <span className="text-sm text-slate-400">
+                      <span className="text-sm text-gray-600">
                         {dayHours.openingTime} - {dayHours.closingTime}
                       </span>
                     )}
                     {!dayHours.isOpen && (
-                      <span className="text-sm text-red-400">Closed</span>
+                      <span className="text-sm text-red-500">Closed</span>
                     )}
                   </div>
                   <svg
-                    className={`w-5 h-5 text-slate-400 transition-transform ${
+                    className={`w-5 h-5 text-gray-500 transition-transform ${
                       isExpanded ? "rotate-180" : ""
                     }`}
                     fill="none"
@@ -178,16 +180,16 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-600 px-4 py-4 space-y-4 bg-slate-700/20">
+                  <div className="border-t border-gray-200 px-4 py-4 space-y-4 bg-gray-50">
                     <div className="flex items-center justify-between">
-                      <label className="text-sm font-medium text-slate-300">
+                      <label className="text-sm font-medium text-gray-700">
                         Open on {dayLabels[day]}
                       </label>
                       <button
                         type="button"
                         onClick={() => handleDayToggle(day)}
                         className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                          dayHours.isOpen ? "bg-green-600" : "bg-slate-600"
+                          dayHours.isOpen ? "bg-pink-600" : "bg-gray-300"
                         }`}
                       >
                         <span
@@ -201,7 +203,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                     {dayHours.isOpen && (
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-slate-300 mb-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
                             Opening Time
                           </label>
                           <input
@@ -214,11 +216,11 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-slate-300 mb-2">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
                             Closing Time
                           </label>
                           <input
@@ -231,15 +233,15 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                                 e.target.value
                               )
                             }
-                            className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
                           />
                         </div>
                       </div>
                     )}
 
                     {!dayHours.isOpen && (
-                      <div className="p-3 bg-red-600/20 border border-red-600/30 rounded-lg">
-                        <p className="text-sm text-red-300">
+                      <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <p className="text-sm text-red-700">
                           This day is marked as closed. No bookings will be
                           accepted.
                         </p>
@@ -253,8 +255,8 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         </div>
 
         {/* Info Box */}
-        <div className="mt-6 p-4 bg-blue-600/10 border border-blue-600/30 rounded-lg">
-          <p className="text-sm text-blue-300">
+        <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <p className="text-sm text-blue-700">
             <strong>Note:</strong> These business hours will be enforced across
             the entire website. Customers will not be able to book appointments
             outside these hours or on closed days.
@@ -263,13 +265,13 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
       </div>
 
       {/* Custom Closures Section */}
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
+      <div className="settings-section bg-white rounded-lg p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-semibold text-white">
+            <h3 className="text-lg font-semibold text-gray-900">
               Special Closures & Holidays
             </h3>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-gray-600 mt-1">
               Add dates when the salon will be closed (e.g., holidays,
               maintenance)
             </p>
@@ -287,10 +289,10 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         </div>
 
         {showClosureForm && (
-          <div className="bg-slate-700/30 rounded-lg p-4 mb-6 space-y-4 border border-slate-600">
+          <div className="bg-gray-50 rounded-lg p-4 mb-6 space-y-4 border border-gray-200">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Start Date
                 </label>
                 <input
@@ -302,11 +304,11 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                       startDate: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   End Date
                 </label>
                 <input
@@ -318,12 +320,12 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                       endDate: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Reason (optional)
               </label>
               <input
@@ -336,14 +338,14 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                   }))
                 }
                 placeholder="e.g., Eid, New Year, Maintenance"
-                className="w-full px-3 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
               />
             </div>
             <div className="flex gap-3 justify-end pt-2">
               <button
                 type="button"
                 onClick={() => setShowClosureForm(false)}
-                className="px-4 py-2 border border-slate-600 text-slate-300 rounded-lg hover:bg-slate-700 transition-colors"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Cancel
               </button>
@@ -363,21 +365,21 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
 
         {customClosures.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-slate-400 mb-3">
+            <p className="text-sm text-gray-600 mb-3">
               {customClosures.length} closure(s) added:
             </p>
             {customClosures.map((closure, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between p-3 bg-slate-700/30 border border-slate-600 rounded-lg"
+                className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg"
               >
                 <div>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-gray-900">
                     {formatClosureDate(closure.startDate)} to{" "}
                     {formatClosureDate(closure.endDate)}
                   </p>
                   {closure.reason && (
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-gray-600 mt-1">
                       Reason: {closure.reason}
                     </p>
                   )}
@@ -385,7 +387,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                 <button
                   type="button"
                   onClick={() => handleRemoveClosure(index)}
-                  className="px-3 py-1 text-red-400 hover:bg-red-600/20 rounded-lg transition-colors text-sm"
+                  className="px-3 py-1 text-red-600 hover:bg-red-50 rounded-lg transition-colors text-sm"
                 >
                   Remove
                 </button>
@@ -395,13 +397,13 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
         )}
 
         {customClosures.length === 0 && !showClosureForm && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-gray-600">
             No special closures added yet.
           </p>
         )}
 
-        <div className="mt-4 p-4 bg-amber-600/10 border border-amber-600/30 rounded-lg">
-          <p className="text-sm text-amber-300">
+        <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+          <p className="text-sm text-amber-700">
             <strong>Note:</strong> No bookings will be allowed on any of these
             closure dates, regardless of regular business hours.
           </p>
@@ -416,7 +418,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background: "linear-gradient(to right, #E993AE, #D43365)",
-            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+            boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >
           {saving ? "Saving..." : "Save Changes"}

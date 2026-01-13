@@ -98,7 +98,7 @@ const SettingsPage = () => {
 
   if (loading) {
     return (
-      <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
+      <div className="admin-main-container min-h-screen flex flex-col bg-white">
         <Sidebar
           mobileOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
@@ -118,7 +118,7 @@ const SettingsPage = () => {
         />
         <main className="flex-1 overflow-auto ">
           <div className="flex items-center justify-center min-h-[60vh]">
-            <div className="text-slate-400">Loading settings...</div>
+            <div className="text-gray-400">Loading settings...</div>
           </div>
         </main>
       </div>
@@ -126,7 +126,7 @@ const SettingsPage = () => {
   }
 
   return (
-    <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
+    <div className="admin-main-container min-h-screen flex flex-col bg-white">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -146,24 +146,25 @@ const SettingsPage = () => {
         }}
       />
 
-      <main className="flex-1 overflow-auto pt-4 md:ml-64 pb-4">
+      <main className="flex-1 overflow-auto pt-4 md:ml-64 pb-4 bg-white">
         <div className="settings-container p-2 sm:p-3 md:p-4 max-w-7xl mx-auto">
           {/* Tab Navigation */}
-          <div className="settings-tabs mb-2 border-b border-slate-700">
+          <div className="settings-tabs mb-2 border-b border-gray-200">
             <div className="flex gap-2 overflow-x-auto pb-3">
               <button
                 onClick={() => setActiveTab("general")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "general"
                     ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    : "text-white hover:text-gray-700 bg-gray-100"
                 }`}
                 style={
                   activeTab === "general"
                     ? {
                         background:
                           "linear-gradient(to right, #E993AE, #D43365)",
-                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                        color: "#ffffff",
                       }
                     : {}
                 }
@@ -175,14 +176,15 @@ const SettingsPage = () => {
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "businessHours"
                     ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
                 style={
                   activeTab === "businessHours"
                     ? {
                         background:
                           "linear-gradient(to right, #E993AE, #D43365)",
-                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                        color: "#ffffff",
                       }
                     : {}
                 }
@@ -194,14 +196,15 @@ const SettingsPage = () => {
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "notifications"
                     ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
                 style={
                   activeTab === "notifications"
                     ? {
                         background:
                           "linear-gradient(to right, #E993AE, #D43365)",
-                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                        color: "#ffffff",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
                       }
                     : {}
                 }
@@ -213,14 +216,15 @@ const SettingsPage = () => {
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "payments"
                     ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
                 style={
                   activeTab === "payments"
                     ? {
                         background:
                           "linear-gradient(to right, #E993AE, #D43365)",
-                        boxShadow: "0 10px 15px rgba(212, 51, 101, 0.3)",
+                        color: "#ffffff",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
                       }
                     : {}
                 }

@@ -317,7 +317,7 @@ const TopNav = ({
               {pendingCount > 0 && (
                 <span
                   className="absolute top-0 right-0 w-2 h-2"
-                  style={{ background: "#732E9B", borderRadius: 9999 }}
+                  style={{ background: "#ff5c92", borderRadius: 9999 }}
                 />
               )}
             </button>
@@ -345,7 +345,7 @@ const TopNav = ({
                         else window.location.href = "/admin";
                       }}
                       className="text-xs"
-                      style={{ color: "#9d4edd", textDecoration: "underline" }}
+                      style={{ color: "#ff79a8", textDecoration: "underline" }}
                     >
                       View All
                     </button>
@@ -398,7 +398,7 @@ const TopNav = ({
                                   }}
                                   className="px-3 py-1 text-xs"
                                   style={{
-                                    background: "#9d4edd",
+                                    background: "#ff79a8",
                                     color: "#fff",
                                     borderRadius: ".375rem",
                                   }}
@@ -435,10 +435,8 @@ const TopNav = ({
                 src={adminUser?.avatar || adminUser?.photo || ""}
                 alt={adminUser?.name || "Admin"}
                 size={32}
-                
               />
             </button>
-
             {profileOpen &&
               ReactDOM.createPortal(
                 <div

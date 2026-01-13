@@ -89,13 +89,6 @@ const ServiceCard = ({ service, staffUsers, onUpdate, onDelete }) => {
         </div>
       </div>
 
-      {/* Top-right count badge (name is left; count shown on right) */}
-      <div className="service-card-top-right">
-        <div className="service-count-badge">
-          {assignedStaffCount > 0 ? assignedStaffCount : "—"}
-        </div>
-      </div>
-
       {showEditModal && (
         <EditServiceModal
           service={service}

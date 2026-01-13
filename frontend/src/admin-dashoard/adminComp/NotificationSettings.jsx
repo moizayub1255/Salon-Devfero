@@ -84,12 +84,12 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
 
   return (
     <form onSubmit={handleSubmit} className="settings-form space-y-6">
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
+      <div className="settings-section bg-white rounded-lg p-6">
         <div className="mb-6">
-          <h3 className="text-lg font-semibold text-white">
+          <h3 className="text-lg font-semibold text-gray-900">
             Notification Preferences
           </h3>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-gray-600 mt-1">
             Choose how your salon communicates with customers
           </p>
         </div>
@@ -98,16 +98,16 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
           {notificationOptions.map((option) => (
             <div
               key={option.key}
-              className="flex items-start gap-4 p-4 rounded-lg border border-slate-700 bg-slate-700/30 hover:bg-slate-700/50 transition-colors"
+              className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-white hover:shadow-sm transition-shadow"
             >
               <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
                 {option.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-white">
+                <h4 className="text-sm font-semibold text-gray-900">
                   {option.label}
                 </h4>
-                <p className="text-sm text-slate-400 mt-1">
+                <p className="text-sm text-gray-600 mt-1">
                   {option.description}
                 </p>
               </div>
@@ -116,7 +116,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
                   type="button"
                   onClick={() => handleToggle(option.key)}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                    notificationSettings[option.key] ? "" : "bg-slate-600"
+                    notificationSettings[option.key] ? "" : "bg-gray-300"
                   }`}
                   style={
                     notificationSettings[option.key]
@@ -140,21 +140,12 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
           ))}
         </div>
 
-        {/* Info Box */}
-        {/* <div className="mt-6 p-4 bg-amber-600/10 border border-amber-600/30 rounded-lg">
-          <p className="text-sm text-amber-300">
-            <strong>Note:</strong> These notification settings are currently
-            UI-only and not connected to any backend notification service. The
-            notification system will be implemented in a future update.
-          </p>
-        </div> */}
-
         {/* Future Features Box */}
-        <div className="mt-4 p-4 bg-blue-600/10 border border-blue-600/30 rounded-lg">
-          <h4 className="text-sm font-semibold text-blue-300 mb-2">
+        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <h4 className="text-sm font-semibold text-blue-900 mb-2">
             Coming Soon Features:
           </h4>
-          <ul className="text-sm text-blue-300 space-y-1 list-disc list-inside">
+          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
             <li>Automatic booking confirmation notifications</li>
             <li>Appointment reminders (24 hours before)</li>
             <li>Cancellation and rescheduling notifications</li>
@@ -172,7 +163,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background: "linear-gradient(to right, #E993AE, #D43365)",
-            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+            boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >
           {saving ? "Saving..." : "Save Changes"}

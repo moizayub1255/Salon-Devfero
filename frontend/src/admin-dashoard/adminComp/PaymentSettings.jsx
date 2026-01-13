@@ -81,10 +81,12 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
 
   return (
     <form onSubmit={handleSubmit} className="settings-form space-y-6">
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
+      <div className="settings-section bg-white rounded-lg p-6">
         <div className="mb-6">
-          <h3 className="text-lg font-semibold text-white">Payment Methods</h3>
-          <p className="text-sm text-slate-400 mt-1">
+          <h3 className="text-lg font-semibold text-gray-900">
+            Payment Methods
+          </h3>
+          <p className="text-sm text-gray-600 mt-1">
             Configure available payment methods for customers
           </p>
         </div>
@@ -93,16 +95,16 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           {paymentMethods.map((method) => (
             <div
               key={method.key}
-              className="flex items-start gap-4 p-4 rounded-lg border border-slate-700 bg-slate-700/30 hover:bg-slate-700/50 transition-colors"
+              className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-white hover:shadow-sm transition-shadow"
             >
               <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
                 {method.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-white">
+                <h4 className="text-sm font-semibold text-gray-900">
                   {method.label}
                 </h4>
-                <p className="text-sm text-slate-400 mt-1">
+                <p className="text-sm text-gray-600 mt-1">
                   {method.description}
                 </p>
               </div>
@@ -111,7 +113,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   type="button"
                   onClick={() => handleToggle(method.key)}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                    paymentSettings[method.key] ? "" : "bg-slate-600"
+                    paymentSettings[method.key] ? "" : "bg-gray-300"
                   }`}
                   style={
                     paymentSettings[method.key]
@@ -136,22 +138,22 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
         </div>
 
         {/* Advance Payment Section */}
-        <div className="border-t border-slate-700 pt-6">
+        <div className="border-t border-gray-200 pt-6">
           <div className="mb-4">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h4 className="text-sm font-semibold text-gray-900 mb-3">
               Advance Payment Policy
             </h4>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-gray-600">
               Set the percentage of service cost that customers must pay in
               advance when booking
             </p>
           </div>
 
-          <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="bg-gray-50 rounded-lg p-4">
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="block text-sm font-medium text-slate-300">
+                  <label className="block text-sm font-medium text-gray-700">
                     Advance Payment Percentage
                   </label>
                   <span
@@ -168,12 +170,12 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   step="5"
                   value={paymentSettings.advancePaymentPercentage}
                   onChange={handlePercentageChange}
-                  className="w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer"
+                  className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer"
                   style={{
                     "--color": "linear-gradient(to right, #E993AE, #D43365)",
                   }}
                 />
-                <div className="flex justify-between text-xs text-slate-500 mt-2">
+                <div className="flex justify-between text-xs text-gray-600 mt-2">
                   <span>No advance</span>
                   <span>Full advance</span>
                 </div>
@@ -183,12 +185,12 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                 className="p-3 rounded-lg border"
                 style={{
                   backgroundColor: "rgba(233, 147, 174, 0.1)",
-                  borderColor: "rgba(212, 51, 101, 0.3)",
+                  borderColor: "rgba(212, 51, 101, 0.2)",
                 }}
               >
                 <p
                   className="text-sm"
-                  style={{ color: "rgba(233, 147, 174, 0.9)" }}
+                  style={{ color: "rgba(100, 50, 80, 0.8)" }}
                 >
                   Example: If a service costs $100 and advance payment is set to
                   30%, customers must pay $30 upfront when booking.
@@ -198,21 +200,12 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           </div>
         </div>
 
-        {/* Info Box */}
-        {/* <div className="mt-6 p-4 bg-amber-600/10 border border-amber-600/30 rounded-lg">
-          <p className="text-sm text-amber-300">
-            <strong>Note:</strong> These payment settings are currently UI-only
-            configuration options. Actual payment processing will be implemented
-            in a future update when a payment gateway is integrated.
-          </p>
-        </div> */}
-
         {/* Future Features Box */}
-        <div className="mt-4 p-4 bg-blue-600/10 border border-blue-600/30 rounded-lg">
-          <h4 className="text-sm font-semibold text-blue-300 mb-2">
+        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <h4 className="text-sm font-semibold text-blue-900 mb-2">
             Coming Soon Features:
           </h4>
-          <ul className="text-sm text-blue-300 space-y-1 list-disc list-inside">
+          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
             <li>Credit card and debit card payment processing</li>
             <li>Digital wallet integration (Apple Pay, Google Pay)</li>
             <li>Bank transfer options</li>
@@ -232,7 +225,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background: "linear-gradient(to right, #E993AE, #D43365)",
-            boxShadow: "0 10px 15px rgba(212, 51, 101, 0.2)",
+            boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >
           {saving ? "Saving..." : "Save Changes"}

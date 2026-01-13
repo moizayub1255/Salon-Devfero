@@ -5,6 +5,8 @@ const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [rangeOption, setRangeOption] = useState("today");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const dayLabelsShort = ["M", "T", "W", "T", "F", "S", "S"];
@@ -173,6 +175,22 @@ const UpcomingList = ({ bookings = [] }) => {
     }
   }, [displayedAppointments]);
 
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }
+  }, [isDropdownOpen]);
+
   const getPrice = (b) => {
     const p = parseFloat(b.price || b.amount || b.total);
     if (!isNaN(p) && p > 0) return `$${p.toFixed(2)}`;
@@ -238,38 +256,83 @@ const UpcomingList = ({ bookings = [] }) => {
 
   return (
     <div className="mb-8 appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
-      <div className="flex items-center justify-between mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6">
-        <div className="flex items-center justify-between w-full">
+      {/* Header Section with Appointments Title and Date Range Dropdown */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 md:mb-10 pb-4 sm:pb-5 md:pb-6 border-b border-gray-100">
+        <div className="flex items-center">
           <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
             Appointments
           </h3>
-
-          <select
-            value={rangeOption}
-            onChange={(e) => {
-              const v = e.target.value;
-              setRangeOption(v);
-              setSelectedDate(null);
-            }}
-            className="text-sm px-4 py-2.5 w-28 rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 appearance-none bg-no-repeat font-medium cursor-pointer hover:border-gray-300"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-              backgroundPosition: "right 10px center",
-              backgroundSize: "16px",
-              paddingRight: "32px",
-              focusRing: "2px solid var(--brand-light)",
-            }}
-            title="Filter range"
-            aria-label="Filter appointments range"
-          >
-            <option value="today">Today</option>
-            <option value="tomorrow">Tomorrow</option>
-            <option value="week">Weekly</option>
-            <option value="month">Monthly</option>
-          </select>
         </div>
 
-        <div />
+        {/* Custom Date Range Dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 min-w-[140px] sm:min-w-[160px] rounded-lg border-2 border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 font-medium text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 focus:border-pink-500"
+            title="Filter appointments by date range"
+            aria-label="Filter appointments by date range"
+            aria-haspopup="listbox"
+            aria-expanded={isDropdownOpen}
+          >
+            <span className="flex-1 text-left">
+              {rangeOption === "today" && "Today"}
+              {rangeOption === "tomorrow" && "Tomorrow"}
+              {rangeOption === "week" && "Weekly"}
+              {rangeOption === "month" && "Monthly"}
+            </span>
+            <svg
+              className={`w-4 h-4 sm:w-5 sm:h-5 text-gray-600 transition-transform duration-200 ${
+                isDropdownOpen ? "rotate-180" : ""
+              }`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth="2.5"
+            >
+              <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </button>
+
+          {/* Dropdown Menu (no emojis; responsive width and safe positioning) */}
+          {isDropdownOpen && (
+            <div className="absolute top-full left-0 mt-2 bg-white border-2 border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden w-auto min-w-[140px] sm:min-w-[160px] max-w-[calc(100vw-32px)] animate-in fade-in slide-in-from-top-2 duration-150">
+              {[
+                { value: "today", label: "Today" },
+                { value: "tomorrow", label: "Tomorrow" },
+                { value: "week", label: "Weekly" },
+                { value: "month", label: "Monthly" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => {
+                    setRangeOption(option.value);
+                    setSelectedDate(null);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full px-3 sm:px-4 py-3 text-left font-medium transition-all duration-150 flex items-center gap-3 whitespace-nowrap ${
+                    rangeOption === option.value
+                      ? "bg-gradient-to-r from-pink-50 to-pink-100 text-pink-900 border-l-4 border-pink-500 pl-3"
+                      : "bg-white text-gray-800 hover:bg-gray-50 border-l-4 border-transparent"
+                  }`}
+                  aria-selected={rangeOption === option.value}
+                >
+                  <span className="flex-1 min-w-0 text-sm sm:text-base">
+                    {option.label}
+                  </span>
+                  {rangeOption === option.value && (
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5 text-pink-500 flex-shrink-0"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center justify-between mb-4 sm:mb-5">

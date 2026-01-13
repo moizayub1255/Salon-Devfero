@@ -124,17 +124,15 @@ const AdminStaffPage = () => {
       <div className="flex-1 min-w-0 overflow-x-hidden">
         <main className="pt-20 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
-            <div className="card rounded-xl shadow-sm border border-gray-100 p-4">
-              <AdminStaff
-                staffUsers={staffUsers}
-                services={services}
-                usersMap={usersMap}
-                onStaffAdded={() => {
-                  loadCatalog();
-                  loadUsers();
-                }}
-              />
-            </div>
+            <AdminStaff
+              staffUsers={staffUsers}
+              services={services}
+              usersMap={usersMap}
+              onStaffAdded={() => {
+                loadCatalog();
+                loadUsers();
+              }}
+            />
           </div>
         </main>
       </div>

@@ -186,7 +186,7 @@ const AdminBookings = ({
               onClick={() => setCreateBookingOpen(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
               style={{
-                background: "linear-gradient(135deg, #e993ae, #d43365)",
+                background: "linear-gradient(135deg,#DC557F,#d43365)",
               }}
             >
               New Booking
@@ -234,7 +234,7 @@ const AdminBookings = ({
               <tr
                 className="border-b border-gray-200"
                 style={{
-                  background: "linear-gradient(135deg, #e993ae, #d43365)",
+                  background: "linear-gradient(135deg,#DC557F,#d43365)",
                 }}
               >
                 <th className="px-6 py-4 text-left">
@@ -361,7 +361,7 @@ const AdminBookings = ({
                           className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
                           style={{
                             background:
-                              "linear-gradient(135deg, #e993ae, #d43365)",
+                              "linear-gradient(135deg,#DC557F,#d43365)",
                           }}
                         >
                           {b.status || "Pending"}
@@ -441,7 +441,7 @@ const AdminBookings = ({
                       currentPage === page
                         ? {
                             background:
-                              "linear-gradient(135deg, #e993ae, #d43365)",
+                              "linear-gradient(135deg,#DC557F,#d43365)",
                           }
                         : {}
                     }
