@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "./ProductCard.css";
+import "./Productcard.css";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 
 const ProductCard = ({ product, onEdit, onDelete, onCardClick }) => {
