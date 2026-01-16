@@ -1,10 +1,9 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import Avatar from "../../components/Avatar";
 
 const ManagerSidebar = ({
   currentView,
-  onViewChange,
   isOpen,
   onToggle,
   managerUser,
@@ -12,6 +11,10 @@ const ManagerSidebar = ({
   onEditProfile,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [inventoryOpen, setInventoryOpen] = useState(
+    location.pathname.startsWith("/manager/inventory") || false
+  );
 
   const navItems = [
     {
@@ -89,6 +92,18 @@ const ManagerSidebar = ({
           ></path>
         </svg>
       ),
+      subItems: [
+        {
+          id: "inventory-sale",
+          label: "Products (Sale)",
+          path: "/manager/inventory/sale",
+        },
+        {
+          id: "inventory-salon",
+          label: "Salon Supplies",
+          path: "/manager/inventory/salon",
+        },
+      ],
     },
   ];
 
@@ -144,24 +159,85 @@ const ManagerSidebar = ({
 
         <nav className="py-6 space-y-2 px-4">
           {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                onViewChange(item.id);
-                if (typeof window !== "undefined" && window.innerWidth < 1024) {
-                  onToggle();
-                }
-              }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
-                  ${
-                    currentView === item.id
-                      ? "bg-white text-black font-semibold"
-                      : "text-black hover:bg-[#C59D5F]/20"
-                  }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
+            <div key={item.id}>
+              <button
+                onClick={() => {
+                  if (item.subItems) {
+                    setInventoryOpen(!inventoryOpen);
+                  } else {
+                    navigate(
+                      item.id === "dashboard"
+                        ? "/manager-dashboard"
+                        : `/manager/${item.id}`
+                    );
+                    if (
+                      typeof window !== "undefined" &&
+                      window.innerWidth < 1024
+                    ) {
+                      onToggle();
+                    }
+                  }
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
+                    ${
+                      (item.id === "dashboard" &&
+                        location.pathname === "/manager-dashboard") ||
+                      (item.id !== "dashboard" &&
+                        location.pathname.includes(`/manager/${item.id}`))
+                        ? "bg-white text-black font-semibold"
+                        : "text-black hover:bg-[#C59D5F]/20"
+                    }`}
+              >
+                {item.icon}
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.subItems && (
+                  <svg
+                    className={`w-4 h-4 transition-transform ${
+                      inventoryOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                    ></path>
+                  </svg>
+                )}
+              </button>
+
+              {/* Submenu */}
+              {item.subItems && inventoryOpen && (
+                <div className="ml-4 mt-1 space-y-1">
+                  {item.subItems.map((subItem) => (
+                    <button
+                      key={subItem.id}
+                      onClick={() => {
+                        navigate(subItem.path);
+                        if (
+                          typeof window !== "undefined" &&
+                          window.innerWidth < 1024
+                        ) {
+                          onToggle();
+                        }
+                      }}
+                      className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors
+                        ${
+                          location.pathname === subItem.path
+                            ? "bg-white text-black font-semibold"
+                            : "text-black hover:bg-[#C59D5F]/20"
+                        }`}
+                    >
+                      <span className="w-1 h-1 rounded-full bg-current"></span>
+                      {subItem.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </nav>
 

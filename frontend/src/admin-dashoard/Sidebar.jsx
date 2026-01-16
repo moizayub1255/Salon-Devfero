@@ -86,12 +86,24 @@ const items = [
   {
     key: "inventory",
     label: "Inventory",
-    path: "/admin/inventory",
+    isDropdown: true,
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
         <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
       </svg>
     ),
+    subItems: [
+      {
+        key: "salon-inventory",
+        label: "Salon Inventory (Internal Use)",
+        path: "/admin/inventory/salon",
+      },
+      {
+        key: "for-sale-inventory",
+        label: "For Sale Inventory",
+        path: "/admin/inventory/sale",
+      },
+    ],
   },
   {
     key: "settings",
@@ -109,6 +121,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isClosing, setIsClosing] = React.useState(false);
+  const [expandedDropdown, setExpandedDropdown] = React.useState(null);
 
   const handleClick = (path) => {
     navigate(path);
@@ -131,11 +144,19 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
     }
   };
 
+  const toggleDropdown = (key) => {
+    setExpandedDropdown(expandedDropdown === key ? null : key);
+  };
+
   const isActive = (path) => {
     if (path === "/admin") {
       return location.pathname === "/admin";
     }
     return location.pathname === path;
+  };
+
+  const isDropdownActive = (subItems) => {
+    return subItems.some((subItem) => isActive(subItem.path));
   };
 
   // Determine classes for responsive behavior; width is controlled by CSS var --admin-sidebar-width
@@ -169,6 +190,82 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
 
       <nav className="space-y-1">
         {items.map((it) => {
+          if (it.isDropdown) {
+            const isExpanded = expandedDropdown === it.key;
+            const dropdownActive = isDropdownActive(it.subItems);
+            return (
+              <div key={it.key}>
+                <button
+                  onClick={() => toggleDropdown(it.key)}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
+                    dropdownActive
+                      ? "font-semibold shadow-sm text-white"
+                      : "text-gray-900 bg-transparent hover:bg-gray-50 hover:text-gray-900"
+                  }`}
+                  style={
+                    dropdownActive
+                      ? {
+                          background:
+                            "linear-gradient(to right, #E993AE, #D43365)",
+                        }
+                      : {}
+                  }
+                >
+                  <span
+                    className={`shrink-0 w-5 h-5 flex items-center justify-center ${
+                      dropdownActive ? "text-white" : "text-gray-500"
+                    }`}
+                  >
+                    {it.icon}
+                  </span>
+                  <span className="flex-1 text-left">{it.label}</span>
+                  <svg
+                    className={`w-4 h-4 transition-transform ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+                {isExpanded && (
+                  <div className="pl-4 space-y-1 mt-1">
+                    {it.subItems.map((subItem) => {
+                      const subActive = isActive(subItem.path);
+                      return (
+                        <button
+                          key={subItem.key}
+                          onClick={() => handleClick(subItem.path)}
+                          className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition-all focus:outline-none cursor-pointer ${
+                            subActive
+                              ? "font-semibold shadow-sm text-white"
+                              : "text-gray-700 bg-transparent hover:bg-gray-50 hover:text-gray-900"
+                          }`}
+                          style={
+                            subActive
+                              ? {
+                                  background:
+                                    "linear-gradient(to right, #E993AE, #D43365)",
+                                }
+                              : {}
+                          }
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                          <span className="text-left">{subItem.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
           const active = isActive(it.path);
           return (
             <button
@@ -267,6 +364,84 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
             <div className="mobile-sidebar-content">
               <nav className="space-y-1">
                 {items.map((it) => {
+                  if (it.isDropdown) {
+                    const isExpanded = expandedDropdown === it.key;
+                    const dropdownActive = isDropdownActive(it.subItems);
+                    return (
+                      <div key={it.key}>
+                        <button
+                          onClick={() => toggleDropdown(it.key)}
+                          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all focus:outline-none cursor-pointer ${
+                            dropdownActive
+                              ? "font-semibold shadow-sm text-white"
+                              : "text-gray-900 bg-transparent hover:bg-gray-50 hover:text-gray-900"
+                          }`}
+                          style={
+                            dropdownActive
+                              ? {
+                                  background:
+                                    "linear-gradient(to right, #E993AE, #D43365)",
+                                }
+                              : {}
+                          }
+                        >
+                          <span
+                            className={`shrink-0 w-5 h-5 flex items-center justify-center ${
+                              dropdownActive ? "text-white" : "text-gray-500"
+                            }`}
+                          >
+                            {it.icon}
+                          </span>
+                          <span className="flex-1 text-left">{it.label}</span>
+                          <svg
+                            className={`w-4 h-4 transition-transform ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
+                        {isExpanded && (
+                          <div className="pl-4 space-y-1 mt-1">
+                            {it.subItems.map((subItem) => {
+                              const subActive = isActive(subItem.path);
+                              return (
+                                <button
+                                  key={subItem.key}
+                                  onClick={() => handleClick(subItem.path)}
+                                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition-all focus:outline-none cursor-pointer ${
+                                    subActive
+                                      ? "font-semibold shadow-sm text-white"
+                                      : "text-gray-700 bg-transparent hover:bg-gray-50 hover:text-gray-900"
+                                  }`}
+                                  style={
+                                    subActive
+                                      ? {
+                                          background:
+                                            "linear-gradient(to right, #E993AE, #D43365)",
+                                        }
+                                      : {}
+                                  }
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                  <span className="text-left">
+                                    {subItem.label}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
                   const active = isActive(it.path);
                   return (
                     <button

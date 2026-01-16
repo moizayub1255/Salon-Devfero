@@ -1,0 +1,310 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../components/Toast";
+import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
+import ManagerDashboardHome from "../manager-dashboard/components/ManagerDashboardHome";
+import "../manager-dashboard/styles/manager-dashboard.css";
+
+const USER_API_BASE =
+  import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+
+const ManagerDashboardPage = () => {
+  const navigate = useNavigate();
+  const [managerUser, setManagerUser] = useState(null);
+  const [staffMembers, setStaffMembers] = useState([]);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({});
+  const toast = useToast();
+
+  // Load manager user info from localStorage
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user) {
+        navigate("/signin");
+        return;
+      }
+
+      // Verify with backend to ensure role is current
+      const verifyManagerRole = async () => {
+        try {
+          const token = user.token;
+          if (!token) {
+            navigate("/signin");
+            return;
+          }
+
+          const res = await fetch(`${USER_API_BASE}/auth/profile`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            const userRole = data.user?.role || "";
+
+            if (userRole.toLowerCase() === "manager") {
+              const user = data.user;
+              setManagerUser(user);
+              setProfileForm({
+                name: user.name || "",
+                email: user.email || "",
+                phone: user.phone || "",
+              });
+              loadStaffMembers();
+              loadLeaveRequests();
+            } else {
+              toast.push("Access denied. Manager role required.", "error");
+              navigate("/signin");
+            }
+          } else {
+            navigate("/signin");
+          }
+        } catch (e) {
+          console.error("Failed to verify manager role:", e);
+          // Fallback to localStorage check
+          if (user && user.role && user.role.toLowerCase() === "manager") {
+            setManagerUser(user);
+            setProfileForm({
+              name: user.name || "",
+              email: user.email || "",
+              phone: user.phone || "",
+            });
+            loadStaffMembers();
+            loadLeaveRequests();
+          } else {
+            navigate("/signin");
+          }
+        }
+      };
+
+      verifyManagerRole();
+    } catch (e) {
+      console.error("Failed to load user from localStorage", e);
+      navigate("/signin");
+    }
+  }, [navigate, toast]);
+
+  const loadStaffMembers = async () => {
+    try {
+      setLoading(true);
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) {
+        console.warn("No token found");
+        setStaffMembers([]);
+        setLoading(false);
+        return;
+      }
+
+      const res = await fetch(`${USER_API_BASE}/users?role=staff`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setStaffMembers(data.data?.users || []);
+      } else {
+        console.warn("Failed to fetch staff members");
+        setStaffMembers([]);
+      }
+    } catch (error) {
+      console.error("Error loading staff members:", error);
+      setStaffMembers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadLeaveRequests = async () => {
+    try {
+      const stored = localStorage.getItem("user");
+      const token = stored ? JSON.parse(stored).token : null;
+
+      if (!token) {
+        console.warn("No token found");
+        setLeaveRequests([]);
+        return;
+      }
+
+      const res = await fetch(`${USER_API_BASE}/leave-requests`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setLeaveRequests(data.data?.requests || []);
+      } else {
+        console.warn("Failed to fetch leave requests");
+        setLeaveRequests([]);
+      }
+    } catch (error) {
+      console.error("Error loading leave requests:", error);
+      setLeaveRequests([]);
+    }
+  };
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem("user");
+      window.dispatchEvent(new Event("userChanged"));
+      toast.push("Logged out successfully", "success");
+      navigate("/signin");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.push("Error logging out", "error");
+    }
+  };
+
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    if (!managerUser?._id) {
+      toast.push("Manager user not loaded", "error");
+      return;
+    }
+
+    try {
+      const storedUser = localStorage.getItem("user");
+      const token = storedUser ? JSON.parse(storedUser).token : null;
+
+      if (!token) {
+        toast.push("Authentication token missing", "error");
+        return;
+      }
+
+      const response = await fetch(
+        `${USER_API_BASE}/users/${managerUser._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(profileForm),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const updatedUser = await response.json();
+      const userToStore = updatedUser.data || updatedUser;
+      setManagerUser(userToStore);
+
+      // Update localStorage user
+      const existingUser = JSON.parse(localStorage.getItem("user"));
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ ...existingUser, ...userToStore })
+      );
+
+      setShowEditProfile(false);
+      toast.push("Profile updated successfully", "success");
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast.push("Error updating profile", "error");
+    }
+  };
+
+  return (
+    <div className="manager-dashboard-container">
+      <ManagerSidebar
+        currentView="dashboard"
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+        managerUser={managerUser}
+        onLogout={handleLogout}
+        onEditProfile={() => setShowEditProfile(true)}
+      />
+      <div
+        className={`manager-content ${
+          sidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
+      >
+        <ManagerDashboardHome
+          managerUser={managerUser}
+          staffCount={staffMembers.length}
+          pendingLeaveRequests={
+            leaveRequests.filter((r) => r.status === "Pending").length
+          }
+        />
+      </div>
+
+      {/* Profile Edit Modal */}
+      {showEditProfile && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div className="bg-gradient-to-r from-[#C59D5F] to-[#b48c52] p-6 rounded-t-lg">
+              <h2 className="text-xl font-bold text-white">Edit Profile</h2>
+            </div>
+            <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  value={profileForm.name || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, name: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={profileForm.email || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, email: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  value={profileForm.phone || ""}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, phone: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                />
+              </div>
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowEditProfile(false)}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-[#C59D5F] to-[#b48c52] text-white rounded-lg hover:opacity-90 transition"
+                >
+                  Update Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ManagerDashboardPage;
