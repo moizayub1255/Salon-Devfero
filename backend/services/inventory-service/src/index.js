@@ -22,7 +22,17 @@ salonInventoryService.initializeDefaultItems().catch((err) => {
 });
 
 // Middleware
-app.use(cors());
+// Configure CORS to allow frontend origin (set via env `CORS_ORIGIN`)
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || true,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  exposedHeaders: ["Authorization"],
+};
+app.use(cors(corsOptions));
+// Enable preflight responses
+app.options("*", cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
