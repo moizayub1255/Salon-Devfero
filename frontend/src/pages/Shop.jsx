@@ -7,6 +7,8 @@ const Shop = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const toast = useToast();
+  const INVENTORY_API =
+    import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
   // Fetch retail products from API
   useEffect(() => {
@@ -15,7 +17,7 @@ const Shop = () => {
         setLoading(true);
         // Adjust URL based on your backend configuration
         const response = await fetch(
-          "http://localhost:4006/api/inventory/retail/products",
+          `${INVENTORY_API}/inventory/retail/products`,
         );
 
         if (!response.ok) {
@@ -145,7 +147,7 @@ const Shop = () => {
         customerId: "guest",
       };
 
-      const response = await fetch("http://localhost:4006/api/product-sales", {
+      const response = await fetch(`${INVENTORY_API}/product-sales`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

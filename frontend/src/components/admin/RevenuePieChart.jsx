@@ -8,6 +8,8 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 const RevenuePieChart = ({ bookings = [], services = [] }) => {
   const [timePeriod, setTimePeriod] = useState("month");
   const [productSales, setProductSales] = useState([]);
+  const INVENTORY_API =
+    import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
   // Fetch product sales data
   useEffect(() => {
@@ -15,7 +17,7 @@ const RevenuePieChart = ({ bookings = [], services = [] }) => {
       try {
         const queryParam = `?timePeriod=${timePeriod}`;
         const response = await fetch(
-          `http://localhost:4006/api/product-sales/chart/data${queryParam}`,
+          `${INVENTORY_API}/product-sales/chart/data${queryParam}`,
         );
 
         if (response.ok) {

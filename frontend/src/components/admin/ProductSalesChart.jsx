@@ -24,6 +24,8 @@ const ProductSalesChart = ({ products = [] }) => {
   const [timePeriod, setTimePeriod] = useState("month");
   const [productSalesData, setProductSalesData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const INVENTORY_API =
+    import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
   // Fetch product sales data from API
   useEffect(() => {
@@ -32,7 +34,7 @@ const ProductSalesChart = ({ products = [] }) => {
         setLoading(true);
         const queryParam = `?timePeriod=${timePeriod}`;
         const response = await fetch(
-          `http://localhost:4006/api/product-sales${queryParam}`,
+          `${INVENTORY_API}/product-sales${queryParam}`,
         );
 
         if (response.ok) {
