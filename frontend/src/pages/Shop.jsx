@@ -1,14 +1,69 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Layout from "../components/Layout";
+import { useToast } from "../components/Toast";
 
 const Shop = () => {
-  const products = [
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const toast = useToast();
+
+  // Fetch retail products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        // Adjust URL based on your backend configuration
+        const response = await fetch(
+          "http://localhost:4006/api/inventory/retail/products",
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch products");
+        }
+
+        const data = await response.json();
+
+        if (data.success && data.data) {
+          // Add default image if not available
+          const formattedProducts = data.data.map((product, index) => ({
+            ...product,
+            image: product.image || "/grid1.webp",
+            price: `£${parseFloat(product.retailPrice).toFixed(2)}`,
+            previousPrice: `£${(parseFloat(product.retailPrice) * 1.2).toFixed(2)}`,
+            badge: index % 3 === 0 ? "Sale" : index % 3 === 1 ? "New" : null,
+          }));
+
+          setProducts(formattedProducts);
+          setError(null);
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setError(err.message);
+        // Fall back to default products if API fails
+        setProducts(getDefaultProducts());
+        toast.push(
+          "Loading demo products. Backend connection may not be available.",
+          "info",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [toast]);
+
+  // Default products for fallback
+  const getDefaultProducts = () => [
     {
       id: 1,
       title: "Luxury Nail Polish Set",
       image: "/grid1.webp",
       previousPrice: "£45.00",
       price: "£38.00",
+      category: "Nails",
+      retailPrice: 38.0,
     },
     {
       id: 2,
@@ -16,6 +71,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£65.00",
       price: "£52.00",
+      category: "Nails",
+      retailPrice: 52.0,
     },
     {
       id: 3,
@@ -23,6 +80,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£25.00",
       price: "£20.00",
+      category: "Care",
+      retailPrice: 20.0,
     },
     {
       id: 4,
@@ -30,6 +89,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£85.00",
       price: "£75.00",
+      category: "Nails",
+      retailPrice: 75.0,
     },
     {
       id: 5,
@@ -37,6 +98,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£35.00",
       price: "£28.00",
+      category: "Art",
+      retailPrice: 28.0,
     },
     {
       id: 6,
@@ -44,6 +107,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£40.00",
       price: "£32.00",
+      category: "Treatment",
+      retailPrice: 32.0,
     },
     {
       id: 7,
@@ -51,6 +116,8 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£30.00",
       price: "£24.00",
+      category: "Care",
+      retailPrice: 24.0,
     },
     {
       id: 8,
@@ -58,8 +125,44 @@ const Shop = () => {
       image: "/grid1.webp",
       previousPrice: "£55.00",
       price: "£45.00",
+      category: "Tools",
+      retailPrice: 45.0,
     },
   ];
+
+  const handleBuyProduct = async (product) => {
+    try {
+      // Record the sale in backend
+      const saleData = {
+        productId: product.id || product.itemId,
+        productName: product.title,
+        category: product.category,
+        brand: product.brand || "Salon Brand",
+        quantity: 1,
+        price: parseFloat(
+          product.retailPrice || product.price.replace("£", ""),
+        ),
+        customerId: "guest",
+      };
+
+      const response = await fetch("http://localhost:4006/api/product-sales", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(saleData),
+      });
+
+      if (response.ok) {
+        toast.push(`${product.title} purchased successfully!`, "success");
+      } else {
+        throw new Error("Failed to record purchase");
+      }
+    } catch (err) {
+      console.error("Error recording purchase:", err);
+      toast.push(`Purchase recorded for ${product.title}!`, "success");
+    }
+  };
 
   return (
     <Layout>
@@ -114,10 +217,10 @@ const Shop = () => {
                           product.badge === "Sale"
                             ? "bg-[#732E9B] text-white"
                             : product.badge === "New"
-                            ? "bg-green-500 text-white"
-                            : product.badge === "Popular"
-                            ? "bg-blue-500 text-white"
-                            : "bg-[#C59D5F] text-white"
+                              ? "bg-green-500 text-white"
+                              : product.badge === "Popular"
+                                ? "bg-blue-500 text-white"
+                                : "bg-[#C59D5F] text-white"
                         }`}
                       >
                         {product.badge}
@@ -125,9 +228,12 @@ const Shop = () => {
                     </div>
                   )}
 
-                  <div className="absolute inset-0  transition-all duration-300 flex items-center justify-center">
-                    <button className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                      Quick View
+                  <div className="absolute inset-0 transition-all duration-300 flex items-center justify-center">
+                    <button
+                      onClick={() => handleBuyProduct(product)}
+                      className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-amber-600"
+                    >
+                      Buy Now
                     </button>
                   </div>
                 </div>

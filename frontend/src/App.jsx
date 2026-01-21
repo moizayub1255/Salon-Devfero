@@ -25,6 +25,7 @@ import AdminCustomersPage from "./pages/AdminCustomersPage";
 import AdminSettingsPage from "./pages/AdminSettingsPage";
 import AdminInventoryPage from "./pages/AdminInventoryPage";
 import AdminSalonInventoryPage from "./pages/AdminSalonInventoryPage";
+import BusinessReportsPage from "./pages/BusinessReportsPage";
 import ManagerInventoryPage from "./pages/ManagerInventoryPage";
 import ManagerSalonInventoryPage from "./pages/ManagerSalonInventoryPage";
 import ManagerDashboardPage from "./pages/ManagerDashboardPage";
@@ -109,13 +110,13 @@ function App() {
       try {
         const user = JSON.parse(localStorage.getItem("user"));
         setIsAdmin(
-          !!(user && user.role && user.role.toLowerCase() === "admin")
+          !!(user && user.role && user.role.toLowerCase() === "admin"),
         );
         setIsStaff(
-          !!(user && user.role && user.role.toLowerCase() === "staff")
+          !!(user && user.role && user.role.toLowerCase() === "staff"),
         );
         setIsManager(
-          !!(user && user.role && user.role.toLowerCase() === "manager")
+          !!(user && user.role && user.role.toLowerCase() === "manager"),
         );
       } catch (e) {
         setIsAdmin(false);
@@ -173,7 +174,11 @@ function App() {
         <Route
           path="/admin/reports"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? (
+              <BusinessReportsPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
           }
         />
         <Route

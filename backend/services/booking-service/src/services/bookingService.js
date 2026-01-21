@@ -283,9 +283,9 @@ class BookingService {
       if (updateData.status && updateData.status !== booking.status) {
         // Validate status transition
         const validTransitions = {
-          Pending: ["Confirmed", "Cancelled"],
-          Confirmed: ["Checked-In", "Cancelled"],
-          "Checked-In": ["In-Service", "Cancelled"],
+          Pending: ["Confirmed", "Cancelled", "Completed"],
+          Confirmed: ["Checked-In", "Cancelled", "Completed"],
+          "Checked-In": ["In-Service", "Cancelled", "Completed"],
           "In-Service": ["Completed", "Cancelled"],
           Completed: [],
           Cancelled: [],

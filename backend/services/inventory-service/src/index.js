@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import salonInventoryRoutes from "./routes/salonInventoryRoutes.js";
+import productSalesRoutes from "./routes/productSalesRoutes.js";
 import inventoryService from "./services/inventoryService.js";
 import salonInventoryService from "./services/salonInventoryService.js";
 
@@ -39,6 +40,7 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/salon-inventory", salonInventoryRoutes);
+app.use("/api/product-sales", productSalesRoutes);
 
 // Health check endpoint
 app.get("/health", (req, res) => {
