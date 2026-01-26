@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 
 const Shop = () => {
   const [products, setProducts] = useState([]);
@@ -168,13 +169,24 @@ const Shop = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gradient-to-b from-[#F7E9E3] to-white">
+      <div
+        className="min-h-screen"
+        style={{
+          backgroundImage: `linear-gradient(to bottom, ${THEME.BG_LIGHT}, ${THEME.BG_PRIMARY})`,
+        }}
+      >
         <div className="bg-white py-16 lg:py-20">
           <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl lg:text-6xl font-bold text-[#3D3D3D] mb-4">
+            <h1
+              className="text-4xl lg:text-6xl font-bold mb-4"
+              style={{ color: THEME.TEXT_SECONDARY }}
+            >
               Our Products
             </h1>
-            <div className="w-24 h-1 bg-[#C59D5F] mx-auto mb-6"></div>
+            <div
+              className="w-24 h-1 mx-auto mb-6"
+              style={{ backgroundColor: THEME.PRIMARY }}
+            ></div>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Discover our premium collection of nail care products and
               accessories
@@ -188,7 +200,10 @@ const Shop = () => {
               Showing {products.length} products
             </div>
             <div className="flex gap-4">
-              <select className="bg-white border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#C59D5F]">
+              <select
+                className="bg-white border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none"
+                style={{ "--tw-ring-color": THEME.PRIMARY }}
+              >
                 <option>Sort by: Featured</option>
                 <option>Price: Low to High</option>
                 <option>Price: High to Low</option>
@@ -217,13 +232,23 @@ const Shop = () => {
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-semibold ${
                           product.badge === "Sale"
-                            ? "bg-[#732E9B] text-white"
+                            ? "text-white"
                             : product.badge === "New"
                               ? "bg-green-500 text-white"
                               : product.badge === "Popular"
                                 ? "bg-blue-500 text-white"
-                                : "bg-[#C59D5F] text-white"
+                                : "text-white"
                         }`}
+                        style={{
+                          backgroundColor:
+                            product.badge === "Sale"
+                              ? THEME.SECONDARY
+                              : product.badge === "New"
+                                ? "#22C55E"
+                                : product.badge === "Popular"
+                                  ? "#3B82F6"
+                                  : THEME.PRIMARY,
+                        }}
                       >
                         {product.badge}
                       </span>
@@ -233,7 +258,14 @@ const Shop = () => {
                   <div className="absolute inset-0 transition-all duration-300 flex items-center justify-center">
                     <button
                       onClick={() => handleBuyProduct(product)}
-                      className="bg-[#C59D5F] cursor-pointer text-white px-6 py-2 rounded-full font-semibold opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-amber-600"
+                      className="cursor-pointer text-white px-6 py-2 rounded-full font-semibold opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
+                      style={{ backgroundColor: THEME.PRIMARY }}
+                      onMouseOver={(e) =>
+                        (e.target.style.backgroundColor = THEME.PRIMARY_DARK)
+                      }
+                      onMouseOut={(e) =>
+                        (e.target.style.backgroundColor = THEME.PRIMARY)
+                      }
                     >
                       Buy Now
                     </button>
@@ -241,7 +273,10 @@ const Shop = () => {
                 </div>
 
                 <div className="p-4 lg:p-6">
-                  <h3 className="text-lg font-semibold text-[#3D3D3D] mb-3 line-clamp-2 group-hover:text-[#C59D5F] transition-colors">
+                  <h3
+                    className="text-lg font-semibold mb-3 line-clamp-2 transition-colors"
+                    style={{ color: THEME.TEXT_SECONDARY }}
+                  >
                     {product.title}
                   </h3>
 
@@ -251,7 +286,10 @@ const Shop = () => {
                         {product.previousPrice}
                       </span>
                     )}
-                    <span className="text-xl font-bold text-[#C59D5F]">
+                    <span
+                      className="text-xl font-bold"
+                      style={{ color: THEME.PRIMARY }}
+                    >
                       {product.price}
                     </span>
                   </div>
@@ -261,7 +299,16 @@ const Shop = () => {
           </div>
 
           <div className="text-center mt-12 lg:mt-16">
-            <button className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-full font-semibold hover:bg-amber-600 transition-all duration-300 transform hover:scale-105">
+            <button
+              className="cursor-pointer text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105"
+              style={{ backgroundColor: THEME.PRIMARY }}
+              onMouseOver={(e) =>
+                (e.target.style.backgroundColor = THEME.PRIMARY_DARK)
+              }
+              onMouseOut={(e) =>
+                (e.target.style.backgroundColor = THEME.PRIMARY)
+              }
+            >
               Load More Products
             </button>
           </div>

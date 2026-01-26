@@ -1,4 +1,4 @@
-﻿/* Clean Light Theme Staff Management Dashboard */
+/* Clean Light Theme Staff Management Dashboard */
 
 :root {
   --bg-dark: #ffffff;
@@ -402,3 +402,4 @@
 .staff-cards-grid::-webkit-scrollbar-thumb:hover {
   background: var(--accent-purple);
 }
+

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const NotificationSettings = ({ settings, onSave, saving }) => {
   const [notificationSettings, setNotificationSettings] = useState({
@@ -100,7 +101,10 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
               key={option.key}
               className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-white hover:shadow-sm transition-shadow"
             >
-              <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
+              <div
+                className="flex-shrink-0 mt-1"
+                style={{ color: THEME.SECONDARY }}
+              >
                 {option.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -121,8 +125,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
                   style={
                     notificationSettings[option.key]
                       ? {
-                          background:
-                            "linear-gradient(to right, #E993AE, #D43365)",
+                          background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                         }
                       : {}
                   }
@@ -162,7 +165,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
           disabled={saving}
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: "linear-gradient(to right, #E993AE, #D43365)",
+            background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
             boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >

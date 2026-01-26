@@ -49,7 +49,7 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16),
     0 16px 40px rgba(212, 51, 101, 0.2);
   transform: translateY(-4px);
-  border-color: #d43365;
+  border-color: var(--secondary);
 }
 
 /* IMAGE */
@@ -125,7 +125,7 @@
 .product-price {
   font-size: 16px;
   font-weight: 700;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 /* ACTION BUTTONS */
@@ -142,11 +142,11 @@
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .actions button:hover {
-  background: linear-gradient(135deg, #e993ae, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
 }
 
@@ -171,3 +171,4 @@
     font-size: 14px;
   }
 }
+

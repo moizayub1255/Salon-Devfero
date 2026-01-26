@@ -33,9 +33,13 @@
 }
 
 .settings-tab.active {
-  background: linear-gradient(to right, #e993ae, #d43365);
+  background: linear-gradient(
+    to right,
+    var(--secondary-light),
+    var(--secondary)
+  );
   color: white;
-  box-shadow: 0 4px 6px rgba(212, 51, 101, 0.15);
+  box-shadow: 0 4px 6px rgba(115, 46, 155, 0.15);
 }
 
 .settings-content {
@@ -106,8 +110,8 @@
 .settings-form textarea:focus,
 .settings-form select:focus {
   outline: none;
-  border-color: #d43365;
-  box-shadow: 0 0 0 3px rgba(212, 51, 101, 0.1);
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(115, 46, 155, 0.1);
   background-color: #ffffff;
 }
 
@@ -161,7 +165,7 @@
 }
 
 .toggle-switch.enabled {
-  background-color: #d43365;
+  background-color: var(--secondary);
 }
 
 .toggle-switch.disabled {

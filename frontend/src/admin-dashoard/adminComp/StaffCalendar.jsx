@@ -6,6 +6,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import "./staffCalendar.css";
 import { getStaffColor } from "./staffColors";
+import { THEME } from "../../config/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -20,7 +21,7 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
       return {
         start: baseDate.toISOString(),
         end: new Date(
-          baseDate.getTime() + serviceDurationMinutes * 60000
+          baseDate.getTime() + serviceDurationMinutes * 60000,
         ).toISOString(),
       };
 
@@ -36,7 +37,7 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
   } catch (e) {
     const fallbackStart = new Date(dateStr).toISOString();
     const fallbackEnd = new Date(
-      new Date(dateStr).getTime() + 60 * 60000
+      new Date(dateStr).getTime() + 60 * 60000,
     ).toISOString();
     return { start: fallbackStart, end: fallbackEnd };
   }
@@ -136,7 +137,7 @@ export default function StaffCalendar({
               (s) =>
                 s._id === b.serviceId ||
                 s.id === b.serviceId ||
-                s.key === b.serviceId
+                s.key === b.serviceId,
             ) || {};
           const duration = svc.duration || 60;
           const range = parseSlotToRange(b.date, b.timeSlot, duration);
@@ -188,7 +189,7 @@ export default function StaffCalendar({
                 (s) =>
                   s._id === b.serviceId ||
                   s.id === b.serviceId ||
-                  s.key === b.serviceId
+                  s.key === b.serviceId,
               ) || {};
             const duration = svc.duration || 60;
             const range = parseSlotToRange(b.date, b.timeSlot, duration);
@@ -236,7 +237,7 @@ export default function StaffCalendar({
       "[StaffCalendar] buildingFiltered events. selectedStaff size:",
       selectedStaff.size,
       "selectedStaff:",
-      Array.from(selectedStaff)
+      Array.from(selectedStaff),
     );
     console.log("[StaffCalendar] total events:", events.length);
     if (!selectedStaff || selectedStaff.size === 0) {
@@ -260,7 +261,7 @@ export default function StaffCalendar({
           e.id,
           "staff:",
           sn || staffIdInRaw,
-          "NOT in selectedStaff"
+          "NOT in selectedStaff",
         );
       return has;
     });
@@ -278,7 +279,7 @@ export default function StaffCalendar({
         day: "numeric",
         month: "long",
         year: "numeric",
-      })
+      }),
     );
   }
 
@@ -713,7 +714,7 @@ export default function StaffCalendar({
                       className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
                       style={{
                         backgroundColor: "rgba(212, 51, 101, 0.15)",
-                        color: "#D43365",
+                        color: THEME.SECONDARY,
                       }}
                     >
                       {selectedBooking.status || "Pending"}

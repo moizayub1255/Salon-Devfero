@@ -77,3 +77,4 @@ const CreateCollectionModal = ({ onCreate, onClose }) => {
 };
 
 export default CreateCollectionModal;
+

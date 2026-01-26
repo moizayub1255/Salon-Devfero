@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import Avatar from "../../components/Avatar";
 import CreateBookingModal from "./CreateBookingModal";
+import { THEME } from "../../config/theme";
 
 const AdminBookings = ({
   bookings,
@@ -49,7 +50,7 @@ const AdminBookings = ({
         (s) =>
           String(s.staffId) === String(b.staffId) ||
           String(s._id) === String(b.staffId) ||
-          String(s.id) === String(b.staffId)
+          String(s.id) === String(b.staffId),
       );
       if (st) return st.name || st.fullName || st.displayName || "";
       return "";
@@ -61,7 +62,7 @@ const AdminBookings = ({
         (s) =>
           String(s._id) === String(b.serviceId) ||
           String(s.key) === String(b.serviceId) ||
-          String(s.id) === String(b.serviceId)
+          String(s.id) === String(b.serviceId),
       );
       if (sv) return sv.name || sv.key || "";
       return "";
@@ -186,7 +187,7 @@ const AdminBookings = ({
               onClick={() => setCreateBookingOpen(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
               style={{
-                background: "linear-gradient(135deg,#DC557F,#d43365)",
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
               }}
             >
               New Booking
@@ -234,7 +235,7 @@ const AdminBookings = ({
               <tr
                 className="border-b border-gray-200"
                 style={{
-                  background: "linear-gradient(135deg,#DC557F,#d43365)",
+                  background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                 }}
               >
                 <th className="px-6 py-4 text-left">
@@ -293,14 +294,14 @@ const AdminBookings = ({
                   (s) =>
                     s._id === b.serviceId ||
                     s.key === b.serviceId ||
-                    s.id === b.serviceId
+                    s.id === b.serviceId,
                 );
 
                 const staff = staffUsers.find(
                   (st) =>
                     st.staffId === b.staffId ||
                     st._id === b.staffId ||
-                    st.id === b.staffId
+                    st.id === b.staffId,
                 );
 
                 return (
@@ -360,8 +361,7 @@ const AdminBookings = ({
                         <span
                           className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
                           style={{
-                            background:
-                              "linear-gradient(135deg,#DC557F,#d43365)",
+                            background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                           }}
                         >
                           {b.status || "Pending"}
@@ -440,15 +440,14 @@ const AdminBookings = ({
                     style={
                       currentPage === page
                         ? {
-                            background:
-                              "linear-gradient(135deg,#DC557F,#d43365)",
+                            background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                           }
                         : {}
                     }
                   >
                     {page}
                   </button>
-                )
+                ),
               )}
             </div>
 

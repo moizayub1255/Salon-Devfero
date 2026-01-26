@@ -1,12 +1,13 @@
 import React from "react";
+import { THEME } from "../../config/theme";
 
 const HeaderCard = ({ title, subtitle }) => {
   return (
     <div
       className="rounded-2xl p-6 shadow-lg border"
       style={{
-        background: "linear-gradient(to right, #E993AE, #D43365)",
-        borderColor: "rgba(212, 51, 101, 0.3)",
+        background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+        borderColor: "rgba(115, 46, 155, 0.3)",
       }}
     >
       <div className="flex items-center justify-between gap-4">

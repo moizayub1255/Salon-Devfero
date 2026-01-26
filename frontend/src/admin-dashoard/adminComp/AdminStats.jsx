@@ -157,3 +157,4 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
 };
 
 export default AdminStats;
+

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const BusinessHoursSettings = ({ settings, onSave, saving }) => {
   const [businessHours, setBusinessHours] = useState({});
@@ -213,7 +214,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                               handleTimeChange(
                                 day,
                                 "openingTime",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
@@ -230,7 +231,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                               handleTimeChange(
                                 day,
                                 "closingTime",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
@@ -281,7 +282,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
             onClick={() => setShowClosureForm(!showClosureForm)}
             className="px-4 py-2 text-white rounded-lg text-sm font-medium hover:shadow-md transition-all"
             style={{
-              background: "linear-gradient(to right, #E993AE, #D43365)",
+              background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
             }}
           >
             {showClosureForm ? "Cancel" : "+ Add Closure"}
@@ -354,7 +355,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                 onClick={handleAddClosure}
                 className="px-4 py-2 text-white rounded-lg hover:shadow-md transition-all"
                 style={{
-                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                  background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
                 }}
               >
                 Add Closure
@@ -417,7 +418,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
           disabled={saving}
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: "linear-gradient(to right, #E993AE, #D43365)",
+            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
             boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >

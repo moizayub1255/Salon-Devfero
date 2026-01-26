@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import Avatar from "../../components/Avatar";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 import AddCustomerModal from "./AddCustomerModal";
 import EditCustomerModal from "./EditCustomerModal";
 import ServiceModal from "./ServiceModal";
@@ -33,7 +34,7 @@ const AdminCustomers = ({
       (u) =>
         (u.name || "").toLowerCase().includes(q) ||
         (u.email || "").toLowerCase().includes(q) ||
-        (u.phone || "").toLowerCase().includes(q)
+        (u.phone || "").toLowerCase().includes(q),
     );
   }, [users, query]);
 
@@ -123,7 +124,7 @@ const AdminCustomers = ({
           // fetch regular bookings
           const bRes = await fetch(
             `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
-            { headers }
+            { headers },
           );
           const bData = bRes.ok ? await bRes.json() : null;
           const bookings = (bData && bData.data && bData.data.bookings) || [];
@@ -131,7 +132,7 @@ const AdminCustomers = ({
           // fetch prebookings and flatten into booking-like entries so they persist in the map
           const pRes = await fetch(
             `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
-            { headers }
+            { headers },
           );
           const pData = pRes.ok ? await pRes.json() : null;
           const prebookings = (pData && pData.data) || [];
@@ -182,7 +183,7 @@ const AdminCustomers = ({
       // Fetch regular bookings
       const bRes = await fetch(
         `${API_BASE}/bookings?userId=${encodeURIComponent(userId)}`,
-        { headers }
+        { headers },
       );
       const bData = bRes.ok ? await bRes.json() : null;
       const bookings = (bData && bData.data && bData.data.bookings) || [];
@@ -190,7 +191,7 @@ const AdminCustomers = ({
       // Fetch prebookings for this user and flatten items into booking-like objects
       const pRes = await fetch(
         `${API_BASE}/prebookings?userId=${encodeURIComponent(userId)}`,
-        { headers }
+        { headers },
       );
       const pData = pRes.ok ? await pRes.json() : null;
       const prebookings = (pData && pData.data) || [];
@@ -233,7 +234,7 @@ const AdminCustomers = ({
         s.key === serviceId ||
         s._id === serviceId ||
         s.id === serviceId ||
-        s.name === serviceId
+        s.name === serviceId,
     );
     return service ? service.name || service.title || serviceId : serviceId;
   };
@@ -241,7 +242,7 @@ const AdminCustomers = ({
   const getStaffName = (staffId) => {
     if (!staffId || staffId === "unassigned") return "N/A";
     const staff = staffList.find(
-      (s) => s.staffId === staffId || s._id === staffId || s.id === staffId
+      (s) => s.staffId === staffId || s._id === staffId || s.id === staffId,
     );
     return staff ? staff.name || staff.email : staffId;
   };
@@ -251,7 +252,7 @@ const AdminCustomers = ({
     if (bookings && bookings.length > 0) {
       const sorted = [...bookings].sort(
         (a, b) =>
-          new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt)
+          new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt),
       );
       return formatDate(sorted[0].date || sorted[0].createdAt);
     }
@@ -309,7 +310,7 @@ const AdminCustomers = ({
               onClick={() => setShowAddModal(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
               style={{
-                background: "linear-gradient(135deg, #e993ae, #d43365)",
+                background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
               }}
             >
               <svg
@@ -349,7 +350,7 @@ const AdminCustomers = ({
               <tr
                 className="border-b border-gray-200"
                 style={{
-                  background: "linear-gradient(135deg, #e993ae, #d43365)",
+                  background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
                 }}
               >
                 <th className="px-6 py-4 text-left">
@@ -466,7 +467,7 @@ const AdminCustomers = ({
                                         >
                                           <td className="px-4 py-3 text-gray-800">
                                             {getServiceName(
-                                              b.serviceId || b.service
+                                              b.serviceId || b.service,
                                             )}
                                           </td>
                                           <td className="px-4 py-3 text-gray-800">
@@ -486,11 +487,11 @@ const AdminCustomers = ({
                                                 b.payment === "Cash"
                                                   ? "bg-green-100 text-green-800"
                                                   : b.payment ===
-                                                    "Bank Transfer"
-                                                  ? "bg-green-100 text-green-800"
-                                                  : b.payment === "Not Paid"
-                                                  ? "bg-red-100 text-red-800"
-                                                  : "bg-gray-100 text-gray-800"
+                                                      "Bank Transfer"
+                                                    ? "bg-green-100 text-green-800"
+                                                    : b.payment === "Not Paid"
+                                                      ? "bg-red-100 text-red-800"
+                                                      : "bg-gray-100 text-gray-800"
                                               }`}
                                             >
                                               {b.payment || "N/A"}
@@ -517,7 +518,7 @@ const AdminCustomers = ({
                                                     String(b.paymentStatus)
                                                       .toLowerCase()
                                                       .includes(
-                                                        "pending"
+                                                        "pending",
                                                       ))) && (
                                                   <svg
                                                     title="Payment pending"
@@ -591,8 +592,7 @@ const AdminCustomers = ({
                                   }}
                                   className="px-4 py-2 text-white rounded-lg font-medium flex items-center gap-2"
                                   style={{
-                                    background:
-                                      "linear-gradient(135deg, #e993ae, #d43365)",
+                                    background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
                                   }}
                                 >
                                   <svg
@@ -611,8 +611,8 @@ const AdminCustomers = ({
                                   }}
                                   className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
                                   style={{
-                                    borderColor: "#e993ae",
-                                    color: "#d43365",
+                                    borderColor: THEME.SECONDARY_LIGHT,
+                                    color: THEME.SECONDARY,
                                   }}
                                 >
                                   <svg
@@ -638,8 +638,8 @@ const AdminCustomers = ({
                                   }}
                                   className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
                                   style={{
-                                    borderColor: "#e993ae",
-                                    color: "#d43365",
+                                    borderColor: THEME.SECONDARY_LIGHT,
+                                    color: THEME.SECONDARY,
                                   }}
                                 >
                                   <svg
@@ -691,8 +691,8 @@ const AdminCustomers = ({
                 onPageChange(
                   Math.min(
                     Math.ceil((serverTotalUsers || 0) / PAGE_SIZE),
-                    (serverPage || 1) + 1
-                  )
+                    (serverPage || 1) + 1,
+                  ),
                 )
               }
               disabled={
@@ -841,7 +841,7 @@ const AdminCustomers = ({
               ? "Showing 0 of 0 customers"
               : `Showing ${page * PAGE_SIZE + 1} - ${Math.min(
                   (page + 1) * PAGE_SIZE,
-                  sorted.length
+                  sorted.length,
                 )} of ${sorted.length} customers`}
           </span>
         )}

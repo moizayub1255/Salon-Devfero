@@ -1,20 +1,37 @@
 import React from "react";
+import { THEME } from "../../config/theme";
 
 const TimePeriodFilter = ({ period, onChange, label = "Time Period" }) => {
+  const periods = [
+    { value: "day", label: "Daily" },
+    { value: "month", label: "Monthly" },
+    { value: "year", label: "Yearly" },
+  ];
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-4">
       {label && (
         <label className="text-sm font-medium text-gray-700">{label}</label>
       )}
-      <select
-        value={period}
-        onChange={(e) => onChange(e.target.value)}
-        className="px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 cursor-pointer hover:border-gray-400"
-      >
-        <option value="day">Day</option>
-        <option value="month">Month</option>
-        <option value="year">Year</option>
-      </select>
+      <div className="flex gap-2">
+        {periods.map((p) => (
+          <button
+            key={p.value}
+            onClick={() => onChange(p.value)}
+            style={{
+              background:
+                period === p.value
+                  ? `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`
+                  : "transparent",
+              borderColor: period === p.value ? THEME.SECONDARY : "#ccc",
+              color: period === p.value ? "white" : "#333",
+            }}
+            className="px-4 py-2 rounded-lg border-2 font-medium text-sm transition-all duration-200 cursor-pointer hover:opacity-80"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

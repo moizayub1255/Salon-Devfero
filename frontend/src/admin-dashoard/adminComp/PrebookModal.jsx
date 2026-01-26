@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -80,7 +81,7 @@ const PrebookModal = ({
           : null;
         const res = await fetch(
           `${API_BASE}/bookings?dateFrom=${date}&dateTo=${date}&limit=1000`,
-          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} },
         );
         if (!res.ok) {
           setBookingsOnDate([]);
@@ -116,7 +117,7 @@ const PrebookModal = ({
       }));
       const totalPrice = itemsPayload.reduce(
         (s, it) => s + (Number(it.price) || 0),
-        0
+        0,
       );
       const payload = {
         userId: user._id || user.id,
@@ -200,7 +201,7 @@ const PrebookModal = ({
       // generate time slots for this duration and then filter out slots already booked
       const allSlots = TIME_SLOTS_FOR(duration);
       const taken = new Set(
-        (bookingsOnDate || []).map((b) => String(b.timeSlot))
+        (bookingsOnDate || []).map((b) => String(b.timeSlot)),
       );
       const available = allSlots.filter((s) => !taken.has(s));
 
@@ -210,7 +211,7 @@ const PrebookModal = ({
         filteredStaff = (staffList || []).filter((st) =>
           svc.staffIds
             .map(String)
-            .includes(String(st.staffId || st._id || st.id))
+            .includes(String(st.staffId || st._id || st.id)),
         );
       }
 
@@ -237,7 +238,7 @@ const PrebookModal = ({
   // When a slot is selected, check if it's taken and mark conflict on that row
   const onTimeSelected = (idx, slot) => {
     const taken = new Set(
-      (bookingsOnDate || []).map((b) => String(b.timeSlot))
+      (bookingsOnDate || []).map((b) => String(b.timeSlot)),
     );
     const conflict = taken.has(slot);
     updateRow(idx, { timeSlot: slot, conflict });
@@ -280,7 +281,7 @@ const PrebookModal = ({
               </div>
               <div>
                 <div className="text-sm text-gray-500">Total</div>
-                <div className="font-medium text-[#5A2B86]">
+                <div className="font-medium" style={{ color: THEME.SECONDARY }}>
                   ${rows.reduce((s, rr) => s + (Number(rr.price) || 0), 0)}
                 </div>
               </div>
@@ -317,7 +318,7 @@ const PrebookModal = ({
                                 ? staffList.find(
                                     (s) =>
                                       (s._id || s.id || s.staffId) ===
-                                      row.staffId
+                                      row.staffId,
                                   )?.name || "Selected staff"
                                 : "Any available staff"}
                             </div>
@@ -339,7 +340,7 @@ const PrebookModal = ({
             {conflicts.map((c, i) => {
               const svc =
                 servicesList.find(
-                  (s) => (s.key || s._id || s.name) === c.serviceId
+                  (s) => (s.key || s._id || s.name) === c.serviceId,
                 ) || {};
               const svcName = svc.name || svc.title || c.serviceId;
               return (
@@ -457,7 +458,7 @@ const PrebookModal = ({
                     <option value="">Any staff</option>
                     {(() => {
                       const svc = servicesList.find(
-                        (s) => (s.key || s._id || s.name) === r.serviceId
+                        (s) => (s.key || s._id || s.name) === r.serviceId,
                       );
                       let list = staffList || [];
                       if (
@@ -468,7 +469,7 @@ const PrebookModal = ({
                         list = (staffList || []).filter((st) =>
                           svc.staffIds
                             .map(String)
-                            .includes(String(st.staffId || st._id || st.id))
+                            .includes(String(st.staffId || st._id || st.id)),
                         );
                       }
                       return list.map((s) => (
@@ -523,7 +524,14 @@ const PrebookModal = ({
                 type="button"
                 onClick={handleDone}
                 disabled={loading}
-                className="px-8 py-3 bg-[#5A2B86] text-white rounded-lg hover:bg-[#4a2370] font-medium"
+                className="px-8 py-3 text-white rounded-lg font-medium"
+                style={{ backgroundColor: THEME.SECONDARY }}
+                onMouseOver={(e) =>
+                  (e.target.style.backgroundColor = "#622c9d")
+                }
+                onMouseOut={(e) =>
+                  (e.target.style.backgroundColor = THEME.SECONDARY)
+                }
               >
                 {loading ? "Saving..." : "Done"}
               </button>
@@ -536,3 +544,4 @@ const PrebookModal = ({
 };
 
 export default PrebookModal;
+

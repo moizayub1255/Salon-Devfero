@@ -12,6 +12,7 @@ import {
   Filler,
 } from "chart.js";
 import TimePeriodFilter from "./TimePeriodFilter";
+import { THEME } from "../../config/theme";
 
 ChartJS.register(
   CategoryScale,
@@ -131,17 +132,17 @@ const RevenueTrendChart = ({ bookings = [] }) => {
         {
           label: "Revenue",
           data,
-          borderColor: "#d43365",
-          backgroundColor: "rgba(212, 51, 101, 0.1)",
+          borderColor: THEME.SECONDARY,
+          backgroundColor: `${THEME.SECONDARY}1A`,
           fill: true,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 4,
-          pointBackgroundColor: "#d43365",
+          pointBackgroundColor: THEME.SECONDARY,
           pointBorderColor: "#ffffff",
           pointBorderWidth: 2,
           pointHoverRadius: 6,
-          pointHoverBackgroundColor: "#d43365",
+          pointHoverBackgroundColor: THEME.SECONDARY,
         },
       ],
     };
@@ -159,7 +160,7 @@ const RevenueTrendChart = ({ bookings = [] }) => {
         padding: 10,
         titleFont: { size: 12, weight: "bold" },
         bodyFont: { size: 11 },
-        borderColor: "#d43365",
+        borderColor: THEME.SECONDARY,
         borderWidth: 1,
         cornerRadius: 6,
         callbacks: {

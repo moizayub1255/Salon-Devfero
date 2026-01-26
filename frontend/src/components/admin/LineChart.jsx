@@ -11,6 +11,7 @@ import {
   Legend,
   Filler,
 } from "chart.js";
+import { THEME } from "../../config/theme";
 
 ChartJS.register(
   CategoryScale,
@@ -20,7 +21,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
 );
 
 const LineChart = ({ data = [], bookings = [] }) => {
@@ -106,7 +107,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
       });
     } else if (timePeriod === "yearly") {
       const years = Array.from({ length: 5 }).map(
-        (_, i) => now.getFullYear() - (4 - i)
+        (_, i) => now.getFullYear() - (4 - i),
       );
       newLabels = years.map((y) => String(y));
       newData = years.map((y) => {
@@ -130,18 +131,18 @@ const LineChart = ({ data = [], bookings = [] }) => {
             timePeriod === "weekly"
               ? "This Week"
               : timePeriod === "today"
-              ? "Today"
-              : timePeriod === "monthly"
-              ? "This Month"
-              : "This Year",
+                ? "Today"
+                : timePeriod === "monthly"
+                  ? "This Month"
+                  : "This Year",
           data: newData,
-          borderColor: "#D43365",
-          backgroundColor: "rgba(217, 51, 101, 0.12)",
+          borderColor: THEME.SECONDARY,
+          backgroundColor: `${THEME.SECONDARY}1F`,
           borderWidth: 2.5,
           fill: true,
           tension: 0.4,
           pointRadius: 4,
-          pointBackgroundColor: "#D43365",
+          pointBackgroundColor: THEME.SECONDARY,
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 6,
@@ -151,19 +152,19 @@ const LineChart = ({ data = [], bookings = [] }) => {
             timePeriod === "weekly"
               ? "Previous Week"
               : timePeriod === "today"
-              ? "Yesterday"
-              : timePeriod === "monthly"
-              ? "Last Month"
-              : "Last Year",
+                ? "Yesterday"
+                : timePeriod === "monthly"
+                  ? "Last Month"
+                  : "Last Year",
           data: newDataPrevious,
-          borderColor: "#E993AE",
-          backgroundColor: "rgba(233, 147, 174, 0.08)",
+          borderColor: THEME.SECONDARY_LIGHT,
+          backgroundColor: `${THEME.SECONDARY_LIGHT}14`,
           borderWidth: 2.5,
           borderDash: [5, 5],
           fill: true,
           tension: 0.4,
           pointRadius: 4,
-          pointBackgroundColor: "#E993AE",
+          pointBackgroundColor: THEME.SECONDARY_LIGHT,
           pointBorderColor: "#fff",
           pointBorderWidth: 2,
           pointHoverRadius: 6,

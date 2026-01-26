@@ -1,5 +1,6 @@
 import React from "react";
 import Layout from "../components/Layout";
+import { THEME } from "../config/theme";
 import ServicesGrid from "./HomeComp/ServicesGrid";
 
 const AboutUs = () => {
@@ -173,13 +174,18 @@ const AboutUs = () => {
 
   return (
     <Layout>
-      <section className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-[#3D3D3D] text-white py-24">
+      <section
+        className="relative text-white py-24"
+        style={{
+          background: `linear-gradient(135deg, #1f2937, #111827, ${THEME.TEXT_SECONDARY})`,
+        }}
+      >
         <div className="absolute inset-0 bg-black opacity-40"></div>
         <div className="relative container mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
             Crafting Excellence
             <br />
-            <span className="text-[#C59D5F]">Since 2009</span>
+            <span style={{ color: THEME.PRIMARY }}>Since 2009</span>
           </h1>
           <p className="text-xl md:text-2xl max-w-3xl mx-auto mb-8 leading-relaxed">
             Pioneering the future of men's grooming with international
@@ -187,7 +193,16 @@ const AboutUs = () => {
             40+ global locations.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-[#C59D5F] cursor-pointer text-white px-8 py-4 rounded-lg font-semibold hover:bg-[#b38d4f] transition-all duration-300 transform hover:scale-105">
+            <button
+              className="cursor-pointer text-white px-8 py-4 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105"
+              style={{ backgroundColor: THEME.PRIMARY }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = THEME.PRIMARY_DARK)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
+              }
+            >
               Discover Our Story
             </button>
             <button className="bg-transparent cursor-pointer border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-gray-800 transition-all duration-300">
@@ -213,7 +228,10 @@ const AboutUs = () => {
                 </p>
               </div>
 
-              <div className="bg-[#F7E9E3] p-8 rounded-2xl">
+              <div
+                className="p-8 rounded-2xl"
+                style={{ backgroundColor: THEME.BG_LIGHT }}
+              >
                 <h3 className="text-2xl font-bold text-gray-800 mb-4">
                   Our Vision
                 </h3>
@@ -264,7 +282,10 @@ const AboutUs = () => {
                 key={index}
                 className="text-center p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
               >
-                <div className="text-3xl md:text-4xl font-bold text-[#C59D5F] mb-2">
+                <div
+                  className="text-3xl md:text-4xl font-bold mb-2"
+                  style={{ color: THEME.PRIMARY }}
+                >
                   {stat.number}
                 </div>
                 <div className="font-semibold text-gray-800 mb-1">
@@ -293,9 +314,15 @@ const AboutUs = () => {
             {values.map((value, index) => (
               <div
                 key={index}
-                className="flex items-start space-x-6 p-8 bg-gradient-to-br from-[#F7E9E3] to-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                className="flex items-start space-x-6 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+                style={{
+                  background: `linear-gradient(135deg, ${THEME.BG_LIGHT}, white)`,
+                }}
               >
-                <div className="flex-shrink-0 w-16 h-16 bg-[#C59D5F] rounded-xl flex items-center justify-center text-white">
+                <div
+                  className="flex-shrink-0 w-16 h-16 rounded-xl flex items-center justify-center text-white"
+                  style={{ backgroundColor: THEME.PRIMARY }}
+                >
                   {value.icon}
                 </div>
                 <div>
@@ -341,17 +368,21 @@ const AboutUs = () => {
                   <h3 className="text-xl font-bold text-gray-800 mb-1">
                     {member.name}
                   </h3>
-                  <p className="text-[#C59D5F] font-semibold mb-3">
+                  <p
+                    className="font-semibold mb-3"
+                    style={{ color: THEME.PRIMARY }}
+                  >
                     {member.position}
                   </p>
 
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center text-sm text-gray-600">
                       <svg
-                        className="w-4 h-4 mr-2 text-[#C59D5F]"
+                        className="w-4 h-4 mr-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
+                        style={{ color: THEME.PRIMARY }}
                       >
                         <path
                           strokeLinecap="round"
@@ -366,10 +397,11 @@ const AboutUs = () => {
                     </div>
                     <div className="flex items-center text-sm text-gray-600">
                       <svg
-                        className="w-4 h-4 mr-2 text-[#C59D5F]"
+                        className="w-4 h-4 mr-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
+                        style={{ color: THEME.PRIMARY }}
                       >
                         <path
                           strokeLinecap="round"
@@ -412,10 +444,21 @@ const AboutUs = () => {
             {certifications.map((cert, index) => (
               <div
                 key={index}
-                className="flex items-center p-6 bg-gray-50 rounded-xl border-l-4 border-[#C59D5F] hover:bg-[#F7E9E3] transition-all duration-300"
+                className="flex items-center p-6 bg-gray-50 rounded-xl hover:transition-all duration-300"
+                style={{
+                  borderLeftColor: THEME.PRIMARY,
+                  borderLeftWidth: "4px",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.backgroundColor = THEME.BG_LIGHT)
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.backgroundColor = "#f9fafb")
+                }
               >
                 <svg
-                  className="w-6 h-6 text-[#C59D5F] mr-4 flex-shrink-0"
+                  className="w-6 h-6 mr-4 flex-shrink-0"
+                  style={{ color: THEME.PRIMARY }}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

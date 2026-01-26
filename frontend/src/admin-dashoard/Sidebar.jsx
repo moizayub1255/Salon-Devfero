@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import { THEME } from "../config/theme";
 
 const items = [
   {
@@ -179,7 +180,10 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
           size="md"
         />
         <div>
-          <div className="text-xs font-medium" style={{ color: "#D43365" }}>
+          <div
+            className="text-xs font-medium"
+            style={{ color: THEME.SECONDARY }}
+          >
             glowFlow
           </div>
           <div className="text-sm font-bold text-gray-900">
@@ -205,8 +209,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                   style={
                     dropdownActive
                       ? {
-                          background:
-                            "linear-gradient(to right, #E993AE, #D43365)",
+                          background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                         }
                       : {}
                   }
@@ -249,8 +252,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                           style={
                             subActive
                               ? {
-                                  background:
-                                    "linear-gradient(to right, #E993AE, #D43365)",
+                                  background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                                 }
                               : {}
                           }
@@ -279,7 +281,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
               style={
                 active
                   ? {
-                      background: "linear-gradient(to right, #E993AE, #D43365)",
+                      background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                     }
                   : {}
               }
@@ -331,7 +333,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                 <div>
                   <div
                     className="text-xs font-medium"
-                    style={{ color: "#D43365" }}
+                    style={{ color: THEME.SECONDARY }}
                   >
                     glowFlow
                   </div>
@@ -379,8 +381,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                           style={
                             dropdownActive
                               ? {
-                                  background:
-                                    "linear-gradient(to right, #E993AE, #D43365)",
+                                  background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                                 }
                               : {}
                           }
@@ -423,8 +424,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                                   style={
                                     subActive
                                       ? {
-                                          background:
-                                            "linear-gradient(to right, #E993AE, #D43365)",
+                                          background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                                         }
                                       : {}
                                   }
@@ -455,8 +455,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                       style={
                         active
                           ? {
-                              background:
-                                "linear-gradient(to right, #E993AE, #D43365)",
+                              background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                             }
                           : {}
                       }

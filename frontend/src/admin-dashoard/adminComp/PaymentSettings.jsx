@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const PaymentSettings = ({ settings, onSave, saving }) => {
   const [paymentSettings, setPaymentSettings] = useState({
@@ -97,7 +98,10 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
               key={method.key}
               className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-white hover:shadow-sm transition-shadow"
             >
-              <div className="flex-shrink-0 mt-1" style={{ color: "#D43365" }}>
+              <div
+                className="flex-shrink-0 mt-1"
+                style={{ color: THEME.SECONDARY }}
+              >
                 {method.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -118,8 +122,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   style={
                     paymentSettings[method.key]
                       ? {
-                          background:
-                            "linear-gradient(to right, #E993AE, #D43365)",
+                          background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
                         }
                       : {}
                   }
@@ -158,7 +161,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   </label>
                   <span
                     className="text-lg font-bold"
-                    style={{ color: "#D43365" }}
+                    style={{ color: THEME.SECONDARY }}
                   >
                     {paymentSettings.advancePaymentPercentage}%
                   </span>
@@ -172,7 +175,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                   onChange={handlePercentageChange}
                   className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer"
                   style={{
-                    "--color": "linear-gradient(to right, #E993AE, #D43365)",
+                    "--color": `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
                   }}
                 />
                 <div className="flex justify-between text-xs text-gray-600 mt-2">
@@ -224,7 +227,7 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           disabled={saving}
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: "linear-gradient(to right, #E993AE, #D43365)",
+            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
             boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >

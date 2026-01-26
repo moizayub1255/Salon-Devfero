@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -38,7 +39,7 @@ const CreateBookingModal = ({
     try {
       // Get service details to find duration
       const service = services.find(
-        (s) => s._id === serviceId || s.id === serviceId || s.key === serviceId
+        (s) => s._id === serviceId || s.id === serviceId || s.key === serviceId,
       );
 
       if (!service) {
@@ -55,7 +56,7 @@ const CreateBookingModal = ({
 
       const res = await fetch(
         `${API_BASE}/availability?date=${dateStr}&duration=${duration}`,
-        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} },
       );
 
       if (!res.ok) {
@@ -67,12 +68,12 @@ const CreateBookingModal = ({
       const data = await res.json();
       const slots = data.data?.availableSlots || [];
       setAvailableTimeSlots(
-        slots.length > 0 ? slots : generateDefaultSlots(duration)
+        slots.length > 0 ? slots : generateDefaultSlots(duration),
       );
     } catch (error) {
       console.error("Failed to fetch availability:", error);
       const service = services.find(
-        (s) => s._id === serviceId || s.id === serviceId || s.key === serviceId
+        (s) => s._id === serviceId || s.id === serviceId || s.key === serviceId,
       );
       const duration = service?.duration || 30;
       generateDefaultSlots(duration);
@@ -112,7 +113,7 @@ const CreateBookingModal = ({
 
     if (name === "serviceId") {
       const service = services.find(
-        (s) => s._id === value || s.id === value || s.key === value
+        (s) => s._id === value || s.id === value || s.key === value,
       );
       setSelectedService(service || null);
     }
@@ -245,7 +246,9 @@ const CreateBookingModal = ({
         {/* Header */}
         <div
           className="sticky top-0 p-6 flex items-center justify-between text-white"
-          style={{ background: "linear-gradient(to right, #E993AE, #D43365)" }}
+          style={{
+            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+          }}
         >
           <h2 className="text-2xl font-bold text-white">Create New Booking</h2>
           <button
@@ -283,7 +286,7 @@ const CreateBookingModal = ({
                   checked={isGuest}
                   onChange={() => setIsGuest(true)}
                   className="w-4 h-4 rounded cursor-pointer"
-                  style={{ accentColor: "#D43365" }}
+                  style={{ accentColor: THEME.SECONDARY }}
                 />
                 <span className="text-sm text-gray-700">Guest</span>
               </label>
@@ -293,7 +296,7 @@ const CreateBookingModal = ({
                   checked={!isGuest}
                   onChange={() => setIsGuest(false)}
                   className="w-4 h-4 rounded cursor-pointer"
-                  style={{ accentColor: "#D43365" }}
+                  style={{ accentColor: THEME.SECONDARY }}
                 />
                 <span className="text-sm text-gray-700">Registered User</span>
               </label>

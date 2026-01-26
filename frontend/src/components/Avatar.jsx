@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { THEME } from "../config/theme";
 
 const Avatar = ({
   user,
@@ -9,8 +10,8 @@ const Avatar = ({
   onClick,
   showTooltip = false,
   square = false,
-  // default accent now uses the pink brand color
-  accent = "#D43365",
+  // default accent uses theme secondary color
+  accent = null,
 }) => {
   const sizeClasses = {
     sm: "w-6 h-6 text-xs",
@@ -18,6 +19,9 @@ const Avatar = ({
     lg: "w-12 h-12 text-md",
     xl: "w-16 h-16 text-lg",
   };
+
+  // Use THEME secondary color as default accent if not provided
+  const accentColor = accent || THEME.SECONDARY;
 
   let sizeClass = "";
   let sizeStyle = {};
@@ -40,7 +44,7 @@ const Avatar = ({
   };
 
   const initial = getInitial(
-    (user && (user.name || user.firstName)) || alt || ""
+    (user && (user.name || user.firstName)) || alt || "",
   );
 
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -72,7 +76,11 @@ const Avatar = ({
           {!imgLoaded && (
             <div
               className={`${sizeClass} bg-gray-200 flex items-center justify-center border-2 ${commonClass}`}
-              style={{ overflow: "hidden", borderColor: accent, ...sizeStyle }}
+              style={{
+                overflow: "hidden",
+                borderColor: accentColor,
+                ...sizeStyle,
+              }}
             />
           )}
           <img
@@ -85,7 +93,7 @@ const Avatar = ({
             style={{
               cursor: onClick ? "pointer" : "default",
               display: imgLoaded ? "block" : "none",
-              borderColor: accent,
+              borderColor: accentColor,
               ...sizeStyle,
             }}
           />
@@ -96,8 +104,8 @@ const Avatar = ({
           onClick={onClick}
           style={{
             cursor: onClick ? "pointer" : "default",
-            background: accent,
-            borderColor: accent,
+            background: accentColor,
+            borderColor: accentColor,
             ...sizeStyle,
           }}
         >

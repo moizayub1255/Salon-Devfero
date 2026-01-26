@@ -346,3 +346,4 @@ const AddSalonInventoryModal = ({
 };
 
 export default AddSalonInventoryModal;
+

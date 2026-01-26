@@ -10,6 +10,7 @@ import {
   Legend,
 } from "chart.js";
 import TimePeriodFilter from "./TimePeriodFilter";
+import { THEME } from "../../config/theme";
 
 ChartJS.register(
   CategoryScale,
@@ -91,8 +92,8 @@ const TopServicesChart = ({ services = [], bookings = [] }) => {
           {
             label: "Revenue",
             data: [0],
-            backgroundColor: "#d43365",
-            borderColor: "#d43365",
+            backgroundColor: THEME.SECONDARY,
+            borderColor: THEME.SECONDARY,
             borderWidth: 0,
             borderRadius: 6,
             hoverBackgroundColor: "#c0234f",
@@ -109,8 +110,8 @@ const TopServicesChart = ({ services = [], bookings = [] }) => {
         {
           label: "Revenue",
           data,
-          backgroundColor: "#d43365",
-          borderColor: "#d43365",
+          backgroundColor: THEME.SECONDARY,
+          borderColor: THEME.SECONDARY,
           borderWidth: 0,
           borderRadius: 6,
           hoverBackgroundColor: "#c0234f",
@@ -134,7 +135,7 @@ const TopServicesChart = ({ services = [], bookings = [] }) => {
         padding: 10,
         titleFont: { size: 12, weight: "bold" },
         bodyFont: { size: 11 },
-        borderColor: "#d43365",
+        borderColor: THEME.SECONDARY,
         borderWidth: 1,
         cornerRadius: 6,
         callbacks: {

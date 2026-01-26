@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
 import GeneralSettings from "../admin-dashoard/adminComp/GeneralSettings";
@@ -161,9 +162,8 @@ const SettingsPage = () => {
                 style={
                   activeTab === "general"
                     ? {
-                        background:
-                          "linear-gradient(to right, #E993AE, #D43365)",
-                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                        boxShadow: `0 4px 6px rgba(212, 51, 101, 0.15)`,
                         color: "#ffffff",
                       }
                     : {}
@@ -181,8 +181,7 @@ const SettingsPage = () => {
                 style={
                   activeTab === "businessHours"
                     ? {
-                        background:
-                          "linear-gradient(to right, #E993AE, #D43365)",
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                         boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
                         color: "#ffffff",
                       }
@@ -201,8 +200,7 @@ const SettingsPage = () => {
                 style={
                   activeTab === "notifications"
                     ? {
-                        background:
-                          "linear-gradient(to right, #E993AE, #D43365)",
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                         color: "#ffffff",
                         boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
                       }
@@ -221,8 +219,7 @@ const SettingsPage = () => {
                 style={
                   activeTab === "payments"
                     ? {
-                        background:
-                          "linear-gradient(to right, #E993AE, #D43365)",
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                         color: "#ffffff",
                         boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
                       }

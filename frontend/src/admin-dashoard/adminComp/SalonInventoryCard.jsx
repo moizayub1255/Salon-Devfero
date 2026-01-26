@@ -92,3 +92,4 @@ const SalonInventoryCard = ({ item, onEdit, onDelete, onCardClick }) => {
 };
 
 export default SalonInventoryCard;
+

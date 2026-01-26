@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const GeneralSettings = ({ settings, onSave, saving }) => {
   const [formData, setFormData] = useState({
@@ -66,7 +67,7 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
           {
             method: "POST",
             body: cloudinaryFormData,
-          }
+          },
         );
 
         if (!response.ok) {
@@ -241,7 +242,7 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               }`}
               style={{ boxShadow: "inset 0 0 0 0px transparent" }}
               onFocus={(e) =>
-                (e.target.style.boxShadow = "inset 0 0 0 2px #D43365")
+                (e.target.style.boxShadow = `inset 0 0 0 2px ${THEME.SECONDARY}`)
               }
               onBlur={(e) =>
                 (e.target.style.boxShadow = "inset 0 0 0 0px transparent")
@@ -275,8 +276,8 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
                   disabled={uploading || saving}
                   className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:text-white hover:file:shadow-md disabled:opacity-50 transition-all"
                   style={{
-                    "--file-bg": "linear-gradient(to right, #E993AE, #D43365)",
-                    "--focus-ring-color": "#D43365",
+                    "--file-bg": `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                    "--focus-ring-color": THEME.SECONDARY,
                   }}
                 />
                 <p className="text-xs text-gray-500 mt-2">
@@ -418,7 +419,7 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
           disabled={saving || uploading}
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: "linear-gradient(to right, #E993AE, #D43365)",
+            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
             boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >

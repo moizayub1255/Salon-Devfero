@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import Avatar from "../../components/Avatar";
+import { THEME } from "../../config/theme";
 
 import AddStaffModal from "./AddStaffModal";
 import EditStaffModal from "./EditStaffModal";
@@ -74,7 +75,7 @@ const AdminStaff = ({
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         setIsLoading(false);
         return;
@@ -129,7 +130,7 @@ const AdminStaff = ({
       if (!staffRes.ok || !staffData.success) {
         toast.push(
           staffData.message || "Staff created but could not link to services",
-          "warning"
+          "warning",
         );
       } else {
         // Update user with staffId reference
@@ -143,7 +144,7 @@ const AdminStaff = ({
                 Authorization: `Bearer ${token}`,
               },
               body: JSON.stringify({ staffId: formData.staffId }),
-            }
+            },
           );
         } catch (e) {
           console.warn("Failed to attach staffId to user profile", e);
@@ -165,7 +166,7 @@ const AdminStaff = ({
       console.error("Error adding staff:", error);
       toast.push(
         "An error occurred while adding staff: " + error.message,
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -200,7 +201,7 @@ const AdminStaff = ({
             // allow updating business-facing staffId
             staffId: formData.staffId,
           }),
-        }
+        },
       );
 
       const updateData = await updateRes.json();
@@ -208,14 +209,14 @@ const AdminStaff = ({
       if (!updateRes.ok || !updateData.success) {
         toast.push(
           updateData.message || "Failed to update staff member",
-          "error"
+          "error",
         );
       } else {
         // update local staff list immediately
         try {
           const updated = updateData.data;
           setLocalStaff((prev) =>
-            (prev || []).map((s) => (s._id === updated._id ? updated : s))
+            (prev || []).map((s) => (s._id === updated._id ? updated : s)),
           );
         } catch (e) {}
         // Also update corresponding user (email/phone/name) if available
@@ -245,13 +246,13 @@ const AdminStaff = ({
             console.warn("Failed to update user-service profile", e);
             toast.push(
               "Staff updated but failed to update user profile",
-              "warning"
+              "warning",
             );
           }
         } else if (userObj && !token) {
           toast.push(
             "Staff updated but could not update user (missing auth)",
-            "warning"
+            "warning",
           );
         }
 
@@ -293,7 +294,7 @@ const AdminStaff = ({
       console.error("Error updating staff:", error);
       toast.push(
         "An error occurred while updating staff: " + error.message,
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -316,7 +317,10 @@ const AdminStaff = ({
             <h2 className="text-3xl font-bold text-black">Staff Members</h2>
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-lg font-semibold hover:from-rose-600 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl cursor-pointer"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+              }}
+              className="flex items-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl cursor-pointer hover:opacity-90"
               title="Add new staff member"
             >
               <svg
@@ -383,7 +387,7 @@ const AdminStaff = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sorted.map((staff) => {
             const assignedServices = services.filter((svc) =>
-              (staff.services || []).includes(svc.key)
+              (staff.services || []).includes(svc.key),
             );
             const staffName = staff.name || "N/A";
             const staffEmail =
@@ -395,7 +399,15 @@ const AdminStaff = ({
             return (
               <div
                 key={staff._id}
-                className={`relative bg-white rounded-2xl p-6 shadow-md border border-gray-200 hover:border-pink-500 transition-all hover:shadow-lg ${
+                style={{
+                  borderColor:
+                    (typeof staff.isActive === "boolean"
+                      ? staff.isActive
+                      : true) === false
+                      ? "#d0d0d0"
+                      : THEME.SECONDARY_LIGHT,
+                }}
+                className={`relative bg-white rounded-2xl p-6 shadow-md border transition-all hover:shadow-lg hover:border-opacity-100 ${
                   (typeof staff.isActive === "boolean"
                     ? staff.isActive
                     : true) === false
@@ -457,10 +469,19 @@ const AdminStaff = ({
                       <img
                         src={staff.profileImage}
                         alt={staffName}
-                        className="w-14 h-14 rounded-full object-cover border-2 border-pink-500"
+                        style={{
+                          borderColor: THEME.SECONDARY,
+                        }}
+                        className="w-14 h-14 rounded-full object-cover border-2"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white font-bold text-lg border-2 border-pink-500 flex-shrink-0">
+                      <div
+                        style={{
+                          background: `linear-gradient(to bottom right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                          borderColor: THEME.SECONDARY,
+                        }}
+                        className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 flex-shrink-0"
+                      >
                         {firstLetter}
                       </div>
                     )}

@@ -217,3 +217,4 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
 };
 
 export default AddCustomerModal;
+

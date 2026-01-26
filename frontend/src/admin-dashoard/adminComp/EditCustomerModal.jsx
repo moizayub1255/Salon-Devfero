@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -50,7 +51,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
       <div className="card rounded-2xl p-8 w-full max-w-md shadow-xl">
         <h3
           className="text-xl font-semibold text-center mb-6"
-          style={{ color: "#D43365" }}
+          style={{ color: THEME.SECONDARY }}
         >
           Edit Customer
         </h3>
@@ -63,7 +64,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
-              style={{ focusRingColor: "#D43365" }}
+              style={{ focusRingColor: THEME.SECONDARY }}
             />
           </div>
 
@@ -75,7 +76,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
-              style={{ focusRingColor: "#D43365" }}
+              style={{ focusRingColor: THEME.SECONDARY }}
             />
           </div>
 
@@ -86,7 +87,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="flex-1 bg-gray-100 rounded-lg px-4 py-2 outline-none focus:ring-2"
-              style={{ focusRingColor: "#D43365" }}
+              style={{ focusRingColor: THEME.SECONDARY }}
             />
           </div>
 
@@ -96,7 +97,7 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
             disabled={loading}
             className="w-full mt-6 text-white py-2.5 rounded-lg font-semibold transition disabled:opacity-60"
             style={{
-              background: "linear-gradient(to right, #E993AE, #D43365)",
+              background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
             }}
           >
             {loading ? "Saving..." : "Done"}

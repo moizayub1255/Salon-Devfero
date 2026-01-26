@@ -124,3 +124,4 @@ const SalonInventoryGrid = ({
 };
 
 export default SalonInventoryGrid;
+

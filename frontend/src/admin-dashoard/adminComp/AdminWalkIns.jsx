@@ -1,4 +1,5 @@
 import React from "react";
+import { THEME } from "../../config/theme";
 
 const AdminWalkIns = ({ walkInCustomers, staffUsers }) => {
   // Helper function to get staff info - looks by staffId first, then by user ID
@@ -56,7 +57,10 @@ const AdminWalkIns = ({ walkInCustomers, staffUsers }) => {
                   </td>
                   <td className="border px-2 py-1">{w.clientName}</td>
                   <td className="border px-2 py-1">{w.serviceTaken}</td>
-                  <td className="border px-2 py-1 font-semibold text-[#C59D5F]">
+                  <td
+                    className="border px-2 py-1 font-semibold"
+                    style={{ color: THEME.PRIMARY }}
+                  >
                     ${w.amountReceived}
                   </td>
                 </tr>
@@ -92,7 +96,10 @@ const AdminWalkIns = ({ walkInCustomers, staffUsers }) => {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 font-semibold">Amount</p>
-                  <p className="text-lg font-bold text-[#C59D5F]">
+                  <p
+                    className="text-lg font-bold"
+                    style={{ color: THEME.PRIMARY }}
+                  >
                     ${w.amountReceived}
                   </p>
                 </div>
@@ -128,3 +135,4 @@ const AdminWalkIns = ({ walkInCustomers, staffUsers }) => {
 };
 
 export default AdminWalkIns;
+

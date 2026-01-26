@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from "react";
 import Avatar from "../Avatar";
+import { THEME } from "../../config/theme";
 
 const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -44,7 +45,7 @@ const UpcomingList = ({ bookings = [] }) => {
     } else {
       // shift current week by one day
       setCurrentDate(
-        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir)
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir),
       );
     }
   };
@@ -215,7 +216,7 @@ const UpcomingList = ({ bookings = [] }) => {
     const opt = rangeOption;
     if (opt === "today" || opt === "tomorrow") {
       setCurrentDate(
-        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir)
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir),
       );
       if (selectedDate) {
         setSelectedDate((s) => {
@@ -229,7 +230,7 @@ const UpcomingList = ({ bookings = [] }) => {
 
     if (opt === "week") {
       setCurrentDate(
-        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir * 7)
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir * 7),
       );
       if (selectedDate) {
         setSelectedDate((s) => {
@@ -243,11 +244,11 @@ const UpcomingList = ({ bookings = [] }) => {
 
     if (opt === "month") {
       setCurrentDate(
-        (d) => new Date(d.getFullYear(), d.getMonth() + dir, d.getDate())
+        (d) => new Date(d.getFullYear(), d.getMonth() + dir, d.getDate()),
       );
       if (selectedDate) {
         setSelectedDate(
-          (s) => new Date(s.getFullYear(), s.getMonth() + dir, s.getDate())
+          (s) => new Date(s.getFullYear(), s.getMonth() + dir, s.getDate()),
         );
       }
       return;
@@ -360,7 +361,7 @@ const UpcomingList = ({ bookings = [] }) => {
             new Date(
               new Date().getFullYear(),
               new Date().getMonth(),
-              new Date().getDate() + 1
+              new Date().getDate() + 1,
             ).toLocaleDateString()}
           {rangeOption === "month" &&
             new Date(currentDate).toLocaleString("en-US", {
@@ -442,9 +443,9 @@ const UpcomingList = ({ bookings = [] }) => {
               style={{
                 ...(isSelected
                   ? {
-                      background: "linear-gradient(135deg, #e993ae, #d43365)",
+                      background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                       borderColor: "transparent",
-                      boxShadow: "0 4px 12px rgba(212, 51, 101, 0.3)",
+                      boxShadow: `0 4px 12px ${THEME.SECONDARY}40`,
                     }
                   : {}),
                 position: "relative",
@@ -505,7 +506,7 @@ const UpcomingList = ({ bookings = [] }) => {
                   size="md"
                   className="flex-shrink-0"
                   square={true}
-                  accent="#D43365"
+                  accent={THEME.SECONDARY}
                 />
 
                 <div className="flex-1 min-w-0">

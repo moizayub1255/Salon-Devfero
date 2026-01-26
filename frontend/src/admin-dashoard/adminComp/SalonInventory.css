@@ -4,8 +4,8 @@
   --card-alt: #f8f9fa;
   --ink: #1f2937;
   --ink-2: #6b7280;
-  --brand: linear-gradient(135deg, #e993ae, #d43365);
-  --brand-solid: #d43365;
+  --brand: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  --brand-solid: var(--secondary);
   --light-bg: #ffffff;
 
   padding: 24px;
@@ -92,7 +92,9 @@
   font-weight: 600;
   cursor: pointer;
   font-size: 14px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -128,15 +130,17 @@
   cursor: pointer;
   transition: all 0.3s ease;
   height: 100%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12),
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12),
     0 12px 32px rgba(212, 51, 101, 0.15);
 }
 
 .salon-inventory-page-container .product-card:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16),
-    0 16px 40px rgba(212, 51, 101, 0.2);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.16),
+    0 16px 40px rgba(115, 46, 155, 0.2);
   transform: translateY(-4px);
-  border-color: #d43365;
+  border-color: var(--secondary);
 }
 
 /* Product Image */
@@ -220,7 +224,7 @@
 .salon-inventory-page-container .stock-value {
   font-size: 16px;
   font-weight: 700;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .salon-inventory-page-container .stock-value.low-stock {
@@ -250,11 +254,11 @@
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .salon-inventory-page-container .actions button:hover {
-  background: linear-gradient(135deg, #e993ae, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
 }
 
@@ -262,7 +266,7 @@
 .salon-inventory-page-container .add-product-card {
   background: var(--card);
   border-radius: 12px;
-  border: 2px dashed #d43365;
+  border: 2px dashed var(--secondary);
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   transition: all 0.3s ease;
@@ -278,7 +282,7 @@
 
 .salon-inventory-page-container .add-product-card:hover {
   background: rgba(212, 51, 101, 0.03);
-  border-color: #d43365;
+  border-color: var(--secondary);
   box-shadow: 0 8px 24px rgba(212, 51, 101, 0.1);
   transform: translateY(-4px);
 }
@@ -292,7 +296,7 @@
 
 .salon-inventory-page-container .add-product-icon {
   font-size: 40px;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .salon-inventory-page-container .add-product-text {
@@ -478,7 +482,7 @@
 .salon-inventory-page-container .stock-value {
   font-size: 14px;
   font-weight: 700;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .salon-inventory-page-container .list-item-actions {
@@ -494,11 +498,11 @@
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .salon-inventory-page-container .action-btn:hover {
-  background: linear-gradient(135deg, #e993ae, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
 }
 

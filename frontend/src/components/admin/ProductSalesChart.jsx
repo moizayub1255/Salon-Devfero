@@ -10,6 +10,7 @@ import {
   Legend,
 } from "chart.js";
 import TimePeriodFilter from "./TimePeriodFilter";
+import { THEME } from "../../config/theme";
 
 ChartJS.register(
   CategoryScale,
@@ -92,8 +93,8 @@ const ProductSalesChart = ({ products = [] }) => {
           {
             label: "Units Sold",
             data: [0],
-            backgroundColor: "#e993ae",
-            borderColor: "#e993ae",
+            backgroundColor: THEME.SECONDARY_LIGHT,
+            borderColor: THEME.SECONDARY_LIGHT,
             borderWidth: 0,
             borderRadius: 6,
             hoverBackgroundColor: "#d97a93",
@@ -110,8 +111,8 @@ const ProductSalesChart = ({ products = [] }) => {
         {
           label: "Units Sold",
           data: quantityData,
-          backgroundColor: "#e993ae",
-          borderColor: "#e993ae",
+          backgroundColor: THEME.SECONDARY_LIGHT,
+          borderColor: THEME.SECONDARY_LIGHT,
           borderWidth: 0,
           borderRadius: 6,
           hoverBackgroundColor: "#d97a93",
@@ -135,7 +136,7 @@ const ProductSalesChart = ({ products = [] }) => {
         padding: 10,
         titleFont: { size: 12, weight: "bold" },
         bodyFont: { size: 11 },
-        borderColor: "#e993ae",
+        borderColor: THEME.SECONDARY_LIGHT,
         borderWidth: 1,
         cornerRadius: 6,
         callbacks: {

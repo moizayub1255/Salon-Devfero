@@ -1,10 +1,14 @@
-﻿/* Admin Services Container - white theme */
+/* Admin Services Container - white theme */
 .admin-services-container {
   --card: #ffffff; /* main card background */
   --card-alt: #f8f9fa; /* alt card / inputs */
   --ink: #1f2937; /* primary text */
   --ink-2: #6b7280; /* secondary text */
-  --brand: linear-gradient(135deg, #e993ae, #d43365); /* pinkish gradient */
+  --brand: linear-gradient(
+    135deg,
+    var(--secondary-light),
+    var(--secondary)
+  ); /* theme gradient */
   padding: 24px;
   background-color: #ffffff;
   min-height: 100vh;
@@ -28,21 +32,23 @@
 }
 
 .add-collection-btn {
-  background: linear-gradient(135deg, #e993ae, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
   border: none;
   padding: 10px 18px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease,
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
     background-color 0.2s ease;
   white-space: nowrap;
 }
 
 .add-collection-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(212, 51, 101, 0.3);
+  box-shadow: 0 6px 18px rgba(115, 46, 155, 0.3);
 }
 
 .add-collection-btn:active {
@@ -119,7 +125,7 @@
 .collection-name-input:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(212, 51, 101, 0.1);
-  border-color: #d43365;
+  border-color: var(--secondary);
 }
 
 .collection-save-btn,
@@ -175,7 +181,7 @@
 }
 
 .edit-btn {
-  background-color: #d43365;
+  background-color: var(--secondary);
 }
 
 .edit-btn:hover {
@@ -191,7 +197,7 @@
 }
 
 .add-service-btn {
-  background: linear-gradient(135deg, #e993ae, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
   border: none;
   padding: 9px 16px;
@@ -199,7 +205,9 @@
   font-weight: 600;
   cursor: pointer;
   margin-bottom: 18px;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .add-service-btn:hover {
@@ -236,7 +244,10 @@
   border: 1.5px solid #c5cbd2;
   border-radius: 10px;
   padding: 14px;
-  transition: box-shadow 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.12s ease,
+    border-color 0.2s ease;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -301,7 +312,7 @@
 
 .service-menu-btn:hover {
   background-color: rgba(212, 51, 101, 0.05);
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .service-menu-dropdown {
@@ -345,7 +356,7 @@
 
 .edit-item:hover {
   background-color: rgba(212, 51, 101, 0.05);
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .delete-item:hover {
@@ -437,7 +448,7 @@
 }
 
 .image-upload-label {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
   padding: 10px 16px;
   border-radius: 6px;
@@ -642,7 +653,7 @@
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #d43365;
+  border-color: var(--secondary);
   box-shadow: 0 8px 28px rgba(212, 51, 101, 0.15);
 }
 
@@ -673,7 +684,7 @@
   cursor: pointer;
   width: 16px;
   height: 16px;
-  accent-color: #d43365;
+  accent-color: var(--secondary);
 }
 
 .checkbox-label:hover {
@@ -701,7 +712,7 @@
 }
 
 .btn-primary {
-  background-color: #d43365;
+  background-color: var(--secondary);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -827,14 +838,16 @@
 }
 
 .add-collection-btn {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
   border: none;
   padding: 10px 18px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
   white-space: nowrap;
 }
 
@@ -918,7 +931,7 @@
 .collection-name-input:focus {
   outline: none;
   box-shadow: 0 6px 18px rgba(212, 51, 101, 0.05);
-  border-color: #d43365;
+  border-color: var(--secondary);
 }
 
 .collection-save-btn,
@@ -974,7 +987,7 @@
 }
 
 .edit-btn {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
 }
 
@@ -992,7 +1005,7 @@
 }
 
 .add-service-btn {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
   border: none;
   padding: 9px 16px;
@@ -1000,7 +1013,9 @@
   font-weight: 600;
   cursor: pointer;
   margin-bottom: 18px;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .add-service-btn:hover {
@@ -1037,7 +1052,10 @@
   border: 1px solid rgba(212, 51, 101, 0.08);
   border-radius: 10px;
   padding: 14px;
-  transition: box-shadow 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.12s ease,
+    border-color 0.2s ease;
   color: var(--ink-2);
   position: relative;
   display: flex;
@@ -1101,7 +1119,7 @@
 
 .service-menu-btn:hover {
   background-color: rgba(212, 51, 101, 0.05);
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .service-menu-dropdown {
@@ -1145,7 +1163,7 @@
 
 .edit-item:hover {
   background-color: rgba(212, 51, 101, 0.05);
-  color: #d43365;
+  color: var(--secondary);
 }
 
 .delete-item:hover {
@@ -1238,7 +1256,7 @@
 }
 
 .image-upload-label {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
   padding: 10px 16px;
   border-radius: 6px;
@@ -1444,7 +1462,7 @@
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: #d43365;
+  border-color: var(--secondary);
   box-shadow: 0 8px 28px rgba(212, 51, 101, 0.15);
 }
 
@@ -1475,7 +1493,7 @@
   cursor: pointer;
   width: 16px;
   height: 16px;
-  accent-color: #d43365;
+  accent-color: var(--secondary);
 }
 
 .checkbox-label:hover {
@@ -1503,7 +1521,7 @@
 }
 
 .btn-primary {
-  background-color: #d43365;
+  background-color: var(--secondary);
   color: white;
 }
 
@@ -1618,3 +1636,4 @@
     padding: 16px;
   }
 }
+

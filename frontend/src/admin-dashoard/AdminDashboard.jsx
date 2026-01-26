@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 import AdminStats from "./adminComp/AdminStats";
 import AdminServices from "./adminComp/AdminServices";
 import AdminCustomers from "./adminComp/AdminCustomers";
@@ -98,7 +99,7 @@ const AdminDashboard = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -117,7 +118,7 @@ const AdminDashboard = () => {
             role: updatedUser.role,
             status: updatedUser.status,
           }),
-        }
+        },
       );
       const data = await res.json();
       if (res.ok && data.success) {
@@ -148,7 +149,7 @@ const AdminDashboard = () => {
 
       // Gather distinct userIds
       const ids = Array.from(
-        new Set(list.map((b) => b.userId).filter(Boolean))
+        new Set(list.map((b) => b.userId).filter(Boolean)),
       );
 
       // Build a local map for user objects
@@ -165,17 +166,17 @@ const AdminDashboard = () => {
                 "Content-Type": "application/json",
                 Authorization: token ? `Bearer ${token}` : "",
               },
-            }
+            },
           );
 
           // If unauthorized, surface a warning and stop attempting to map users
           if (ures.status === 401) {
             console.warn(
-              "User service returned 401 when loading booking users"
+              "User service returned 401 when loading booking users",
             );
             toast.push(
               "Unauthorized when loading users. Please log in.",
-              "error"
+              "error",
             );
           } else {
             const udata = await ures.json();
@@ -235,7 +236,7 @@ const AdminDashboard = () => {
               b.userName ||
               "Guest",
           };
-        })
+        }),
       );
     } catch (err) {
       console.error(err);
@@ -253,7 +254,7 @@ const AdminDashboard = () => {
           userInfo: info || b.userInfo || null,
           userName: (info && info.name) || b.userName || "Guest",
         };
-      })
+      }),
     );
   }, [usersById]);
 
@@ -261,11 +262,11 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (!statsLoaded && bookings.length > 0) {
       const cancelledNoShowsCount = bookings.filter(
-        (b) => b.status === "Cancelled" || b.status === "No-Show"
+        (b) => b.status === "Cancelled" || b.status === "No-Show",
       ).length;
       const revenueTotal = bookings.reduce(
         (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
-        0
+        0,
       );
       setPreviousStats({
         bookings: bookings.length,
@@ -281,14 +282,14 @@ const AdminDashboard = () => {
     if (statsLoaded && bookings.length > 0) {
       const timer = setTimeout(() => {
         const cancelledNoShowsCount = bookings.filter(
-          (b) => b.status === "Cancelled" || b.status === "No-Show"
+          (b) => b.status === "Cancelled" || b.status === "No-Show",
         ).length;
         setPreviousStats({
           bookings: bookings.length,
           revenue: bookings.reduce(
             (s, b) =>
               s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
-            0
+            0,
           ),
           cancelledNoShows: cancelledNoShowsCount,
         });
@@ -395,7 +396,7 @@ const AdminDashboard = () => {
 
       if (data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
         setUsers(sortedUsers);
         try {
@@ -460,7 +461,7 @@ const AdminDashboard = () => {
     if (token) {
       try {
         const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-          token
+          token,
         )}`;
         es = new EventSource(streamUrl);
         es.addEventListener("leave-created", (ev) => {
@@ -475,7 +476,7 @@ const AdminDashboard = () => {
           try {
             const data = JSON.parse(ev.data);
             setLeaveRequests((prev) =>
-              prev.map((r) => (r._id === data._id ? data : r))
+              prev.map((r) => (r._id === data._id ? data : r)),
             );
           } catch (e) {
             console.error(e);
@@ -536,7 +537,7 @@ const AdminDashboard = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -545,7 +546,7 @@ const AdminDashboard = () => {
         const userObj = users.find((u) => u._id === userId || u.id === userId);
         const defaultName = (userObj && (userObj.name || userObj.email)) || "";
         const staffId = window.prompt(
-          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`
+          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`,
         );
         if (!staffId) {
           // cancelled
@@ -585,8 +586,8 @@ const AdminDashboard = () => {
             toast.push(`User role updated to ${newRole}`, "success");
             setUsers((prevUsers) =>
               prevUsers.map((u) =>
-                u._id === userId ? { ...u, role: newRole } : u
-              )
+                u._id === userId ? { ...u, role: newRole } : u,
+              ),
             );
             // Also attach staffId to the user profile so staff can fetch their bookings
             try {
@@ -616,12 +617,12 @@ const AdminDashboard = () => {
             } catch (e) {
               console.warn(
                 "Failed to rollback staff after user role update failure",
-                e
+                e,
               );
             }
             toast.push(
               data.message || `Failed to update user role: ${res.statusText}`,
-              "error"
+              "error",
             );
             loadUsers();
             loadCatalog();
@@ -651,13 +652,15 @@ const AdminDashboard = () => {
       if (res.ok && data.success) {
         toast.push(`User role updated to ${newRole}`, "success");
         setUsers((prevUsers) =>
-          prevUsers.map((u) => (u._id === userId ? { ...u, role: newRole } : u))
+          prevUsers.map((u) =>
+            u._id === userId ? { ...u, role: newRole } : u,
+          ),
         );
         setTimeout(() => loadUsers(), 500);
       } else {
         toast.push(
           data.message || `Failed to update user role: ${res.statusText}`,
-          "error"
+          "error",
         );
         loadUsers();
       }
@@ -714,7 +717,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       setLeaveRequests(requests);
     } catch (error) {
@@ -743,7 +746,7 @@ const AdminDashboard = () => {
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ approvedBy: adminUser?._id }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -757,7 +760,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -767,7 +770,7 @@ const AdminDashboard = () => {
               approvedBy: adminUser?._id,
               approvedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -802,7 +805,7 @@ const AdminDashboard = () => {
               rejectionReason: reason,
               rejectedBy: adminUser?._id,
             }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -816,7 +819,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -827,7 +830,7 @@ const AdminDashboard = () => {
               rejectedBy: adminUser?._id,
               rejectedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -851,7 +854,7 @@ const AdminDashboard = () => {
 
   const totalRevenue = bookings.reduce(
     (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
-    0
+    0,
   );
 
   // Helper function to calculate trend percentage
@@ -869,7 +872,7 @@ const AdminDashboard = () => {
   const revenueTrend = calculateTrend(totalRevenue, previousStats.revenue);
   const cancelledTrend = calculateTrend(
     cancelledNoShowsCount,
-    previousStats.cancelledNoShows
+    previousStats.cancelledNoShows,
   );
 
   const appointmentsToday = (bookings || []).filter((b) => {
@@ -1050,7 +1053,7 @@ const AdminDashboard = () => {
                                 <div className="min-w-0">
                                   <div
                                     className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: "#D43365" }}
+                                    style={{ color: THEME.SECONDARY }}
                                   >
                                     {name}
                                   </div>
@@ -1058,7 +1061,7 @@ const AdminDashboard = () => {
                                 <div className="text-right flex-shrink-0">
                                   <div
                                     className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "#D43365" }}
+                                    style={{ color: "${THEME.SECONDARY}" }}
                                   >
                                     {count}
                                   </div>
@@ -1104,7 +1107,7 @@ const AdminDashboard = () => {
                                 <div className="min-w-0">
                                   <div
                                     className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: "#D43365" }}
+                                    style={{ color: THEME.SECONDARY }}
                                   >
                                     {staff.name || "Staff Member"}
                                   </div>
@@ -1112,7 +1115,7 @@ const AdminDashboard = () => {
                                 <div className="text-right flex-shrink-0">
                                   <div
                                     className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "#D43365" }}
+                                    style={{ color: "${THEME.SECONDARY}" }}
                                   >
                                     {count}
                                   </div>
@@ -1157,7 +1160,7 @@ const AdminDashboard = () => {
                               <div className="min-w-0">
                                 <div
                                   className="text-xs sm:text-sm font-semibold truncate"
-                                  style={{ color: "#D43365" }}
+                                  style={{ color: "${THEME.SECONDARY}" }}
                                 >
                                   {staff.name || "Staff"}
                                 </div>
@@ -1165,7 +1168,7 @@ const AdminDashboard = () => {
                               <div className="text-right flex-shrink-0">
                                 <div
                                   className="text-xs sm:text-sm font-bold"
-                                  style={{ color: "#D43365" }}
+                                  style={{ color: "${THEME.SECONDARY}" }}
                                 >
                                   ${cash.toFixed(2)}
                                 </div>

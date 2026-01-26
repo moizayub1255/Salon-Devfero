@@ -95,3 +95,4 @@ const ProductCard = ({ product, onEdit, onDelete, onCardClick }) => {
 };
 
 export default ProductCard;
+

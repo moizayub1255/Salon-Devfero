@@ -77,7 +77,7 @@ const AddStaffModal = ({
     // StaffId validation (basic - alphanumeric and underscore)
     if (!/^[a-zA-Z0-9_-]+$/.test(formData.staffId)) {
       setError(
-        "Staff ID can only contain letters, numbers, hyphens, and underscores"
+        "Staff ID can only contain letters, numbers, hyphens, and underscores",
       );
       return;
     }
@@ -278,7 +278,7 @@ const AddStaffModal = ({
                 disabled={isLoading}
                 className="flex-1 px-4 py-2 text-white rounded-lg hover:shadow-md transition-all font-medium disabled:opacity-50 cursor-pointer"
                 style={{
-                  background: "linear-gradient(to right, #E993AE, #D43365)",
+                  background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
                 }}
               >
                 {isLoading ? "Creating..." : "Add Staff"}

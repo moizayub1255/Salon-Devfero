@@ -148,17 +148,27 @@
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
-  background: linear-gradient(135deg, #dc557f 0%, #d43365 100%);
+  background: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    var(--secondary-light) 100%
+  );
   color: white;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
   flex-shrink: 0;
 }
 
 .unselect-all-btn:hover {
-  background: linear-gradient(135deg, #d43365 0%, #b82e53 100%);
+  background: linear-gradient(
+    135deg,
+    var(--secondary-light) 0%,
+    var(--secondary) 100%
+  );
   transform: translateY(-1px);
 }
 
@@ -185,7 +195,7 @@
   font-size: 11px;
   margin-bottom: 10px;
   text-transform: uppercase;
-  color: #ff4f89;
+  color: var(--secondary);
   letter-spacing: 0.6px;
 }
 
@@ -261,7 +271,8 @@
 
 .staff-item-bar.selected {
   border-color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3),
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
     inset 0 0 0 2px rgba(255, 255, 255, 0.5);
 }
 
@@ -325,7 +336,11 @@
 }
 
 .mini-nav-btn {
-  background: linear-gradient(135deg, #dc557f 0%, #d43365 100%);
+  background: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    var(--secondary-light) 100%
+  );
   color: white;
   border: none;
   padding: 6px 10px;
@@ -335,11 +350,11 @@
   font-size: 12px;
   transition: all 0.2s;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(212, 85, 127, 0.18);
+  box-shadow: 0 1px 3px rgba(197, 157, 95, 0.18);
 }
 
 .mini-nav-btn:hover {
-  background: linear-gradient(135deg, #d43365 0%, #b82e53 100%);
+  background: linear-gradient(135deg, var(--secondary) 0%, #6a2058 100%);
   box-shadow: 0 2px 6px rgba(212, 85, 127, 0.24);
   transform: translateY(-1px);
 }
@@ -459,7 +474,7 @@
   padding: 6px 2px !important;
   font-weight: 600;
   font-size: 11px;
-  background: rgba(255, 111, 163, 0.08);
+  background: rgba(115, 46, 155, 0.08);
   color: #111827;
 }
 
@@ -488,8 +503,12 @@
 }
 
 .mini-calendar .fc-button-primary {
-  background: linear-gradient(135deg, #dc557f, #d43365) !important;
-  border-color: #d43365 !important;
+  background: linear-gradient(
+    135deg,
+    var(--secondary-light),
+    var(--secondary)
+  ) !important;
+  border-color: var(--secondary) !important;
   font-size: 10px;
   padding: 4px 8px !important;
 }
@@ -532,7 +551,7 @@
 .view-buttons button:hover,
 .goto-controls button:hover {
   background: #fff6f8;
-  border-color: #dc557f;
+  border-color: var(--secondary-light);
 }
 
 .view-buttons button:active,
@@ -542,10 +561,10 @@
 }
 
 .view-buttons button.active {
-  background: linear-gradient(135deg, #dc557f, #d43365);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
-  border-color: #d43365;
-  box-shadow: 0 2px 4px rgba(212, 85, 127, 0.22);
+  border-color: var(--secondary);
+  box-shadow: 0 2px 4px rgba(115, 46, 155, 0.22);
 }
 
 /* ===== FULLCALENDAR CUSTOMIZATION ===== */
@@ -555,13 +574,17 @@
 }
 
 .fc .fc-button-primary {
-  background: linear-gradient(135deg, #dc557f, #d43365) !important;
-  border-color: #d43365 !important;
+  background: linear-gradient(
+    135deg,
+    var(--secondary-light),
+    var(--secondary)
+  ) !important;
+  border-color: var(--secondary) !important;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background: linear-gradient(135deg, #d43365, #b82e53) !important;
-  border-color: #b82e53 !important;
+  background: linear-gradient(135deg, var(--secondary), #6a2058) !important;
+  border-color: #6a2058 !important;
 }
 
 .fc-col-header-cell {
@@ -570,7 +593,7 @@
   font-size: 13px;
   background: linear-gradient(180deg, #fff0f6 0%, #ffffff 100%);
   border: 2px solid #ffdbea;
-  color: #ff4f89;
+  color: var(--secondary);
 }
 
 .fc-daygrid-day {
@@ -1079,10 +1102,14 @@
   }
 
   .mini-calendar-date.selected {
-    background: linear-gradient(135deg, #dc557f, #d43365);
+    background: linear-gradient(
+      135deg,
+      var(--secondary-light),
+      var(--secondary)
+    );
     color: white;
     font-weight: 700;
-    border-color: #d43365;
+    border-color: var(--secondary);
     box-shadow: 0 2px 6px rgba(212, 85, 127, 0.24);
   }
 

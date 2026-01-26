@@ -1,7 +1,40 @@
 @import "tailwindcss";
 
+:root {
+  /* Primary Theme Colors */
+  --primary: #c59d5f;
+  --primary-dark: #b88d4f;
+  --primary-light: #d4ae72;
+  --secondary: #732e9b;
+  --secondary-light: #e993ae;
+
+  /* Backgrounds */
+  --bg-primary: #ffffff;
+  --bg-light: #f7e9e3;
+
+  /* Text Colors */
+  --text-primary: #111827;
+  --text-secondary: #3d3d3d;
+  --text-muted: #6b7280;
+
+  /* Borders */
+  --border-light: #e5e7eb;
+  --border-primary: #c59d5f;
+
+  /* Status Colors */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* Shadows */
+  --shadow-subtle: 0 6px 16px rgba(0, 0, 0, 0.08);
+  --shadow-regular: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-strong: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
 * {
-  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+  font-family:
+    "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
     "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
 }
 
@@ -44,8 +77,8 @@ body,
 .admin-main-container input[type="time"]:focus,
 .admin-main-container textarea:focus,
 .admin-main-container select:focus {
-  border-color: #dc557f;
-  box-shadow: 0 0 0 3px rgba(220, 85, 127, 0.08);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(197, 157, 95, 0.08);
 }
 
 /* Admin button styles */
@@ -89,12 +122,7 @@ body,
   display: none; /* Safari and Chrome */
 }
 
-/* Unified soft shadow system for admin cards and UI elements */
-:root {
-  --shadow-subtle: 0 6px 16px rgba(0, 0, 0, 0.08);
-  --shadow-regular: 0 10px 30px rgba(0, 0, 0, 0.12);
-  --shadow-strong: 0 16px 48px rgba(0, 0, 0, 0.18);
-}
+/* Shadows are now defined in :root above */
 
 /* Apply a balanced, soft shadow for any element using these utility classes."
    The shadows are designed to feel omnidirectional (even spread on all sides). */

@@ -114,3 +114,4 @@ const EditUserModal = ({ isOpen, onClose, user, onSave }) => {
 };
 
 export default EditUserModal;
+
