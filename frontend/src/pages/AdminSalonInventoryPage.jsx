@@ -19,6 +19,7 @@ const AdminSalonInventoryPage = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
   const toast = useToast();
 
   // Load admin user from localStorage
@@ -39,7 +40,7 @@ const AdminSalonInventoryPage = () => {
       setLoading(true);
       setError(null);
       const res = await fetch(
-        `${SALON_INVENTORY_API_BASE}/salon-inventory/items`
+        `${SALON_INVENTORY_API_BASE}/salon-inventory/items`,
       );
 
       if (!res.ok) {
@@ -86,7 +87,7 @@ const AdminSalonInventoryPage = () => {
         `${SALON_INVENTORY_API_BASE}/salon-inventory/items/${itemId}`,
         {
           method: "DELETE",
-        }
+        },
       );
 
       if (!res.ok) {
@@ -129,7 +130,7 @@ const AdminSalonInventoryPage = () => {
       if (data.success) {
         toast.push(
           isEditing ? "Item updated successfully" : "Item added successfully",
-          "success"
+          "success",
         );
         setShowAddModal(false);
         setSelectedItem(null);
@@ -191,29 +192,41 @@ const AdminSalonInventoryPage = () => {
                     Manage internal salon supplies and inventory
                   </p>
                 </div>
-                <div className="inventory-header-right">
+                <div
+                  className="inventory-header-right"
+                  style={{ display: "flex", alignItems: "center", gap: 12 }}
+                >
+                  <input
+                    type="text"
+                    placeholder="Search inventory..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    style={{
+                      minWidth: 180,
+                      maxWidth: 260,
+                      marginRight: 8,
+                      padding: 6,
+                      borderRadius: 6,
+                      border: "1px solid #ccc",
+                    }}
+                  />
                   {/* View Toggle */}
                   <div className="view-toggle">
                     <button
-                      className={`toggle-btn ${
-                        viewMode === "grid" ? "active" : ""
-                      }`}
+                      className={`toggle-btn ${viewMode === "grid" ? "active" : ""}`}
                       onClick={() => setViewMode("grid")}
                       title="Grid view"
                     >
                       ⊞
                     </button>
                     <button
-                      className={`toggle-btn ${
-                        viewMode === "list" ? "active" : ""
-                      }`}
+                      className={`toggle-btn ${viewMode === "list" ? "active" : ""}`}
                       onClick={() => setViewMode("list")}
                       title="List view"
                     >
                       ≡
                     </button>
                   </div>
-
                   {/* Add New Item Button */}
                   <button
                     className="add-product-btn"
@@ -234,7 +247,22 @@ const AdminSalonInventoryPage = () => {
 
               {/* Items Grid/List */}
               <SalonInventoryGrid
-                items={items}
+                items={
+                  search
+                    ? items.filter(
+                        (item) =>
+                          item.name
+                            ?.toLowerCase()
+                            .includes(search.toLowerCase()) ||
+                          item.category
+                            ?.toLowerCase()
+                            .includes(search.toLowerCase()) ||
+                          item.unit
+                            ?.toLowerCase()
+                            .includes(search.toLowerCase()),
+                      )
+                    : items
+                }
                 isLoading={loading}
                 viewMode={viewMode}
                 onAddNew={handleAddNewItem}

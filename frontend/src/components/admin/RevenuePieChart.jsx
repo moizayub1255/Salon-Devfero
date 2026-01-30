@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Pie } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import TimePeriodFilter from "./TimePeriodFilter";
-import { THEME, getChartColors } from "../../config/theme";
+import { THEME } from "../../config/theme";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -136,8 +136,13 @@ const RevenuePieChart = ({ bookings = [], services = [] }) => {
             Math.round(otherServices),
             Math.round(retailSales),
           ],
-          backgroundColor: [...getChartColors(), THEME.SECONDARY_LIGHT],
-          borderColor: THEME.TEXT_WHITE,
+          backgroundColor: [
+            THEME.SECONDARY,
+            THEME.SECONDARY,
+            THEME.SECONDARY,
+            THEME.SECONDARY,
+          ],
+          borderColor: "#FFFFFF",
           borderWidth: 2,
           hoverBorderColor: "#000000",
           hoverBorderWidth: 3,

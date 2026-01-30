@@ -240,40 +240,21 @@ const CreateBookingModal = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black opacity-40" onClick={onClose} />
-      <div className="relative w-full max-w-2xl max-h-[90vh] card rounded-2xl shadow-2xl overflow-y-auto z-10">
-        {/* Header */}
-        <div
-          className="sticky top-0 p-6 flex items-center justify-between text-white"
-          style={{
-            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-          }}
-        >
-          <h2 className="text-2xl font-bold text-white">Create New Booking</h2>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg hover:bg-card-alt transition-colors text-white"
-            aria-label="Close"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "600px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="modal-header">
+          <h2>Create New Booking</h2>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
           </button>
         </div>
-
-        {/* Form Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        {/* Modal Body */}
+        <form onSubmit={handleSubmit} className="modal-form">
           {/* Customer Type Selection */}
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
             <label className="text-sm font-semibold text-gray-700 mb-3 block">
@@ -475,19 +456,16 @@ const CreateBookingModal = ({
           </div>
 
           {/* Form Actions */}
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
+          <div className="modal-footer">
             <button
               type="button"
+              className="btn-secondary"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card font-semibold transition-colors"
+              disabled={loading}
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-6 py-2 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-lg hover:from-purple-700 hover:to-violet-700 font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? "Creating..." : "Create Booking"}
             </button>
           </div>

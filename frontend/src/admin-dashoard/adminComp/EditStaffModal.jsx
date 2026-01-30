@@ -86,23 +86,28 @@ const EditStaffModal = ({
   if (!staff) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="card rounded-lg shadow-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            Edit Staff Member
-          </h2>
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "400px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h3>Edit Staff Member</h3>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div className="px-2 pb-2">
           <p className="text-sm text-gray-500 mb-4">
             Staff ID: <span className="font-mono">{staff.staffId}</span>
           </p>
-
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
               {error}
             </div>
           )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="modal-form">
             <div>
               <label
                 htmlFor="name"
@@ -273,22 +278,19 @@ const EditStaffModal = ({
               </label>
             </div>
 
-            <div className="flex gap-3 pt-4">
+            <div className="modal-footer">
               <button
                 type="button"
+                className="btn-secondary"
                 onClick={onClose}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
+                className="btn-primary"
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 text-white rounded-lg hover:shadow-md transition-all font-medium disabled:opacity-50 cursor-pointer"
-                style={{
-                  background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-                }}
               >
                 {isLoading ? "Saving..." : "Save Changes"}
               </button>

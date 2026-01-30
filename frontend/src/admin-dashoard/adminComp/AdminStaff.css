@@ -9,8 +9,8 @@
   --text-primary: #000000;
   --text-secondary: #333333;
   --text-tertiary: #666666;
-  --accent-pink: #d63384;
-  --accent-pink-light: #fde8f0;
+  --accent-pink: #c59d5f;
+  --accent-pink-light: #f5f5f5;
 }
 
 /* Staff Cards Container */
@@ -48,7 +48,7 @@
   bottom: 0;
   background: linear-gradient(
     135deg,
-    rgba(214, 51, 132, 0.03) 0%,
+    rgba(197, 157, 95, 0.03) 0%,
     transparent 100%
   );
   opacity: 0;
@@ -57,8 +57,8 @@
 }
 
 .staff-card:hover {
-  border-color: var(--accent-pink);
-  box-shadow: 0 8px 24px rgba(214, 51, 132, 0.15);
+  border-color: var(--gradient-start);
+  box-shadow: 0 8px 24px rgba(197, 157, 95, 0.15);
   transform: translateY(-2px);
 }
 
@@ -82,7 +82,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 2px solid var(--accent-pink);
+  border: 2px solid var(--gradient-start);
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -91,7 +91,11 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d63384 0%, #b31f73 100%);
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -99,7 +103,7 @@
   font-size: 24px;
   color: white;
   flex-shrink: 0;
-  border: 2px solid var(--accent-pink);
+  border: 2px solid var(--gradient-start);
 }
 
 /* Three-dot Menu */
@@ -402,4 +406,3 @@
 .staff-cards-grid::-webkit-scrollbar-thumb:hover {
   background: var(--accent-purple);
 }
-

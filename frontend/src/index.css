@@ -43,7 +43,7 @@ html,
 body,
 #root {
   color: #111827 !important;
-  background-color: #ffffff !important;
+  background-color: var(--bg, #ffffff) !important;
 }
 
 /* Global Admin Theme (light/white) */

@@ -1051,18 +1051,12 @@ const AdminDashboard = () => {
                                 className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                               >
                                 <div className="min-w-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: THEME.SECONDARY }}
-                                  >
+                                  <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
                                     {name}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "${THEME.SECONDARY}" }}
-                                  >
+                                  <div className="text-xs sm:text-sm font-bold text-gray-900">
                                     {count}
                                   </div>
                                 </div>
@@ -1105,18 +1099,12 @@ const AdminDashboard = () => {
                                 className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                               >
                                 <div className="min-w-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: THEME.SECONDARY }}
-                                  >
+                                  <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
                                     {staff.name || "Staff Member"}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "${THEME.SECONDARY}" }}
-                                  >
+                                  <div className="text-xs sm:text-sm font-bold text-gray-900">
                                     {count}
                                   </div>
                                 </div>
@@ -1158,18 +1146,12 @@ const AdminDashboard = () => {
                               className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                             >
                               <div className="min-w-0">
-                                <div
-                                  className="text-xs sm:text-sm font-semibold truncate"
-                                  style={{ color: "${THEME.SECONDARY}" }}
-                                >
+                                <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
                                   {staff.name || "Staff"}
                                 </div>
                               </div>
                               <div className="text-right flex-shrink-0">
-                                <div
-                                  className="text-xs sm:text-sm font-bold"
-                                  style={{ color: "${THEME.SECONDARY}" }}
-                                >
+                                <div className="text-xs sm:text-sm font-bold text-gray-900">
                                   ${cash.toFixed(2)}
                                 </div>
                               </div>

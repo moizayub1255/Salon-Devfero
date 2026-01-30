@@ -1,4 +1,4 @@
-/* Admin Services Container - white theme */
+/* Admin Services Container - using theme colors */
 .admin-services-container {
   --card: #ffffff; /* main card background */
   --card-alt: #f8f9fa; /* alt card / inputs */
@@ -6,11 +6,11 @@
   --ink-2: #6b7280; /* secondary text */
   --brand: linear-gradient(
     135deg,
-    var(--secondary-light),
-    var(--secondary)
+    var(--gradient-start),
+    var(--gradient-end)
   ); /* theme gradient */
   padding: 24px;
-  background-color: #ffffff;
+  background-color: var(--bg);
   min-height: 100vh;
   color: var(--ink);
 }
@@ -32,7 +32,11 @@
 }
 
 .add-collection-btn {
-  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   color: white;
   border: none;
   padding: 10px 18px;
@@ -48,7 +52,7 @@
 
 .add-collection-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(115, 46, 155, 0.3);
+  box-shadow: 0 6px 18px rgba(197, 157, 95, 0.3);
 }
 
 .add-collection-btn:active {
@@ -76,8 +80,8 @@
 
 /* Service Collection Container */
 .service-collection-container {
-  /* Collection box uses a clean white background with subtle borders */
-  background-color: #ffffff;
+  /* Collection box uses theme background with subtle borders */
+  background-color: var(--card);
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
@@ -124,8 +128,8 @@
 
 .collection-name-input:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(212, 51, 101, 0.1);
-  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(197, 157, 95, 0.1);
+  border-color: var(--gradient-start);
 }
 
 .collection-save-btn,
@@ -181,11 +185,11 @@
 }
 
 .edit-btn {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
 }
 
 .edit-btn:hover {
-  background-color: #e67ba9;
+  background-color: var(--gradient-end);
 }
 
 .delete-btn {
@@ -197,7 +201,11 @@
 }
 
 .add-service-btn {
-  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   color: white;
   border: none;
   padding: 9px 16px;
@@ -212,7 +220,7 @@
 
 .add-service-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(212, 51, 101, 0.25);
+  box-shadow: 0 8px 22px rgba(197, 157, 95, 0.25);
 }
 
 /* Services Grid */
@@ -257,9 +265,9 @@
 }
 
 .service-card:hover {
-  box-shadow: 0 10px 30px rgba(212, 51, 101, 0.12);
+  box-shadow: 0 10px 30px rgba(197, 157, 95, 0.12);
   transform: translateY(-4px);
-  border-color: rgba(212, 51, 101, 0.3);
+  border-color: rgba(197, 157, 95, 0.3);
 }
 
 /* Row 1: Service Name (Left) + Menu (Right) */
@@ -269,7 +277,7 @@
   align-items: flex-start;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(212, 51, 101, 0.15);
+  border-bottom: 1px solid rgba(197, 157, 95, 0.15);
 }
 
 .service-card-left {
@@ -311,8 +319,8 @@
 }
 
 .service-menu-btn:hover {
-  background-color: rgba(212, 51, 101, 0.05);
-  color: var(--secondary);
+  background-color: rgba(197, 157, 95, 0.05);
+  color: var(--gradient-start);
 }
 
 .service-menu-dropdown {
@@ -355,8 +363,8 @@
 }
 
 .edit-item:hover {
-  background-color: rgba(212, 51, 101, 0.05);
-  color: var(--secondary);
+  background-color: rgba(197, 157, 95, 0.05);
+  color: var(--gradient-start);
 }
 
 .delete-item:hover {
@@ -431,7 +439,7 @@
   height: 80px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(212, 51, 101, 0.18);
+  border: 1px solid rgba(197, 157, 95, 0.18);
   background-color: var(--card-alt);
 }
 
@@ -448,7 +456,7 @@
 }
 
 .image-upload-label {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
   padding: 10px 16px;
   border-radius: 6px;
@@ -472,7 +480,7 @@
   height: 120px;
   object-fit: cover;
   border-radius: 6px;
-  border: 2px solid rgba(212, 51, 101, 0.3);
+  border: 2px solid rgba(197, 157, 95, 0.3);
   background-color: #f8f9fa;
 }
 
@@ -653,8 +661,8 @@
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--secondary);
-  box-shadow: 0 8px 28px rgba(212, 51, 101, 0.15);
+  border-color: var(--gradient-start);
+  box-shadow: 0 8px 28px rgba(197, 157, 95, 0.15);
 }
 
 .form-textarea {
@@ -684,7 +692,7 @@
   cursor: pointer;
   width: 16px;
   height: 16px;
-  accent-color: var(--secondary);
+  accent-color: var(--gradient-start);
 }
 
 .checkbox-label:hover {
@@ -712,7 +720,7 @@
 }
 
 .btn-primary {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -833,12 +841,12 @@
   .service-collection-container
   .service-card {
   background-color: #ffffff !important;
-  border: 1px solid rgba(212, 51, 101, 0.08) !important;
+  border: 1px solid rgba(197, 157, 95, 0.08) !important;
   color: var(--ink-2) !important;
 }
 
 .add-collection-btn {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
   border: none;
   padding: 10px 18px;
@@ -854,7 +862,7 @@
 .add-collection-btn:hover {
   background-color: #e67ba9;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(212, 51, 101, 0.3);
+  box-shadow: 0 6px 18px rgba(197, 157, 95, 0.3);
 }
 
 .add-collection-btn:active {
@@ -918,7 +926,7 @@
 
 .collection-name-input {
   padding: 8px 12px;
-  border: 2px solid rgba(212, 51, 101, 0.3);
+  border: 2px solid rgba(197, 157, 95, 0.3);
   background-color: var(--card-alt);
   color: var(--ink);
   border-radius: 8px;
@@ -930,8 +938,8 @@
 
 .collection-name-input:focus {
   outline: none;
-  box-shadow: 0 6px 18px rgba(212, 51, 101, 0.05);
-  border-color: var(--secondary);
+  box-shadow: 0 6px 18px rgba(197, 157, 95, 0.05);
+  border-color: var(--gradient-start);
 }
 
 .collection-save-btn,
@@ -987,7 +995,7 @@
 }
 
 .edit-btn {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
 }
 
@@ -1005,7 +1013,7 @@
 }
 
 .add-service-btn {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
   border: none;
   padding: 9px 16px;
@@ -1021,7 +1029,7 @@
 .add-service-btn:hover {
   background-color: #e67ba9;
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(212, 51, 101, 0.25);
+  box-shadow: 0 8px 22px rgba(197, 157, 95, 0.25);
 }
 
 /* Services Grid */
@@ -1049,7 +1057,7 @@
 /* Service Card - New Layout */
 .service-card {
   background-color: var(--card);
-  border: 1px solid rgba(212, 51, 101, 0.08);
+  border: 1px solid rgba(197, 157, 95, 0.08);
   border-radius: 10px;
   padding: 14px;
   transition:
@@ -1064,9 +1072,9 @@
 }
 
 .service-card:hover {
-  box-shadow: 0 10px 30px rgba(212, 51, 101, 0.12);
+  box-shadow: 0 10px 30px rgba(197, 157, 95, 0.12);
   transform: translateY(-4px);
-  border-color: rgba(212, 51, 101, 0.18);
+  border-color: rgba(197, 157, 95, 0.18);
 }
 
 /* Row 1: Service Name (Left) + Menu (Right) */
@@ -1076,7 +1084,7 @@
   align-items: flex-start;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(212, 51, 101, 0.15);
+  border-bottom: 1px solid rgba(197, 157, 95, 0.15);
 }
 
 .service-card-left {
@@ -1118,8 +1126,8 @@
 }
 
 .service-menu-btn:hover {
-  background-color: rgba(212, 51, 101, 0.05);
-  color: var(--secondary);
+  background-color: rgba(197, 157, 95, 0.05);
+  color: var(--gradient-start);
 }
 
 .service-menu-dropdown {
@@ -1162,8 +1170,8 @@
 }
 
 .edit-item:hover {
-  background-color: rgba(212, 51, 101, 0.05);
-  color: var(--secondary);
+  background-color: rgba(197, 157, 95, 0.05);
+  color: var(--gradient-start);
 }
 
 .delete-item:hover {
@@ -1239,7 +1247,7 @@
   height: 80px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(212, 51, 101, 0.18);
+  border: 1px solid rgba(197, 157, 95, 0.18);
   background-color: var(--card-alt);
 }
 
@@ -1256,7 +1264,7 @@
 }
 
 .image-upload-label {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
   padding: 10px 16px;
   border-radius: 6px;
@@ -1280,7 +1288,7 @@
   height: 120px;
   object-fit: cover;
   border-radius: 6px;
-  border: 2px solid rgba(212, 51, 101, 0.3);
+  border: 2px solid rgba(197, 157, 95, 0.3);
   background-color: #f8f9fa;
 }
 
@@ -1462,8 +1470,8 @@
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--secondary);
-  box-shadow: 0 8px 28px rgba(212, 51, 101, 0.15);
+  border-color: var(--gradient-start);
+  box-shadow: 0 8px 28px rgba(197, 157, 95, 0.15);
 }
 
 .form-textarea {
@@ -1493,7 +1501,7 @@
   cursor: pointer;
   width: 16px;
   height: 16px;
-  accent-color: var(--secondary);
+  accent-color: var(--gradient-start);
 }
 
 .checkbox-label:hover {
@@ -1521,7 +1529,7 @@
 }
 
 .btn-primary {
-  background-color: var(--secondary);
+  background-color: var(--gradient-start);
   color: white;
 }
 
@@ -1636,4 +1644,3 @@
     padding: 16px;
   }
 }
-

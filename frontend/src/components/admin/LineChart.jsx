@@ -264,14 +264,15 @@ const LineChart = ({ data = [], bookings = [] }) => {
                     ? {
                         background: "var(--brand)",
                         color: "#ffffff",
-                        borderColor: "var(--brand)",
+                        borderColor: "var(--button-color)",
                       }
-                    : {}
+                    : {
+                        color: "var(--ink)",
+                        borderColor: "var(--line)",
+                      }
                 }
                 className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap border ${
-                  active
-                    ? "shadow-md"
-                    : "bg-transparent text-black border-gray-700 hover:border-gray-600"
+                  active ? "shadow-md" : "bg-transparent hover:bg-gray-50"
                 }`}
               >
                 {period}

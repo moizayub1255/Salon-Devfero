@@ -4,8 +4,8 @@
   --card-alt: #f8f9fa;
   --ink: #1f2937;
   --ink-2: #6b7280;
-  --brand: linear-gradient(135deg, var(--secondary-light), var(--secondary));
-  --brand-solid: var(--secondary);
+  --brand: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  --brand-solid: var(--gradient-start);
   --light-bg: #ffffff;
 
   padding: 24px;

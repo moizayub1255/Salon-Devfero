@@ -104,7 +104,7 @@ const TopNav = ({
         const token = stored ? JSON.parse(stored).token : null;
         if (!token) {
           const requests = JSON.parse(
-            localStorage.getItem("leaveRequests") || "[]"
+            localStorage.getItem("leaveRequests") || "[]",
           );
           setLocalLeaveRequests(requests);
           return;
@@ -119,20 +119,20 @@ const TopNav = ({
             setLocalLeaveRequests(data.data?.requests || []);
           } else {
             const requests = JSON.parse(
-              localStorage.getItem("leaveRequests") || "[]"
+              localStorage.getItem("leaveRequests") || "[]",
             );
             setLocalLeaveRequests(requests);
           }
         } catch (e) {
           const requests = JSON.parse(
-            localStorage.getItem("leaveRequests") || "[]"
+            localStorage.getItem("leaveRequests") || "[]",
           );
           setLocalLeaveRequests(requests);
         }
 
         try {
           const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-            token
+            token,
           )}`;
           es = new EventSource(streamUrl);
           es.addEventListener("leave-created", (ev) => {
@@ -145,7 +145,7 @@ const TopNav = ({
             try {
               const d = JSON.parse(ev.data);
               setLocalLeaveRequests((prev) =>
-                (prev || []).map((r) => (r._id === d._id ? d : r))
+                (prev || []).map((r) => (r._id === d._id ? d : r)),
               );
             } catch (e) {}
           });
@@ -169,7 +169,7 @@ const TopNav = ({
     ? leaveRequests
     : localLeaveRequests || [];
   const pendingCount = (effectiveLeaveRequests || []).filter(
-    (r) => r.status === "Pending"
+    (r) => r.status === "Pending",
   ).length;
 
   const defaultApprove = async (leaveId) => {
@@ -187,17 +187,17 @@ const TopNav = ({
         });
         setLocalLeaveRequests((prev) =>
           (prev || []).map((r) =>
-            r._id === leaveId ? { ...r, status: "Approved" } : r
-          )
+            r._id === leaveId ? { ...r, status: "Approved" } : r,
+          ),
         );
       } else {
         const requests = JSON.parse(
-          localStorage.getItem("leaveRequests") || "[]"
+          localStorage.getItem("leaveRequests") || "[]",
         );
         const updated = requests.map((r) =>
           r._id === leaveId || r.id === leaveId
             ? { ...r, status: "Approved", approvedAt: new Date().toISOString() }
-            : r
+            : r,
         );
         localStorage.setItem("leaveRequests", JSON.stringify(updated));
         setLocalLeaveRequests(updated);
@@ -225,12 +225,12 @@ const TopNav = ({
         });
         setLocalLeaveRequests((prev) =>
           (prev || []).map((r) =>
-            r._id === leaveId ? { ...r, status: "Rejected" } : r
-          )
+            r._id === leaveId ? { ...r, status: "Rejected" } : r,
+          ),
         );
       } else {
         const requests = JSON.parse(
-          localStorage.getItem("leaveRequests") || "[]"
+          localStorage.getItem("leaveRequests") || "[]",
         );
         const updated = requests.map((r) =>
           r._id === leaveId || r.id === leaveId
@@ -240,7 +240,7 @@ const TopNav = ({
                 rejectionReason: reason,
                 rejectedAt: new Date().toISOString(),
               }
-            : r
+            : r,
         );
         localStorage.setItem("leaveRequests", JSON.stringify(updated));
         setLocalLeaveRequests(updated);
@@ -287,7 +287,7 @@ const TopNav = ({
                   const dropdownWidth = 320;
                   const left = Math.min(
                     r.left,
-                    window.innerWidth - dropdownWidth - 12
+                    window.innerWidth - dropdownWidth - 12,
                   );
                   const top = r.bottom + 8;
                   setMenuPos({ left, top });
@@ -317,7 +317,10 @@ const TopNav = ({
               {pendingCount > 0 && (
                 <span
                   className="absolute top-0 right-0 w-2 h-2"
-                  style={{ background: "#ff5c92", borderRadius: 9999 }}
+                  style={{
+                    background: "var(--button-color)",
+                    borderRadius: 9999,
+                  }}
                 />
               )}
             </button>
@@ -345,7 +348,10 @@ const TopNav = ({
                         else window.location.href = "/admin";
                       }}
                       className="text-xs"
-                      style={{ color: "#ff79a8", textDecoration: "underline" }}
+                      style={{
+                        color: "var(--button-color)",
+                        textDecoration: "underline",
+                      }}
                     >
                       View All
                     </button>
@@ -366,8 +372,8 @@ const TopNav = ({
                               {r.leaveDate
                                 ? new Date(r.leaveDate).toLocaleDateString()
                                 : r.requestedAt
-                                ? new Date(r.requestedAt).toLocaleDateString()
-                                : "—"}
+                                  ? new Date(r.requestedAt).toLocaleDateString()
+                                  : "—"}
                             </div>
                             <div className="text-xs text-gray-600 mt-1 truncate">
                               {(r.reason || "").slice(0, 80)}
@@ -398,7 +404,7 @@ const TopNav = ({
                                   }}
                                   className="px-3 py-1 text-xs"
                                   style={{
-                                    background: "#ff79a8",
+                                    background: "var(--button-color)",
                                     color: "#fff",
                                     borderRadius: ".375rem",
                                   }}
@@ -421,7 +427,7 @@ const TopNav = ({
                     )}
                   </div>
                 </div>,
-                document.body
+                document.body,
               )}
           </div>
 
@@ -472,7 +478,7 @@ const TopNav = ({
                     </button>
                   </div>
                 </div>,
-                document.body
+                document.body,
               )}
           </div>
         </div>

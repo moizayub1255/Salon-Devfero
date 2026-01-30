@@ -1,14 +1,24 @@
 :root {
-  --bg: #ffffff;
-  --card: #ffffff;
+  /* Admin colors - controlled from theme.js via main.jsx */
+  --bg: #ffffff; /* Will be overridden by main.jsx */
+  --card: #ffffff; /* Will be overridden by main.jsx */
   --card-alt: #f8f9fa;
   --muted: #6b7280;
-  /* Gradient pink/coral theme */
-  --gradient-start: #e993ae;
-  --gradient-end: #d43365;
-  --brand: linear-gradient(to right, #e993ae, #d43365); /* new gradient */
-  --brand-soft: #fdf0f5; /* very light pink background */
-  --brand-light: #d43365; /* darker coral for text */
+
+  /* Secondary color for highlights - controlled from theme.js */
+  --secondary: #d43365; /* Will be overridden by main.jsx */
+  --button-color: #ff79a8; /* Will be overridden by main.jsx */
+
+  /* Gradient variables for buttons - controlled from theme.js */
+  --gradient-start: #c59d5f; /* Will be overridden by main.jsx */
+  --gradient-end: #b88d4f; /* Will be overridden by main.jsx */
+  --brand: linear-gradient(
+    to right,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+
+  /* Text and border colors - defaults */
   --ink: #1f2937; /* dark gray primary text */
   --ink-2: #6b7280; /* medium gray secondary text */
   --line: #e5e7eb; /* light gray borders */
@@ -20,7 +30,8 @@
 
 /* Make the full page background white when admin styles are loaded */
 html,
-body {
+body,
+#root {
   background: var(--bg) !important;
   color: var(--ink) !important;
   -webkit-font-smoothing: antialiased;
@@ -31,7 +42,7 @@ body {
 .admin-main-container {
   position: relative;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: var(--bg);
 }
 
 /* DASHBOARD-SPECIFIC: Prevent body scroll only for dashboard with admin-grid */
@@ -275,9 +286,13 @@ body {
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--line);
-  transition: box-shadow 0.3s ease, transform 0.3s ease,
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease,
     background-color 0.3s ease;
   box-sizing: border-box;
   max-width: 100%;
@@ -286,7 +301,7 @@ body {
 
 .card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  background-color: #ffffff;
+  background-color: var(--card);
 }
 
 /* Responsive card padding */
@@ -461,7 +476,9 @@ body {
   max-width: 100%;
   overflow-x: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
   position: relative;
   margin-top: 12px;

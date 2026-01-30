@@ -113,10 +113,19 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="card rounded-lg p-6 w-full max-w-md">
-        <h3 className="text-lg font-semibold mb-4">Add Customer</h3>
-        <form onSubmit={handleSubmit} className="space-y-3">
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "400px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h3>Add Customer</h3>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className="modal-form">
           <div>
             <label className="block text-sm">Name *</label>
             <input
@@ -194,20 +203,17 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
               </select>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="modal-footer">
             <button
               type="button"
+              className="btn-secondary"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 rounded cursor-pointer"
+              disabled={loading}
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-4 py-2 bg-rose-500 text-white rounded cursor-pointer"
-            >
-              Done
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? "Adding..." : "Done"}
             </button>
           </div>
         </form>
@@ -217,4 +223,3 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
 };
 
 export default AddCustomerModal;
-

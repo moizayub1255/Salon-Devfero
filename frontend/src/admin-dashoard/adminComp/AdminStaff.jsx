@@ -22,6 +22,7 @@ const AdminStaff = ({
   const [statusFilter, setStatusFilter] = useState("all");
   const [activityFilter, setActivityFilter] = useState("all");
   const [showMenuId, setShowMenuId] = useState(null);
+  const [search, setSearch] = useState("");
   const toast = useToast();
 
   const USER_API_BASE =
@@ -35,7 +36,7 @@ const AdminStaff = ({
 
   // (Specialist filter removed)
 
-  // Filter staff based on status and activity
+  // Filter staff based on status, activity, and search
   const filtered = useMemo(() => {
     let source = localStaff || [];
 
@@ -57,8 +58,23 @@ const AdminStaff = ({
       });
     }
 
+    // Apply search filter
+    if (search && search.trim() !== "") {
+      const q = search.trim().toLowerCase();
+      source = source.filter((s) => {
+        const name = (s.name || "").toLowerCase();
+        const email = (
+          s.email ||
+          usersMap[s.staffId]?.email ||
+          ""
+        ).toLowerCase();
+        const staffId = (s.staffId || "").toLowerCase();
+        return name.includes(q) || email.includes(q) || staffId.includes(q);
+      });
+    }
+
     return source;
-  }, [localStaff, statusFilter, usersMap, activityFilter]);
+  }, [localStaff, statusFilter, usersMap, activityFilter, search]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -313,8 +329,58 @@ const AdminStaff = ({
       {/* Header and Filters */}
       {!limit && (
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-3 gap-4 flex-wrap">
             <h2 className="text-3xl font-bold text-black">Staff Members</h2>
+            <div
+              style={{
+                position: "relative",
+                minWidth: 220,
+                maxWidth: 340,
+                width: "100%",
+              }}
+            >
+              <input
+                type="text"
+                placeholder="Search staff by name, email, or ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "10px 38px 10px 16px",
+                  borderRadius: "24px",
+                  border: "1.5px solid #e0e0e0",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                  fontSize: "1rem",
+                  background: "#fff",
+                  outline: "none",
+                  transition: "border-color 0.2s",
+                }}
+                onFocus={(e) => (e.target.style.borderColor = "#ff69b4")}
+                onBlur={(e) => (e.target.style.borderColor = "#e0e0e0")}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  right: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#bbb",
+                  pointerEvents: "none",
+                }}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+            </div>
             <button
               onClick={() => setShowAddModal(true)}
               style={{
