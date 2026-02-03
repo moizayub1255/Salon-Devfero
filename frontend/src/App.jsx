@@ -23,6 +23,7 @@ import ServicesPage from "./admin-dashoard/ServicesPage";
 import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
 import AdminSettingsPage from "./pages/AdminSettingsPage";
+import AdminPaymentsPage from "./pages/AdminPaymentsPage";
 import AdminInventoryPage from "./pages/AdminInventoryPage";
 import AdminSalonInventoryPage from "./pages/AdminSalonInventoryPage";
 import BusinessReportsPage from "./pages/BusinessReportsPage";
@@ -184,7 +185,7 @@ function App() {
         <Route
           path="/admin/payments"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminPaymentsPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route
