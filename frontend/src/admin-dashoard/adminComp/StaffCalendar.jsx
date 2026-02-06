@@ -5,6 +5,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import "./staffCalendar.css";
+import BookingModal from "../../components/BookingModal";
 import { getStaffColor } from "./staffColors";
 import { THEME } from "../../config/theme";
 
@@ -17,13 +18,14 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
     const startStr = parts[0] ? parts[0].trim() : null;
     const endStr = parts[1] ? parts[1].trim() : null;
 
-    if (!startStr)
-      return {
-        start: baseDate.toISOString(),
-        end: new Date(
-          baseDate.getTime() + serviceDurationMinutes * 60000,
-        ).toISOString(),
-      };
+    if (!startStr) {
+      // If the booking has no explicit time slot, place it at the start
+      // of business hours (09:00) so it is visible in timeGrid views.
+      const start = new Date(baseDate);
+      start.setHours(9, 0, 0, 0);
+      const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
 
     const start = new Date(`${baseDate.toDateString()} ${startStr}`);
 
@@ -35,11 +37,15 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
     const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
     return { start: start.toISOString(), end: end.toISOString() };
   } catch (e) {
-    const fallbackStart = new Date(dateStr).toISOString();
-    const fallbackEnd = new Date(
-      new Date(dateStr).getTime() + 60 * 60000,
-    ).toISOString();
-    return { start: fallbackStart, end: fallbackEnd };
+    // If parsing fails, fall back to placing the booking at 09:00 local time
+    const base = new Date(dateStr);
+    const fallbackStartDate = new Date(base);
+    fallbackStartDate.setHours(9, 0, 0, 0);
+    const fallbackEndDate = new Date(fallbackStartDate.getTime() + 60 * 60000);
+    return {
+      start: fallbackStartDate.toISOString(),
+      end: fallbackEndDate.toISOString(),
+    };
   }
 }
 
@@ -58,6 +64,7 @@ export default function StaffCalendar({
   const [miniCalendarDate, setMiniCalendarDate] = useState(() => new Date());
   const [hoverInfo, setHoverInfo] = useState(null);
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [selectedBookingRaw, setSelectedBookingRaw] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [todayDate, setTodayDate] = useState(() => {
     // Logic: compute today's date in 'DD Month, YYYY' format (e.g., '12 May, 2024')
@@ -95,6 +102,17 @@ export default function StaffCalendar({
     });
     return m;
   }, [staffUsers, usersById]);
+
+  // Deduplicate staff list by a stable identifier (prefer staffId/_id/id/name)
+  const uniqueStaffList = useMemo(() => {
+    const m = new Map();
+    (staffUsers || []).forEach((s) => {
+      const id = s.staffId || s._id || s.id || s.name || JSON.stringify(s);
+      const key = String(id);
+      if (!m.has(key)) m.set(key, s);
+    });
+    return Array.from(m.values());
+  }, [staffUsers]);
 
   useEffect(() => {
     console.log("[StaffCalendar] staffUsers:", staffUsers);
@@ -167,6 +185,18 @@ export default function StaffCalendar({
           },
         };
       });
+      // debug: inspect normalized events for rawBookings path
+      // eslint-disable-next-line no-console
+      console.debug(
+        "[StaffCalendar] setEvents (rawBookings)",
+        normalized.map((e) => ({
+          id: e.id,
+          title: e.title,
+          start: e.start,
+          end: e.end,
+          allDay: e.allDay,
+        })),
+      );
       setEvents(normalized);
       return;
     }
@@ -208,6 +238,8 @@ export default function StaffCalendar({
             backgroundColor: color,
             borderColor: color,
             textColor: "#ffffff",
+            allDay: false,
+            display: "block",
             extendedProps: {
               staffName,
               staffId: staffIdentifier,
@@ -218,6 +250,18 @@ export default function StaffCalendar({
             },
           };
         });
+        // debug: inspect normalized events loaded from API
+        // eslint-disable-next-line no-console
+        console.debug(
+          "[StaffCalendar] setEvents (api)",
+          normalized.map((e) => ({
+            id: e.id,
+            title: e.title,
+            start: e.start,
+            end: e.end,
+            allDay: e.allDay,
+          })),
+        );
         setEvents(normalized);
       } catch (err) {
         console.warn("StaffCalendar: could not load bookings:", err);
@@ -393,16 +437,25 @@ export default function StaffCalendar({
   function onEventClick(info) {
     const booking =
       info.event.extendedProps.booking || info.event.extendedProps.raw || {};
-    setSelectedBooking({
-      title: info.event.title,
-      name: booking.userName || booking.name || "Guest",
-      email: booking.email || booking.userInfo?.email || "",
-      phone: booking.phone || booking.userInfo?.phone || "",
-      service:
+    // enrich booking with resolved names for the modal
+    const enrichedBooking = {
+      ...booking,
+      userName: booking.userName || booking.name || "Guest",
+      serviceName:
         info.event.extendedProps.serviceName ||
         booking.serviceName ||
         "Service",
-      staff: info.event.extendedProps.staffName || booking.staffName || "Staff",
+      staffName:
+        info.event.extendedProps.staffName || booking.staffName || "Staff",
+    };
+    setSelectedBookingRaw(enrichedBooking);
+    setSelectedBooking({
+      title: info.event.title,
+      name: enrichedBooking.userName,
+      email: booking.email || booking.userInfo?.email || "",
+      phone: booking.phone || booking.userInfo?.phone || "",
+      service: enrichedBooking.serviceName,
+      staff: enrichedBooking.staffName,
       date: booking.date ? new Date(booking.date).toLocaleDateString() : "",
       time: booking.timeSlot || "",
       notes: booking.notes || "",
@@ -460,14 +513,16 @@ export default function StaffCalendar({
             </button>
           </div>
           <div className="staff-list">
-            {(staffUsers || []).map((s) => {
+            {(uniqueStaffList || []).map((s) => {
+              const idKey =
+                s.staffId || s._id || s.id || s.name || String(Math.random());
               const name = s.name || s.staffId || String(s._id || "");
               const color = getStaffColor(name);
               const norm = normalizeKey(name);
               const isSelected = selectedStaff.has(norm);
               return (
                 <div
-                  key={name}
+                  key={idKey}
                   className={`staff-item-bar ${isSelected ? "selected" : ""}`}
                   style={{ backgroundColor: color }}
                   onClick={() => toggleStaff(name)}
@@ -554,7 +609,62 @@ export default function StaffCalendar({
           eventMouseEnter={onEventMouseEnter}
           eventMouseLeave={onEventMouseLeave}
           eventClick={onEventClick}
+          eventDidMount={(info) => {
+            try {
+              const bg =
+                info.event.backgroundColor || info.el.style.backgroundColor;
+              const fg =
+                info.event.textColor || info.el.style.color || "#ffffff";
+              info.el.style.backgroundColor = bg;
+              info.el.style.borderColor = info.event.borderColor || bg;
+              const titleEl = info.el.querySelector(".fc-event-title");
+              if (titleEl) titleEl.style.color = fg;
+              info.el.style.color = fg;
+            } catch (e) {
+              // ignore
+            }
+          }}
           selectable={true}
+          eventDidMount={(info) => {
+            try {
+              // Log events for debugging to help trace missing items in week/day views
+              // eslint-disable-next-line no-console
+              console.debug("[StaffCalendar] eventDidMount", {
+                id: info.event.id,
+                title: info.event.title,
+                start: info.event.start,
+                end: info.event.end,
+                allDay: info.event.allDay,
+                extendedProps: info.event.extendedProps,
+              });
+
+              const bg =
+                info.event.backgroundColor ||
+                info.el.style.backgroundColor ||
+                "#6b7280";
+              const fg = info.event.textColor || "#ffffff";
+              // apply to wrapper
+              info.el.style.backgroundColor = bg;
+              info.el.style.borderColor = info.event.borderColor || bg;
+              info.el.style.color = fg;
+
+              // apply to common inner elements FullCalendar uses
+              const innerCustom = info.el.querySelector(".fc-event-custom");
+              if (innerCustom) {
+                innerCustom.style.backgroundColor = bg;
+                innerCustom.style.borderColor = info.event.borderColor || bg;
+                innerCustom.style.color = fg;
+              }
+              const mainEl = info.el.querySelector(".fc-event-main");
+              if (mainEl) {
+                mainEl.style.backgroundColor = bg;
+                mainEl.style.borderColor = info.event.borderColor || bg;
+                mainEl.style.color = fg;
+              }
+            } catch (e) {
+              // ignore styling errors
+            }
+          }}
           nowIndicator={true}
           height="auto"
           slotDuration="00:30:00"
@@ -569,6 +679,7 @@ export default function StaffCalendar({
           allDaySlot={false}
           eventDisplay="block"
         />
+        {/* ensure colored backgrounds render correctly in timeGrid views */}
 
         {hoverInfo && (
           <div
@@ -598,142 +709,11 @@ export default function StaffCalendar({
           </div>
         )}
 
-        {modalOpen && selectedBooking && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div
-              className="absolute inset-0 bg-black opacity-40"
-              onClick={() => setModalOpen(false)}
-            />
-            <div className="relative max-w-lg w-full card rounded-lg shadow-lg p-6 z-10 mx-4">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-800">
-                    Booking Details
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {selectedBooking.name} • {selectedBooking.service}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setModalOpen(false)}
-                  className="p-1 rounded hover:bg-gray-100 transition-colors"
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Date
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.date || "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Time
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.time || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Customer Name
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.name || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Service
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.service || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Staff Member
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.staff || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                {(selectedBooking.email || selectedBooking.phone) && (
-                  <div className="border-t border-gray-200 pt-3">
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                      Contact Info
-                    </div>
-                    {selectedBooking.email && (
-                      <div className="text-gray-700">
-                        {selectedBooking.email}
-                      </div>
-                    )}
-                    {selectedBooking.phone && (
-                      <div className="text-gray-700">
-                        {selectedBooking.phone}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedBooking.notes && (
-                  <div className="border-t border-gray-200 pt-3">
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                      Notes
-                    </div>
-                    <div className="text-gray-700 p-2 bg-amber-50 border-l-2 border-amber-300 rounded">
-                      {selectedBooking.notes}
-                    </div>
-                  </div>
-                )}
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                    Status
-                  </div>
-                  <div className="mt-1">
-                    <span
-                      className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
-                      style={{
-                        backgroundColor: "rgba(212, 51, 101, 0.15)",
-                        color: THEME.SECONDARY,
-                      }}
-                    >
-                      {selectedBooking.status || "Pending"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-end">
-                <button
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <BookingModal
+          open={modalOpen}
+          booking={selectedBookingRaw || selectedBooking}
+          onClose={() => setModalOpen(false)}
+        />
       </main>
     </div>
   );

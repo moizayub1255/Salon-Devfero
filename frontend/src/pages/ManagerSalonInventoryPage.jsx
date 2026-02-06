@@ -85,7 +85,7 @@ const ManagerSalonInventoryPage = () => {
       setLoading(true);
       setError(null);
       const res = await fetch(
-        `${SALON_INVENTORY_API_BASE}/salon-inventory/items`
+        `${SALON_INVENTORY_API_BASE}/salon-inventory/items`,
       );
 
       if (!res.ok) {
@@ -132,7 +132,7 @@ const ManagerSalonInventoryPage = () => {
         `${SALON_INVENTORY_API_BASE}/salon-inventory/items/${itemId}`,
         {
           method: "DELETE",
-        }
+        },
       );
 
       if (!res.ok) {
@@ -175,7 +175,7 @@ const ManagerSalonInventoryPage = () => {
       if (data.success) {
         toast.push(
           isEditing ? "Item updated successfully" : "Item added successfully",
-          "success"
+          "success",
         );
         setShowAddModal(false);
         setSelectedItem(null);
@@ -252,7 +252,7 @@ const ManagerSalonInventoryPage = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <div className="salon-inventory-page-container">
               {/* Page Header */}

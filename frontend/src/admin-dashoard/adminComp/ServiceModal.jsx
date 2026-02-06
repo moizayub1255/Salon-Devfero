@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -76,7 +77,7 @@ const ServiceModal = ({
     if (mode !== "edit" && (!form.serviceId || !form.date))
       return toast.push(
         "Service and date are required. Staff is optional.",
-        "error"
+        "error",
       );
     setLoading(true);
     try {
@@ -134,13 +135,13 @@ const ServiceModal = ({
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
               },
               body: JSON.stringify(payload),
-            }
+            },
           );
           const data = await res.json();
           if (!res.ok || !data.success) {
             toast.push(
               data.message || "Failed to update prebook item",
-              "error"
+              "error",
             );
             setLoading(false);
             return;
@@ -191,7 +192,7 @@ const ServiceModal = ({
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
               },
               body: JSON.stringify(payload),
-            }
+            },
           );
           const data = await res.json();
           if (!res.ok || !data.success) {
@@ -254,7 +255,7 @@ const ServiceModal = ({
             "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-        }
+        },
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -274,16 +275,25 @@ const ServiceModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="card rounded-lg p-6 w-full max-w-lg">
-        <h3 className="text-lg font-semibold mb-4">
-          {mode === "edit"
-            ? "Edit Service"
-            : mode === "prebook"
-            ? "Pre Book Service"
-            : "Add Service"}
-        </h3>
-        <form onSubmit={handleSubmit} className="space-y-3">
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "500px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h3>
+            {mode === "edit"
+              ? "Edit Service"
+              : mode === "prebook"
+                ? "Pre Book Service"
+                : "Add Service"}
+          </h3>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className="modal-form space-y-3">
           <div>
             <label className="block text-sm">Service *</label>
             <select
@@ -319,7 +329,7 @@ const ServiceModal = ({
                     sv.key === form.serviceId ||
                     sv._id === form.serviceId ||
                     sv.id === form.serviceId ||
-                    sv.name === form.serviceId
+                    sv.name === form.serviceId,
                 );
 
                 return staff
@@ -405,18 +415,20 @@ const ServiceModal = ({
               className="w-full border p-2 rounded"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="modal-footer">
             <button
               type="button"
+              className="btn-secondary"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-200 rounded"
+              disabled={loading}
             >
               Cancel
             </button>
             <button
               type="submit"
+              className="btn-primary"
               disabled={loading}
-              className="px-4 py-2 bg-rose-500 text-white rounded cursor-pointer"
+              style={{ backgroundColor: THEME.SECONDARY }}
             >
               Save
             </button>
@@ -424,9 +436,15 @@ const ServiceModal = ({
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors cursor-pointer"
+                className="btn-secondary"
+                style={{
+                  backgroundColor: "#ef4444",
+                  color: "white",
+                  border: "none",
+                }}
+                disabled={loading}
               >
-                Delete Booking
+                Delete
               </button>
             )}
           </div>
@@ -434,28 +452,50 @@ const ServiceModal = ({
       </div>
 
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="card rounded-lg p-6 w-full max-w-sm">
-            <h3 className="text-lg font-semibold mb-4 text-red-600">
-              Delete Booking
-            </h3>
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to delete this booking? This action cannot
-              be undone.
-            </p>
-            <div className="flex gap-2">
+        <div
+          className="modal-overlay"
+          onClick={() => setShowDeleteConfirm(false)}
+        >
+          <div
+            className="modal-content add-product-modal"
+            style={{ maxWidth: "400px", width: "100%" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3>Delete Booking</h3>
+              <button
+                className="modal-close"
+                onClick={() => setShowDeleteConfirm(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-form">
+              <p className="text-gray-600 mb-6">
+                Are you sure you want to delete this booking? This action cannot
+                be undone.
+              </p>
+            </div>
+            <div className="modal-footer">
               <button
                 type="button"
+                className="btn-secondary"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="px-4 py-2 bg-gray-200 rounded cursor-pointer"
+                disabled={loading}
               >
                 Cancel
               </button>
               <button
                 type="button"
+                className="btn-secondary"
                 onClick={handleDelete}
                 disabled={loading}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: "#ef4444",
+                  color: "white",
+                  border: "none",
+                }}
               >
                 {loading ? "Deleting..." : "Delete"}
               </button>
@@ -468,4 +508,3 @@ const ServiceModal = ({
 };
 
 export default ServiceModal;
-

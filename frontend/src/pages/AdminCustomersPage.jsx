@@ -29,7 +29,7 @@ const AdminCustomersPage = () => {
             "Content-Type": "application/json",
             Authorization: token ? `Bearer ${token}` : "",
           },
-        }
+        },
       );
 
       const data = await res.json();
@@ -37,7 +37,7 @@ const AdminCustomersPage = () => {
       if (data.success && data.data) {
         const fetched = data.data.users || data.data.users || [];
         const sortedUsers = (fetched || []).sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
         setUsers(sortedUsers);
         // store total count if backend provided
@@ -61,7 +61,7 @@ const AdminCustomersPage = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -70,7 +70,7 @@ const AdminCustomersPage = () => {
         const userObj = users.find((u) => u._id === userId || u.id === userId);
         const defaultName = (userObj && (userObj.name || userObj.email)) || "";
         const staffId = window.prompt(
-          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`
+          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`,
         );
         if (!staffId) {
           loadUsers();
@@ -158,7 +158,7 @@ const AdminCustomersPage = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -177,7 +177,7 @@ const AdminCustomersPage = () => {
             role: updatedUser.role,
             status: updatedUser.status,
           }),
-        }
+        },
       );
       const data = await res.json();
       if (res.ok && data.success) {
@@ -225,7 +225,7 @@ const AdminCustomersPage = () => {
       />
 
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4">
               <AdminCustomers

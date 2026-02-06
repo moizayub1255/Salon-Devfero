@@ -1,6 +1,14 @@
 import React from "react";
 import "./AdminPayments.css";
-import { FaFileInvoiceDollar, FaDownload, FaPrint, FaShareAlt, FaCopy } from "react-icons/fa";
+import { useEffect } from "react";
+import { COLORS } from "../../config/theme";
+import {
+  FaFileInvoiceDollar,
+  FaDownload,
+  FaPrint,
+  FaShareAlt,
+  FaCopy,
+} from "react-icons/fa";
 import { MdPayment } from "react-icons/md";
 
 const dummyPayments = [
@@ -63,6 +71,19 @@ const dummyPayments = [
 ];
 
 const AdminPayments = () => {
+  // Set CSS variables for theme colors on mount
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--admin-bg", COLORS.ADMIN_TAB_BG);
+    root.style.setProperty("--admin-primary", COLORS.PRIMARY);
+    root.style.setProperty("--admin-primary-dark", COLORS.PRIMARY_DARK);
+    root.style.setProperty("--admin-primary-light", COLORS.PRIMARY_LIGHT);
+    root.style.setProperty("--admin-secondary", COLORS.SECONDARY);
+    root.style.setProperty("--admin-secondary-light", COLORS.SECONDARY_LIGHT);
+    root.style.setProperty("--admin-btn", COLORS.ADMIN_BUTTON_COLOR);
+    root.style.setProperty("--admin-bg-light", COLORS.BG_LIGHT);
+    root.style.setProperty("--admin-bg-primary", COLORS.BG_PRIMARY);
+  }, []);
   const [payments] = React.useState(dummyPayments);
   const [showInvoice, setShowInvoice] = React.useState(false);
   const [selectedPayment, setSelectedPayment] = React.useState(null);
@@ -109,7 +130,9 @@ const AdminPayments = () => {
 
   const handleCopyInvoice = () => {
     if (selectedPayment) {
-      navigator.clipboard.writeText(`INV-${selectedPayment.id.toString().padStart(4, "0")}`);
+      navigator.clipboard.writeText(
+        `INV-${selectedPayment.id.toString().padStart(4, "0")}`,
+      );
       alert("Invoice number copied to clipboard!");
     }
   };
@@ -119,8 +142,8 @@ const AdminPayments = () => {
       <div className="admin-payments-header">
         <h2>Payments & Invoices</h2>
         <p className="admin-payments-desc">
-          View and manage all payments and generate professional invoices for bookings and
-          inventory sales.
+          View and manage all payments and generate professional invoices for
+          bookings and inventory sales.
         </p>
       </div>
       <div className="admin-payments-table-wrapper">
@@ -145,12 +168,16 @@ const AdminPayments = () => {
                   <td>${payment.amount?.toFixed(2) || "0.00"}</td>
                   <td>{payment.date}</td>
                   <td>
-                    <span className={`payment-type-badge ${payment.type?.toLowerCase() || "unknown"}`}>
+                    <span
+                      className={`payment-type-badge ${payment.type?.toLowerCase() || "unknown"}`}
+                    >
                       {payment.type || "Unknown"}
                     </span>
                   </td>
                   <td>
-                    <span className="payment-status-badge paid">{payment.status || "Pending"}</span>
+                    <span className="payment-status-badge paid">
+                      {payment.status || "Pending"}
+                    </span>
                   </td>
                   <td>
                     <button
@@ -197,7 +224,10 @@ const AdminPayments = () => {
                 <h3>Invoice Details</h3>
                 <div className="invoice-detail-row">
                   <span>Invoice #</span>
-                  <strong>INV-{(selectedPayment.id || "0000").toString().padStart(4, "0")}</strong>
+                  <strong>
+                    INV-
+                    {(selectedPayment.id || "0000").toString().padStart(4, "0")}
+                  </strong>
                 </div>
                 <div className="invoice-detail-row">
                   <span>Issue Date</span>
@@ -247,12 +277,18 @@ const AdminPayments = () => {
                   <tr>
                     <td>
                       <div className="invoice-item-desc">
-                        <strong>{selectedPayment.details || "Service/Product"}</strong>
-                        <span>Service provided on {selectedPayment.date || "N/A"}</span>
+                        <strong>
+                          {selectedPayment.details || "Service/Product"}
+                        </strong>
+                        <span>
+                          Service provided on {selectedPayment.date || "N/A"}
+                        </span>
                       </div>
                     </td>
                     <td>
-                      <span className={`invoice-item-type ${(selectedPayment.type || "").toLowerCase()}`}>
+                      <span
+                        className={`invoice-item-type ${(selectedPayment.type || "").toLowerCase()}`}
+                      >
                         {selectedPayment.type || "Service"}
                       </span>
                     </td>
@@ -273,19 +309,30 @@ const AdminPayments = () => {
                     <div className="payment-method-icon">
                       {selectedPayment.paymentMethod === "Credit Card" && "💳"}
                       {selectedPayment.paymentMethod === "PayPal" && "🔗"}
-                      {selectedPayment.paymentMethod === "Bank Transfer" && "🏦"}
+                      {selectedPayment.paymentMethod === "Bank Transfer" &&
+                        "🏦"}
                       {selectedPayment.paymentMethod === "Cash" && "💵"}
                       {!selectedPayment.paymentMethod && "💳"}
                     </div>
                     <div>
-                      <strong>{selectedPayment.paymentMethod || "Credit Card"}</strong>
-                      <span>Transaction ID: TXN-{(selectedPayment.id || "000000").toString().padStart(6, "0")}</span>
+                      <strong>
+                        {selectedPayment.paymentMethod || "Credit Card"}
+                      </strong>
+                      <span>
+                        Transaction ID: TXN-
+                        {(selectedPayment.id || "000000")
+                          .toString()
+                          .padStart(6, "0")}
+                      </span>
                     </div>
                   </div>
                 </div>
                 <div className="invoice-notes">
                   <h3>Notes</h3>
-                  <p>Thank you for choosing Saloon Devfero. We appreciate your business!</p>
+                  <p>
+                    Thank you for choosing Saloon Devfero. We appreciate your
+                    business!
+                  </p>
                 </div>
               </div>
 
@@ -310,22 +357,35 @@ const AdminPayments = () => {
             {/* Invoice Footer */}
             <div className="invoice-footer">
               <div className="invoice-footer-actions">
-                <button className="invoice-action-btn download" onClick={handleDownloadInvoice}>
+                <button
+                  className="invoice-action-btn download"
+                  onClick={handleDownloadInvoice}
+                >
                   <FaDownload /> Download
                 </button>
-                <button className="invoice-action-btn print" onClick={handlePrintInvoice}>
+                <button
+                  className="invoice-action-btn print"
+                  onClick={handlePrintInvoice}
+                >
                   <FaPrint /> Print
                 </button>
-                <button className="invoice-action-btn share" onClick={handleShareInvoice}>
+                <button
+                  className="invoice-action-btn share"
+                  onClick={handleShareInvoice}
+                >
                   <FaShareAlt /> Share
                 </button>
-                <button className="invoice-action-btn copy" onClick={handleCopyInvoice}>
+                <button
+                  className="invoice-action-btn copy"
+                  onClick={handleCopyInvoice}
+                >
                   <FaCopy /> Copy #
                 </button>
               </div>
               <div className="invoice-footer-info">
                 <p>
-                  <strong>Terms & Conditions:</strong> Payment due upon receipt. Late payments may incur a 1.5% monthly fee.
+                  <strong>Terms & Conditions:</strong> Payment due upon receipt.
+                  Late payments may incur a 1.5% monthly fee.
                 </p>
                 <div className="invoice-contact">
                   <span>📞 (555) 123-4567</span>

@@ -328,7 +328,7 @@ const AdminStaff = ({
     <>
       {/* Header and Filters */}
       {!limit && (
-        <div className="mb-6">
+        <div className="mb-6 mt-4">
           <div className="flex items-center justify-between mb-3 gap-4 flex-wrap">
             <h2 className="text-3xl font-bold text-black">Staff Members</h2>
             <div

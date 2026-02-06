@@ -67,16 +67,10 @@ const TopNav = ({
           return;
         }
         window[KEY] = true;
-        // ensure page content is pushed below the fixed header
-        try {
-          document.body.style.paddingTop = "64px";
-        } catch (e) {}
+        // CSS margin-top on main element handles spacing for fixed header
         return () => {
           try {
             window[KEY] = false;
-          } catch (e) {}
-          try {
-            document.body.style.paddingTop = "";
           } catch (e) {}
         };
       }

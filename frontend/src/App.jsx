@@ -9,6 +9,7 @@ import Home from "./pages/Home";
 import "./components/admin/admin-dashboard.css";
 import NotFoundPage from "./components/NotFoundPage";
 import AdminNotFoundPage from "./components/AdminNotFoundPage";
+import AdminMarketingPage from "./pages/AdminMarketingPage";
 import ScrollToTop from "./components/ScrollToTop";
 import ScrollTop from "./components/ScrollTop";
 import Shop from "./pages/Shop";
@@ -197,7 +198,7 @@ function App() {
         <Route
           path="/admin/marketing"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminMarketingPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route

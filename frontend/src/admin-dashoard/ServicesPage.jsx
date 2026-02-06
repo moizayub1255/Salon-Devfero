@@ -109,7 +109,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       setLeaveRequests(requests);
     } catch (error) {
@@ -138,7 +138,7 @@ const ServicesPage = () => {
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ approvedBy: adminUser?._id }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -151,7 +151,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -161,7 +161,7 @@ const ServicesPage = () => {
               approvedBy: adminUser?._id,
               approvedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -196,7 +196,7 @@ const ServicesPage = () => {
               rejectionReason: reason,
               rejectedBy: adminUser?._id,
             }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -209,7 +209,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -220,7 +220,7 @@ const ServicesPage = () => {
               rejectedBy: adminUser?._id,
               rejectedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -354,7 +354,7 @@ const ServicesPage = () => {
 
       const res = await fetch(
         `${API_BASE}/admin/services/${serviceId}`,
-        options
+        options,
       );
       const data = await parseJsonSafely(res);
       if (res.ok && data && data.success) {
@@ -450,7 +450,7 @@ const ServicesPage = () => {
             setMobileMenuOpen={setMobileOpen}
           />
 
-          <main className="flex-1 overflow-auto pt-20 p-2 md:p-4 md:ml-64">
+          <main className="flex-1 overflow-auto pt-4 p-2 md:p-4 md:ml-64">
             <div className="max-w-7xl mx-auto">
               <AdminServices
                 collections={collections}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -212,7 +213,12 @@ const AddCustomerModal = ({ onClose, onCreated }) => {
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={loading}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={loading}
+              style={{ backgroundColor: THEME.SECONDARY }}
+            >
               {loading ? "Adding..." : "Done"}
             </button>
           </div>

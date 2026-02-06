@@ -76,7 +76,7 @@ const AdminStaffPage = () => {
 
       if (data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
         const map = {};
         sortedUsers.forEach((u) => {
@@ -122,7 +122,7 @@ const AdminStaffPage = () => {
       />
 
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <AdminStaff
               staffUsers={staffUsers}

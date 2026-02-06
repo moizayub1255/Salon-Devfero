@@ -6,12 +6,8 @@ const BookingModal = ({ open, booking, onClose }) => {
   const b = booking || {};
   const userName = b.userName || b.name || "Guest";
   const staff =
-    b.staffName ||
-    b.staffId ||
-    (b.staff && (b.staff.name || b.staff.staffId)) ||
-    "Staff";
-  const service =
-    b.serviceName || (b.service && b.service.name) || b.serviceId || "Service";
+    b.staffName || (b.staff && (b.staff.name || b.staff.staffId)) || "Staff";
+  const service = b.serviceName || (b.service && b.service.name) || "Service";
   const date = b.date ? new Date(b.date).toLocaleDateString() : "";
   const time = b.timeSlot || "";
 

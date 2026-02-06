@@ -9,8 +9,8 @@ const UpcomingList = ({ bookings = [] }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
+  // Always use 3-letter day names on ALL screen sizes for consistency
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const dayLabelsShort = ["M", "T", "W", "T", "F", "S", "S"];
 
   // compute start-of-week (Monday) and the week's dates
   const weekDates = useMemo(() => {
@@ -256,7 +256,7 @@ const UpcomingList = ({ bookings = [] }) => {
   };
 
   return (
-    <div className="mb-8 appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
+    <div className="mb-8 mt-4 appointments-panel bg-white rounded-xl p-5 sm:p-6 md:p-7 w-full min-h-[360px] elev-3 shadow-lg">
       {/* Header Section with Appointments Title and Date Range Dropdown */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-6 sm:mb-8 md:mb-10 pb-4 sm:pb-5 md:pb-6 border-b border-gray-100">
         <div className="flex items-center">
@@ -393,7 +393,7 @@ const UpcomingList = ({ bookings = [] }) => {
       </div>
 
       <div
-        className="flex gap-2 mb-5 sm:mb-6 overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible"
+        className="flex gap-1 sm:gap-1.5 mb-5 sm:mb-6 overflow-x-auto overflow-y-hidden flex-nowrap"
         onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const endX = e.changedTouches[0].clientX;
@@ -417,8 +417,6 @@ const UpcomingList = ({ bookings = [] }) => {
             ? new Date(selectedDate).toDateString() === date.toDateString()
             : false;
           const day = date.getDate();
-          const monthShort = date.toLocaleString("en-US", { month: "short" });
-          const monthLetter = monthShort ? monthShort.charAt(0) : "";
           return (
             <button
               key={idx}
@@ -435,7 +433,7 @@ const UpcomingList = ({ bookings = [] }) => {
                   setCurrentDate(date);
                 }
               }}
-              className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] font-medium ${
+              className={`flex-shrink-0 text-center p-2 sm:p-2 rounded-lg transition-all min-w-[50px] sm:min-w-[54px] font-medium text-xs sm:text-sm ${
                 isSelected
                   ? "text-white shadow-md z-10"
                   : "bg-transparent text-gray-800 hover:bg-gray-50"
@@ -451,14 +449,8 @@ const UpcomingList = ({ bookings = [] }) => {
                 position: "relative",
               }}
             >
-              <div className="text-[10px] sm:text-xs font-semibold mb-1">
-                <span className="lg:hidden">{dayLabelsShort[idx]}</span>
-                <span className="hidden lg:inline">{dayLabels[idx]}</span>
-              </div>
+              <div className="font-semibold mb-0.5">{dayLabels[idx]}</div>
               <div className="text-xs sm:text-sm font-bold">{day}</div>
-              <div className="hidden sm:block lg:hidden text-[10px] mt-1 text-gray-600">
-                {monthLetter}
-              </div>
             </button>
           );
         })}

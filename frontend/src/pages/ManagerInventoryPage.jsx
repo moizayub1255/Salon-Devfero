@@ -170,7 +170,7 @@ const ManagerInventoryPage = () => {
           isEditing
             ? "Product updated successfully"
             : "Product added successfully",
-          "success"
+          "success",
         );
         setShowAddModal(false);
         setSelectedProduct(null);
@@ -247,7 +247,7 @@ const ManagerInventoryPage = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <div className="inventory-page-container">
               {/* Page Header */}

@@ -75,7 +75,7 @@ const StatCard = ({ title, value, icon, change, previousValue }) => {
   return (
     <div
       ref={containerRef}
-      className="card elev-2 rounded-lg sm:rounded-lg md:rounded-lg lg:rounded-xl p-3 sm:p-4 md:p-4 lg:p-5 relative overflow-hidden transition-all duration-300 min-h-28 sm:min-h-32 md:min-h-32 lg:min-h-36 flex flex-col justify-between group"
+      className="mt-4 card elev-2 rounded-lg sm:rounded-lg md:rounded-lg lg:rounded-xl p-3 sm:p-4 md:p-4 lg:p-5 relative overflow-hidden transition-all duration-300 min-h-28 sm:min-h-32 md:min-h-32 lg:min-h-36 flex flex-col justify-between group"
       style={{
         ...containerStyle,
       }}

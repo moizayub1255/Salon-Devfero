@@ -165,12 +165,13 @@
 .collection-actions {
   display: flex;
   gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .collection-action-btn {
-  padding: 6px 12px;
+  padding: 6px 14px;
   height: 36px;
-  min-width: 64px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -182,6 +183,7 @@
   font-size: 14px;
   line-height: 1;
   color: white;
+  white-space: nowrap;
 }
 
 .edit-btn {
@@ -208,19 +210,34 @@
   );
   color: white;
   border: none;
-  padding: 9px 16px;
+  padding: 6px 16px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 18px;
+  height: 36px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease;
+  white-space: nowrap;
 }
 
 .add-service-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 22px rgba(197, 157, 95, 0.25);
+}
+
+.collection-actions .delete-btn {
+  background-color: #ef4444;
+  padding: 6px 14px;
+  height: 36px;
+}
+
+.collection-actions .delete-btn:hover {
+  background-color: #dc2626;
 }
 
 /* Services Grid */

@@ -218,11 +218,12 @@ body,
   height: 100%;
   max-height: 100%;
   min-height: 0;
-  padding: 12px 12px 40px 16px;
+  padding: 10px 10px 40px 12px;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
+  gap: 2px;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
 }
@@ -265,7 +266,7 @@ body,
   overflow-y: auto;
   overflow-x: hidden;
   border-left: 1px solid #e5e7eb;
-  padding: 12px 12px 40px 12px;
+  padding: 10px 10px 40px 10px;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
 }
@@ -330,18 +331,19 @@ body,
 .stat-cards-section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+  gap: 12px;
+  margin-bottom: 12px;
   width: 100%;
   max-width: 100%;
+  flex-shrink: 0;
 }
 
-/* 2XL screens - standard 3 columns with larger gaps */
+/* 2XL screens - standard 3 columns with compact gaps */
 @media (min-width: 1536px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 40px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 }
 
@@ -349,8 +351,8 @@ body,
 @media (min-width: 1280px) and (max-width: 1535px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 36px;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 }
 
@@ -358,8 +360,8 @@ body,
 @media (min-width: 1024px) and (max-width: 1279px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 32px;
+    gap: 10px;
+    margin-bottom: 10px;
   }
 }
 
@@ -394,8 +396,8 @@ body,
 .summary-section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 14px 0;
+  gap: 10px;
+  margin: 6px 0;
   width: 100%;
   max-width: 100%;
   grid-auto-rows: 1fr;
@@ -406,8 +408,8 @@ body,
 @media (min-width: 1536px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin: 18px 0;
+    gap: 12px;
+    margin: 10px 0;
   }
 }
 
@@ -415,8 +417,8 @@ body,
 @media (min-width: 1280px) and (max-width: 1535px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 16px 0;
+    gap: 10px;
+    margin: 8px 0;
   }
 }
 
@@ -424,8 +426,8 @@ body,
 @media (min-width: 1024px) and (max-width: 1279px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0;
+    gap: 10px;
+    margin: 6px 0;
   }
 }
 
@@ -433,8 +435,8 @@ body,
 @media (min-width: 768px) and (max-width: 1023px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin: 12px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -442,8 +444,8 @@ body,
 @media (min-width: 640px) and (max-width: 767px) {
   .summary-section {
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 12px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -451,8 +453,8 @@ body,
 @media (max-width: 639px) {
   .summary-section {
     grid-template-columns: 1fr;
-    gap: 10px;
-    margin: 10px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -795,10 +797,10 @@ main {
   }
 }
 
-/* Desktop: right column behaves like a static column; content inside can scroll */
-@media (min-width: 1200px) and (max-width: 1535px) {
+/* Desktop 1450px+: two-column layout continues */
+@media (min-width: 1450px) and (max-width: 1535px) {
   .appointments-panel {
-    padding: 18px;
+    padding: 14px;
     border-radius: 14px;
     position: relative;
     width: 100%;

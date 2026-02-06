@@ -79,7 +79,7 @@ const AdminBookingsPage = () => {
       filtered = filtered.filter(
         (b) =>
           String(b.staffId) === String(selectedStaff) ||
-          String(b.staff?.id) === String(selectedStaff)
+          String(b.staff?.id) === String(selectedStaff),
       );
     }
 
@@ -114,7 +114,7 @@ const AdminBookingsPage = () => {
       const list = data.data?.bookings || [];
 
       const ids = Array.from(
-        new Set(list.map((b) => b.userId).filter(Boolean))
+        new Set(list.map((b) => b.userId).filter(Boolean)),
       );
 
       let localUsersById = {};
@@ -125,7 +125,7 @@ const AdminBookingsPage = () => {
           const userDataFn = async () => {
             const ures = await fetch(
               `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`,
-              { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+              { headers: token ? { Authorization: `Bearer ${token}` } : {} },
             );
             if (!ures.ok) throw new Error(`HTTP ${ures.status}`);
             return await ures.json();
@@ -168,7 +168,7 @@ const AdminBookingsPage = () => {
             b.userName ||
             b.userId ||
             "Guest",
-        }))
+        })),
       );
     } catch (err) {
       console.error(err);
@@ -186,7 +186,7 @@ const AdminBookingsPage = () => {
           userInfo: info || b.userInfo || null,
           userName: (info && info.name) || b.userName || b.userId || "Guest",
         };
-      })
+      }),
     );
   }, [usersById]);
 
@@ -221,11 +221,11 @@ const AdminBookingsPage = () => {
 
       if (data && data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
 
         const staff = sortedUsers.filter(
-          (u) => u.role && u.role.toLowerCase() === "staff"
+          (u) => u.role && u.role.toLowerCase() === "staff",
         );
         setStaffUsers(staff);
 
@@ -279,7 +279,7 @@ const AdminBookingsPage = () => {
   const handleDeleteBooking = async (id) => {
     try {
       const ok = window.confirm(
-        "Are you sure you want to delete this booking?"
+        "Are you sure you want to delete this booking?",
       );
       if (!ok) return;
 
@@ -312,7 +312,7 @@ const AdminBookingsPage = () => {
     console.log(
       "[AdminBookingsPage] staffUsers:",
       staffUsers.length,
-      staffUsers
+      staffUsers,
     );
     console.log("[AdminBookingsPage] usersById keys:", Object.keys(usersById));
   }, [bookings, services, staffUsers, usersById]);
@@ -344,7 +344,7 @@ const AdminBookingsPage = () => {
       />
 
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Calendar Section */}
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">

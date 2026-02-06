@@ -422,6 +422,10 @@
     min-width: 0;
     margin: 0 !important;
     padding: 12px !important;
+    /* add a subtle left border and inner spacing so the main calendar visually separates
+       from the sidebar (mini calendar / staff list) */
+    border-left: 1px solid #e5e7eb;
+    padding-left: 20px !important;
     height: 640px; /* provide sufficient height so calendar fills space */
     box-sizing: border-box;
     overflow: hidden;

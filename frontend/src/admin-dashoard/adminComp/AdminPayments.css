@@ -1,5 +1,5 @@
 .admin-payments-container {
-  background: #fff;
+  background: var(--admin-bg-primary);
   border-radius: 16px;
   box-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.06);
   padding: 2rem 1.5rem 2.5rem 1.5rem;
@@ -16,52 +16,54 @@
 .admin-payments-header h2 {
   font-size: 2rem;
   font-weight: 700;
-  color: #22223b;
+  color: #111;
 }
 
 .admin-payments-desc {
-  color: #6c6c80;
+  color: #222;
   font-size: 1rem;
 }
 
 .admin-payments-table-wrapper {
   overflow-x: auto;
   border-radius: 12px;
-  border: 1px solid #f0f0f5;
+  border: 1px solid var(--admin-bg-light);
 }
 
 .admin-payments-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--admin-bg-primary);
   min-width: 800px;
-  
 }
 
 .admin-payments-table th,
 .admin-payments-table td {
   padding: 1rem 1.5rem;
   text-align: left;
-  
 }
 
 .admin-payments-table th {
-   background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
- color: #d94c78;
+  background: linear-gradient(
+    135deg,
+    var(--admin-secondary-light) 0%,
+    var(--admin-btn) 100%
+  );
+  color: #111;
   font-weight: 600;
-  border-bottom: 2px solid #f3c2d3;
+  border-bottom: 2px solid var(--admin-secondary-light);
   font-size: 0.95rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .admin-payments-table tr {
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid var(--admin-bg-light);
   transition: background 0.2s;
 }
 
 .admin-payments-table tr:hover {
-  background: #fff9fb;
+  background: var(--admin-bg);
 }
 
 .admin-payments-table tr:last-child {
@@ -69,7 +71,7 @@
 }
 
 .admin-payments-table td {
-  color: #333344;
+  color: #222;
   font-size: 1rem;
 }
 
@@ -83,15 +85,15 @@
 }
 
 .payment-type-badge.booking {
-  background: #e3f2fd;
-  color: #1976d2;
-  border: 1px solid #bbdefb;
+  background: var(--admin-primary-light);
+  color: #111;
+  border: 1px solid var(--admin-primary);
 }
 
 .payment-type-badge.inventory {
-  background: #f3e5f5;
-  color: #7b1fa2;
-  border: 1px solid #e1bee7;
+  background: var(--admin-secondary-light);
+  color: #111;
+  border: 1px solid var(--admin-secondary);
 }
 
 .payment-status-badge {
@@ -102,13 +104,17 @@
 }
 
 .payment-status-badge.paid {
-  background: #e8f5e9;
-  color: #2e7d32;
-  border: 1px solid #c8e6c9;
+  background: var(--admin-bg-light);
+  color: #111;
+  border: 1px solid var(--admin-primary);
 }
 
 .admin-payments-invoice-btn {
-  background: linear-gradient(135deg, #d94c78 0%, #c2185b 100%);
+  background: linear-gradient(
+    135deg,
+    var(--admin-btn) 0%,
+    var(--admin-primary) 100%
+  );
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -123,7 +129,11 @@
 }
 
 .admin-payments-invoice-btn:hover {
-  background: linear-gradient(135deg, #c2185b 0%, #ad1457 100%);
+  background: linear-gradient(
+    135deg,
+    var(--admin-primary-dark) 0%,
+    var(--admin-primary) 100%
+  );
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(217, 76, 120, 0.3);
 }
@@ -594,13 +604,13 @@
     background: none;
     backdrop-filter: none;
   }
-  
+
   .invoice-modal {
     box-shadow: none;
     max-height: none;
     border: none;
   }
-  
+
   .invoice-footer-actions,
   .invoice-close-btn {
     display: none;

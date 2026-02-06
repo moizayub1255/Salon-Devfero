@@ -17,13 +17,14 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
     const startStr = parts[0] ? parts[0].trim() : null;
     const endStr = parts[1] ? parts[1].trim() : null;
 
-    if (!startStr)
-      return {
-        start: baseDate.toISOString(),
-        end: new Date(
-          baseDate.getTime() + serviceDurationMinutes * 60000
-        ).toISOString(),
-      };
+    if (!startStr) {
+      // If no explicit time is provided, place the event at 09:00 so it
+      // appears in timeGrid/day/week views rather than at midnight.
+      const start = new Date(baseDate);
+      start.setHours(9, 0, 0, 0);
+      const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
+      return { start: start.toISOString(), end: end.toISOString() };
+    }
 
     const start = new Date(`${baseDate.toDateString()} ${startStr}`);
 
@@ -36,11 +37,15 @@ function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
     const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
     return { start: start.toISOString(), end: end.toISOString() };
   } catch (e) {
-    const fallbackStart = new Date(dateStr).toISOString();
-    const fallbackEnd = new Date(
-      new Date(dateStr).getTime() + 60 * 60000
-    ).toISOString();
-    return { start: fallbackStart, end: fallbackEnd };
+    // If parsing fails, fall back to placing the booking at 09:00 local time
+    const base = new Date(dateStr);
+    const fallbackStartDate = new Date(base);
+    fallbackStartDate.setHours(9, 0, 0, 0);
+    const fallbackEndDate = new Date(fallbackStartDate.getTime() + 60 * 60000);
+    return {
+      start: fallbackStartDate.toISOString(),
+      end: fallbackEndDate.toISOString(),
+    };
   }
 }
 
@@ -76,7 +81,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           console.warn(
             "Failed to load services for calendar:",
             res.status,
-            txt
+            txt,
           );
           return;
         }
@@ -109,7 +114,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           (s) =>
             s._id === b.serviceId ||
             s.id === b.serviceId ||
-            s.key === b.serviceId
+            s.key === b.serviceId,
         ) || {};
       const staffName =
         b.staffName ||
@@ -142,6 +147,8 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
         backgroundColor: staffColor,
         borderColor: staffColor,
         textColor,
+        allDay: false,
+        display: "block",
         extendedProps: { booking: b, staffName, serviceName },
       };
     });
@@ -151,7 +158,15 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
   const handleEventClick = (clickInfo) => {
     const booking = clickInfo.event.extendedProps.booking || null;
-    setSelected(booking);
+    const serviceName = clickInfo.event.extendedProps.serviceName || "Service";
+    const staffName = clickInfo.event.extendedProps.staffName || "Staff";
+    // enrich booking with resolved names for the modal
+    const enrichedBooking = {
+      ...booking,
+      serviceName,
+      staffName,
+    };
+    setSelected(enrichedBooking);
     setModalOpen(true);
   };
 
@@ -217,6 +232,21 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           events={events}
           eventClick={handleEventClick}
           eventContent={eventContent}
+          eventDidMount={(info) => {
+            try {
+              const bg =
+                info.event.backgroundColor || info.el.style.backgroundColor;
+              const fg =
+                info.event.textColor || info.el.style.color || "#ffffff";
+              info.el.style.backgroundColor = bg;
+              info.el.style.borderColor = info.event.borderColor || bg;
+              const titleEl = info.el.querySelector(".fc-event-title");
+              if (titleEl) titleEl.style.color = fg;
+              info.el.style.color = fg;
+            } catch (e) {
+              // ignore
+            }
+          }}
         />
       </div>
 

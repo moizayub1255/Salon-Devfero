@@ -47,6 +47,7 @@ const AdminDashboard = () => {
   const [showCardRejectModal, setShowCardRejectModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileNotifOpen, setMobileNotifOpen] = useState(false);
+  const [summaryTimePeriod, setSummaryTimePeriod] = useState("today"); // New state for summary time period
 
   // State for tracking previous values and calculating trends
   const [previousStats, setPreviousStats] = useState({
@@ -852,6 +853,106 @@ const AdminDashboard = () => {
     return () => clearInterval(iv);
   }, []);
 
+  // Helper function to get date range based on selected period
+  const getDateRange = (period) => {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    let startDate, endDate;
+
+    if (period === "today") {
+      startDate = new Date(now);
+      endDate = new Date(now);
+      endDate.setHours(23, 59, 59, 999);
+    } else if (period === "monthly") {
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      endDate.setHours(23, 59, 59, 999);
+    } else if (period === "yearly") {
+      startDate = new Date(now.getFullYear(), 0, 1);
+      endDate = new Date(now.getFullYear(), 11, 31);
+      endDate.setHours(23, 59, 59, 999);
+    }
+
+    return { startDate, endDate };
+  };
+
+  // Helper function to calculate summary data based on time period
+  const calculateSummaryData = (period) => {
+    const { startDate, endDate } = getDateRange(period);
+
+    // Create service lookup map by key
+    const serviceMap = {};
+    (services || []).forEach((s) => {
+      const key = s.key || s.id || s._id;
+      if (key) {
+        serviceMap[key] = s;
+      }
+    });
+
+    const serviceCounts = {};
+    const serviceDurations = {}; // Track total duration in minutes
+    const staffCounts = {};
+    const staffCash = {};
+
+    (bookings || []).forEach((b) => {
+      try {
+        const st = new Date(b.startTime || b.createdAt || 0);
+        if (st >= startDate && st <= endDate) {
+          // Try to match service by serviceId or service key
+          let serviceKey = b.serviceId || b.service || null;
+          let serviceName = b.serviceName || b.title || null;
+
+          // If we have a serviceId, look up the service details
+          if (serviceKey && serviceMap[serviceKey]) {
+            const svc = serviceMap[serviceKey];
+            serviceName = svc.name || svc.key || serviceName || "Service";
+            const duration = parseInt(svc.duration || 0) || 0;
+
+            if (!serviceCounts[serviceName]) {
+              serviceCounts[serviceName] = 0;
+              serviceDurations[serviceName] = 0;
+            }
+            serviceCounts[serviceName]++;
+            serviceDurations[serviceName] += duration;
+          } else if (serviceName) {
+            // Fallback: use serviceName directly
+            if (!serviceCounts[serviceName]) {
+              serviceCounts[serviceName] = 0;
+              serviceDurations[serviceName] = 0;
+            }
+            serviceCounts[serviceName]++;
+            // Try to find duration from services array
+            const matchedService = services.find(
+              (s) => s.name === serviceName || s.title === serviceName,
+            );
+            if (matchedService) {
+              const duration = parseInt(matchedService.duration || 0) || 0;
+              serviceDurations[serviceName] += duration;
+            }
+          }
+
+          // Staff tracking
+          const staffKey =
+            b.staffId ||
+            b.staff ||
+            b.staffName ||
+            b.provider ||
+            b.providerName ||
+            null;
+          if (staffKey)
+            staffCounts[staffKey] = (staffCounts[staffKey] || 0) + 1;
+
+          const amount = parseFloat(b.amount || b.price || b.total || 0) || 0;
+          if (staffKey)
+            staffCash[staffKey] = (staffCash[staffKey] || 0) + amount;
+        }
+      } catch (e) {}
+    });
+
+    return { serviceCounts, serviceDurations, staffCounts, staffCash };
+  };
+
   const totalRevenue = bookings.reduce(
     (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
     0,
@@ -901,38 +1002,9 @@ const AdminDashboard = () => {
     return Math.round(total);
   });
 
-  // Today's range
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setHours(23, 59, 59, 999);
-
-  // Compute summary counts for services and staff for today
-  const serviceCounts = {};
-  const staffCounts = {};
-  const staffCash = {};
-
-  (bookings || []).forEach((b) => {
-    try {
-      const st = new Date(b.startTime || b.createdAt || 0);
-      if (st >= todayStart && st <= todayEnd) {
-        const svc = b.serviceName || b.service || b.title || null;
-        if (svc) serviceCounts[svc] = (serviceCounts[svc] || 0) + 1;
-
-        const staffKey =
-          b.staffId ||
-          b.staff ||
-          b.staffName ||
-          b.provider ||
-          b.providerName ||
-          null;
-        if (staffKey) staffCounts[staffKey] = (staffCounts[staffKey] || 0) + 1;
-
-        const amount = parseFloat(b.amount || b.price || b.total || 0) || 0;
-        if (staffKey) staffCash[staffKey] = (staffCash[staffKey] || 0) + amount;
-      }
-    } catch (e) {}
-  });
+  // Get summary data based on selected time period
+  const { serviceCounts, serviceDurations, staffCounts, staffCash } =
+    calculateSummaryData(summaryTimePeriod);
 
   return (
     <div
@@ -1017,10 +1089,24 @@ const AdminDashboard = () => {
                   </div>
 
                   {/* Summary Section (small cards) */}
-                  <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
+                  <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2 flex items-center justify-between gap-4">
                     <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                       Summary
                     </h2>
+                    {/* Time Period Dropdown */}
+                    <select
+                      value={summaryTimePeriod}
+                      onChange={(e) => setSummaryTimePeriod(e.target.value)}
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white text-gray-900 font-medium hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-all"
+                      style={{
+                        borderColor: "#d1d5db",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                      }}
+                    >
+                      <option value="today">Today</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                    </select>
                   </div>
                   <div className="summary-section">
                     <div
@@ -1045,6 +1131,7 @@ const AdminDashboard = () => {
                             const name =
                               service.name || service.key || "Service";
                             const count = serviceCounts[name] || 0;
+                            const duration = serviceDurations[name] || 0;
                             return (
                               <div
                                 key={idx}
@@ -1058,6 +1145,11 @@ const AdminDashboard = () => {
                                 <div className="text-right flex-shrink-0">
                                   <div className="text-xs sm:text-sm font-bold text-gray-900">
                                     {count}
+                                    {/* {duration > 0 && (
+                                      <span className="text-xs text-gray-600 ml-1">
+                                        • {duration}m
+                                      </span>
+                                    )} */}
                                   </div>
                                 </div>
                               </div>
