@@ -166,7 +166,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .collection-action-btn {
@@ -993,6 +993,7 @@
 .collection-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: nowrap;
 }
 
 .collection-action-btn {
@@ -1033,11 +1034,11 @@
   background-color: var(--gradient-start);
   color: white;
   border: none;
-  padding: 9px 16px;
+  padding: 12px 26px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease;

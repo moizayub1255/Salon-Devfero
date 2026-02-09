@@ -77,6 +77,8 @@ const AdminCustomers = ({
   });
   const [showPrebookModal, setShowPrebookModal] = useState(false);
   const [prebookUser, setPrebookUser] = useState(null);
+  const [loadingBookings, setLoadingBookings] = useState(false);
+  const [userBookingRequests, setUserBookingRequests] = useState({});
 
   useEffect(() => {
     const loadServices = async () => {
@@ -111,57 +113,74 @@ const AdminCustomers = ({
   }, []);
 
   useEffect(() => {
+    if (loadingBookings) return; // Skip if already loading
+    if (!users || users.length === 0) return;
+
     const loadAllBookings = async () => {
-      if (!users || users.length === 0) return;
-      const newBookingsMap = {};
-      for (const user of users) {
-        const id = user._id || user.id;
-        try {
-          const stored = localStorage.getItem("user");
-          const token = stored ? JSON.parse(stored).token : null;
-          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setLoadingBookings(true);
+      try {
+        const newBookingsMap = {};
+        const stored = localStorage.getItem("user");
+        const token = stored ? JSON.parse(stored).token : null;
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-          // fetch regular bookings
-          const bRes = await fetch(
-            `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
-            { headers },
-          );
-          const bData = bRes.ok ? await bRes.json() : null;
-          const bookings = (bData && bData.data && bData.data.bookings) || [];
+        // Fetch bookings with a small delay between requests to prevent rate limiting
+        for (const user of users) {
+          const id = user._id || user.id;
+          try {
+            // fetch regular bookings
+            const bRes = await fetch(
+              `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
+              { headers },
+            );
+            const bData = bRes.ok ? await bRes.json() : null;
+            const bookings = (bData && bData.data && bData.data.bookings) || [];
 
-          // fetch prebookings and flatten into booking-like entries so they persist in the map
-          const pRes = await fetch(
-            `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
-            { headers },
-          );
-          const pData = pRes.ok ? await pRes.json() : null;
-          const prebookings = (pData && pData.data) || [];
-          const preAsBookings = [];
-          for (const p of prebookings) {
-            const pDate = p.date;
-            (p.items || []).forEach((it, idx) => {
-              preAsBookings.push({
-                _id: `${p._id}_itm_${idx}`,
-                serviceId: it.serviceId,
-                staffId: it.staffId,
-                date: pDate,
-                timeSlot: it.timeSlot,
-                payment: it.payment || "Not Paid",
-                bookingType: "Prebook",
-                prebookingId: p._id,
+            // fetch prebookings and flatten into booking-like entries so they persist in the map
+            const pRes = await fetch(
+              `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
+              { headers },
+            );
+            const pData = pRes.ok ? await pRes.json() : null;
+            const prebookings = (pData && pData.data) || [];
+            const preAsBookings = [];
+            for (const p of prebookings) {
+              const pDate = p.date;
+              (p.items || []).forEach((it, idx) => {
+                preAsBookings.push({
+                  _id: `${p._id}_itm_${idx}`,
+                  serviceId: it.serviceId,
+                  staffId: it.staffId,
+                  date: pDate,
+                  timeSlot: it.timeSlot,
+                  payment: it.payment || "Not Paid",
+                  bookingType: "Prebook",
+                  prebookingId: p._id,
+                });
               });
-            });
-          }
+            }
 
-          newBookingsMap[id] = [...bookings, ...preAsBookings];
-        } catch (err) {
-          console.error(err);
-          newBookingsMap[id] = [];
+            newBookingsMap[id] = [...bookings, ...preAsBookings];
+
+            // Add a small delay between requests to avoid rate limiting
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          } catch (err) {
+            console.error(err);
+            newBookingsMap[id] = [];
+          }
         }
+        setBookingsMap(newBookingsMap);
+      } finally {
+        setLoadingBookings(false);
       }
-      setBookingsMap(newBookingsMap);
     };
-    loadAllBookings();
+
+    // Debounce the loading to prevent rapid successive calls
+    const timer = setTimeout(() => {
+      loadAllBookings();
+    }, 300);
+
+    return () => clearTimeout(timer);
   }, [users]);
 
   const formatDate = (d) => {
@@ -222,9 +241,33 @@ const AdminCustomers = ({
 
   const toggleExpand = async (user) => {
     const id = user._id || user.id;
+
+    // Check if this user's bookings are already being fetched
+    if (userBookingRequests[id]) {
+      setExpanded((s) => ({ ...s, [id]: !s[id] }));
+      return;
+    }
+
+    // Mark that we're fetching bookings for this user
+    setUserBookingRequests((prev) => ({ ...prev, [id]: true }));
     setExpanded((s) => ({ ...s, [id]: !s[id] }));
-    const bookings = await fetchBookingsForUser(id);
-    setBookingsMap((m) => ({ ...m, [id]: bookings }));
+
+    try {
+      // Only fetch if we don't already have the data
+      if (!bookingsMap[id]) {
+        const bookings = await fetchBookingsForUser(id);
+        setBookingsMap((m) => ({ ...m, [id]: bookings }));
+      }
+    } catch (err) {
+      console.error("Error fetching bookings:", err);
+    } finally {
+      // Mark that the request is complete
+      setUserBookingRequests((prev) => {
+        const updated = { ...prev };
+        delete updated[id];
+        return updated;
+      });
+    }
   };
 
   const getServiceName = (serviceId) => {

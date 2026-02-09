@@ -3,47 +3,52 @@
 .settings-container {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 0.5rem 1rem 1rem 1rem;
+  padding: 0.75rem 1rem 1rem 1rem;
   background-color: #ffffff;
+  color: #111827;
+}
+
+:root {
+  --secondary: #d43365; /* sync with THEME.SECONDARY */
+  --secondary-light: #e993ae; /* sync with THEME.SECONDARY_LIGHT */
+  --tab-border: #eef2f6;
 }
 
 .settings-tabs {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
   margin-bottom: 0.75rem;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid var(--tab-border);
 }
 
 .settings-tab {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem 0.5rem 0 0;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   white-space: nowrap;
   cursor: pointer;
-  background-color: #f8f9fa;
-  color: #6b7280;
+  background-color: transparent;
+  color: #374151; /* darker for readability */
+  display: inline-flex;
+  align-items: center;
 }
 
 .settings-tab:hover {
   color: #1f2937;
-  background-color: #f3f4f6;
+  background-color: #f8fafc;
 }
 
 .settings-tab.active {
-  background: linear-gradient(
-    to right,
-    var(--secondary-light),
-    var(--secondary)
-  );
-  color: white;
-  box-shadow: 0 4px 6px rgba(115, 46, 155, 0.15);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(212, 51, 101, 0.14);
 }
 
 .settings-content {
-  animation: fadeIn 0.3s ease-in;
+  animation: fadeIn 0.28s ease-in;
 }
 
 @keyframes fadeIn {
@@ -61,9 +66,9 @@
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
-  padding: 1.5rem;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .settings-section h3 {
@@ -94,13 +99,13 @@
 .settings-form textarea,
 .settings-form select {
   width: 100%;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 0.95rem;
   background-color: #ffffff;
   border: 1px solid #d1d5db;
-  color: #1f2937;
+  color: #111827;
   border-radius: 0.5rem;
-  font-size: 0.875rem;
-  transition: all 0.3s ease;
+  font-size: 0.925rem;
+  transition: all 0.18s ease;
 }
 
 .settings-form input[type="text"]:focus,
@@ -111,8 +116,16 @@
 .settings-form select:focus {
   outline: none;
   border-color: var(--secondary);
-  box-shadow: 0 0 0 3px rgba(115, 46, 155, 0.1);
+  box-shadow: 0 0 0 4px rgba(212, 51, 101, 0.06);
   background-color: #ffffff;
+}
+
+/* Ensure focus styles override utility classes like focus:ring-* */
+.settings-form input:focus,
+.settings-form select:focus,
+.settings-form textarea:focus {
+  box-shadow: 0 0 0 4px rgba(212, 51, 101, 0.06) !important;
+  border-color: var(--secondary) !important;
 }
 
 .settings-form textarea {

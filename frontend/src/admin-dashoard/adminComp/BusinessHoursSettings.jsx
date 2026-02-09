@@ -189,7 +189,7 @@ const BusinessHoursSettings = ({ settings, onSave, saving }) => {
                       <button
                         type="button"
                         onClick={() => handleDayToggle(day)}
-                        className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
+                        className={`relative inline-flex  items-center h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
                           dayHours.isOpen ? "bg-pink-600" : "bg-gray-300"
                         }`}
                       >

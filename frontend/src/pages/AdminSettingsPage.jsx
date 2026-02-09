@@ -157,7 +157,7 @@ const SettingsPage = () => {
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "general"
                     ? "text-white shadow-lg"
-                    : "text-white hover:text-gray-700 bg-gray-100"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
                 style={
                   activeTab === "general"

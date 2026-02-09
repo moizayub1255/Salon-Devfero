@@ -119,7 +119,7 @@ const NotificationSettings = ({ settings, onSave, saving }) => {
                 <button
                   type="button"
                   onClick={() => handleToggle(option.key)}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
+                  className={`relative inline-flex items-center h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
                     notificationSettings[option.key] ? "" : "bg-gray-300"
                   }`}
                   style={

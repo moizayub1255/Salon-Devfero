@@ -26,6 +26,7 @@ const BusinessReportsPage = () => {
     previousAppointments: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [overviewRange, setOverviewRange] = useState("Monthly");
 
   // Fetch all data from APIs
   useEffect(() => {
@@ -52,11 +53,13 @@ const BusinessReportsPage = () => {
         setServices(servicesList);
 
         // Fetch products/inventory
-        const productsRes = await fetch(`${API_BASE}/products`, {
+        const productsRes = await fetch(`${API_BASE}/inventory`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const productsData = await productsRes.json();
-        const productsList = productsData.data?.products || [];
+        const productsList = Array.isArray(productsData.data)
+          ? productsData.data
+          : [];
         setProducts(productsList);
 
         // Fetch users for new clients calculation
@@ -66,9 +69,6 @@ const BusinessReportsPage = () => {
         const usersData = await usersRes.json();
         const usersList = usersData.data?.users || [];
         setUsers(usersList);
-
-        // Calculate summary metrics
-        calculateSummaryMetrics(bookingsList, usersList);
       } catch (error) {
         console.error("Error fetching data:", error);
       } finally {
@@ -79,53 +79,73 @@ const BusinessReportsPage = () => {
     fetchAllData();
   }, []);
 
-  // Calculate summary metrics from real data
-  const calculateSummaryMetrics = (bookingsList, usersList) => {
+  // Calculate summary metrics from real data for a given range
+  const calculateSummaryMetrics = (
+    bookingsList = [],
+    usersList = [],
+    productsList = [],
+    range = overviewRange,
+  ) => {
     const now = new Date();
-    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    // Current month bookings
-    const currentMonthBookings = bookingsList.filter((b) => {
+    let currentStart;
+    let previousStart;
+    let previousEnd = now;
+
+    if (range === "Today") {
+      currentStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      previousStart = new Date(currentStart);
+      previousStart.setDate(currentStart.getDate() - 1);
+      previousEnd = new Date(currentStart);
+    } else if (range === "Yearly") {
+      currentStart = new Date(now.getFullYear(), 0, 1);
+      previousStart = new Date(now.getFullYear() - 1, 0, 1);
+      previousEnd = new Date(now.getFullYear(), 0, 1);
+    } else {
+      // Default to Monthly
+      currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      previousStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      previousEnd = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    const inRange = (date) => date >= currentStart && date < now;
+    const inPrevious = (date) => date >= previousStart && date < previousEnd;
+
+    const currentBookings = bookingsList.filter((b) => {
       const bookingDate = new Date(b.startTime || b.createdAt || 0);
-      return bookingDate >= currentMonthStart && bookingDate < now;
+      return inRange(bookingDate);
     });
 
-    // Last month bookings
-    const lastMonthBookings = bookingsList.filter((b) => {
+    const previousBookings = bookingsList.filter((b) => {
       const bookingDate = new Date(b.startTime || b.createdAt || 0);
-      return bookingDate >= lastMonthStart && bookingDate < lastMonthEnd;
+      return inPrevious(bookingDate);
     });
 
-    // Calculate metrics
-    const totalRevenue = currentMonthBookings.reduce(
+    const totalRevenue = currentBookings.reduce(
       (sum, b) => sum + (parseFloat(b.amount || b.price || b.total || 0) || 0),
       0,
     );
-    const previousRevenue = lastMonthBookings.reduce(
+    const previousRevenue = previousBookings.reduce(
       (sum, b) => sum + (parseFloat(b.amount || b.price || b.total || 0) || 0),
       0,
     );
 
-    const totalAppointments = currentMonthBookings.length;
-    const previousAppointments = lastMonthBookings.length;
+    const totalAppointments = currentBookings.length;
+    const previousAppointments = previousBookings.length;
 
-    // New clients - users created this month
-    const newClientsThisMonth = usersList.filter((u) => {
+    // New clients in current period
+    const newClients = usersList.filter((u) => {
       const userDate = new Date(u.createdAt || 0);
-      return userDate >= currentMonthStart && userDate < now;
+      return inRange(userDate);
     }).length;
 
-    // Retail sales from products (mock calculation based on product count * average price)
-    const retailSales = products.reduce(
+    const retailSales = (productsList || []).reduce(
       (sum, p) =>
         sum +
         (parseFloat(p.price || 0) || 0) * (parseInt(p.quantity || 0) || 0),
       0,
     );
 
-    // Calculate trend percentages
     const revenueTrend =
       previousRevenue > 0
         ? ((totalRevenue - previousRevenue) / previousRevenue) * 100
@@ -139,7 +159,7 @@ const BusinessReportsPage = () => {
     setSummaryData({
       totalRevenue: Math.round(totalRevenue),
       totalAppointments,
-      newClients: newClientsThisMonth,
+      newClients,
       retailSales: Math.round(retailSales),
       previousRevenue: Math.round(previousRevenue),
       previousAppointments,
@@ -147,6 +167,11 @@ const BusinessReportsPage = () => {
       appointmentsTrend: appointmentsTrend.toFixed(1),
     });
   };
+
+  // Recalculate summary when relevant data or range changes
+  useEffect(() => {
+    calculateSummaryMetrics(bookings, users, products, overviewRange);
+  }, [bookings, users, products, overviewRange]);
 
   return (
     <div className="admin-main-container">
@@ -161,9 +186,21 @@ const BusinessReportsPage = () => {
         <div className="admin-content p-4 sm:p-6 lg:p-8">
           {/* Summary Cards Section */}
           <section className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-6">
-              Dashboard Overview
-            </h1>
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-gray-900">
+                Dashboard Overview
+              </h1>
+              <select
+                value={overviewRange}
+                onChange={(e) => setOverviewRange(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white"
+                aria-label="Overview range"
+              >
+                <option>Today</option>
+                <option>Monthly</option>
+                <option>Yearly</option>
+              </select>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <ReportSummaryCard
                 title="Total Revenue"
