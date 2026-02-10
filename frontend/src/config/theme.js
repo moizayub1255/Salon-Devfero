@@ -1,8 +1,8 @@
 export const THEME = {
-  // Primary Colors - Used in user-facing pages (SignUp, SignIn, Shop, etc.)
-  PRIMARY: "#D43365", // Gold/Bronze accent color
-  PRIMARY_DARK: "#D43365", // Darker shade for hover states
-  PRIMARY_LIGHT: "#D4AE72", // Lighter shade for backgrounds
+  // Primary Colors - Used for gradients and primary buttons
+  PRIMARY: "#D43365", // Primary pink/magenta accent (used as gradient start)
+  PRIMARY_DARK: "#B22B53", // Darker shade for gradient end / hover
+  PRIMARY_LIGHT: "#E993AE", // Lighter shade (optional)
 
   // Secondary Color - Primary working color
   SECONDARY: "#D43365", // Pink/Magenta accent - Primary working color
