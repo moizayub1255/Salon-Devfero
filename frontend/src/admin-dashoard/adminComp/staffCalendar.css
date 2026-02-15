@@ -148,28 +148,21 @@
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
-  background: linear-gradient(
-    135deg,
-    var(--primary) 0%,
-    var(--secondary-light) 100%
-  );
   color: white;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   transition:
     transform 0.12s ease,
-    background 0.12s ease;
+    background 0.12s ease,
+    box-shadow 0.12s ease;
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(212, 51, 101, 0.2);
 }
 
 .unselect-all-btn:hover {
-  background: linear-gradient(
-    135deg,
-    var(--secondary-light) 0%,
-    var(--secondary) 100%
-  );
   transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(212, 51, 101, 0.3);
 }
 
 .unselect-all-btn:active {
@@ -620,6 +613,18 @@
   border: none;
 }
 
+/* Ensure events are visible in time grid views */
+.fc-timegrid-event {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.fc-col-time,
+.fc-col-time-frame {
+  display: block !important;
+}
+
 /* FORCE BOTH COLUMNS TO START AT THE SAME VERTICAL POSITION */
 /* This ensures the sidebar (mini calendar + staff list) and main calendar
    are perfectly parallel and flush at the top on all breakpoints. */
@@ -676,27 +681,68 @@
   margin-bottom: 1px;
   background-color: inherit !important;
   border: 2px solid inherit !important;
-  cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
-.fc-event-custom:hover {
-  opacity: 0.95;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  transform: translateY(-1px);
+.fc-event-custom {
+  padding: 4px 6px;
+  font-size: 11px;
+  display: block;
+  line-height: 1.4;
+  border-radius: 4px;
+  margin-bottom: 1px;
+  background-color: inherit !important;
+  border: 2px solid inherit !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .fc-event-title {
   font-weight: 600;
   font-size: 11px;
-  color: white;
+  color: inherit;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .fc-event-sub {
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.95);
+  color: inherit;
+  opacity: 0.95;
 }
+
+/* ===== EVENT STYLING FOR ALL VIEWS ===== */
+.fc-event {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+}
+
+/* Ensure events render in day/week/time views */
+.fc-daygrid-event,
+.fc-timegrid-event,
+.fc-list-event {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.fc-daygrid-event .fc-event-main,
+.fc-timegrid-event .fc-event-main,
+.fc-list-event .fc-event-main {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  min-height: 100% !important;
+  padding: 4px 3px !important;
+}
+
+.fc-timegrid-event .fc-event-title,
+.fc-timegrid-event .fc-event-main {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Disable all hover effects on list view events */
 
 /* ===== EVENT POPOVER ===== */
 .event-popover {

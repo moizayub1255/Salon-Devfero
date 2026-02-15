@@ -13,7 +13,7 @@ const BookingModal = ({ open, booking, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black opacity-40" onClick={onClose} />
+      <div className="absolute inset-0 " onClick={onClose} />
       <div className="relative max-w-lg w-full bg-white rounded-lg shadow-2xl p-6 z-10">
         <div className="flex items-start justify-between mb-6">
           <div>

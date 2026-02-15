@@ -159,16 +159,44 @@ const AdminBookingsPage = () => {
       }
 
       setBookings(
-        list.map((b) => ({
-          ...b,
-          userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
-          userName:
-            (localUsersById[b.userId] && localUsersById[b.userId].name) ||
-            (usersById[b.userId] && usersById[b.userId].name) ||
-            b.userName ||
-            b.userId ||
-            "Guest",
-        })),
+        list.map((b) => {
+          // Resolve service name from services array if not already set
+          let serviceName = b.serviceName;
+          if (!serviceName && b.serviceId && services && services.length > 0) {
+            const service = services.find(
+              (s) =>
+                s._id === b.serviceId ||
+                s.id === b.serviceId ||
+                s.key === b.serviceId,
+            );
+            serviceName = service ? service.name : b.serviceName;
+          }
+
+          // Resolve staff name from staffUsers array if not already set
+          let staffName = b.staffName;
+          if (!staffName && b.staffId && staffUsers && staffUsers.length > 0) {
+            const staff = staffUsers.find(
+              (s) =>
+                s._id === b.staffId ||
+                s.id === b.staffId ||
+                s.staffId === b.staffId,
+            );
+            staffName = staff ? staff.name : b.staffName;
+          }
+
+          return {
+            ...b,
+            serviceName,
+            staffName,
+            userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
+            userName:
+              (localUsersById[b.userId] && localUsersById[b.userId].name) ||
+              (usersById[b.userId] && usersById[b.userId].name) ||
+              b.userName ||
+              b.userId ||
+              "Guest",
+          };
+        }),
       );
     } catch (err) {
       console.error(err);
@@ -181,14 +209,41 @@ const AdminBookingsPage = () => {
     setBookings((prev) =>
       prev.map((b) => {
         const info = usersById[b.userId] || null;
+
+        // Resolve service name from services array if not already set
+        let serviceName = b.serviceName;
+        if (!serviceName && b.serviceId && services && services.length > 0) {
+          const service = services.find(
+            (s) =>
+              s._id === b.serviceId ||
+              s.id === b.serviceId ||
+              s.key === b.serviceId,
+          );
+          serviceName = service ? service.name : b.serviceName;
+        }
+
+        // Resolve staff name from staffUsers array if not already set
+        let staffName = b.staffName;
+        if (!staffName && b.staffId && staffUsers && staffUsers.length > 0) {
+          const staff = staffUsers.find(
+            (s) =>
+              s._id === b.staffId ||
+              s.id === b.staffId ||
+              s.staffId === b.staffId,
+          );
+          staffName = staff ? staff.name : b.staffName;
+        }
+
         return {
           ...b,
+          serviceName,
+          staffName,
           userInfo: info || b.userInfo || null,
           userName: (info && info.name) || b.userName || b.userId || "Guest",
         };
       }),
     );
-  }, [usersById]);
+  }, [usersById, services, staffUsers]);
 
   const loadCatalog = async () => {
     const data = await cachedFetch("services", async () => {
@@ -307,14 +362,25 @@ const AdminBookingsPage = () => {
   }, []);
 
   useEffect(() => {
-    console.log("[AdminBookingsPage] bookings:", bookings.length, bookings);
-    console.log("[AdminBookingsPage] services:", services.length);
-    console.log(
-      "[AdminBookingsPage] staffUsers:",
-      staffUsers.length,
-      staffUsers,
-    );
-    console.log("[AdminBookingsPage] usersById keys:", Object.keys(usersById));
+    console.log("[AdminBookingsPage] CALENDAR DATA:");
+    console.log("  Bookings:", bookings.length, bookings);
+    console.log("  Services:", services.length, services);
+    console.log("  Staff Users:", staffUsers.length, staffUsers);
+    console.log("  Users By ID:", Object.keys(usersById).length, "users");
+
+    // Check if bookings have required fields
+    if (bookings.length > 0) {
+      const firstBooking = bookings[0];
+      console.log("  First Booking Structure:", {
+        id: firstBooking.id || firstBooking._id,
+        date: firstBooking.date,
+        timeSlot: firstBooking.timeSlot,
+        serviceName: firstBooking.serviceName,
+        staffName: firstBooking.staffName,
+        userName: firstBooking.userName,
+        status: firstBooking.status,
+      });
+    }
   }, [bookings, services, staffUsers, usersById]);
 
   return (
