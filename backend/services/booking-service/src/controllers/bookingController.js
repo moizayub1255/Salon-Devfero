@@ -2,6 +2,7 @@ import BookingService from "../services/bookingService.js";
 import AvailabilityService from "../services/availabilityService.js";
 import ServiceModel from "../models/Service.js";
 import StaffModel from "../models/Staff.js";
+import mongoose from "mongoose";
 import ServiceCollectionModel from "../models/ServiceCollection.js";
 import {
   uploadToCloudinary,
@@ -41,11 +42,11 @@ export const getBookings = async (req, res) => {
       const authHeader = req.headers.authorization;
       console.debug(
         "[booking-service] getBookings called; requestedStaffId=",
-        requestedStaffId
+        requestedStaffId,
       );
       console.debug(
         "[booking-service] incoming Authorization header:",
-        authHeader
+        authHeader,
       );
       if (!authHeader) {
         return res.status(401).json({
@@ -72,7 +73,7 @@ export const getBookings = async (req, res) => {
         });
         console.debug(
           "[booking-service] profileRes.status:",
-          profileRes.status
+          profileRes.status,
         );
         let profileJson;
         try {
@@ -81,7 +82,7 @@ export const getBookings = async (req, res) => {
           const txt = await profileRes.text().catch(() => "<no-body>");
           console.error(
             "[booking-service] failed to parse profile response as JSON. body:",
-            txt
+            txt,
           );
           return res
             .status(500)
@@ -121,7 +122,7 @@ export const getBookings = async (req, res) => {
           console.warn(
             `Unauthorized staff booking access attempt. requested=${requestedStaffId} allowed=[${[
               ...userIdentifiers,
-            ].join(",")} ]`
+            ].join(",")} ]`,
           );
           return res.status(403).json({ success: false, message: "Forbidden" });
         }
@@ -146,13 +147,40 @@ export const getBookings = async (req, res) => {
           ...new Set(bookings.map((b) => b.staffId).filter(Boolean)),
         ];
 
-        const services = serviceIds.length
-          ? await ServiceModel.find({
-              $or: [{ key: { $in: serviceIds } }, { _id: { $in: serviceIds } }],
-            }).lean()
+        // Split identifiers into ObjectId-like and non-ObjectId (business keys)
+        const objectServiceIds = serviceIds.filter((id) =>
+          mongoose.Types.ObjectId.isValid(String(id)),
+        );
+        const nonObjectServiceIds = serviceIds.filter(
+          (id) => !mongoose.Types.ObjectId.isValid(String(id)),
+        );
+
+        const serviceQuery = [];
+        if (nonObjectServiceIds.length)
+          serviceQuery.push({ key: { $in: nonObjectServiceIds } });
+        if (objectServiceIds.length)
+          serviceQuery.push({ _id: { $in: objectServiceIds } });
+
+        const services = serviceQuery.length
+          ? await ServiceModel.find({ $or: serviceQuery }).lean()
           : [];
-        const staffs = staffIds.length
-          ? await StaffModel.find({ staffId: { $in: staffIds } }).lean()
+
+        // For staff identifiers, allow matching by business `staffId` or by Mongo _id
+        const objectStaffIds = staffIds.filter((id) =>
+          mongoose.Types.ObjectId.isValid(String(id)),
+        );
+        const nonObjectStaffIds = staffIds.filter(
+          (id) => !mongoose.Types.ObjectId.isValid(String(id)),
+        );
+
+        const staffQuery = { $or: [] };
+        if (nonObjectStaffIds.length)
+          staffQuery.$or.push({ staffId: { $in: nonObjectStaffIds } });
+        if (objectStaffIds.length)
+          staffQuery.$or.push({ _id: { $in: objectStaffIds } });
+
+        const staffs = staffQuery.$or.length
+          ? await StaffModel.find(staffQuery).lean()
           : [];
 
         const serviceMap = services.reduce((acc, s) => {
@@ -248,7 +276,7 @@ export const cancelBooking = async (req, res) => {
   try {
     const result = await BookingService.cancelBooking(
       req.params.id,
-      req.body.reason
+      req.body.reason,
     );
 
     if (result.success) {
@@ -314,7 +342,7 @@ export const getAvailability = async (req, res) => {
     const availableSlots = await AvailabilityService.getAvailableSlots(
       staffId,
       date,
-      durationMinutes
+      durationMinutes,
     );
 
     res.status(200).json({
@@ -431,7 +459,7 @@ export const createService = async (req, res) => {
         const uploadResult = await uploadToCloudinary(
           dataURI,
           "saloon/services",
-          `service_${key}`
+          `service_${key}`,
         );
         imageUrl = uploadResult.url;
         imagePublicId = uploadResult.publicId;
@@ -462,13 +490,13 @@ export const createService = async (req, res) => {
       if (sids.length) {
         await StaffModel.updateMany(
           { staffId: { $in: sids } },
-          { $addToSet: { services: key } }
+          { $addToSet: { services: key } },
         );
       }
     } catch (e) {
       console.warn(
         "Failed to sync service -> staff relations after createService",
-        e
+        e,
       );
     }
 
@@ -520,7 +548,7 @@ export const updateService = async (req, res) => {
         const uploadResult = await uploadToCloudinary(
           dataURI,
           "saloon/services",
-          `service_${service.key}`
+          `service_${service.key}`,
         );
         updates.imageUrl = uploadResult.url;
         updates.imagePublicId = uploadResult.publicId;
@@ -545,19 +573,19 @@ export const updateService = async (req, res) => {
       if (toAdd.length) {
         await StaffModel.updateMany(
           { staffId: { $in: toAdd } },
-          { $addToSet: { services: updatedService.key } }
+          { $addToSet: { services: updatedService.key } },
         );
       }
       if (toRemove.length) {
         await StaffModel.updateMany(
           { staffId: { $in: toRemove } },
-          { $pull: { services: updatedService.key } }
+          { $pull: { services: updatedService.key } },
         );
       }
     } catch (e) {
       console.warn(
         "Failed to sync service -> staff relations after updateService",
-        e
+        e,
       );
     }
 
@@ -591,12 +619,12 @@ export const deleteService = async (req, res) => {
     try {
       await StaffModel.updateMany(
         { services: service.key },
-        { $pull: { services: service.key } }
+        { $pull: { services: service.key } },
       );
     } catch (e) {
       console.warn(
         "Failed to remove service key from staff documents after deleteService",
-        e
+        e,
       );
     }
 
@@ -610,7 +638,7 @@ export const deleteService = async (req, res) => {
 // Admin: create staff member
 export const createStaff = async (req, res) => {
   try {
-    const { staffId, name, services, email, phone, role } = req.body;
+    const { staffId, name, services, email, phone, role, isActive } = req.body;
     if (!staffId || !name) {
       return res
         .status(400)
@@ -631,6 +659,7 @@ export const createStaff = async (req, res) => {
       phone: phone || "",
       role: role || "Staff",
       services: services || [],
+      isActive: typeof isActive === "boolean" ? isActive : true,
     });
 
     // Ensure Service documents include this staffId where applicable
@@ -639,13 +668,13 @@ export const createStaff = async (req, res) => {
       if (svcKeys.length) {
         await ServiceModel.updateMany(
           { key: { $in: svcKeys } },
-          { $addToSet: { staffIds: staffId } }
+          { $addToSet: { staffIds: staffId } },
         );
       }
     } catch (e) {
       console.warn(
         "Failed to sync staff -> service relations after createStaff",
-        e
+        e,
       );
     }
 
@@ -660,7 +689,15 @@ export const createStaff = async (req, res) => {
 export const updateStaff = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, services, email, phone, role } = req.body;
+    const {
+      name,
+      services,
+      email,
+      phone,
+      role,
+      staffId: newStaffId,
+      isActive,
+    } = req.body;
 
     const staff = await StaffModel.findById(id);
     if (!staff)
@@ -669,11 +706,26 @@ export const updateStaff = async (req, res) => {
     const oldServices = Array.isArray(staff.services) ? staff.services : [];
     const newServices = Array.isArray(services) ? services : oldServices;
 
+    // Keep track of old staffId to sync Service.staffIds if it changes
+    const oldStaffId = staff.staffId;
+
+    // Validate staffId uniqueness if it's being changed
+    if (newStaffId !== undefined && newStaffId !== oldStaffId) {
+      const exists = await StaffModel.findOne({ staffId: newStaffId });
+      if (exists && String(exists._id) !== String(staff._id)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Staff ID already exists" });
+      }
+      staff.staffId = newStaffId;
+    }
+
     staff.name = name !== undefined ? name : staff.name;
     staff.email = email !== undefined ? email : staff.email;
     staff.phone = phone !== undefined ? phone : staff.phone;
     staff.role = role !== undefined ? role : staff.role;
     staff.services = newServices;
+    if (typeof isActive === "boolean") staff.isActive = isActive;
 
     const updatedStaff = await staff.save();
 
@@ -682,22 +734,50 @@ export const updateStaff = async (req, res) => {
       const toAdd = newServices.filter((k) => !oldServices.includes(k));
       const toRemove = oldServices.filter((k) => !newServices.includes(k));
 
+      // Add new staffId to newly assigned services
       if (toAdd.length) {
         await ServiceModel.updateMany(
           { key: { $in: toAdd } },
-          { $addToSet: { staffIds: updatedStaff.staffId } }
+          { $addToSet: { staffIds: updatedStaff.staffId } },
         );
       }
+
+      // Remove this staffId from services that were unassigned
       if (toRemove.length) {
         await ServiceModel.updateMany(
           { key: { $in: toRemove } },
-          { $pull: { staffIds: updatedStaff.staffId } }
+          { $pull: { staffIds: updatedStaff.staffId } },
         );
+      }
+
+      // If staffId changed, remove oldStaffId from any Service documents
+      if (newStaffId !== undefined && newStaffId !== oldStaffId) {
+        try {
+          await ServiceModel.updateMany(
+            { staffIds: oldStaffId },
+            { $pull: { staffIds: oldStaffId } },
+          );
+          // Ensure the updated staffId is present on currently assigned services
+          if (
+            Array.isArray(updatedStaff.services) &&
+            updatedStaff.services.length
+          ) {
+            await ServiceModel.updateMany(
+              { key: { $in: updatedStaff.services } },
+              { $addToSet: { staffIds: updatedStaff.staffId } },
+            );
+          }
+        } catch (e) {
+          console.warn(
+            "Failed to fully sync staffId changes across services",
+            e,
+          );
+        }
       }
     } catch (e) {
       console.warn(
         "Failed to sync staff -> service relations after updateStaff",
-        e
+        e,
       );
     }
 
@@ -721,12 +801,12 @@ export const deleteStaff = async (req, res) => {
     try {
       await ServiceModel.updateMany(
         { staffIds: staff.staffId },
-        { $pull: { staffIds: staff.staffId } }
+        { $pull: { staffIds: staff.staffId } },
       );
     } catch (e) {
       console.warn(
         "Failed to remove staffId from services after deleteStaff",
-        e
+        e,
       );
     }
 
@@ -741,7 +821,7 @@ export const getBookingStats = async (req, res) => {
   try {
     const result = await BookingService.getBookingStats(
       req.query.dateFrom,
-      req.query.dateTo
+      req.query.dateTo,
     );
 
     if (result.success) {
@@ -790,7 +870,7 @@ export const createWalkInPayment = async (req, res) => {
     }
 
     const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
-      (m) => m.default
+      (m) => m.default,
     );
 
     const walkInCustomer = new WalkInCustomer({
@@ -824,7 +904,7 @@ export const getWalkInPayments = async (req, res) => {
     const staffId = req.query.staffId || req.params.staffId;
 
     const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
-      (m) => m.default
+      (m) => m.default,
     );
 
     let filter = {};
@@ -877,7 +957,7 @@ export const getAllWalkInPayments = async (req, res) => {
     const { limit = 100, skip = 0 } = req.query;
 
     const WalkInCustomer = await import("../models/WalkInCustomer.js").then(
-      (m) => m.default
+      (m) => m.default,
     );
 
     const payments = await WalkInCustomer.find({})
@@ -964,7 +1044,7 @@ export const getAllServiceCollections = async (req, res) => {
           ...collection.toObject(),
           services,
         };
-      })
+      }),
     );
 
     res.status(200).json({ success: true, data: collectionsWithServices });
@@ -991,7 +1071,7 @@ export const updateServiceCollection = async (req, res) => {
     const collection = await ServiceCollectionModel.findByIdAndUpdate(
       id,
       { name: name.trim() },
-      { new: true }
+      { new: true },
     );
 
     if (!collection) {

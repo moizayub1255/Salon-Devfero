@@ -14,6 +14,7 @@ require("./config/cloudinary");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 // Import database connection
 const connectDB = require("./config/db");
@@ -46,6 +47,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/leave-requests", leaveRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // Health check route
 app.get("/health", (req, res) => {

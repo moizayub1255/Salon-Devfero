@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 import AdminStats from "./adminComp/AdminStats";
 import AdminServices from "./adminComp/AdminServices";
 import AdminCustomers from "./adminComp/AdminCustomers";
@@ -46,6 +47,16 @@ const AdminDashboard = () => {
   const [showCardRejectModal, setShowCardRejectModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileNotifOpen, setMobileNotifOpen] = useState(false);
+  const [summaryTimePeriod, setSummaryTimePeriod] = useState("today"); // New state for summary time period
+
+  // State for tracking previous values and calculating trends
+  const [previousStats, setPreviousStats] = useState({
+    bookings: 0,
+    revenue: 0,
+    cancelledNoShows: 0,
+  });
+  const [statsLoaded, setStatsLoaded] = useState(false);
+
   const STATUSES = [
     "Pending",
     "Confirmed",
@@ -89,7 +100,7 @@ const AdminDashboard = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -108,7 +119,7 @@ const AdminDashboard = () => {
             role: updatedUser.role,
             status: updatedUser.status,
           }),
-        }
+        },
       );
       const data = await res.json();
       if (res.ok && data.success) {
@@ -139,7 +150,7 @@ const AdminDashboard = () => {
 
       // Gather distinct userIds
       const ids = Array.from(
-        new Set(list.map((b) => b.userId).filter(Boolean))
+        new Set(list.map((b) => b.userId).filter(Boolean)),
       );
 
       // Build a local map for user objects
@@ -156,17 +167,17 @@ const AdminDashboard = () => {
                 "Content-Type": "application/json",
                 Authorization: token ? `Bearer ${token}` : "",
               },
-            }
+            },
           );
 
           // If unauthorized, surface a warning and stop attempting to map users
           if (ures.status === 401) {
             console.warn(
-              "User service returned 401 when loading booking users"
+              "User service returned 401 when loading booking users",
             );
             toast.push(
               "Unauthorized when loading users. Please log in.",
-              "error"
+              "error",
             );
           } else {
             const udata = await ures.json();
@@ -183,6 +194,7 @@ const AdminDashboard = () => {
                   name,
                   email: u.email,
                   phone: u.phone || u.mobile || "",
+                  profileImage: u.profileImage || null,
                 };
                 if (u._id) localUsersById[u._id] = userObj;
                 if (u.id) localUsersById[u.id] = userObj;
@@ -225,7 +237,7 @@ const AdminDashboard = () => {
               b.userName ||
               "Guest",
           };
-        })
+        }),
       );
     } catch (err) {
       console.error(err);
@@ -243,9 +255,49 @@ const AdminDashboard = () => {
           userInfo: info || b.userInfo || null,
           userName: (info && info.name) || b.userName || "Guest",
         };
-      })
+      }),
     );
   }, [usersById]);
+
+  // Initialize previous stats on first load
+  useEffect(() => {
+    if (!statsLoaded && bookings.length > 0) {
+      const cancelledNoShowsCount = bookings.filter(
+        (b) => b.status === "Cancelled" || b.status === "No-Show",
+      ).length;
+      const revenueTotal = bookings.reduce(
+        (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
+        0,
+      );
+      setPreviousStats({
+        bookings: bookings.length,
+        revenue: revenueTotal,
+        cancelledNoShows: cancelledNoShowsCount,
+      });
+      setStatsLoaded(true);
+    }
+  }, [statsLoaded]);
+
+  // Update previous stats after displaying trend for 3 seconds
+  useEffect(() => {
+    if (statsLoaded && bookings.length > 0) {
+      const timer = setTimeout(() => {
+        const cancelledNoShowsCount = bookings.filter(
+          (b) => b.status === "Cancelled" || b.status === "No-Show",
+        ).length;
+        setPreviousStats({
+          bookings: bookings.length,
+          revenue: bookings.reduce(
+            (s, b) =>
+              s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
+            0,
+          ),
+          cancelledNoShows: cancelledNoShowsCount,
+        });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [bookings, statsLoaded]);
 
   const handleUpdateService = async (id, updates) => {
     try {
@@ -345,7 +397,7 @@ const AdminDashboard = () => {
 
       if (data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
         setUsers(sortedUsers);
         try {
@@ -410,7 +462,7 @@ const AdminDashboard = () => {
     if (token) {
       try {
         const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-          token
+          token,
         )}`;
         es = new EventSource(streamUrl);
         es.addEventListener("leave-created", (ev) => {
@@ -425,7 +477,7 @@ const AdminDashboard = () => {
           try {
             const data = JSON.parse(ev.data);
             setLeaveRequests((prev) =>
-              prev.map((r) => (r._id === data._id ? data : r))
+              prev.map((r) => (r._id === data._id ? data : r)),
             );
           } catch (e) {
             console.error(e);
@@ -486,7 +538,7 @@ const AdminDashboard = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -495,7 +547,7 @@ const AdminDashboard = () => {
         const userObj = users.find((u) => u._id === userId || u.id === userId);
         const defaultName = (userObj && (userObj.name || userObj.email)) || "";
         const staffId = window.prompt(
-          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`
+          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`,
         );
         if (!staffId) {
           // cancelled
@@ -535,8 +587,8 @@ const AdminDashboard = () => {
             toast.push(`User role updated to ${newRole}`, "success");
             setUsers((prevUsers) =>
               prevUsers.map((u) =>
-                u._id === userId ? { ...u, role: newRole } : u
-              )
+                u._id === userId ? { ...u, role: newRole } : u,
+              ),
             );
             // Also attach staffId to the user profile so staff can fetch their bookings
             try {
@@ -566,12 +618,12 @@ const AdminDashboard = () => {
             } catch (e) {
               console.warn(
                 "Failed to rollback staff after user role update failure",
-                e
+                e,
               );
             }
             toast.push(
               data.message || `Failed to update user role: ${res.statusText}`,
-              "error"
+              "error",
             );
             loadUsers();
             loadCatalog();
@@ -601,13 +653,15 @@ const AdminDashboard = () => {
       if (res.ok && data.success) {
         toast.push(`User role updated to ${newRole}`, "success");
         setUsers((prevUsers) =>
-          prevUsers.map((u) => (u._id === userId ? { ...u, role: newRole } : u))
+          prevUsers.map((u) =>
+            u._id === userId ? { ...u, role: newRole } : u,
+          ),
         );
         setTimeout(() => loadUsers(), 500);
       } else {
         toast.push(
           data.message || `Failed to update user role: ${res.statusText}`,
-          "error"
+          "error",
         );
         loadUsers();
       }
@@ -664,7 +718,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       setLeaveRequests(requests);
     } catch (error) {
@@ -693,7 +747,7 @@ const AdminDashboard = () => {
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ approvedBy: adminUser?._id }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -707,7 +761,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -717,7 +771,7 @@ const AdminDashboard = () => {
               approvedBy: adminUser?._id,
               approvedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -752,7 +806,7 @@ const AdminDashboard = () => {
               rejectionReason: reason,
               rejectedBy: adminUser?._id,
             }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -766,7 +820,7 @@ const AdminDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -777,7 +831,7 @@ const AdminDashboard = () => {
               rejectedBy: adminUser?._id,
               rejectedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -799,10 +853,129 @@ const AdminDashboard = () => {
     return () => clearInterval(iv);
   }, []);
 
+  // Helper function to get date range based on selected period
+  const getDateRange = (period) => {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    let startDate, endDate;
+
+    if (period === "today") {
+      startDate = new Date(now);
+      endDate = new Date(now);
+      endDate.setHours(23, 59, 59, 999);
+    } else if (period === "monthly") {
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      endDate.setHours(23, 59, 59, 999);
+    } else if (period === "yearly") {
+      startDate = new Date(now.getFullYear(), 0, 1);
+      endDate = new Date(now.getFullYear(), 11, 31);
+      endDate.setHours(23, 59, 59, 999);
+    }
+
+    return { startDate, endDate };
+  };
+
+  // Helper function to calculate summary data based on time period
+  const calculateSummaryData = (period) => {
+    const { startDate, endDate } = getDateRange(period);
+
+    // Create service lookup map by key
+    const serviceMap = {};
+    (services || []).forEach((s) => {
+      const key = s.key || s.id || s._id;
+      if (key) {
+        serviceMap[key] = s;
+      }
+    });
+
+    const serviceCounts = {};
+    const serviceDurations = {}; // Track total duration in minutes
+    const staffCounts = {};
+    const staffCash = {};
+
+    (bookings || []).forEach((b) => {
+      try {
+        const st = new Date(b.startTime || b.createdAt || 0);
+        if (st >= startDate && st <= endDate) {
+          // Try to match service by serviceId or service key
+          let serviceKey = b.serviceId || b.service || null;
+          let serviceName = b.serviceName || b.title || null;
+
+          // If we have a serviceId, look up the service details
+          if (serviceKey && serviceMap[serviceKey]) {
+            const svc = serviceMap[serviceKey];
+            serviceName = svc.name || svc.key || serviceName || "Service";
+            const duration = parseInt(svc.duration || 0) || 0;
+
+            if (!serviceCounts[serviceName]) {
+              serviceCounts[serviceName] = 0;
+              serviceDurations[serviceName] = 0;
+            }
+            serviceCounts[serviceName]++;
+            serviceDurations[serviceName] += duration;
+          } else if (serviceName) {
+            // Fallback: use serviceName directly
+            if (!serviceCounts[serviceName]) {
+              serviceCounts[serviceName] = 0;
+              serviceDurations[serviceName] = 0;
+            }
+            serviceCounts[serviceName]++;
+            // Try to find duration from services array
+            const matchedService = services.find(
+              (s) => s.name === serviceName || s.title === serviceName,
+            );
+            if (matchedService) {
+              const duration = parseInt(matchedService.duration || 0) || 0;
+              serviceDurations[serviceName] += duration;
+            }
+          }
+
+          // Staff tracking
+          const staffKey =
+            b.staffId ||
+            b.staff ||
+            b.staffName ||
+            b.provider ||
+            b.providerName ||
+            null;
+          if (staffKey)
+            staffCounts[staffKey] = (staffCounts[staffKey] || 0) + 1;
+
+          const amount = parseFloat(b.amount || b.price || b.total || 0) || 0;
+          if (staffKey)
+            staffCash[staffKey] = (staffCash[staffKey] || 0) + amount;
+        }
+      } catch (e) {}
+    });
+
+    return { serviceCounts, serviceDurations, staffCounts, staffCash };
+  };
+
   const totalRevenue = bookings.reduce(
     (s, b) => s + (parseFloat(b.amount || b.price || b.total || 0) || 0),
-    0
+    0,
   );
+
+  // Helper function to calculate trend percentage
+  const calculateTrend = (current, previous) => {
+    if (!previous || previous === 0) return 0;
+    return ((current - previous) / previous) * 100;
+  };
+
+  const bookingsCount = bookings.length || 0;
+  const cancelledNoShowsCount =
+    bookings.filter((b) => b.status === "Cancelled" || b.status === "No-Show")
+      .length || 0;
+
+  const bookingsTrend = calculateTrend(bookingsCount, previousStats.bookings);
+  const revenueTrend = calculateTrend(totalRevenue, previousStats.revenue);
+  const cancelledTrend = calculateTrend(
+    cancelledNoShowsCount,
+    previousStats.cancelledNoShows,
+  );
+
   const appointmentsToday = (bookings || []).filter((b) => {
     try {
       return (
@@ -829,427 +1002,154 @@ const AdminDashboard = () => {
     return Math.round(total);
   });
 
-  // Today's range
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setHours(23, 59, 59, 999);
-
-  // Compute summary counts for services and staff for today
-  const serviceCounts = {};
-  const staffCounts = {};
-  const staffCash = {};
-
-  (bookings || []).forEach((b) => {
-    try {
-      const st = new Date(b.startTime || b.createdAt || 0);
-      if (st >= todayStart && st <= todayEnd) {
-        const svc = b.serviceName || b.service || b.title || null;
-        if (svc) serviceCounts[svc] = (serviceCounts[svc] || 0) + 1;
-
-        const staffKey =
-          b.staffId ||
-          b.staff ||
-          b.staffName ||
-          b.provider ||
-          b.providerName ||
-          null;
-        if (staffKey) staffCounts[staffKey] = (staffCounts[staffKey] || 0) + 1;
-
-        const amount = parseFloat(b.amount || b.price || b.total || 0) || 0;
-        if (staffKey) staffCash[staffKey] = (staffCash[staffKey] || 0) + amount;
-      }
-    } catch (e) {}
-  });
+  // Get summary data based on selected time period
+  const { serviceCounts, serviceDurations, staffCounts, staffCash } =
+    calculateSummaryData(summaryTimePeriod);
 
   return (
-<<<<<<< Updated upstream
-    <div className="admin-main-container">
-=======
     <div
       className="admin-main-container bg-white"
       // style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
->>>>>>> Stashed changes
-      <div className="relative min-h-screen">
+      <div className="relative flex flex-col h-screen">
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
           adminUser={adminUser}
         />
 
-<<<<<<< Updated upstream
-        <main className="w-full flex-1 min-w-0 overflow-x-hidden">
-          <div className="px-3 sm:px-3 md:px-3 lg:px-4 py-4 sm:py-4 md:py-4 lg:py-6 w-full max-w-full">
-            {/* Mobile Header - Hamburger + Notification (md and below) */}
-            <div className="md:hidden flex items-center justify-between mb-6 gap-3">
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className="p-2 rounded-lg bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors z-40 flex-shrink-0"
-              >
-                <svg
-                  className="w-6 h-6 text-gray-700"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d={
-                      mobileOpen
-                        ? "M6 18L18 6M6 6l12 12"
-                        : "M4 6h16M4 12h16M4 18h16"
-                    }
-                  ></path>
-                </svg>
-              </button>
-              <div className="flex-1 min-w-0" />
-              {/* Notification Bell for Mobile */}
-              <div className="relative flex-shrink-0">
-                <button
-                  onClick={() => setMobileNotifOpen(!mobileNotifOpen)}
-                  className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                    ></path>
-                  </svg>
-                  {leaveRequests.filter((r) => r.status === "Pending").length >
-                    0 && (
-                    <span
-                      className="absolute top-1 right-1 w-2 h-2"
-                      style={{ background: "#732E9B", borderRadius: "9999px" }}
-                    ></span>
-                  )}
-                </button>
+        {/* TopNav - Desktop & Mobile View (Fixed at top) */}
+        <TopNav
+          adminUser={adminUser}
+          mobileMenuOpen={mobileOpen}
+          setMobileMenuOpen={setMobileOpen}
+          onLogout={handleLogout}
+          leaveRequests={leaveRequests}
+          onViewAllLeave={() => setShowLeavePage(true)}
+          onApproveLeave={handleApproveLeave}
+          onRejectLeave={handleRejectLeave}
+          onRequestRejectWithReason={(id) => {
+            setCardRejectId(id);
+            setShowCardRejectModal(true);
+          }}
+        />
 
-                {mobileNotifOpen && (
-                  <div
-                    className="fixed inset-0 z-50 bg-black bg-opacity-50 md:hidden"
-                    onClick={() => setMobileNotifOpen(false)}
-                  />
-                )}
-
-                {mobileNotifOpen && (
-                  <div className="fixed left-3 right-3 top-16 bg-white rounded-lg shadow-2xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
-                    <div className="p-3 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-                      <div className="text-sm font-semibold">
-                        Leave Requests
-                      </div>
-                      <button
-                        onClick={() => {
-                          setMobileNotifOpen(false);
-                          setShowLeavePage(true);
-                        }}
-                        className="text-xs"
-                        style={{
-                          color: "#732E9B",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        View All
-                      </button>
-                    </div>
-                    <div>
-                      {leaveRequests && leaveRequests.length > 0 ? (
-                        leaveRequests.map((r) => (
-                          <div
-                            key={r._id || r.id}
-                            className="p-3 flex items-start gap-3 border-b last:border-b-0"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-semibold text-gray-800 truncate">
-                                {r.staffName || r.name || "Staff"}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {r.leaveDate
-                                  ? new Date(r.leaveDate).toLocaleDateString()
-                                  : r.requestedAt
-                                  ? new Date(r.requestedAt).toLocaleDateString()
-                                  : "—"}
-                              </div>
-                              <div className="text-xs text-gray-600 mt-1 truncate">
-                                {(r.reason || "").slice(0, 80)}
-                              </div>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                              {r.status === "Pending" ? (
-                                <>
-                                  <button
-                                    onClick={() => {
-                                      handleApproveLeave(r._id || r.id);
-                                      setMobileNotifOpen(false);
-                                    }}
-                                    className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded hover:bg-green-200 transition"
-                                  >
-                                    Approve
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setCardRejectId(r._id || r.id);
-                                      setShowCardRejectModal(true);
-                                      setMobileNotifOpen(false);
-                                    }}
-                                    className="px-2 py-1 text-xs rounded transition"
-                                    style={{
-                                      background: "#f3e8fa",
-                                      color: "#732E9B",
-                                    }}
-                                  >
-                                    Reject
-                                  </button>
-                                </>
-                              ) : (
-                                <span
-                                  className={`px-2 py-1 text-xs rounded font-medium text-center ${
-                                    r.status === "Approved"
-                                      ? "bg-green-100 text-green-700"
-                                      : "bg-red-100 text-red-700"
-                                  }`}
-                                >
-                                  {r.status}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="p-4 text-center text-gray-500 text-sm">
-                          No leave requests
-                        </div>
-                      )}
-                    </div>
+        <main className="w-full flex-1 min-w-0 overflow-x-hidden overflow-y-hidden h-full">
+          {/* Main Grid: Two-column dashboard layout with independent scrolling */}
+          <div className="admin-grid w-full max-w-full h-full">
+            {/* Left Column: Primary Dashboard Content - Scrollable */}
+            <div
+              className="min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6"
+              style={{ flex: "0 0 65%", minHeight: 0, overflowY: "auto" }}
+            >
+              {showLeavePage ? (
+                <div>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
+                      Leave Requests
+                    </h2>
+                    <button
+                      onClick={() => setShowLeavePage(false)}
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
+                    >
+                      Back to Dashboard
+                    </button>
                   </div>
-                )}
-              </div>
-            </div>
+                  <AdminLeaveRequests
+                    leaveRequests={leaveRequests}
+                    onApprove={handleApproveLeave}
+                    onReject={handleRejectLeave}
+                    loading={false}
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Overview heading removed per dark-theme UI update */}
 
-            {/* TopNav - Desktop & Mobile View */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                adminUser={adminUser}
-                onLogout={handleLogout}
-                leaveRequests={leaveRequests}
-                onViewAllLeave={() => setShowLeavePage(true)}
-                onApproveLeave={handleApproveLeave}
-                onRejectLeave={handleRejectLeave}
-                onRequestRejectWithReason={(id) => {
-                  setCardRejectId(id);
-                  setShowCardRejectModal(true);
-                }}
-              />
-            </div>
-
-=======
-        <main className="w-full flex-1 min-w-0 overflow-x-hidden ">
-          <div className="px-2 sm:px-2 md:px-3 py-2 sm:py-2 md:py-3 w-full max-w-full">
-            {/* TopNav handles mobile menu and notifications - removed duplicate mobile header */}
-
-            {/* TopNav - Desktop & Mobile View */}
-            <TopNav
-              adminUser={adminUser}
-              mobileMenuOpen={mobileOpen}
-              setMobileMenuOpen={setMobileOpen}
-              onLogout={handleLogout}
-              leaveRequests={leaveRequests}
-              onViewAllLeave={() => setShowLeavePage(true)}
-              onApproveLeave={handleApproveLeave}
-              onRejectLeave={handleRejectLeave}
-              onRequestRejectWithReason={(id) => {
-                setCardRejectId(id);
-                setShowCardRejectModal(true);
-              }}
-            />
->>>>>>> Stashed changes
-            {/* Main Grid: Two-column dashboard layout */}
-            <div className="admin-grid mt-4 sm:mt-6 md:mt-6 lg:mt-8 xl:mt-10 w-full max-w-full">
-              {/* Left Column: Primary Dashboard Content */}
-              <div className="w-full min-w-0 flex flex-col gap-4 sm:gap-5 md:gap-6 bg-white rounded-xl p-4 sm:p-5 md:p-6 shadow-sm border border-gray-100">
-                {showLeavePage ? (
-                  <div>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-6">
-                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                        Leave Requests
-                      </h2>
-                      <button
-                        onClick={() => setShowLeavePage(false)}
-                        className="px-3 sm:px-4 py-2 text-xs sm:text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-semibold transition-colors whitespace-nowrap"
-                      >
-                        Back to Dashboard
-                      </button>
-                    </div>
-                    <AdminLeaveRequests
-                      leaveRequests={leaveRequests}
-                      onApprove={handleApproveLeave}
-                      onReject={handleRejectLeave}
-                      loading={false}
+                  {/* Stat Cards at top of left column */}
+                  <div className="stat-cards-section">
+                    <StatCard
+                      title="Appointments"
+                      value={bookingsCount}
+                      change={12}
+                      bgImage="/appointment.jpg"
+                    />
+                    <StatCard
+                      title="Revenue"
+                      value={`$${totalRevenue.toLocaleString()}`}
+                      change={18}
+                      bgImage="/revenue.jpg"
+                    />
+                    <StatCard
+                      title="Cancelled/No-Shows"
+                      value={cancelledNoShowsCount}
+                      change={-8}
+                      bgImage="/canceled.jpg"
                     />
                   </div>
-                ) : (
-                  <>
-                    {/* Overview heading */}
-                    <div className="mb-3">
-                      <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                        Overview
-                      </h2>
-                    </div>
 
-                    {/* Stat Cards at top of left column */}
-                    <div className="stat-cards-section">
-                      <StatCard
-                        title="Appointments"
-                        value={bookings.length || 0}
-                        bgImage="/appointment.jpg"
-                      />
-                      <StatCard
-                        title="Revenue"
-                        value={`$${totalRevenue.toLocaleString()}`}
-                        bgImage="/revenue.jpg"
-                      />
-                      <StatCard
-                        title="Cancelled/No-Shows"
-                        value={
-                          bookings.filter(
-                            (b) =>
-                              b.status === "Cancelled" || b.status === "No-Show"
-                          ).length || 0
-                        }
-                        bgImage="/canceled.jpg"
-                      />
-                    </div>
-
-                    {/* Summary Section (small cards) - commented out for now
-                    <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2">
-                      <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
-                        Summary
-                      </h2>
-                    </div>
-                    <div className="summary-section max-h-96 overflow-y-auto">
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
-                          Services
-                        </h3>
-                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
-                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {services.map((service, idx) => {
-                              const name =
-                                service.name || service.key || "Service";
-                              const count = serviceCounts[name] || 0;
-                              return (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
-                                >
-                                  <div className="min-w-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "var(--brand)" }}
-                                    >
-                                      <span
-                                        style={{
-                                          fontWeight: 700,
-                                          marginRight: 8,
-                                        }}
-                                      >
-                                        {count}
-                                      </span>
-                                      {name}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
-                          Staff
-                        </h3>
-                        <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
-                          <div className="space-y-2 sm:space-y-3 md:space-y-4">
-                            {staffUsers.map((staff, idx) => {
-                              const key =
-                                staff.staffId ||
-                                staff.id ||
-                                staff._id ||
-                                staff.name;
-                              const count =
-                                staffCounts[key] ||
-                                staffCounts[staff.name] ||
-                                0;
-                              return (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-purple-100 last:border-b-0"
-                                >
-                                  <div className="min-w-0">
-                                    <div
-                                      className="text-xs sm:text-sm font-semibold truncate"
-                                      style={{ color: "var(--brand)" }}
-                                    >
-                                      <span
-                                        style={{
-                                          fontWeight: 700,
-                                          marginRight: 8,
-                                        }}
-                                      >
-                                        {count}
-                                      </span>
-                                      {staff.name || "Staff Member"}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-purple-50 rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-purple-100 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable">
-                        <h3 className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-purple-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 border-b border-purple-200 flex-shrink-0">
-                          Cash
-                        </h3>
-                        <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
-                          {(staffUsers || []).map((staff, idx) => {
-                            const key =
-                              staff.staffId ||
-                              staff.id ||
-                              staff._id ||
-                              staff.name;
-                            const cash =
-                              staffCash[key] || staffCash[staff.name] || 0;
+                  {/* Summary Section (small cards) */}
+                  <div className="mt-3 sm:mt-4 md:mt-5 mb-1 sm:mb-1 md:mb-2 flex items-center justify-between gap-4">
+                    <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
+                      Summary
+                    </h2>
+                    {/* Time Period Dropdown */}
+                    <select
+                      value={summaryTimePeriod}
+                      onChange={(e) => setSummaryTimePeriod(e.target.value)}
+                      className="px-3 sm:px-4 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white text-gray-900 font-medium hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-all"
+                      style={{
+                        borderColor: "#d1d5db",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                      }}
+                    >
+                      <option value="today">Today</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                    </select>
+                  </div>
+                  <div className="summary-section">
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                        style={{
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
+                        Services
+                      </h3>
+                      <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                          {services.map((service, idx) => {
+                            const name =
+                              service.name || service.key || "Service";
+                            const count = serviceCounts[name] || 0;
+                            const duration = serviceDurations[name] || 0;
                             return (
                               <div
                                 key={idx}
                                 className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
                               >
                                 <div className="min-w-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-semibold truncate"
-                                    style={{ color: "var(--brand)" }}
-                                  >
-                                    {staff.name || "Staff"}
+                                  <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
+                                    {name}
                                   </div>
                                 </div>
                                 <div className="text-right flex-shrink-0">
-                                  <div
-                                    className="text-xs sm:text-sm font-bold"
-                                    style={{ color: "var(--brand)" }}
-                                  >
-                                    ${cash.toFixed(2)}
+                                  <div className="text-xs sm:text-sm font-bold text-gray-900">
+                                    {count}
+                                    {/* {duration > 0 && (
+                                      <span className="text-xs text-gray-600 ml-1">
+                                        • {duration}m
+                                      </span>
+                                    )} */}
                                   </div>
                                 </div>
                               </div>
@@ -1258,28 +1158,122 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                     </div>
-                    */}
 
-                    {/* Chart */}
-                    <div className="mt-4 sm:mt-5 md:mt-6">
-                      <LineChart data={monthlyTotals} bookings={bookings} />
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                        style={{
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
+                        Staff
+                      </h3>
+                      <div className="overflow-hidden scroll-custom flex-1 pr-2 summary-scroll-container">
+                        <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                          {staffUsers.map((staff, idx) => {
+                            const key =
+                              staff.staffId ||
+                              staff.id ||
+                              staff._id ||
+                              staff.name;
+                            const count =
+                              staffCounts[key] || staffCounts[staff.name] || 0;
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
+                                    {staff.name || "Staff Member"}
+                                  </div>
+                                </div>
+                                <div className="text-right flex-shrink-0">
+                                  <div className="text-xs sm:text-sm font-bold text-gray-900">
+                                    {count}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  </>
-                )}
-              </div>
 
-              {/* Right Column: Appointments Panel (Sticky on larger screens) */}
-              <aside className="admin-right w-full min-w-0 sticky top-0 md:top-0 max-h-screen overflow-y-auto">
-                <UpcomingList bookings={bookings} />
-              </aside>
+                    <div
+                      className="rounded-lg sm:rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5 lg:p-6 shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col min-h-64 summary-card-scrollable"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                      }}
+                    >
+                      <h3
+                        className="text-sm sm:text-base md:text-base lg:text-lg font-bold text-gray-900 mb-3 sm:mb-4 md:mb-5 pb-2 sm:pb-3 flex-shrink-0"
+                        style={{
+                          borderBottomColor: "#E5E7EB",
+                          borderBottomWidth: "1px",
+                        }}
+                      >
+                        Cash
+                      </h3>
+                      <div className="space-y-2 sm:space-y-3 md:space-y-4 summary-scroll-container flex-1 overflow-hidden">
+                        {(staffUsers || []).map((staff, idx) => {
+                          const key =
+                            staff.staffId ||
+                            staff.id ||
+                            staff._id ||
+                            staff.name;
+                          const cash =
+                            staffCash[key] || staffCash[staff.name] || 0;
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 sm:gap-3 pb-2"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-xs sm:text-sm font-semibold truncate text-gray-900">
+                                  {staff.name || "Staff"}
+                                </div>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <div className="text-xs sm:text-sm font-bold text-gray-900">
+                                  ${cash.toFixed(2)}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chart */}
+                  <div className="mt-4 sm:mt-5 md:mt-6">
+                    <LineChart data={monthlyTotals} bookings={bookings} />
+                  </div>
+                </>
+              )}
             </div>
+
+            {/* Right Column: Appointments Panel (Sticky on larger screens) */}
+            <aside className="admin-right w-full min-w-0">
+              <UpcomingList bookings={bookings} />
+            </aside>
           </div>
         </main>
       </div>
+
       {/* Card Reject Modal */}
       {showCardRejectModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
+          <div className="card rounded-lg p-6 max-w-md w-full shadow-xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               Reject Leave Request
             </h3>
@@ -1304,10 +1298,7 @@ const AdminDashboard = () => {
                     setCardRejectId(null);
                   }}
                   className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-<<<<<<< Updated upstream
-=======
                   // className="px-4 py-2 border border-gray-700 text-slate-200 rounded-lg bg-card transition-colors font-medium"
->>>>>>> Stashed changes
                 >
                   Cancel
                 </button>
@@ -1334,5 +1325,4 @@ const AdminDashboard = () => {
     </div>
   );
 };
-
 export default AdminDashboard;

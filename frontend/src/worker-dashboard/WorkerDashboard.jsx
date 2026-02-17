@@ -5,10 +5,13 @@ import PaymentLink from "./components/PaymentLink";
 import CardPayment from "./components/CardPayment";
 import CashPayment from "./components/CashPayment";
 import EditProfile from "../components/EditProfile";
+import InventoryConsumptionModal from "./components/InventoryConsumptionModal";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+const INVENTORY_API_BASE =
+  import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
 const WorkerDashboard = () => {
   const [staffBookings, setStaffBookings] = useState([]);
@@ -21,6 +24,9 @@ const WorkerDashboard = () => {
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showLeaveRequest, setShowLeaveRequest] = useState(false);
   const [leaveRequests, setLeaveRequests] = useState([]);
+  const [showInventoryModal, setShowInventoryModal] = useState(false);
+  const [inventoryModalBooking, setInventoryModalBooking] = useState(null);
+  const [consumingInventory, setConsumingInventory] = useState(false);
   const [leaveForm, setLeaveForm] = useState({
     leaveDate: "",
     duration: "1",
@@ -301,6 +307,16 @@ const WorkerDashboard = () => {
 
   const handleUpdateBookingStatus = async (bookingId, newStatus) => {
     try {
+      // If marking as completed, show inventory modal first
+      if (newStatus === "Completed") {
+        const booking = staffBookings.find((b) => b._id === bookingId);
+        if (booking) {
+          setInventoryModalBooking({ ...booking });
+          setShowInventoryModal(true);
+          return;
+        }
+      }
+
       const stored = localStorage.getItem("user");
       const token = stored ? JSON.parse(stored).token : null;
       const res = await fetch(`${API_BASE}/bookings/${bookingId}`, {
@@ -332,6 +348,94 @@ const WorkerDashboard = () => {
     } catch (err) {
       console.error(err);
       toast.push("Failed to update booking", "error");
+    }
+  };
+
+  const handleInventoryConsumption = async (consumptionData) => {
+    try {
+      setConsumingInventory(true);
+
+      const stored = localStorage.getItem("user");
+      const user = stored ? JSON.parse(stored) : null;
+      const token = user?.token;
+
+      if (!user) {
+        toast.push("User information not found", "error");
+        return;
+      }
+
+      // Store booking ID and name before clearing
+      const bookingId = inventoryModalBooking._id;
+      const bookingName =
+        inventoryModalBooking.name || inventoryModalBooking.userName;
+
+      // Call backend consume inventory endpoint
+      const res = await fetch(`${INVENTORY_API_BASE}/salon-inventory/consume`, {
+        method: "POST",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          token ? { Authorization: `Bearer ${token}` } : {}
+        ),
+        body: JSON.stringify({
+          appointmentId: bookingId,
+          serviceId: inventoryModalBooking.serviceId,
+          inventoryItemId: consumptionData.productId,
+          quantityUsed: consumptionData.quantityUsed,
+          updatedBy: user._id || user.id,
+          updatedByRole: "STAFF",
+          notes: `Service completed for ${bookingName}`,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(
+          errData.message || "Failed to record inventory consumption"
+        );
+      }
+
+      const data = await res.json();
+
+      // Close modal
+      setShowInventoryModal(false);
+      setInventoryModalBooking(null);
+
+      // Update the booking status directly to Completed
+      const bookingRes = await fetch(`${API_BASE}/bookings/${bookingId}`, {
+        method: "PUT",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          token ? { Authorization: `Bearer ${token}` } : {}
+        ),
+        body: JSON.stringify({ status: "Completed" }),
+      });
+
+      if (bookingRes.ok) {
+        toast.push(
+          `Inventory recorded (${consumptionData.productName}: ${consumptionData.quantityUsed} ${consumptionData.productUnit}) and booking marked as completed`,
+          "success"
+        );
+        loadBookings(currentUser.staffId || currentUser.id || currentUser._id);
+      } else {
+        const errData = await bookingRes.json();
+        console.error("Booking update error:", errData);
+        toast.push(
+          `Inventory recorded but failed to update booking status: ${
+            errData.message || "Unknown error"
+          }`,
+          "error"
+        );
+      }
+    } catch (err) {
+      console.error("Error in inventory consumption:", err);
+      setShowInventoryModal(false);
+      setInventoryModalBooking(null);
+      toast.push(
+        err.message || "Failed to record inventory consumption",
+        "error"
+      );
+    } finally {
+      setConsumingInventory(false);
     }
   };
 
@@ -749,6 +853,18 @@ const WorkerDashboard = () => {
             </div>
           </div>
         )}
+
+        {/* Inventory Consumption Modal */}
+        <InventoryConsumptionModal
+          isOpen={showInventoryModal}
+          onClose={() => {
+            setShowInventoryModal(false);
+            setInventoryModalBooking(null);
+          }}
+          onSubmit={handleInventoryConsumption}
+          booking={inventoryModalBooking}
+          isLoading={consumingInventory}
+        />
       </div>
     </Layout>
   );

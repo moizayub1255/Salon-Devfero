@@ -65,12 +65,7 @@ const ServiceCard = ({ service, staffUsers, onUpdate, onDelete }) => {
         {/* Row 2: Left Content (Staff + Description) + Right Image */}
         <div className="service-card-row2">
           <div className="service-card-left-content">
-            {/* Assigned Staff: show only count (no heading, no background) */}
-            <div className="service-staff-info">
-              <div className="staff-names">
-                {assignedStaffCount > 0 ? `${assignedStaffCount} staff` : "—"}
-              </div>
-            </div>
+            {/* Assigned Staff and description (name is shown left) */}
 
             {/* Description (only if available) */}
             {service.description && (
@@ -133,3 +128,4 @@ const ServiceCard = ({ service, staffUsers, onUpdate, onDelete }) => {
 };
 
 export default ServiceCard;
+

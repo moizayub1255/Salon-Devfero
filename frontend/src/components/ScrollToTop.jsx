@@ -39,7 +39,7 @@ const ScrollToTop = () => {
       {isVisible && (
         <div className="fixed bottom-8 right-8 z-50 ">
           <div className="relative ">
-            <div className="w-14 h-14 bg-purple-200 rounded-full flex items-center justify-center">
+            <div className="w-14 h-14 bg-pink-200 rounded-full flex items-center justify-center">
               <svg
                 className="w-14 h-14 transform -rotate-90"
                 viewBox="0 0 36 36"
@@ -66,7 +66,7 @@ const ScrollToTop = () => {
             </div>
             <button
               onClick={scrollToTop}
-              className="absolute inset-0 cursor-pointer bg-purple-800 text-white w-12 h-12 rounded-full shadow-2xl hover:bg-purple-600 transition-all duration-300 transform hover:scale-110 flex items-center justify-center group m-auto"
+              className="absolute inset-0 cursor-pointer bg-pink-800 text-white w-12 h-12 rounded-full shadow-2xl hover:bg-pink-600 transition-all duration-300 transform hover:scale-110 flex items-center justify-center group m-auto"
               aria-label="Scroll to top"
             >
               <svg
@@ -85,7 +85,7 @@ const ScrollToTop = () => {
             </button>
           </div>
 
-          <div className="absolute right-16 bottom-2 bg-purple text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+          <div className="absolute right-16 bottom-2 bg-pink text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
             Scroll to top
           </div>
         </div>

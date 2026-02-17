@@ -29,7 +29,7 @@ const AdminCustomersPage = () => {
             "Content-Type": "application/json",
             Authorization: token ? `Bearer ${token}` : "",
           },
-        }
+        },
       );
 
       const data = await res.json();
@@ -37,7 +37,7 @@ const AdminCustomersPage = () => {
       if (data.success && data.data) {
         const fetched = data.data.users || data.data.users || [];
         const sortedUsers = (fetched || []).sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
         setUsers(sortedUsers);
         // store total count if backend provided
@@ -61,7 +61,7 @@ const AdminCustomersPage = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -70,7 +70,7 @@ const AdminCustomersPage = () => {
         const userObj = users.find((u) => u._id === userId || u.id === userId);
         const defaultName = (userObj && (userObj.name || userObj.email)) || "";
         const staffId = window.prompt(
-          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`
+          `Provide a unique staff ID for ${defaultName} (e.g. STAFF001):`,
         );
         if (!staffId) {
           loadUsers();
@@ -158,7 +158,7 @@ const AdminCustomersPage = () => {
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         return;
       }
@@ -177,7 +177,7 @@ const AdminCustomersPage = () => {
             role: updatedUser.role,
             status: updatedUser.status,
           }),
-        }
+        },
       );
       const data = await res.json();
       if (res.ok && data.success) {
@@ -199,14 +199,10 @@ const AdminCustomersPage = () => {
   }, [page]);
 
   return (
-<<<<<<< Updated upstream
-    <div className="admin-main-container min-h-screen">
-=======
     <div
       className="admin-main-container min-h-screen flex flex-col"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
->>>>>>> Stashed changes
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -229,94 +225,18 @@ const AdminCustomersPage = () => {
       />
 
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
-<<<<<<< Updated upstream
-            <div className="flex items-center justify-between mb-8">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            {/* Top header with notifications + avatar */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                title="Customers"
-                adminUser={
-                  (JSON.parse(localStorage.getItem("user") || "null") || {})
-                    .user || JSON.parse(localStorage.getItem("user") || "null")
-                }
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem("user");
-                  } catch (e) {}
-                  window.location.href = "/signin";
-                }}
-              />
-            </div>
-
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-=======
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4">
->>>>>>> Stashed changes
               <AdminCustomers
                 users={users}
                 onUpdateUserRole={handleUpdateUserRole}
                 onUpdateUserProfile={handleUpdateUserProfile}
                 refreshUsers={loadUsers}
+                page={page}
+                totalUsers={totalUsers}
+                onPageChange={(p) => setPage(p)}
               />
-              {/* Server-side pagination controls */}
-              {totalUsers > PAGE_SIZE && (
-                <div className="mt-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      className={`px-3 py-1 rounded-lg border ${
-                        page <= 1
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      Previous
-                    </button>
-                    <button
-                      onClick={() =>
-                        setPage((p) =>
-                          Math.min(Math.ceil(totalUsers / PAGE_SIZE), p + 1)
-                        )
-                      }
-                      disabled={page >= Math.ceil(totalUsers / PAGE_SIZE)}
-                      className={`px-3 py-1 rounded-lg border ${
-                        page >= Math.ceil(totalUsers / PAGE_SIZE)
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white hover:bg-gray-50"
-                      }`}
-                    >
-                      Next
-                    </button>
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    Page {page} of{" "}
-                    {Math.max(1, Math.ceil(totalUsers / PAGE_SIZE))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </main>

@@ -1,48 +1,146 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import listPlugin from "@fullcalendar/list";
-import "./staffCalendar.css";
-import { getStaffColor } from "./staffColors";
-
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
-
-function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
-  try {
-    const baseDate = new Date(dateStr);
-    const parts = (timeSlot || "").split("-");
-    const startStr = parts[0] ? parts[0].trim() : null;
-    const endStr = parts[1] ? parts[1].trim() : null;
-
-    if (!startStr)
-      return {
-        start: baseDate.toISOString(),
-        end: new Date(
-          baseDate.getTime() + serviceDurationMinutes * 60000
-        ).toISOString(),
-      };
-
-    const start = new Date(`${baseDate.toDateString()} ${startStr}`);
-
-    if (endStr) {
-      const end = new Date(`${baseDate.toDateString()} ${endStr}`);
-      return { start: start.toISOString(), end: end.toISOString() };
+// ...existing code...
+// ...existing code...
+// ErrorBoundary for catching calendar errors
+class CalendarErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+  componentDidCatch(error, errorInfo) {
+    // You can log error here
+    // console.error("Calendar error:", error, errorInfo);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ color: "red", padding: 16 }}>
+          An error occurred in the calendar. Please reload or contact support.
+        </div>
+      );
     }
-
-    const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
-    return { start: start.toISOString(), end: end.toISOString() };
-  } catch (e) {
-    const fallbackStart = new Date(dateStr).toISOString();
-    const fallbackEnd = new Date(
-      new Date(dateStr).getTime() + 60 * 60000
-    ).toISOString();
-    return { start: fallbackStart, end: fallbackEnd };
+    return this.props.children;
   }
 }
 
-export default function StaffCalendar({
+import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
+import { format, parse, startOfWeek, getDay } from "date-fns";
+import enUS from "date-fns/locale/en-US";
+import "react-big-calendar/lib/css/react-big-calendar.css";
+const locales = {
+  "en-US": enUS,
+};
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 1 }),
+  getDay,
+  locales,
+});
+import "./staffCalendar.css";
+import BookingModal from "../../components/BookingModal";
+import { getStaffColor } from "./staffColors";
+import { THEME } from "../../config/theme";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
+
+/**
+ * Converts a booking's date and timeSlot into proper ISO start/end times
+ * Handles various edge cases and ensures compatibility with all calendar views
+ */
+function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
+  // Always return a valid ISO start/end for calendar
+  let dateStr = booking.date;
+  if (!dateStr || typeof dateStr !== "string") {
+    dateStr = new Date().toISOString().split("T")[0];
+  }
+  if (dateStr.includes("T")) {
+    dateStr = dateStr.split("T")[0];
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    // fallback to today
+    dateStr = new Date().toISOString().split("T")[0];
+  }
+  const timeSlot = (booking.timeSlot || "").trim();
+  let startTime = "09:00";
+  let endTime = null;
+  if (timeSlot) {
+    const parts = timeSlot.split("-").map((p) => p.trim());
+    if (/^\d{1,2}:\d{2}/.test(parts[0])) {
+      startTime = parts[0];
+    }
+    if (parts[1] && /^\d{1,2}:\d{2}/.test(parts[1])) {
+      endTime = parts[1];
+    }
+  }
+  let startDateTime = new Date(`${dateStr}T${startTime}:00`);
+  let endDateTime;
+  if (endTime) {
+    endDateTime = new Date(`${dateStr}T${endTime}:00`);
+  } else {
+    endDateTime = new Date(
+      startDateTime.getTime() + serviceDurationMinutes * 60 * 1000,
+    );
+  }
+  // If invalid, fallback to today 09:00
+  if (isNaN(startDateTime.getTime())) {
+    startDateTime = new Date();
+    startDateTime.setHours(9, 0, 0, 0);
+    endDateTime = new Date(
+      startDateTime.getTime() + serviceDurationMinutes * 60 * 1000,
+    );
+  }
+  return {
+    start: startDateTime.toISOString(),
+    end: endDateTime.toISOString(),
+  };
+}
+
+/**
+ * Generate unique event ID from booking
+ */
+function getEventId(booking) {
+  if (booking.id) return String(booking.id);
+  if (booking._id) return String(booking._id);
+  return `booking_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+/**
+ * Get staff name from booking with fallbacks
+ */
+function getStaffNameFromBooking(booking, staffUsers = [], usersById = {}) {
+  // Direct staffName field
+  if (booking.staffName) return booking.staffName;
+
+  // Try to find in staffUsers
+  const staffId = booking.staffId || booking.staff;
+  if (staffId && staffUsers.length > 0) {
+    const staff = staffUsers.find(
+      (s) =>
+        String(s._id) === String(staffId) ||
+        String(s.id) === String(staffId) ||
+        String(s.staffId) === String(staffId),
+    );
+    if (staff) return staff.name || staff.fullName || staff.displayName || "";
+  }
+
+  // Try to find in usersById
+  if (staffId && usersById[staffId]) {
+    return (
+      usersById[staffId].name ||
+      usersById[staffId].fullName ||
+      usersById[staffId].displayName ||
+      ""
+    );
+  }
+
+  return staffId || "Unknown Staff";
+}
+
+function StaffCalendar({
   staffUsers = [],
   services = [],
   usersById = {},
@@ -51,15 +149,11 @@ export default function StaffCalendar({
 }) {
   const calendarRef = useRef(null);
   const miniRef = useRef(null);
+
   const [events, setEvents] = useState([]);
+  const [calendarView, setCalendarView] = useState("timeGridWeek");
   const [selectedStaff, setSelectedStaff] = useState(() => new Set());
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const [miniCalendarDate, setMiniCalendarDate] = useState(() => new Date());
-  const [hoverInfo, setHoverInfo] = useState(null);
-  const [selectedBooking, setSelectedBooking] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [todayDate] = useState(() => {
-    // Logic: compute today's date in 'DD Month, YYYY' format (e.g., '12 May, 2024')
+  const [todayDate, setTodayDate] = useState(() => {
     const today = new Date();
     return today.toLocaleDateString("en-US", {
       day: "numeric",
@@ -67,340 +161,259 @@ export default function StaffCalendar({
       year: "numeric",
     });
   });
-  // normalize identifiers for tolerant matching (e.g. STAFF_001 vs STAFF001)
+
+  // Normalize keys for consistent matching
   const normalizeKey = (v) =>
     (v || "")
       .toString()
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
 
-  // map of staffId/_id -> name for bookings that reference staff by id
-  const staffMap = useMemo(() => {
-    const m = {};
+  // Get unique staff list
+  const uniqueStaffList = useMemo(() => {
+    const seen = new Map();
     (staffUsers || []).forEach((s) => {
-      const id = s.staffId || s._id || s.id;
-      const name = s.name || id || "";
-      if (id) m[id] = name;
-      if (name && !m[name]) m[name] = name;
-    });
-    // also merge usersById entries (from user service)
-    Object.keys(usersById || {}).forEach((k) => {
-      const u = usersById[k];
-      if (!u) return;
-      const id = u.id || k;
-      const name = u.name || u.fullName || u.displayName || id;
-      if (id) m[id] = name;
-      if (name && !m[name]) m[name] = name;
-    });
-    return m;
-  }, [staffUsers, usersById]);
-
-  useEffect(() => {
-    console.log("[StaffCalendar] staffUsers:", staffUsers);
-    // if nothing selected yet, default to selecting all staff (normalized)
-    setSelectedStaff((prev) => {
-      const next = new Set(prev || []);
-      if (next.size === 0) {
-        (staffUsers || []).forEach((st) => {
-          const display = st.name || st.staffId || String(st._id || "");
-          if (display) next.add(normalizeKey(display));
-          if (st.staffId) next.add(normalizeKey(st.staffId));
-          if (st._id) next.add(normalizeKey(String(st._id)));
-        });
-      } else {
-        // ensure any new staff entries are added in normalized form
-        (staffUsers || []).forEach((st) => {
-          const display = st.name || st.staffId || String(st._id || "");
-          if (!display) return;
-          next.add(normalizeKey(display));
-          if (st.staffId) next.add(normalizeKey(st.staffId));
-          if (st._id) next.add(normalizeKey(String(st._id)));
-        });
+      const key =
+        s.staffId || s._id || s.id || s.name || `staff_${Math.random()}`;
+      if (!seen.has(String(key))) {
+        seen.set(String(key), s);
       }
-      return next;
     });
+    return Array.from(seen.values());
   }, [staffUsers]);
 
-  useEffect(() => {
-    if (initialEventsProp) {
-      setEvents(initialEventsProp);
-      return;
+  /**
+   * Convert raw bookings to calendar events
+   * Ensures all events have proper start/end times for all views
+   */
+  const allEvents = useMemo(() => {
+    let bookingsToProcess = [];
+    if (initialEventsProp && Array.isArray(initialEventsProp)) {
+      bookingsToProcess = initialEventsProp;
+    } else if (Array.isArray(rawBookings)) {
+      bookingsToProcess = rawBookings;
     }
-
-    // If rawBookings prop provided, map them immediately (no network)
-    if (rawBookings && Array.isArray(rawBookings)) {
-      const normalized = (rawBookings || []).map((b) => {
-        const id = b.id || b._id || String(Math.random());
-        let start = b.start || b.startAt || b.startDate || null;
-        let end = b.end || b.endAt || b.endDate || null;
-        if (!start && b.date) {
-          const svc =
-            (services || []).find(
-              (s) =>
-                s._id === b.serviceId ||
-                s.id === b.serviceId ||
-                s.key === b.serviceId
-            ) || {};
-          const duration = svc.duration || 60;
-          const range = parseSlotToRange(b.date, b.timeSlot, duration);
-          start = range.start;
-          end = range.end;
-        }
-        const staffIdentifier =
-          b.staffName || b.staff || b.staffId || b.staffIdName || "";
-        const staffName = staffMap[staffIdentifier] || staffIdentifier || "";
-        const color = getStaffColor(staffName);
-        return {
-          id,
-          title: b.title || b.serviceName || b.type || "Booking",
-          start,
-          end,
-          backgroundColor: color,
-          borderColor: color,
-          extendedProps: {
-            staffName,
-            staffId: staffIdentifier,
-            staffKey: normalizeKey(staffIdentifier),
-            type: b.type || b.serviceName || "",
-            location: b.location || b.station || "",
-            raw: b,
-          },
-        };
-      });
-      setEvents(normalized);
-      return;
-    }
-
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await fetch(`${API_BASE}/bookings`);
-        if (!res.ok) throw new Error("Failed to fetch bookings");
-        const data = await res.json();
-        const bookings = data?.data?.bookings || data?.bookings || [];
-        if (!mounted) return;
-        const normalized = bookings.map((b) => {
-          const id = b.id || b._id || String(Math.random());
-          let start = b.start || b.startAt || b.startDate || null;
-          let end = b.end || b.endAt || b.endDate || null;
-          if (!start && b.date) {
-            const svc =
-              (services || []).find(
-                (s) =>
-                  s._id === b.serviceId ||
-                  s.id === b.serviceId ||
-                  s.key === b.serviceId
-              ) || {};
-            const duration = svc.duration || 60;
-            const range = parseSlotToRange(b.date, b.timeSlot, duration);
-            start = range.start;
-            end = range.end;
-          }
-          const staffIdentifier =
-            b.staffName || b.staff || b.staffId || b.staffIdName || "";
-          const staffName = staffMap[staffIdentifier] || staffIdentifier || "";
-          const color = getStaffColor(staffName);
-          return {
-            id,
-            title: b.title || b.serviceName || b.type || "Booking",
-            start,
-            end,
-            backgroundColor: color,
-            borderColor: color,
-            extendedProps: {
-              staffName,
-              staffId: staffIdentifier,
-              staffKey: normalizeKey(staffIdentifier),
-              type: b.type || b.serviceName || "",
-              location: b.location || b.station || "",
-              raw: b,
-            },
-          };
-        });
-        setEvents(normalized);
-      } catch (err) {
-        console.warn("StaffCalendar: could not load bookings:", err);
-        setEvents([]);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, [initialEventsProp, rawBookings, services, staffMap]);
-
-  const staffNameForEvent = (ev) =>
-    ev.extendedProps?.staffName || ev.extendedProps?.staff || "";
-
-  const filteredEvents = useMemo(() => {
-    console.log(
-      "[StaffCalendar] buildingFiltered events. selectedStaff size:",
-      selectedStaff.size,
-      "selectedStaff:",
-      Array.from(selectedStaff)
-    );
-    console.log("[StaffCalendar] total events:", events.length);
-    if (!selectedStaff || selectedStaff.size === 0) {
-      console.log("[StaffCalendar] no staff selected, returning all events");
-      return events;
-    }
-    const filtered = events.filter((e) => {
-      const sn = staffNameForEvent(e) || "";
-      const raw = e.extendedProps?.raw || {};
-      const staffIdInRaw =
-        raw.staffId || raw.staff || raw.staffIdName || raw.staffName || "";
-      const snKey = normalizeKey(sn);
-      const idKey = normalizeKey(staffIdInRaw);
-      const hasByName = sn && selectedStaff.has(snKey);
-      const hasById = staffIdInRaw && selectedStaff.has(idKey);
-      // also allow matching when staffName is actually an id-like value
-      const has = hasByName || hasById;
-      if (!has)
-        console.log(
-          "[StaffCalendar] event",
-          e.id,
-          "staff:",
-          sn || staffIdInRaw,
-          "NOT in selectedStaff"
+    const events = bookingsToProcess.map((booking, index) => {
+      if (!booking) return null;
+      const id = getEventId(booking);
+      const staffName = getStaffNameFromBooking(booking, staffUsers, usersById);
+      const customerName = booking.userName || booking.name || "Guest";
+      // Get service duration
+      const serviceDuration = (() => {
+        const serviceId = booking.serviceId;
+        const service = (services || []).find(
+          (s) =>
+            String(s._id) === String(serviceId) ||
+            String(s.id) === String(serviceId) ||
+            String(s.key) === String(serviceId),
         );
-      return has;
+        return (service && service.duration) || 60;
+      })();
+      // Always get valid times
+      const times = parseBookingToEventTimes(booking, serviceDuration);
+      const color = getStaffColor(staffName);
+      // Defensive: ensure all required fields
+      let title = `${booking.serviceName || "Booking"} - ${customerName}`;
+      if (
+        !id ||
+        !times.start ||
+        !times.end ||
+        !title ||
+        typeof title !== "string" ||
+        !title.trim()
+      )
+        return null;
+      return {
+        id,
+        title,
+        start: new Date(times.start),
+        end: new Date(times.end),
+        resource: {
+          booking,
+          staffName,
+          customerName,
+          staffId: booking.staffId || booking.staff || "",
+          serviceName: booking.serviceName || "",
+          color,
+        },
+        allDay: false,
+      };
     });
-    console.log("[StaffCalendar] filtered count:", filtered.length);
-    return filtered;
-  }, [events, selectedStaff]);
+    // Remove any null/undefined/invalid events
+    return events.filter((e) => e && e.title && e.start && e.end);
+  }, [rawBookings, initialEventsProp, services, staffUsers, usersById]);
 
-  function handleMiniDateClick(arg) {
-    const cal = calendarRef.current?.getApi();
-    if (cal) cal.gotoDate(arg.date);
-  }
-
-  function toggleStaff(name) {
-    const key = normalizeKey(name);
-    setSelectedStaff((prev) => {
-      const next = new Set(prev || []);
-      // find matching staff user and toggle all its normalized identifiers
-      const matching = (staffUsers || []).find((st) => {
-        const display = st.name || st.staffId || String(st._id || "");
-        const keys = [display, st.staffId, st._id]
-          .filter(Boolean)
-          .map((k) => normalizeKey(String(k)));
-        return keys.includes(key);
+  /**
+   * Filter events based on selected staff
+   * If no staff selected, show all events
+   */
+  const filteredEvents = useMemo(() => {
+    let events = [];
+    if (!selectedStaff || selectedStaff.size === 0) {
+      events = allEvents;
+    } else {
+      events = allEvents.filter((event) => {
+        if (!event) return false;
+        const staffName = event.resource?.staffName || "";
+        const staffId = event.resource?.staffId || "";
+        const staffNameKey = normalizeKey(staffName);
+        const staffIdKey = normalizeKey(staffId);
+        return selectedStaff.has(staffNameKey) || selectedStaff.has(staffIdKey);
       });
-      if (matching) {
-        const rawKeys = [matching.name, matching.staffId, matching._id]
-          .filter(Boolean)
-          .map((k) => String(k));
-        const normKeys = rawKeys.map((k) => normalizeKey(k));
-        const anyPresent = rawKeys.concat(normKeys).some((k) => next.has(k));
-        if (anyPresent) rawKeys.concat(normKeys).forEach((k) => next.delete(k));
-        else rawKeys.concat(normKeys).forEach((k) => next.add(k));
-        return next;
-      }
-      // also toggle raw form for direct matches
-      if (next.has(key) || next.has(name)) {
+    }
+    // Filter out any events missing required fields or with undefined/null
+    const validEvents = (events || []).filter(
+      (e) =>
+        e &&
+        typeof e.title === "string" &&
+        e.title.length > 0 &&
+        e.start &&
+        e.end,
+    );
+    if (validEvents.length !== (events || []).length) {
+      // Log for debugging
+      console.warn(
+        "Filtered out invalid events:",
+        (events || []).filter((e) => !e || !e.title || !e.start || !e.end),
+      );
+    }
+    return validEvents;
+  }, [allEvents, selectedStaff]);
+
+  /**
+   * Update events when raw bookings change
+   */
+  useEffect(() => {
+    // Events are automatically updated via useMemo
+  }, [rawBookings]);
+
+  /**
+   * Toggle staff selection
+   */
+  function toggleStaff(staffName) {
+    setSelectedStaff((prev) => {
+      const next = new Set(prev);
+      const key = normalizeKey(staffName);
+
+      if (next.has(key)) {
         next.delete(key);
-        next.delete(name);
       } else {
         next.add(key);
-        next.add(name);
       }
+
       return next;
     });
   }
 
-  // Logic: clear all staff selections when Unselect All is clicked
+  /**
+   * Deselect all staff
+   */
   function handleUnselectAll() {
     setSelectedStaff(new Set());
   }
 
-  function eventContent(arg) {
-    const staff = arg.event.extendedProps.staffName || "";
-    const color = arg.event.backgroundColor || getStaffColor(staff);
-    return (
-      <div
-        className="fc-event-custom"
-        style={{
-          backgroundColor: color,
-          borderColor: color,
-          "--staff-color": color,
-        }}
-      >
-        <div className="fc-event-title">{arg.event.title}</div>
-        <div className="fc-event-sub">{staff}</div>
-      </div>
+  /**
+   * Handle mini calendar date click
+   */
+  function handleMiniDateClick(arg) {
+    const cal = calendarRef.current?.getApi();
+    if (cal) {
+      cal.gotoDate(arg.date);
+    }
+
+    // Update displayed date
+    const newDate = new Date(arg.date);
+    setTodayDate(
+      newDate.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
     );
   }
 
-  function onEventMouseEnter(info) {
-    const ev = info.event;
-    const rect = info.el.getBoundingClientRect();
+  /**
+   * Custom event rendering - simpler and more robust
+   */
+  const eventPropGetter = (event) => {
+    const color = event.resource?.color || "#888";
+    return {
+      style: {
+        backgroundColor: color,
+        borderColor: color,
+        color: "#fff",
+        borderRadius: 6,
+        padding: "2px 4px",
+        fontWeight: 600,
+        fontSize: 12,
+        boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+      },
+    };
+  };
 
-    // Calculate popover dimensions (estimated)
-    const popoverWidth = 260;
-    const popoverHeight = 180;
+  const EventComponent = ({ event }) => {
+    const svc = event.resource?.serviceName || "";
+    const staff = event.resource?.staffName || "";
+    const customer = event.resource?.customerName || "";
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+        <span style={{ fontWeight: 600 }}>{svc}</span>
+        <span style={{ fontSize: 11, opacity: 0.9 }}>{customer}</span>
+        <span style={{ fontSize: 10, opacity: 0.7 }}>{staff}</span>
+      </div>
+    );
+  };
 
-    // Get viewport dimensions
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
-    // Smart positioning - try right first, then left
-    let x = rect.right + 8;
-    if (x + popoverWidth > viewportWidth - 10) {
-      x = rect.left - popoverWidth - 8;
+  // Track and control calendar view (already declared above)
+  // const [calendarView, setCalendarView] = useState(Views.WEEK);
+
+  // Log filtered events when they change
+  useEffect(() => {
+    console.log(
+      "[StaffCalendar] Filtered Events Changed:",
+      filteredEvents.length,
+    );
+    if (filteredEvents.length > 0) {
+      console.log(
+        "[StaffCalendar] First 3 events:",
+        filteredEvents.slice(0, 3).map((e) => ({
+          title: e.title,
+          start: e.start,
+          end: e.end,
+          backgroundColor: e.backgroundColor,
+        })),
+      );
     }
-    if (x < 10) {
-      x = 10;
-    }
+  }, [filteredEvents]);
 
-    // Smart vertical positioning - try top, then adjust down if needed
-    let y = rect.top;
-    if (y + popoverHeight > viewportHeight - 10) {
-      y = Math.max(10, viewportHeight - popoverHeight - 10);
-    }
-
-    setHoverInfo({
-      title: ev.title,
-      staff: ev.extendedProps.staffName,
-      type: ev.extendedProps.type,
-      location: ev.extendedProps.location,
-      start: ev.start,
-      end: ev.end,
-      x: x,
-      y: y,
-    });
-  }
-
-  function onEventMouseLeave() {
-    setHoverInfo(null);
-  }
-
-  function onEventClick(info) {
-    const booking =
-      info.event.extendedProps.booking || info.event.extendedProps.raw || {};
-    setSelectedBooking({
-      title: info.event.title,
-      name: booking.userName || booking.name || "Guest",
-      email: booking.email || booking.userInfo?.email || "",
-      phone: booking.phone || booking.userInfo?.phone || "",
-      service:
-        info.event.extendedProps.serviceName ||
-        booking.serviceName ||
-        "Service",
-      staff: info.event.extendedProps.staffName || booking.staffName || "Staff",
-      date: booking.date ? new Date(booking.date).toLocaleDateString() : "",
-      time: booking.timeSlot || "",
-      notes: booking.notes || "",
-      status: booking.status || "Pending",
-    });
+  /**
+   * Handle event click
+   */
+  function handleEventClick({ event }) {
+    if (!event || !event.resource) return;
+    const { booking, staffName, serviceName, customerName } = event.resource;
+    const enrichedBooking = {
+      ...booking,
+      userName: customerName,
+      serviceName,
+      staffName,
+    };
+    setSelectedBooking(enrichedBooking);
     setModalOpen(true);
   }
 
   return (
     <div className="staff-calendar-grid">
+      {/* Left Sidebar: Mini Calendar + Staff List */}
       <aside className="staff-calendar-sidebar">
+        {/* Mini Calendar Section */}
         <div className="sidebar-section">
           <div className="mini-calendar-header">
             <button
-              onClick={() => miniRef.current.getApi().prev()}
+              onClick={() => miniRef.current?.getApi()?.prev()}
               className="mini-nav-btn"
               title="Previous month"
             >
@@ -408,7 +421,7 @@ export default function StaffCalendar({
             </button>
             <div className="mini-calendar-month-title">{todayDate}</div>
             <button
-              onClick={() => miniRef.current.getApi().next()}
+              onClick={() => miniRef.current?.getApi()?.next()}
               className="mini-nav-btn"
               title="Next month"
             >
@@ -416,21 +429,11 @@ export default function StaffCalendar({
             </button>
           </div>
           <div className="mini-calendar">
-            <FullCalendar
-              plugins={[dayGridPlugin, interactionPlugin]}
-              initialView="dayGridMonth"
-              height="auto"
-              dateClick={handleMiniDateClick}
-              datesSet={(dateInfo) =>
-                setMiniCalendarDate(dateInfo.view.currentStart)
-              }
-              headerToolbar={{ left: "", center: "", right: "" }}
-              dayHeaderFormat={{ weekday: "narrow" }}
-              ref={miniRef}
-            />
+            {/* Mini calendar will be replaced with React Big Calendar or a suitable alternative */}
           </div>
         </div>
 
+        {/* Staff List Section */}
         <div className="sidebar-section">
           <div className="staff-section-header">
             <h3 className="sidebar-title">Staff</h3>
@@ -438,28 +441,33 @@ export default function StaffCalendar({
               onClick={handleUnselectAll}
               className="unselect-all-btn"
               title="Unselect all staff"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.PRIMARY_DARK})`,
+              }}
             >
               Unselect All
             </button>
           </div>
           <div className="staff-list">
-            {(staffUsers || []).map((s) => {
-              const name = s.name || s.staffId || String(s._id || "");
-              const color = getStaffColor(name);
-              const norm = normalizeKey(name);
-              const isSelected = selectedStaff.has(norm);
+            {uniqueStaffList.map((staff) => {
+              const staffId = staff.staffId || staff._id || staff.id;
+              const staffName = staff.name || staff.fullName || "Unknown";
+              const color = getStaffColor(staffName);
+              const normalizedName = normalizeKey(staffName);
+              const isSelected = selectedStaff.has(normalizedName);
+
               return (
                 <div
-                  key={name}
+                  key={staffId}
                   className={`staff-item-bar ${isSelected ? "selected" : ""}`}
                   style={{ backgroundColor: color }}
-                  onClick={() => toggleStaff(name)}
+                  onClick={() => toggleStaff(staffName)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      toggleStaff(name);
+                      toggleStaff(staffName);
                     }
                   }}
                 >
@@ -467,9 +475,10 @@ export default function StaffCalendar({
                     type="checkbox"
                     className="staff-checkbox"
                     checked={isSelected}
-                    onChange={() => toggleStaff(name)}
+                    onChange={() => toggleStaff(staffName)}
+                    aria-label={`Select ${staffName}`}
                   />
-                  <span className="staff-name-text">{name}</span>
+                  <span className="staff-name-text">{staffName}</span>
                 </div>
               );
             })}
@@ -477,241 +486,99 @@ export default function StaffCalendar({
         </div>
       </aside>
 
+      {/* Right Main Area: Big Calendar with Views */}
       <main className="staff-calendar-main">
+        {/* View Control Buttons */}
         <div className="calendar-toolbar">
           <div className="view-buttons">
             <button
-              onClick={() =>
-                calendarRef.current.getApi().changeView("dayGridMonth")
-              }
+              onClick={() => setCalendarView(Views.MONTH)}
+              className={`view-btn${calendarView === Views.MONTH ? " active" : ""}`}
+              title="Month view"
             >
               Month
             </button>
             <button
-              onClick={() =>
-                calendarRef.current.getApi().changeView("timeGridWeek")
-              }
+              onClick={() => setCalendarView(Views.WEEK)}
+              className={`view-btn${calendarView === Views.WEEK ? " active" : ""}`}
+              title="Week view"
             >
               Week
             </button>
             <button
-              onClick={() =>
-                calendarRef.current.getApi().changeView("timeGridDay")
-              }
+              onClick={() => setCalendarView(Views.DAY)}
+              className={`view-btn${calendarView === Views.DAY ? " active" : ""}`}
+              title="Day view"
             >
               Day
             </button>
             <button
-              onClick={() =>
-                calendarRef.current.getApi().changeView("listWeek")
-              }
+              onClick={() => setCalendarView(Views.AGENDA)}
+              className={`view-btn${calendarView === Views.AGENDA ? " active" : ""}`}
+              title="List view"
             >
               List
             </button>
           </div>
-          <div className="goto-controls">
-            <button onClick={() => calendarRef.current.getApi().today()}>
-              Today
-            </button>
-            <button onClick={() => calendarRef.current.getApi().prev()}>
-              ◀
-            </button>
-            <button onClick={() => calendarRef.current.getApi().next()}>
-              ▶
-            </button>
-          </div>
         </div>
 
-        <FullCalendar
-          ref={calendarRef}
-          plugins={[
-            dayGridPlugin,
-            timeGridPlugin,
-            interactionPlugin,
-            listPlugin,
-          ]}
-          initialView="timeGridDay"
-          headerToolbar={false}
-          events={filteredEvents}
-          eventContent={eventContent}
-          eventMouseEnter={onEventMouseEnter}
-          eventMouseLeave={onEventMouseLeave}
-          eventClick={onEventClick}
-          selectable={true}
-          nowIndicator={true}
-          height="auto"
-          slotDuration="00:30:00"
-          slotLabelInterval="00:30:00"
-          slotLabelFormat={{
-            hour: "numeric",
-            minute: "2-digit",
-            meridiem: "short",
-          }}
-          slotMinTime="09:00"
-          slotMaxTime="17:00"
-          allDaySlot={false}
-          eventDisplay="block"
-        />
+        {(() => {
+          console.log(
+            "[StaffCalendar] About to render calendar with",
+            filteredEvents.length,
+            "events",
+          );
+          if (filteredEvents.length > 0) {
+            console.log(
+              "[StaffCalendar] First 5 event times:",
+              filteredEvents.slice(0, 5).map((e) => ({
+                title: e.title,
+                start: e.start,
+                end: e.end,
+              })),
+            );
+          }
+        })()}
 
-        {hoverInfo && (
-          <div
-            className="event-popover"
-            style={{ left: hoverInfo.x, top: hoverInfo.y }}
-          >
-            <div className="pop-title">{hoverInfo.title}</div>
-            <div className="pop-line">
-              <strong>Staff:</strong> {hoverInfo.staff || "—"}
-            </div>
-            <div className="pop-line">
-              <strong>Type:</strong> {hoverInfo.type || "—"}
-            </div>
-            <div className="pop-line">
-              <strong>Location:</strong> {hoverInfo.location || "—"}
-            </div>
-            <div className="pop-line">
-              <strong>From:</strong>{" "}
-              {hoverInfo.start
-                ? new Date(hoverInfo.start).toLocaleString()
-                : "—"}
-            </div>
-            <div className="pop-line">
-              <strong>To:</strong>{" "}
-              {hoverInfo.end ? new Date(hoverInfo.end).toLocaleString() : "—"}
-            </div>
-          </div>
-        )}
-
-        {modalOpen && selectedBooking && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div
-              className="absolute inset-0 bg-black opacity-40"
-              onClick={() => setModalOpen(false)}
-            />
-            <div className="relative max-w-lg w-full bg-white rounded-lg shadow-lg p-6 z-10 mx-4">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-800">
-                    Booking Details
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {selectedBooking.name} • {selectedBooking.service}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setModalOpen(false)}
-                  className="p-1 rounded hover:bg-gray-100 transition-colors"
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-3 text-sm">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Date
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.date || "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Time
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.time || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Customer Name
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.name || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Service
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.service || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Staff Member
-                    </div>
-                    <div className="font-medium text-gray-800 mt-1">
-                      {selectedBooking.staff || "—"}
-                    </div>
-                  </div>
-                </div>
-
-                {(selectedBooking.email || selectedBooking.phone) && (
-                  <div className="border-t border-gray-200 pt-3">
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                      Contact Info
-                    </div>
-                    {selectedBooking.email && (
-                      <div className="text-gray-700">
-                        {selectedBooking.email}
-                      </div>
-                    )}
-                    {selectedBooking.phone && (
-                      <div className="text-gray-700">
-                        {selectedBooking.phone}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedBooking.notes && (
-                  <div className="border-t border-gray-200 pt-3">
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                      Notes
-                    </div>
-                    <div className="text-gray-700 p-2 bg-amber-50 border-l-2 border-amber-300 rounded">
-                      {selectedBooking.notes}
-                    </div>
-                  </div>
-                )}
-
-                <div className="border-t border-gray-200 pt-3">
-                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                    Status
-                  </div>
-                  <div className="mt-1">
-                    <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
-                      {selectedBooking.status || "Pending"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-end">
-                <button
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Main Calendar */}
+        <CalendarErrorBoundary>
+          <Calendar
+            localizer={localizer}
+            events={filteredEvents}
+            startAccessor="start"
+            endAccessor="end"
+            style={{ height: 600, minHeight: 400, width: "100%" }}
+            views={{
+              month: true,
+              week: true,
+              day: true,
+              agenda: true,
+            }}
+            view={calendarView}
+            onView={setCalendarView}
+            components={{
+              event: EventComponent,
+            }}
+            eventPropGetter={eventPropGetter}
+            onSelectEvent={handleEventClick}
+            popup
+            toolbar
+            selectable={false}
+          />
+        </CalendarErrorBoundary>
       </main>
+
+      {/* Booking Details Modal */}
+      <BookingModal
+        open={modalOpen}
+        booking={selectedBooking}
+        onClose={() => {
+          setModalOpen(false);
+          setSelectedBooking(null);
+        }}
+      />
     </div>
   );
 }
+
+export default StaffCalendar;

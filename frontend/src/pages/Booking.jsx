@@ -2,6 +2,16 @@ import React, { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import { useSettings } from "../context/SettingsContext";
+import {
+  isWithinBusinessHours,
+  isValidBookingDate,
+  formatDayName,
+  formatBusinessHours,
+  getDayOfWeek,
+  isInCustomClosure,
+  getClosureReason,
+} from "../utils/businessHoursUtils";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
@@ -19,6 +29,7 @@ const Booking = () => {
     notes: "",
   });
   const [availableSlots, setAvailableSlots] = useState([]);
+  const { settings } = useSettings();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -85,20 +96,113 @@ const Booking = () => {
   const handleCheck = async () => {
     if (!form.staffId || !form.date)
       return toast.push("Please pick staff and date first", "error");
+
+    // Check if date is in custom closure
+    if (settings && settings.customClosures) {
+      if (isInCustomClosure(form.date, settings.customClosures)) {
+        const reason = getClosureReason(form.date, settings.customClosures);
+        return toast.push(
+          `The salon is closed on the selected date${
+            reason ? ` (${reason})` : ""
+          }. Please select another day.`,
+          "error"
+        );
+      }
+    }
+
+    // Validate business hours - check if the selected date is within business hours
+    if (settings && settings.businessHours) {
+      const dayOfWeek = getDayOfWeek(form.date);
+      const dayHours = settings.businessHours[dayOfWeek];
+
+      if (!dayHours || !dayHours.isOpen) {
+        return toast.push(
+          `The salon is closed on ${formatDayName(
+            dayOfWeek
+          )}. Please select another day.`,
+          "error"
+        );
+      }
+    }
+
     const url = new URL(`${API_BASE}/availability`);
     url.searchParams.set("staffId", form.staffId);
     url.searchParams.set("date", form.date);
     if (form.serviceId) url.searchParams.set("serviceId", form.serviceId);
     const res = await fetch(url.toString());
     const payload = await res.json();
-    if (payload.success) setAvailableSlots(payload.data.availableSlots || []);
-    else toast.push(payload.message || "Failed to fetch availability", "error");
+    if (payload.success) {
+      // Filter available slots based on business hours
+      let slots = payload.data.availableSlots || [];
+      if (settings && settings.businessHours && form.date) {
+        slots = slots.filter((slot) => {
+          // Extract start time from slot range (e.g., "09:00-10:00" -> "09:00")
+          const startTime = slot.split("-")[0];
+          const { isWithinHours } = isWithinBusinessHours(
+            settings.businessHours,
+            form.date,
+            startTime
+          );
+          return isWithinHours;
+        });
+
+        if (slots.length === 0) {
+          toast.push(
+            "No available slots within business hours. Please select another date.",
+            "error"
+          );
+          return;
+        }
+      }
+      setAvailableSlots(slots);
+    } else
+      toast.push(payload.message || "Failed to fetch availability", "error");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.serviceId || !form.staffId || !form.date || !form.timeSlot) {
       return toast.push("Please complete the booking form", "error");
+    }
+
+    // Check if date is in custom closure
+    if (settings && settings.customClosures) {
+      if (isInCustomClosure(form.date, settings.customClosures)) {
+        const reason = getClosureReason(form.date, settings.customClosures);
+        return toast.push(
+          `The salon is closed on the selected date${
+            reason ? ` (${reason})` : ""
+          }. Please choose another date.`,
+          "error"
+        );
+      }
+    }
+
+    // Validate business hours before submitting
+    if (settings && settings.businessHours) {
+      const { isOpen, isWithinHours } = isWithinBusinessHours(
+        settings.businessHours,
+        form.date,
+        form.timeSlot
+      );
+
+      if (!isOpen) {
+        return toast.push(
+          "The salon is closed on the selected date. Please choose another date.",
+          "error"
+        );
+      }
+
+      if (!isWithinHours) {
+        const dayOfWeek = getDayOfWeek(form.date);
+        const dayHours = settings.businessHours[dayOfWeek];
+        return toast.push(
+          `The selected time is outside business hours (${formatBusinessHours(
+            dayHours
+          )}). Please choose a different time.`,
+          "error"
+        );
+      }
     }
 
     const user = localStorage.getItem("user")

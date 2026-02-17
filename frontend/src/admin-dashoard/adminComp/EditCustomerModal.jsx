@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -46,52 +47,64 @@ const EditCustomerModal = ({ user, onClose, onSaved }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-xl">
-        <h3 className="text-xl font-semibold text-center text-purple-700 mb-6">
-          Edit Customer
-        </h3>
-
-        <form onSubmit={handleSave} className="space-y-4">
-          {/* Name */}
-          <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium">Name</label>
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "400px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h3>Edit Customer</h3>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <form onSubmit={handleSave} className="modal-form">
+          <div>
+            <label className="block text-sm">Name *</label>
             <input
+              required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full border p-2 rounded"
             />
           </div>
-
-          {/* Email */}
-          <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium">Email</label>
+          <div>
+            <label className="block text-sm">Email *</label>
             <input
+              required
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full border p-2 rounded"
             />
           </div>
-
-          {/* Phone */}
-          <div className="flex items-center gap-4">
-            <label className="w-32 text-sm font-medium">Phone Number</label>
+          <div>
+            <label className="block text-sm">Phone</label>
             <input
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="flex-1 bg-purple-100/60 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-full border p-2 rounded"
             />
           </div>
-
-          {/* Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-6 bg-purple-700 hover:bg-purple-800 text-white py-2.5 rounded-lg font-semibold transition disabled:opacity-60"
-          >
-            {loading ? "Saving..." : "Done"}
-          </button>
+          <div className="modal-footer">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={loading}
+              style={{ backgroundColor: THEME.SECONDARY }}
+            >
+              {loading ? "Saving..." : "Done"}
+            </button>
+          </div>
         </form>
       </div>
     </div>

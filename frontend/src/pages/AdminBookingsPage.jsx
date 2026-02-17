@@ -47,55 +47,14 @@ const AdminBookingsPage = () => {
     "No-Show",
   ];
 
-  // Only future appointments, sorted ascending by date/time
-  const futureBookings = useMemo(() => {
-    const now = Date.now();
-    const toDateTime = (b) => {
-      try {
-        const d = new Date(b.date);
-        if (isNaN(d)) return null;
-        const ds = d.toDateString();
-        const rawTs = b.timeSlot || "00:00";
-        const ts = String(rawTs).split("-")[0].trim();
-        const dt = new Date(`${ds} ${ts}`);
-        if (isNaN(dt)) return null;
-        return dt;
-      } catch {
-        return null;
-      }
-    };
-
-    let filtered = (bookings || []).filter((b) => {
-      const dt = toDateTime(b);
-      if (!dt) return false;
-      const status = (b.status || "").toLowerCase();
-      if (["cancelled", "completed", "no-show"].includes(status)) return false;
-      return dt.getTime() > now;
-    });
-
-    // Apply staff filter
-    if (selectedStaff) {
-      filtered = filtered.filter(
-        (b) =>
-          String(b.staffId) === String(selectedStaff) ||
-          String(b.staff?.id) === String(selectedStaff)
-      );
-    }
-
-    // Apply date filter
-    if (selectedDate) {
-      filtered = filtered.filter((b) => {
-        const bookingDate = new Date(b.date).toISOString().split("T")[0];
-        return bookingDate === selectedDate;
-      });
-    }
-
-    return filtered.sort((a, b) => {
-      const da = toDateTime(a)?.getTime() || 0;
-      const db = toDateTime(b)?.getTime() || 0;
+  // Show ALL bookings (past, present, future) without filtering
+  const allBookings = useMemo(() => {
+    return (bookings || []).sort((a, b) => {
+      const da = new Date(a.date).getTime() || 0;
+      const db = new Date(b.date).getTime() || 0;
       return da - db;
     });
-  }, [bookings, selectedStaff, selectedDate]);
+  }, [bookings]);
 
   const loadBookings = async () => {
     try {
@@ -113,7 +72,7 @@ const AdminBookingsPage = () => {
       const list = data.data?.bookings || [];
 
       const ids = Array.from(
-        new Set(list.map((b) => b.userId).filter(Boolean))
+        new Set(list.map((b) => b.userId).filter(Boolean)),
       );
 
       let localUsersById = {};
@@ -124,7 +83,7 @@ const AdminBookingsPage = () => {
           const userDataFn = async () => {
             const ures = await fetch(
               `${USER_API_BASE}/users?ids=${encodeURIComponent(ids.join(","))}`,
-              { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+              { headers: token ? { Authorization: `Bearer ${token}` } : {} },
             );
             if (!ures.ok) throw new Error(`HTTP ${ures.status}`);
             return await ures.json();
@@ -158,16 +117,44 @@ const AdminBookingsPage = () => {
       }
 
       setBookings(
-        list.map((b) => ({
-          ...b,
-          userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
-          userName:
-            (localUsersById[b.userId] && localUsersById[b.userId].name) ||
-            (usersById[b.userId] && usersById[b.userId].name) ||
-            b.userName ||
-            b.userId ||
-            "Guest",
-        }))
+        list.map((b) => {
+          // Resolve service name from services array if not already set
+          let serviceName = b.serviceName;
+          if (!serviceName && b.serviceId && services && services.length > 0) {
+            const service = services.find(
+              (s) =>
+                s._id === b.serviceId ||
+                s.id === b.serviceId ||
+                s.key === b.serviceId,
+            );
+            serviceName = service ? service.name : b.serviceName;
+          }
+
+          // Resolve staff name from staffUsers array if not already set
+          let staffName = b.staffName;
+          if (!staffName && b.staffId && staffUsers && staffUsers.length > 0) {
+            const staff = staffUsers.find(
+              (s) =>
+                s._id === b.staffId ||
+                s.id === b.staffId ||
+                s.staffId === b.staffId,
+            );
+            staffName = staff ? staff.name : b.staffName;
+          }
+
+          return {
+            ...b,
+            serviceName,
+            staffName,
+            userInfo: localUsersById[b.userId] || usersById[b.userId] || null,
+            userName:
+              (localUsersById[b.userId] && localUsersById[b.userId].name) ||
+              (usersById[b.userId] && usersById[b.userId].name) ||
+              b.userName ||
+              b.userId ||
+              "Guest",
+          };
+        }),
       );
     } catch (err) {
       console.error(err);
@@ -180,14 +167,41 @@ const AdminBookingsPage = () => {
     setBookings((prev) =>
       prev.map((b) => {
         const info = usersById[b.userId] || null;
+
+        // Resolve service name from services array if not already set
+        let serviceName = b.serviceName;
+        if (!serviceName && b.serviceId && services && services.length > 0) {
+          const service = services.find(
+            (s) =>
+              s._id === b.serviceId ||
+              s.id === b.serviceId ||
+              s.key === b.serviceId,
+          );
+          serviceName = service ? service.name : b.serviceName;
+        }
+
+        // Resolve staff name from staffUsers array if not already set
+        let staffName = b.staffName;
+        if (!staffName && b.staffId && staffUsers && staffUsers.length > 0) {
+          const staff = staffUsers.find(
+            (s) =>
+              s._id === b.staffId ||
+              s.id === b.staffId ||
+              s.staffId === b.staffId,
+          );
+          staffName = staff ? staff.name : b.staffName;
+        }
+
         return {
           ...b,
+          serviceName,
+          staffName,
           userInfo: info || b.userInfo || null,
           userName: (info && info.name) || b.userName || b.userId || "Guest",
         };
-      })
+      }),
     );
-  }, [usersById]);
+  }, [usersById, services, staffUsers]);
 
   const loadCatalog = async () => {
     const data = await cachedFetch("services", async () => {
@@ -220,11 +234,11 @@ const AdminBookingsPage = () => {
 
       if (data && data.success && data.data?.users) {
         const sortedUsers = data.data.users.sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
         );
 
         const staff = sortedUsers.filter(
-          (u) => u.role && u.role.toLowerCase() === "staff"
+          (u) => u.role && u.role.toLowerCase() === "staff",
         );
         setStaffUsers(staff);
 
@@ -278,7 +292,7 @@ const AdminBookingsPage = () => {
   const handleDeleteBooking = async (id) => {
     try {
       const ok = window.confirm(
-        "Are you sure you want to delete this booking?"
+        "Are you sure you want to delete this booking?",
       );
       if (!ok) return;
 
@@ -306,25 +320,32 @@ const AdminBookingsPage = () => {
   }, []);
 
   useEffect(() => {
-    console.log("[AdminBookingsPage] bookings:", bookings.length, bookings);
-    console.log("[AdminBookingsPage] services:", services.length);
-    console.log(
-      "[AdminBookingsPage] staffUsers:",
-      staffUsers.length,
-      staffUsers
-    );
-    console.log("[AdminBookingsPage] usersById keys:", Object.keys(usersById));
+    console.log("[AdminBookingsPage] CALENDAR DATA:");
+    console.log("  Bookings:", bookings.length, bookings);
+    console.log("  Services:", services.length, services);
+    console.log("  Staff Users:", staffUsers.length, staffUsers);
+    console.log("  Users By ID:", Object.keys(usersById).length, "users");
+
+    // Check if bookings have required fields
+    if (bookings.length > 0) {
+      const firstBooking = bookings[0];
+      console.log("  First Booking Structure:", {
+        id: firstBooking.id || firstBooking._id,
+        date: firstBooking.date,
+        timeSlot: firstBooking.timeSlot,
+        serviceName: firstBooking.serviceName,
+        staffName: firstBooking.staffName,
+        userName: firstBooking.userName,
+        status: firstBooking.status,
+      });
+    }
   }, [bookings, services, staffUsers, usersById]);
 
   return (
-<<<<<<< Updated upstream
-    <div className="admin-main-container min-h-screen">
-=======
     <div
       className="admin-main-container min-h-screen flex flex-col"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
->>>>>>> Stashed changes
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -347,82 +368,12 @@ const AdminBookingsPage = () => {
       />
 
       <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-20 p-2 md:p-4 md:ml-64">
+        <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto space-y-6">
-<<<<<<< Updated upstream
-            <div className="flex items-center justify-between mb-6">
-              {/* <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                Appointments
-              </h1> */}
-              <div className="flex items-center gap-2">
-                {/* Filters button - Mobile only */}
-                <button
-                  onClick={() => setMobileFiltersOpen(true)}
-                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                  aria-label="Open filters"
-                  title="Open filters"
-                >
-                  <svg
-                    className="w-6 h-6 text-gray-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                    />
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="md:hidden p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
-                  aria-label="Toggle menu"
-                >
-                  <svg
-                    className="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Top header with notifications + avatar */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4">
-              <TopNav
-                title="Appointments"
-                adminUser={
-                  (JSON.parse(localStorage.getItem("user") || "null") || {})
-                    .user || JSON.parse(localStorage.getItem("user") || "null")
-                }
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem("user");
-                  } catch (e) {}
-                  window.location.href = "/signin";
-                }}
-              />
-            </div>
-
-            {/* Calendar Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
-=======
             {/* Calendar Section */}
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
->>>>>>> Stashed changes
               <StaffCalendar
-                rawBookings={bookings}
+                rawBookings={allBookings}
                 services={services}
                 staffUsers={staffUsers}
                 usersById={usersById}
@@ -430,16 +381,12 @@ const AdminBookingsPage = () => {
             </div>
 
             {/* Future Appointments Section */}
-<<<<<<< Updated upstream
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
-=======
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
->>>>>>> Stashed changes
               <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
                 Upcoming Appointments
               </h2>
               <AdminBookings
-                bookings={futureBookings}
+                bookings={allBookings}
                 STATUSES={STATUSES}
                 onUpdateBookingStatus={handleUpdateBookingStatus}
                 onDeleteBooking={handleDeleteBooking}

@@ -1,27 +1,24 @@
 :root {
-<<<<<<< Updated upstream
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --muted: #6b7280;
-  /* GlowFlow-like palette */
-  --brand: #732e9b; /* purple accent */
-  --brand-soft: #f3e8fa; /* light purple tint */
-  --ink: #111827; /* near-black */
-  --ink-2: #374151; /* gray-700 */
-  --line: #e5e7eb; /* gray-200 borders */
-  --admin-sidebar-width: 16rem; /* 256px default sidebar width */
-}
-
-/* Admin main container with background image */
-=======
-  --bg: #ffffff;
-  --card: #ffffff;
+  /* Admin colors - controlled from theme.js via main.jsx */
+  --bg: #ffffff; /* Will be overridden by main.jsx */
+  --card: #ffffff; /* Will be overridden by main.jsx */
   --card-alt: #f8f9fa;
   --muted: #6b7280;
-  /* White theme palette */
-  --brand: #9d4edd; /* vibrant purple */
-  --brand-soft: #f3e8ff; /* light purple background */
-  --brand-light: #7c3aed; /* darker purple for text */
+
+  /* Secondary color for highlights - controlled from theme.js */
+  --secondary: #d43365; /* Will be overridden by main.jsx */
+  --button-color: #ff79a8; /* Will be overridden by main.jsx */
+
+  /* Gradient variables for buttons - controlled from theme.js */
+  --gradient-start: #c59d5f; /* Will be overridden by main.jsx */
+  --gradient-end: #b88d4f; /* Will be overridden by main.jsx */
+  --brand: linear-gradient(
+    to right,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+
+  /* Text and border colors - defaults */
   --ink: #1f2937; /* dark gray primary text */
   --ink-2: #6b7280; /* medium gray secondary text */
   --line: #e5e7eb; /* light gray borders */
@@ -33,47 +30,31 @@
 
 /* Make the full page background white when admin styles are loaded */
 html,
-body {
+body,
+#root {
   background: var(--bg) !important;
   color: var(--ink) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Admin main container */
->>>>>>> Stashed changes
+/* Admin main container - base styles only */
 .admin-main-container {
-  background-image: url("/adminbg.jpeg");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden; /* prevent horizontal scrolling inside admin area */
-<<<<<<< Updated upstream
-=======
-  background-color: #f8f9fa;
->>>>>>> Stashed changes
+  background-color: var(--bg);
 }
 
-.admin-main-container::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-<<<<<<< Updated upstream
-  background: rgba(255, 255, 255, 0.85);
-=======
-  background: #f8f9fa;
->>>>>>> Stashed changes
-  pointer-events: none;
-  z-index: -1;
+/* DASHBOARD-SPECIFIC: Prevent body scroll only for dashboard with admin-grid */
+.admin-main-container:has(.admin-grid) {
+  overflow: hidden;
 }
 
-<<<<<<< Updated upstream
-=======
+.admin-main-container:has(.admin-grid) main {
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
 /* Override common utility classes inside admin to preserve layout while switching visuals */
 .admin-main-container .bg-white {
   background: var(--card) !important;
@@ -116,7 +97,6 @@ body {
   border-bottom-color: var(--line) !important;
 }
 
->>>>>>> Stashed changes
 /* Prevent any canvas from forcing horizontal scroll */
 .chart-wrapper canvas,
 .chart-container canvas {
@@ -126,42 +106,76 @@ body {
 }
 
 /* Main two-column layout with fixed sidebar */
+/* CRITICAL: Two-column layout with independent scrolling */
 .admin-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: start;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  align-items: stretch;
   max-width: 100%;
   width: 100%;
-  overflow-x: hidden;
-  padding: 0 8px;
+  height: 100%;
   box-sizing: border-box;
+  overflow: hidden; /* Prevent body scroll */
 }
 
-/* Desktop and laptop: left 65% content, right 35% upcoming panel */
+/* Desktop and laptop: left 65% content (scrollable), right 35% upcoming panel (static) */
 @media (min-width: 1280px) {
   .admin-grid {
-    grid-template-columns: 65% 35%;
-    gap: 20px;
-    padding: 0 18px;
+    flex-direction: row;
+    gap: 0;
   }
 }
 
 /* Large screens (lg): left 65% content, right 35% upcoming panel */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .admin-grid {
-    grid-template-columns: 65% 35%;
-    gap: 18px;
-    padding: 0 16px;
+    flex-direction: row;
+    gap: 0;
   }
 }
 
-/* Ensure main area width accounts for the fixed sidebar so right column stays visible */
+/* Ensure main area width accounts for the fixed sidebar - ONLY for dashboard grid */
 @media (min-width: 1024px) {
-  .admin-main-container main {
+  .admin-main-container:has(.admin-grid) main {
     width: calc(100% - var(--admin-sidebar-width));
     margin-left: var(--admin-sidebar-width);
     box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: hidden; /* Prevent body scroll */
+    margin-top: 64px; /* Account for fixed TopNav */
+    height: calc(100vh - 64px); /* Remaining height after TopNav */
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* On mobile, account for TopNav margin - ONLY for dashboard grid */
+@media (max-width: 1023px) {
+  .admin-main-container:has(.admin-grid) main {
+    margin-top: 64px;
+    height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* DEFAULT: Normal pages without admin-grid should have normal scrolling */
+@media (min-width: 1024px) {
+  .admin-main-container:not(:has(.admin-grid)) main {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+    box-sizing: border-box;
+    margin-top: 64px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin-main-container:not(:has(.admin-grid)) main {
+    margin-top: 64px;
+    overflow-y: auto;
     overflow-x: hidden;
   }
 }
@@ -169,39 +183,103 @@ body {
 /* Tablet (md): Single column stacked layout */
 @media (min-width: 768px) and (max-width: 1023px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
 /* Small devices (sm-md): Single column with padding */
 @media (min-width: 640px) and (max-width: 767px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
 /* Mobile (xs-sm): Single column minimal gaps */
 @media (max-width: 639px) {
   .admin-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
+/* Left column content wrapper - ensure tight integration with scrollable container */
+.admin-grid > div:first-child {
+  flex: 0 0 65%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  padding: 10px 10px 40px 12px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.admin-grid > div:first-child::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-grid > div:first-child > * {
+  flex-shrink: 0;
+}
+
+/* On tablets and smaller, left column is 100% */
+@media (max-width: 1023px) {
+  .admin-grid > div:first-child {
+    flex: 0 0 100%;
+    height: auto;
+    max-height: none;
+    min-height: auto;
+    padding: 16px 16px 40px 16px;
+    overflow: visible;
+    scrollbar-width: auto;
+    -ms-overflow-style: auto;
+  }
+
+  .admin-grid > div:first-child > * {
+    flex-shrink: auto;
+  }
+}
+
+/* RIGHT COLUMN: Static, always visible, never scrolls */
 .admin-right {
+  flex: 0 0 35%;
   position: relative;
   width: 100%;
   max-width: 100%;
-  display: block; /* render in flow; mobile will show below main */
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-left: 1px solid #e5e7eb;
+  padding: 10px 10px 40px 10px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (min-width: 1024px) {
+/* On smaller screens, show right column below left column */
+@media (max-width: 1023px) {
   .admin-right {
-    display: block;
-    width: 100%;
-    position: relative;
+    flex: 0 0 100%;
+    height: auto;
+    overflow: visible;
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 16px 40px 16px;
   }
 }
 
@@ -209,20 +287,13 @@ body {
   background: var(--card);
   border-radius: 12px;
   padding: 14px;
-<<<<<<< Updated upstream
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-  box-sizing: border-box;
-  max-width: 100%;
-}
-
-.card:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-=======
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--line);
-  transition: box-shadow 0.3s ease, transform 0.3s ease,
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease,
     background-color 0.3s ease;
   box-sizing: border-box;
   max-width: 100%;
@@ -230,9 +301,8 @@ body {
 }
 
 .card:hover {
-  box-shadow: 0 8px 16px rgba(157, 78, 221, 0.12);
-  background-color: #ffffff;
->>>>>>> Stashed changes
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background-color: var(--card);
 }
 
 /* Responsive card padding */
@@ -261,18 +331,19 @@ body {
 .stat-cards-section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 12px;
   width: 100%;
   max-width: 100%;
+  flex-shrink: 0;
 }
 
-/* 2XL screens - standard 3 columns with larger gaps */
+/* 2XL screens - standard 3 columns with compact gaps */
 @media (min-width: 1536px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 26px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 }
 
@@ -280,8 +351,8 @@ body {
 @media (min-width: 1280px) and (max-width: 1535px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 }
 
@@ -289,8 +360,8 @@ body {
 @media (min-width: 1024px) and (max-width: 1279px) {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 10px;
   }
 }
 
@@ -299,7 +370,7 @@ body {
   .stat-cards-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 28px;
   }
 }
 
@@ -308,7 +379,7 @@ body {
   .stat-cards-section {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
   }
 }
 
@@ -317,7 +388,7 @@ body {
   .stat-cards-section {
     grid-template-columns: 1fr;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
 }
 
@@ -325,19 +396,20 @@ body {
 .summary-section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 14px 0;
+  gap: 10px;
+  margin: 6px 0;
   width: 100%;
   max-width: 100%;
   grid-auto-rows: 1fr;
+  flex-shrink: 0;
 }
 
 /* Large screens (2xl) */
 @media (min-width: 1536px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin: 18px 0;
+    gap: 12px;
+    margin: 10px 0;
   }
 }
 
@@ -345,8 +417,8 @@ body {
 @media (min-width: 1280px) and (max-width: 1535px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 16px 0;
+    gap: 10px;
+    margin: 8px 0;
   }
 }
 
@@ -354,8 +426,8 @@ body {
 @media (min-width: 1024px) and (max-width: 1279px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0;
+    gap: 10px;
+    margin: 6px 0;
   }
 }
 
@@ -363,8 +435,8 @@ body {
 @media (min-width: 768px) and (max-width: 1023px) {
   .summary-section {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin: 12px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -372,8 +444,8 @@ body {
 @media (min-width: 640px) and (max-width: 767px) {
   .summary-section {
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 12px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -381,8 +453,8 @@ body {
 @media (max-width: 639px) {
   .summary-section {
     grid-template-columns: 1fr;
-    gap: 10px;
-    margin: 10px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
 }
 
@@ -399,13 +471,16 @@ body {
 
 /* Chart Container - Sales Graph */
 .chart-container {
-  background: linear-gradient(135deg, var(--brand-soft) 0%, #ffffff 100%);
+  background: var(--card);
   border-radius: 12px;
   padding: 18px;
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
   border: 1px solid var(--line);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
   position: relative;
   margin-top: 12px;
@@ -439,13 +514,8 @@ body {
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 8px;
-<<<<<<< Updated upstream
-  background: white;
-  color: #6b7280;
-=======
-  background: #334155;
-  color: #000000;
->>>>>>> Stashed changes
+  background: #f0f0f0;
+  color: #333333;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -453,9 +523,9 @@ body {
 
 .chart-container button:hover,
 .chart-container button.active {
-  background: var(--brand);
+  background: linear-gradient(to right, #e993ae, #d43365);
   color: white;
-  border-color: var(--brand);
+  border-color: #d43365;
 }
 
 /* Large screens */
@@ -699,42 +769,43 @@ main {
   overflow-x: hidden;
 }
 
-/* Appointments panel styling */
+/* Appointments panel styling - STATIC, NEVER MOVES */
 .appointments-panel {
-  background: #f6f0fb; /* soft light purple */
-  border: 1px solid var(--line);
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 14px;
   padding: 16px;
   width: 100%;
   max-width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
-/* Large screens (2xl) */
+/* Large screens (2xl) - stays fixed, right column content scrolls internally */
 @media (min-width: 1536px) {
   .appointments-panel {
     padding: 20px;
     border-radius: 16px;
-    position: sticky;
-    top: 20px;
+    position: relative; /* Stay in normal flow, right column handles the overflow */
     width: 100%;
-    max-height: calc(100vh - 80px);
-    overflow-y: auto;
-    overflow-x: hidden;
+    max-height: 100%;
+    overflow: hidden; /* Panel itself doesn't scroll */
     z-index: 10;
   }
 }
 
-/* Desktop: right column behaves like a column; make it sticky for larger screens */
-@media (min-width: 1200px) and (max-width: 1535px) {
+/* Desktop 1450px+: two-column layout continues */
+@media (min-width: 1450px) and (max-width: 1535px) {
   .appointments-panel {
-    padding: 18px;
+    padding: 14px;
     border-radius: 14px;
-    position: sticky;
-    top: 20px;
+    position: relative;
     width: 100%;
-    max-height: calc(100vh - 70px);
-    overflow-y: auto;
-    overflow-x: hidden;
+    max-height: 100%;
+    overflow: hidden;
     z-index: 10;
   }
 }
@@ -778,10 +849,7 @@ main {
   margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
-<<<<<<< Updated upstream
-=======
   color: #111827;
->>>>>>> Stashed changes
 }
 
 .appointments-panel .days {
@@ -802,13 +870,13 @@ main {
 }
 
 .appointments-panel .days .day {
-  background: #fff;
+  background: #f3f4f6;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px;
   text-align: center;
   font-weight: 600;
-  color: var(--ink-2);
+  color: #6b7280;
   transition: all 0.2s ease;
   white-space: nowrap;
   min-width: fit-content;
@@ -825,15 +893,15 @@ main {
 }
 
 .appointments-panel .days .day:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  border-color: #d43365;
+  background: #fdf0f5;
 }
 
 .appointments-panel .days .day.active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: linear-gradient(to right, #e993ae, #d43365);
+  border-color: #d43365;
   color: white;
-  box-shadow: 0 4px 12px rgba(115, 46, 155, 0.12);
+  box-shadow: 0 4px 12px rgba(212, 51, 101, 0.25);
   z-index: 10;
 }
 
@@ -844,6 +912,19 @@ main {
   inset: 0;
   border-radius: 10px;
   pointer-events: none;
+}
+
+/* Hide native scrollbars inside admin panels while preserving scroll functionality */
+.admin-main-container .overflow-y-auto::-webkit-scrollbar,
+.admin-main-container .overflow-x-auto::-webkit-scrollbar,
+.admin-main-container .summary-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+.admin-main-container .overflow-y-auto,
+.admin-main-container .overflow-x-auto,
+.admin-main-container .summary-scroll-container {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Scrollbar adjustments (subtle) */
@@ -939,21 +1020,13 @@ main {
   width: 280px;
   max-width: 85vw;
   z-index: 50;
-<<<<<<< Updated upstream
-  background-color: white;
-  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
-=======
   background-color: #ffffff;
   box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
->>>>>>> Stashed changes
   overflow-y: auto;
   animation: slideInFromRight 0.3s ease-out;
   display: flex;
   flex-direction: column;
-<<<<<<< Updated upstream
-=======
   border-left: 1px solid #e5e7eb;
->>>>>>> Stashed changes
 }
 
 .mobile-sidebar-panel.closing {
@@ -967,10 +1040,7 @@ main {
   padding: 16px;
   border-bottom: 1px solid #e5e7eb;
   flex-shrink: 0;
-<<<<<<< Updated upstream
-=======
   color: #111827;
->>>>>>> Stashed changes
 }
 
 .mobile-sidebar-content {
@@ -986,11 +1056,7 @@ main {
   width: 36px;
   height: 36px;
   padding: 0;
-<<<<<<< Updated upstream
-  background-color: transparent;
-=======
   background-color: #f3f4f6;
->>>>>>> Stashed changes
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   cursor: pointer;
@@ -999,15 +1065,9 @@ main {
 }
 
 .mobile-sidebar-close-btn:hover {
-<<<<<<< Updated upstream
-  background-color: #f3f4f6;
-  border-color: #d1d5db;
-  color: #374151;
-=======
   background-color: #e5e7eb;
-  border-color: #9d4edd;
-  color: #9d4edd;
->>>>>>> Stashed changes
+  border-color: #d43365;
+  color: #d43365;
 }
 
 /* Increase font sizes in mobile sidebar */
@@ -1038,21 +1098,19 @@ main {
   .mobile-notification-dropdown {
     position: fixed;
     z-index: 50;
-    background-color: white;
+    background-color: #1e293b;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--line);
     overflow: hidden;
-<<<<<<< Updated upstream
-=======
     color: #111827;
->>>>>>> Stashed changes
   }
 }
+
 /* Custom scrollbar styling */
 .scroll-custom {
   scrollbar-width: thin;
-  scrollbar-color: #d1d5db #f3f4f6;
+  scrollbar-color: #64748b #334155;
 }
 
 .scroll-custom::-webkit-scrollbar {
@@ -1061,20 +1119,18 @@ main {
 }
 
 .scroll-custom::-webkit-scrollbar-track {
-  background: #f3f4f6;
+  background: #334155;
   border-radius: 10px;
 }
 
 .scroll-custom::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #64748b;
   border-radius: 10px;
 }
 
 .scroll-custom::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #94a3b8;
 }
-<<<<<<< Updated upstream
-=======
 
 /* ===== STAT CARDS IMPROVEMENTS ===== */
 /* Ensure stat card content never touches edges with responsive padding */
@@ -1130,4 +1186,3 @@ main {
 .admin-main-container .text-amber-200 {
   color: #000000 !important;
 }
->>>>>>> Stashed changes

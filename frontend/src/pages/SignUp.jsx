@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 
 const API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
@@ -78,7 +79,7 @@ const SignUp = () => {
             profileImage: user.profileImage,
             role: user.role,
             token: data.token,
-          })
+          }),
         );
         // Notify app that user state changed
         try {
@@ -146,7 +147,14 @@ const SignUp = () => {
                 </div>
                 <label
                   htmlFor="profile-image-upload"
-                  className="absolute bottom-0 right-0 w-10 h-10 bg-[#C59D5F] rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-[#b48c52] transition-all transform hover:scale-105"
+                  className="absolute bottom-0 right-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-all transform hover:scale-105"
+                  style={{ backgroundColor: THEME.PRIMARY }}
+                  onMouseOver={(e) =>
+                    (e.target.style.backgroundColor = THEME.PRIMARY_DARK)
+                  }
+                  onMouseOut={(e) =>
+                    (e.target.style.backgroundColor = THEME.PRIMARY)
+                  }
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -174,9 +182,16 @@ const SignUp = () => {
               <div className="mt-4">
                 <label
                   htmlFor="profile-image-upload"
-                  className="text-sm text-[#C59D5F] hover:text-[#b48c52] cursor-pointer transition-colors font-medium"
+                  className="text-sm cursor-pointer transition-colors font-medium"
+                  style={{ color: THEME.PRIMARY }}
+                  onMouseOver={(e) =>
+                    (e.target.style.color = THEME.PRIMARY_DARK)
+                  }
+                  onMouseOut={(e) => (e.target.style.color = THEME.PRIMARY)}
                 >
-                  {profileImagePreview ? "Change profile photo" : "Upload profile photo"}
+                  {profileImagePreview
+                    ? "Change profile photo"
+                    : "Upload profile photo"}
                 </label>
                 <p className="text-xs text-gray-500 mt-1">
                   Max file size: 5MB • JPG, PNG, GIF, WebP
@@ -184,10 +199,16 @@ const SignUp = () => {
               </div>
             </div>
 
-            <h2 className="text-3xl font-semibold text-[#3D3D3D] mb-2 text-center">
+            <h2
+              className="text-3xl font-semibold mb-2 text-center"
+              style={{ color: THEME.TEXT_SECONDARY }}
+            >
               Create Your Account
             </h2>
-            <p className="text-[#3D3D3D] mb-8 text-center">
+            <p
+              className="mb-8 text-center"
+              style={{ color: THEME.TEXT_SECONDARY }}
+            >
               Join us and start your journey today.
             </p>
 

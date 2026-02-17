@@ -15,18 +15,20 @@ const AdminOverview = ({
   return (
     <div className="space-y-6">
       {/* Stat cards row */}
-      
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {(stats.length ? stats : [{}, {}, {}, {}]).map((s, i) => (
           <StatCard
-          
             key={i}
             title={s.title || "Metric"}
             value={s.value || "0"}
             change={s.change}
+            previousValue={s.previousValue}
           />
         ))}
       </div>
+
+      {/* Gap between stat cards and summary section */}
+      <div className="pt-4"></div>
 
       {/* Summary + Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

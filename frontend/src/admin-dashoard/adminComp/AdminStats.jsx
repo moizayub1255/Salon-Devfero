@@ -2,38 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 const AdminStats = ({ bookings, users, staffUsers, services }) => {
-<<<<<<< Updated upstream
-  return (
-    <section className="mb-12">
-      {/* Stats Numbers */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600 text-sm font-semibold mb-2">
-            Total Bookings
-          </p>
-          <p className="text-4xl font-bold text-blue-600">{bookings.length}</p>
-        </div>
-        <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600 text-sm font-semibold mb-2">
-            Total Staff
-          </p>
-          <p className="text-4xl font-bold text-green-600">
-            {staffUsers.length}
-          </p>
-        </div>
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600 text-sm font-semibold mb-2">
-            Total Users
-          </p>
-          <p className="text-4xl font-bold text-red-600">{users.length}</p>
-        </div>
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 text-center">
-          <p className="text-gray-600 text-sm font-semibold mb-2">
-            Total Services
-          </p>
-          <p className="text-4xl font-bold text-orange-600">
-            {services.length}
-=======
   // Simple trend calculation: compare first half vs second half
   const calculateTrend = (items) => {
     if (!items || items.length < 2) return null;
@@ -68,19 +36,30 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
             style={{ color: "#000000" }}
           >
             {title}
->>>>>>> Stashed changes
           </p>
+          <div className="flex items-center justify-center gap-2">
+            <p className="text-3xl md:text-4xl font-bold text-white leading-tight line-clamp-1">
+              {value}
+            </p>
+            {trend && (
+              <span
+                className={`text-xl md:text-2xl font-bold flex-shrink-0 ${
+                  trend === "up" ? "text-green-400" : "text-red-400"
+                }`}
+              >
+                {trend === "up" ? "↑" : "↓"}
+              </span>
+            )}
+          </div>
         </div>
       </div>
-<<<<<<< Updated upstream
-=======
     );
   };
 
   return (
     <section className="mb-8 md:mb-12">
       {/* Stats Numbers - No section background */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 justify-items-center">
         <StatCard
           title="Total Bookings"
           value={bookings.length}
@@ -99,8 +78,8 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
         <StatCard
           title="Total Users"
           value={users.length}
-          gradient="from-purple-900 to-purple-800"
-          borderColor="border-purple-700"
+          gradient="from-pink-600 to-rose-600"
+          borderColor="border-rose-700"
           trend={calculateTrend(users)}
         />
         <StatCard
@@ -114,23 +93,22 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
 
       {/* Visible gap between stat cards and summary section */}
       <div className="h-6 md:h-8"></div>
->>>>>>> Stashed changes
 
       {/* Navigation Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Bookings Card */}
         <Link
           to="/admin/bookings"
-          className="bg-white border-2 border-blue-300 rounded-lg p-8 hover:shadow-lg transition-shadow text-left group no-underline"
+          className="bg-gradient-to-br from-slate-700 to-slate-800 border-2 border-blue-600 rounded-lg p-8 hover:shadow-xl hover:shadow-blue-500/20 transition-all group no-underline"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-bold text-blue-600 group-hover:text-blue-700">
+              <h3 className="text-xl font-bold text-blue-400 group-hover:text-blue-300">
                 Bookings
               </h3>
-              <p className="text-sm text-gray-600 mt-1">Manage all bookings</p>
+              <p className="text-sm text-slate-400 mt-1">Manage all bookings</p>
             </div>
-            <div className="text-4xl text-blue-200 group-hover:text-blue-300">
+            <div className="text-4xl text-blue-500 group-hover:text-blue-400">
               →
             </div>
           </div>
@@ -139,16 +117,16 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
         {/* Walk-ins Card */}
         <Link
           to="/admin/walk-ins"
-          className="bg-white border-2 border-red-300 rounded-lg p-8 hover:shadow-lg transition-shadow text-left group no-underline"
+          className="bg-gradient-to-br from-slate-700 to-slate-800 border-2 border-red-600 rounded-lg p-8 hover:shadow-xl hover:shadow-red-500/20 transition-all group no-underline"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-bold text-red-600 group-hover:text-red-700">
+              <h3 className="text-xl font-bold text-red-400 group-hover:text-red-300">
                 Walk-Ins
               </h3>
-              <p className="text-sm text-gray-600 mt-1">Walk-in payments</p>
+              <p className="text-sm text-slate-400 mt-1">Walk-in payments</p>
             </div>
-            <div className="text-4xl text-red-200 group-hover:text-red-300">
+            <div className="text-4xl text-red-500 group-hover:text-red-400">
               →
             </div>
           </div>
@@ -157,16 +135,18 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
         {/* Staff Card */}
         <Link
           to="/admin/staff"
-          className="bg-white border-2 border-green-300 rounded-lg p-8 hover:shadow-lg transition-shadow text-left group no-underline"
+          className="bg-gradient-to-br from-slate-700 to-slate-800 border-2 border-green-600 rounded-lg p-8 hover:shadow-xl hover:shadow-green-500/20 transition-all group no-underline"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-bold text-green-600 group-hover:text-green-700">
+              <h3 className="text-xl font-bold text-green-400 group-hover:text-green-300">
                 Staff
               </h3>
-              <p className="text-sm text-gray-600 mt-1">Manage staff members</p>
+              <p className="text-sm text-slate-400 mt-1">
+                Manage staff members
+              </p>
             </div>
-            <div className="text-4xl text-green-200 group-hover:text-green-300">
+            <div className="text-4xl text-green-500 group-hover:text-green-400">
               →
             </div>
           </div>
@@ -177,3 +157,4 @@ const AdminStats = ({ bookings, users, staffUsers, services }) => {
 };
 
 export default AdminStats;
+

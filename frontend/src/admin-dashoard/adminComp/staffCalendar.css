@@ -19,21 +19,12 @@
 
 .staff-calendar-main {
   order: 2;
-<<<<<<< Updated upstream
-  background: white;
-  border: 1px solid #e9d5ff;
-  border-left: 0; /* merge border with sidebar to remove visual gap */
-  border-radius: 0 10px 10px 0; /* right rounded only when flush */
-  padding: 10px 0 0 0;
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
-=======
   background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
   border: 1px solid #e5e7eb;
   border-left: 0; /* merge border with sidebar to remove visual gap */
   border-radius: 0 10px 10px 0; /* right rounded only when flush */
   padding: 10px 0 0 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
->>>>>>> Stashed changes
   min-height: 400px;
   display: flex;
   flex-direction: column;
@@ -45,30 +36,22 @@
   overflow: visible;
 }
 
-/* Make sure FullCalendar uses full width and no extra margins inside the main area */
-.staff-calendar-main .fc {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  flex: 1 1 auto;
-}
-
-/* Allow the calendar to grow to fill the right column's height */
-.staff-calendar-main > .fc,
-.staff-calendar-main .fc {
-  flex: 1 1 auto;
-  /* allow FullCalendar to size itself naturally; avoid forcing 100% which
-     can collapse when parent has no explicit height */
-  height: auto !important;
-  width: 100% !important;
-  overflow: visible;
-}
-
-/* Ensure FullCalendar internal scrollgrid and views expand to fill the right column
-   and remove any automatic centering that can make the calendar appear narrow. */
-.staff-calendar-main .fc .fc-scrollgrid,
+and
+  remove
+  any
+  automatic
+  centering
+  that
+  can
+  make
+  the
+  calendar
+  appear
+  narrow.
+  */
+  .staff-calendar-main
+  .fc
+  .fc-scrollgrid,
 .staff-calendar-main .fc .fc-view,
 .staff-calendar-main .fc .fc-scroller,
 .staff-calendar-main .fc .fc-timegrid,
@@ -94,9 +77,20 @@
   min-width: 0 !important;
 }
 
-/* Aggressively force FullCalendar root and view wrappers to occupy full width
-   preventing internal centering or max-width constraints that make it look narrow. */
-.staff-calendar-main > .fc,
+preventing
+  internal
+  centering
+  or
+  max-width
+  constraints
+  that
+  make
+  it
+  look
+  narrow.
+  */
+  .staff-calendar-main
+  > .fc,
 .staff-calendar-main .fc,
 .staff-calendar-main .fc * {
   box-sizing: border-box !important;
@@ -121,13 +115,11 @@
   padding: 0 !important;
 }
 
-/* prevent inner FullCalendar elements from forcing overflow; allow them to shrink within grid */
 .staff-calendar-main,
 .staff-calendar-main .fc {
   min-width: 0;
 }
 
-/* Force FullCalendar internals to expand to available width to avoid a narrow, centered calendar */
 .staff-calendar-main .fc,
 .staff-calendar-main .fc .fc-view,
 .staff-calendar-main .fc .fc-timegrid,
@@ -157,18 +149,21 @@
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
-  background: #732e9b; /* requested purple */
   color: white;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease,
+    box-shadow 0.12s ease;
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(212, 51, 101, 0.2);
 }
 
 .unselect-all-btn:hover {
-  background: #5a2275;
   transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(212, 51, 101, 0.3);
 }
 
 .unselect-all-btn:active {
@@ -194,7 +189,7 @@
   font-size: 11px;
   margin-bottom: 10px;
   text-transform: uppercase;
-  color: #6b21a8;
+  color: var(--secondary);
   letter-spacing: 0.6px;
 }
 
@@ -220,7 +215,6 @@
   padding-top: 0 !important;
 }
 
-/* extra guard: ensure no inner FullCalendar element introduces vertical offset */
 .staff-calendar-main .fc .fc-view,
 .staff-calendar-main .fc .fc-scrollgrid,
 .staff-calendar-main .fc .fc-scroller {
@@ -270,7 +264,8 @@
 
 .staff-item-bar.selected {
   border-color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3),
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
     inset 0 0 0 2px rgba(255, 255, 255, 0.5);
 }
 
@@ -334,7 +329,11 @@
 }
 
 .mini-nav-btn {
-  background: linear-gradient(135deg, #9d4edd 0%, #7c3aed 100%);
+  background: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    var(--secondary-light) 100%
+  );
   color: white;
   border: none;
   padding: 6px 10px;
@@ -344,12 +343,12 @@
   font-size: 12px;
   transition: all 0.2s;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 1px 3px rgba(197, 157, 95, 0.18);
 }
 
 .mini-nav-btn:hover {
-  background: linear-gradient(135deg, #7c3aed 0%, #7c3aed 100%);
-  box-shadow: 0 2px 6px rgba(168, 85, 247, 0.4);
+  background: linear-gradient(135deg, var(--secondary) 0%, #6a2058 100%);
+  box-shadow: 0 2px 6px rgba(212, 85, 127, 0.24);
   transform: translateY(-1px);
 }
 
@@ -362,7 +361,7 @@
   text-align: center;
   font-weight: 700;
   font-size: 13px;
-  color: #5a5460;
+  color: #111827;
   flex: 1;
   min-width: 120px;
   margin: 0 8px;
@@ -370,16 +369,11 @@
 
 .mini-calendar {
   display: block;
-<<<<<<< Updated upstream
-  background: linear-gradient(135deg, #cac4d0 0%, #d4cdd8 100%);
-  border: 2px solid #cac4d0;
-=======
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   border: 2px solid #e5e7eb;
->>>>>>> Stashed changes
   border-radius: 8px;
   padding: 8px;
-  box-shadow: 0 2px 6px rgba(202, 196, 208, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   font-size: 11px;
   overflow: visible;
 }
@@ -396,8 +390,8 @@
 @media (min-width: 768px) {
   .staff-calendar-grid {
     flex-direction: row;
-    gap: 16px !important;
-    column-gap: 16px !important;
+    gap: 32px !important;
+    column-gap: 32px !important;
     align-items: stretch !important;
     width: 100% !important;
   }
@@ -421,13 +415,16 @@
     min-width: 0;
     margin: 0 !important;
     padding: 12px !important;
+    /* add a subtle left border and inner spacing so the main calendar visually separates
+       from the sidebar (mini calendar / staff list) */
+    border-left: 1px solid #e5e7eb;
+    padding-left: 20px !important;
     height: 640px; /* provide sufficient height so calendar fills space */
     box-sizing: border-box;
     overflow: hidden;
     border-radius: 10px;
   }
 
-  /* Ensure FullCalendar fills the right column height/width without overflow */
   .staff-calendar-main > .fc,
   .staff-calendar-main .fc {
     height: 100% !important;
@@ -473,32 +470,19 @@
   padding: 6px 2px !important;
   font-weight: 600;
   font-size: 11px;
-<<<<<<< Updated upstream
-  background: rgba(202, 196, 208, 0.3);
-  color: #5a5460;
-}
-
-.mini-calendar .fc-daygrid-day {
-  border: 1px solid #cac4d0;
-=======
-  background: rgba(58, 41, 73, 0.5);
-  color: #1f2937;
+  background: rgba(115, 46, 155, 0.08);
+  color: #111827;
 }
 
 .mini-calendar .fc-daygrid-day {
   border: 1px solid #e5e7eb;
   background-color: #ffffff;
->>>>>>> Stashed changes
 }
 
 .mini-calendar .fc-daygrid-day-number {
   padding: 3px;
   font-size: 10px;
-<<<<<<< Updated upstream
-  color: #333;
-=======
   color: #1f2937;
->>>>>>> Stashed changes
 }
 
 .mini-calendar .fc-daygrid-day-frame {
@@ -506,12 +490,21 @@
 }
 
 .mini-calendar .fc-daygrid-day.fc-day-today {
-  background-color: rgba(202, 196, 208, 0.3);
+  background-color: #ffdcec;
+}
+
+.mini-calendar .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: #000000;
+  font-weight: 700;
 }
 
 .mini-calendar .fc-button-primary {
-  background-color: #9d4edd !important;
-  border-color: #9d4edd !important;
+  background: linear-gradient(
+    135deg,
+    var(--secondary-light),
+    var(--secondary)
+  ) !important;
+  border-color: var(--secondary) !important;
   font-size: 10px;
   padding: 4px 8px !important;
 }
@@ -553,8 +546,8 @@
 
 .view-buttons button:hover,
 .goto-controls button:hover {
-  background: #f5f5f5;
-  border-color: #9d4edd;
+  background: #fff6f8;
+  border-color: var(--secondary-light);
 }
 
 .view-buttons button:active,
@@ -564,35 +557,38 @@
 }
 
 .view-buttons button.active {
-  background: #9d4edd;
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
   color: white;
-  border-color: #9d4edd;
-  box-shadow: 0 2px 4px rgba(168, 85, 247, 0.3);
+  border-color: var(--secondary);
+  box-shadow: 0 2px 4px rgba(115, 46, 155, 0.22);
 }
 
-/* ===== FULLCALENDAR CUSTOMIZATION ===== */
 .fc {
   font-family: inherit;
   font-size: 13px;
 }
 
 .fc .fc-button-primary {
-  background-color: #9d4edd !important;
-  border-color: #9d4edd !important;
+  background: linear-gradient(
+    135deg,
+    var(--secondary-light),
+    var(--secondary)
+  ) !important;
+  border-color: var(--secondary) !important;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background-color: #7c3aed !important;
-  border-color: #7c3aed !important;
+  background: linear-gradient(135deg, var(--secondary), #6a2058) !important;
+  border-color: #6a2058 !important;
 }
 
 .fc-col-header-cell {
   padding: 10px 4px !important;
   font-weight: 700;
   font-size: 13px;
-  background: linear-gradient(180deg, #f3e8ff 0%, #1f2937 100%);
-  border: 2px solid #ddd6fe;
-  color: #6b21a8;
+  background: linear-gradient(180deg, #fff0f6 0%, #ffffff 100%);
+  border: 2px solid #ffdbea;
+  color: var(--secondary);
 }
 
 .fc-daygrid-day {
@@ -613,6 +609,18 @@
 .fc-timegrid-slot {
   min-height: 36px;
   border: none;
+}
+
+/* Ensure events are visible in time grid views */
+.fc-timegrid-event {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.fc-col-time,
+.fc-col-time-frame {
+  display: block !important;
 }
 
 /* FORCE BOTH COLUMNS TO START AT THE SAME VERTICAL POSITION */
@@ -671,27 +679,68 @@
   margin-bottom: 1px;
   background-color: inherit !important;
   border: 2px solid inherit !important;
-  cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
-.fc-event-custom:hover {
-  opacity: 0.95;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  transform: translateY(-1px);
+.fc-event-custom {
+  padding: 4px 6px;
+  font-size: 11px;
+  display: block;
+  line-height: 1.4;
+  border-radius: 4px;
+  margin-bottom: 1px;
+  background-color: inherit !important;
+  border: 2px solid inherit !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .fc-event-title {
   font-weight: 600;
   font-size: 11px;
-  color: white;
+  color: inherit;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .fc-event-sub {
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.95);
+  color: inherit;
+  opacity: 0.95;
 }
+
+/* ===== EVENT STYLING FOR ALL VIEWS ===== */
+.fc-event {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+}
+
+/* Ensure events render in day/week/time views */
+.fc-daygrid-event,
+.fc-timegrid-event,
+.fc-list-event {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.fc-daygrid-event .fc-event-main,
+.fc-timegrid-event .fc-event-main,
+.fc-list-event .fc-event-main {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  min-height: 100% !important;
+  padding: 4px 3px !important;
+}
+
+.fc-timegrid-event .fc-event-title,
+.fc-timegrid-event .fc-event-main {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* Disable all hover effects on list view events */
 
 /* ===== EVENT POPOVER ===== */
 .event-popover {
@@ -929,6 +978,18 @@
       align-self: stretch !important;
     }
 
+    /* Hide visible scrollbar but keep scroll functionality */
+    .staff-calendar-sidebar {
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .staff-calendar-sidebar::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+      background: transparent;
+    }
+
     .staff-calendar-main {
       flex: 1 1 auto !important;
       min-width: 0 !important;
@@ -965,7 +1026,6 @@
       height: 100% !important;
     }
 
-    /* remove any right-side gap coming from inner FullCalendar wrappers */
     .staff-calendar-main .fc .fc-scrollgrid-section,
     .staff-calendar-main .fc .fc-scrollgrid-section > * {
       padding: 0 !important;
@@ -987,17 +1047,12 @@
 
   .mini-calendar {
     display: block;
-<<<<<<< Updated upstream
-    background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%);
-    border: 2px solid #d8b4fe;
-=======
     background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
     border: 2px solid #e5e7eb;
->>>>>>> Stashed changes
     border-radius: 8px;
     padding: 14px;
     margin-top: 0;
-    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
 
   .mini-calendar-header {
@@ -1005,19 +1060,11 @@
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
-<<<<<<< Updated upstream
-    border-bottom: 2px solid #d8b4fe;
-    margin-bottom: 10px;
-    font-weight: 700;
-    font-size: 13px;
-    color: #6b21a8;
-=======
     border-bottom: 2px solid #e5e7eb;
     margin-bottom: 10px;
     font-weight: 700;
     font-size: 13px;
     color: #1f2937;
->>>>>>> Stashed changes
   }
 
   .mini-calendar-header button {
@@ -1027,7 +1074,7 @@
     padding: 4px 6px;
     font-size: 18px;
     line-height: 1;
-    color: #9d4edd;
+    color: #ff79a8;
     transition: all 0.2s;
     border-radius: 4px;
     display: flex;
@@ -1036,8 +1083,8 @@
   }
 
   .mini-calendar-header button:hover {
-    background: rgba(168, 85, 247, 0.1);
-    color: #7c3aed;
+    background: rgba(255, 111, 163, 0.12);
+    color: #ff5c92;
   }
 
   .mini-calendar-header button:active {
@@ -1053,20 +1100,12 @@
     font-weight: 700;
     font-size: 11px;
     text-align: center;
-<<<<<<< Updated upstream
-    color: #7c3aed;
-=======
     color: #6b7280;
->>>>>>> Stashed changes
   }
 
   .mini-calendar-day {
     padding: 4px 0;
-<<<<<<< Updated upstream
-    color: #7c3aed;
-=======
     color: #6b7280;
->>>>>>> Stashed changes
   }
 
   .mini-calendar-dates {
@@ -1084,11 +1123,7 @@
     border-radius: 5px;
     cursor: pointer;
     user-select: none;
-<<<<<<< Updated upstream
-    color: #6b21a8;
-=======
     color: #1f2937;
->>>>>>> Stashed changes
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 2px solid transparent;
     background: transparent;
@@ -1096,39 +1131,33 @@
   }
 
   .mini-calendar-date:hover {
-    background: rgba(168, 85, 247, 0.15);
-    border-color: #e9d5ff;
+    background: rgba(255, 111, 163, 0.12);
+    border-color: #ff9ecb;
   }
 
   .mini-calendar-date:active {
-<<<<<<< Updated upstream
-    background: rgba(168, 85, 247, 0.2);
-    border-color: #d8b4fe;
-=======
-    background: rgba(168, 85, 247, 0.35);
-    border-color: #9d4edd;
->>>>>>> Stashed changes
+    background: rgba(255, 111, 163, 0.22);
+    border-color: #ff79a8;
     transform: scale(0.95);
   }
 
   .mini-calendar-date.today {
-    background: #fce7f3;
+    background: #ffdcec;
     font-weight: 700;
-<<<<<<< Updated upstream
-    color: #9333ea;
-    border-color: #c084fc;
-=======
-    color: #ffffff;
-    border-color: #9d4edd;
->>>>>>> Stashed changes
+    color: #000000;
+    border-color: #ff9ecb;
   }
 
   .mini-calendar-date.selected {
-    background: #9d4edd;
+    background: linear-gradient(
+      135deg,
+      var(--secondary-light),
+      var(--secondary)
+    );
     color: white;
     font-weight: 700;
-    border-color: #7c3aed;
-    box-shadow: 0 2px 6px rgba(168, 85, 247, 0.4);
+    border-color: var(--secondary);
+    box-shadow: 0 2px 6px rgba(212, 85, 127, 0.24);
   }
 
   .mini-calendar-date.other-month {
@@ -1302,7 +1331,6 @@
     box-sizing: border-box;
   }
 
-  /* Ensure FullCalendar expands to fill the grid column */
   .staff-calendar-main > .fc,
   .staff-calendar-main .fc,
   .staff-calendar-main .calendar-toolbar,
@@ -1436,9 +1464,7 @@
   }
 }
 
-/* Ensure main column has a reasonable min-height on desktop so FullCalendar
-   has room to render when height is 'auto' */
-@media (min-width: 1024px) {
+has room to render when height is "auto" */ @media (min-width: 1024px) {
   .staff-calendar-main {
     min-height: 760px;
   }

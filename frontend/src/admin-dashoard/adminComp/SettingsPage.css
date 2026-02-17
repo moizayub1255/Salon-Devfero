@@ -3,42 +3,52 @@
 .settings-container {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 0.5rem 1rem 1rem 1rem;
+  padding: 0.75rem 1rem 1rem 1rem;
+  background-color: #ffffff;
+  color: #111827;
+}
+
+:root {
+  --secondary: #d43365; /* sync with THEME.SECONDARY */
+  --secondary-light: #e993ae; /* sync with THEME.SECONDARY_LIGHT */
+  --tab-border: #eef2f6;
 }
 
 .settings-tabs {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #d1d5db;
+  border-bottom: 2px solid var(--tab-border);
 }
 
 .settings-tab {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem 0.5rem 0 0;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   white-space: nowrap;
   cursor: pointer;
-  background-color: #f8f9fa;
-  color: #9ca3af;
+  background-color: transparent;
+  color: #374151; /* darker for readability */
+  display: inline-flex;
+  align-items: center;
 }
 
 .settings-tab:hover {
   color: #1f2937;
-  background-color: #f3f4f6;
+  background-color: #f8fafc;
 }
 
 .settings-tab.active {
-  background: linear-gradient(to right, #9d4edd, rgb(126, 34, 206));
-  color: white;
-  box-shadow: 0 10px 15px -3px rgba(147, 51, 234, 0.3);
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(212, 51, 101, 0.14);
 }
 
 .settings-content {
-  animation: fadeIn 0.3s ease-in;
+  animation: fadeIn 0.28s ease-in;
 }
 
 @keyframes fadeIn {
@@ -53,15 +63,16 @@
 }
 
 .settings-section {
-  background-color: #f8f9fa;
+  background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
-  padding: 1.5rem;
-  margin-bottom: 0.5rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .settings-section h3 {
-  color: white;
+  color: #1f2937;
   font-size: 1.125rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
@@ -77,7 +88,7 @@
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #6b7280;
+  color: #374151;
   margin-bottom: 0.5rem;
 }
 
@@ -88,13 +99,13 @@
 .settings-form textarea,
 .settings-form select {
   width: 100%;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 0.95rem;
   background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  color: white;
+  border: 1px solid #d1d5db;
+  color: #111827;
   border-radius: 0.5rem;
-  font-size: 0.875rem;
-  transition: all 0.3s ease;
+  font-size: 0.925rem;
+  transition: all 0.18s ease;
 }
 
 .settings-form input[type="text"]:focus,
@@ -104,9 +115,17 @@
 .settings-form textarea:focus,
 .settings-form select:focus {
   outline: none;
-  border-color: rgba(168, 85, 247, 1);
-  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1);
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 4px rgba(212, 51, 101, 0.06);
   background-color: #ffffff;
+}
+
+/* Ensure focus styles override utility classes like focus:ring-* */
+.settings-form input:focus,
+.settings-form select:focus,
+.settings-form textarea:focus {
+  box-shadow: 0 0 0 4px rgba(212, 51, 101, 0.06) !important;
+  border-color: var(--secondary) !important;
 }
 
 .settings-form textarea {
@@ -117,13 +136,14 @@
 .business-hours-day {
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
-  background-color: rgba(247, 248, 250, 0.6);
+  background-color: #ffffff;
   overflow: hidden;
   transition: all 0.3s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .business-hours-day:hover {
-  background-color: rgba(243, 244, 246, 0.8);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
 }
 
 .business-hours-day-header {
@@ -136,13 +156,13 @@
 }
 
 .business-hours-day-header:hover {
-  background-color: rgba(243, 244, 246, 0.4);
+  background-color: #f9fafb;
 }
 
 .business-hours-day-content {
   border-top: 1px solid #e5e7eb;
   padding: 1rem;
-  background-color: rgba(243, 244, 246, 0.4);
+  background-color: #fafbfc;
 }
 
 /* Toggle Switch Styles */
@@ -158,7 +178,7 @@
 }
 
 .toggle-switch.enabled {
-  background-color: #9d4edd;
+  background-color: var(--secondary);
 }
 
 .toggle-switch.disabled {

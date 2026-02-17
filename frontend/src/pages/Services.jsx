@@ -1,6 +1,7 @@
 import React from "react";
 import Layout from "../components/Layout";
 import { Link } from "react-router-dom";
+import { THEME } from "../config/theme";
 
 const Services = () => {
   const services = [
@@ -162,7 +163,7 @@ const Services = () => {
         </div>
       </section>
 
-      <section className="py-16 bg-[#F7E9E3]">
+      <section className="py-16" style={{ backgroundColor: THEME.BG_LIGHT }}>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service) => (
@@ -179,7 +180,10 @@ const Services = () => {
                     <h3 className="text-xl font-bold text-gray-800">
                       {service.title}
                     </h3>
-                    <span className="text-[#C59D5F] font-bold text-lg">
+                    <span
+                      className="font-bold text-lg"
+                      style={{ color: THEME.PRIMARY }}
+                    >
                       {service.price}
                     </span>
                   </div>
@@ -189,6 +193,7 @@ const Services = () => {
                       className="w-4 h-4 mr-2"
                       fill="currentColor"
                       viewBox="0 0 20 20"
+                      style={{ color: THEME.PRIMARY }}
                     >
                       <path
                         fillRule="evenodd"
@@ -221,7 +226,15 @@ const Services = () => {
                   </ul>
                   <Link
                     to="/booking"
-                    className="w-full inline-block bg-[#C59D5F] cursor-pointer text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors duration-300 text-center"
+                    className="w-full inline-block text-white py-3 rounded-lg font-semibold transition-colors duration-300 text-center"
+                    style={{ backgroundColor: THEME.PRIMARY }}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.backgroundColor =
+                        THEME.PRIMARY_DARK)
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
+                    }
                   >
                     Book Now
                   </Link>
@@ -247,23 +260,31 @@ const Services = () => {
             {packages.map((pkg, index) => (
               <div
                 key={index}
-                className={`rounded-lg p-8 text-center ${
+                className={`rounded-lg p-8 text-center transform transition-all duration-300 hover:scale-105 ${
                   index === 1
-                    ? "bg-gray-800 text-white transform scale-105 shadow-2xl"
-                    : "bg-[#F7E9E3] text-gray-800 shadow-lg"
+                    ? "text-white transform scale-105 shadow-2xl"
+                    : "text-gray-800 shadow-lg"
                 }`}
+                style={{
+                  backgroundColor: index === 1 ? THEME.PRIMARY : THEME.BG_LIGHT,
+                  color: index === 1 ? "white" : "inherit",
+                }}
               >
                 <h3 className="text-2xl font-bold mb-4">{pkg.name}</h3>
-                <div className="text-4xl font-bold text-[#C59D5F] mb-6">
+                <div
+                  className="text-4xl font-bold mb-6"
+                  style={{ color: index === 1 ? "white" : THEME.PRIMARY }}
+                >
                   {pkg.price}
                 </div>
                 <ul className="space-y-3 mb-6">
                   {pkg.services.map((service, idx) => (
                     <li key={idx} className="flex items-center justify-center">
                       <svg
-                        className="w-4 h-4 text-[#C59D5F] mr-2"
+                        className="w-4 h-4 mr-2"
                         fill="currentColor"
                         viewBox="0 0 20 20"
+                        style={{ color: index === 1 ? "white" : THEME.PRIMARY }}
                       >
                         <path
                           fillRule="evenodd"
@@ -278,11 +299,19 @@ const Services = () => {
                 <p className="text-sm mb-6 opacity-80">{pkg.description}</p>
                 <Link
                   to="/booking"
-                  className={`w-full inline-block py-3 rounded-lg cursor-pointer font-semibold transition-colors duration-300 ${
-                    index === 1
-                      ? "bg-[#C59D5F] text-white hover:bg-[#b38d4f]"
-                      : "bg-gray-800 text-white hover:bg-gray-700"
-                  } text-center`}
+                  className="w-full inline-block py-3 rounded-lg cursor-pointer font-semibold transition-colors duration-300 text-center"
+                  style={{
+                    backgroundColor: index === 1 ? THEME.PRIMARY : "#1f2937",
+                    color: "white",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.backgroundColor =
+                      index === 1 ? THEME.PRIMARY_DARK : "#0f172a")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.backgroundColor =
+                      index === 1 ? THEME.PRIMARY : "#1f2937")
+                  }
                 >
                   Book Package
                 </Link>
@@ -304,7 +333,14 @@ const Services = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/booking"
-              className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300"
+              className="cursor-pointer text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300"
+              style={{ backgroundColor: THEME.PRIMARY }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.backgroundColor = THEME.PRIMARY_DARK)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
+              }
             >
               Book Appointment
             </Link>
@@ -324,12 +360,16 @@ const Services = () => {
               </h2>
               <div className="space-y-4">
                 <div className="flex items-start">
-                  <div className="bg-[#F7E9E3] p-3 rounded-full mr-4">
+                  <div
+                    className="p-3 rounded-full mr-4"
+                    style={{ backgroundColor: THEME.BG_LIGHT }}
+                  >
                     <svg
-                      className="w-6 h-6 text-[#C59D5F]"
+                      className="w-6 h-6"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
+                      style={{ color: THEME.PRIMARY }}
                     >
                       <path
                         strokeLinecap="round"
@@ -350,12 +390,16 @@ const Services = () => {
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <div className="bg-[#F7E9E3] p-3 rounded-full mr-4">
+                  <div
+                    className="p-3 rounded-full mr-4"
+                    style={{ backgroundColor: THEME.BG_LIGHT }}
+                  >
                     <svg
-                      className="w-6 h-6 text-[#C59D5F]"
+                      className="w-6 h-6"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
+                      style={{ color: THEME.PRIMARY }}
                     >
                       <path
                         strokeLinecap="round"

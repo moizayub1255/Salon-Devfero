@@ -40,7 +40,7 @@ export const getDayOfWeek = (dateString) => {
  * Check if a time is within business hours
  * @param {Object} businessHours - The business hours object from settings
  * @param {string} dateString - The date in YYYY-MM-DD format
- * @param {string} timeString - The time in HH:mm format
+ * @param {string} timeString - The time in HH:mm format or slot range in HH:mm-HH:mm format
  * @returns {Object} { isOpen: boolean, isWithinHours: boolean, dayHours: object }
  */
 export const isWithinBusinessHours = (
@@ -68,8 +68,23 @@ export const isWithinBusinessHours = (
     };
   }
 
+  // Extract start time from slot range if it contains a dash (e.g., "09:00-10:00" -> "09:00")
+  const timeToCheck = timeString.includes("-")
+    ? timeString.split("-")[0]
+    : timeString;
+
   // Convert time to minutes for comparison
-  const [hours, minutes] = timeString.split(":").map(Number);
+  const [hours, minutes] = timeToCheck.split(":").map(Number);
+
+  // Handle invalid time format
+  if (isNaN(hours) || isNaN(minutes)) {
+    return {
+      isOpen: false,
+      isWithinHours: false,
+      dayHours,
+    };
+  }
+
   const timeInMinutes = hours * 60 + minutes;
 
   const [openHours, openMinutes] = dayHours.openingTime.split(":").map(Number);

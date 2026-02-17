@@ -109,7 +109,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       setLeaveRequests(requests);
     } catch (error) {
@@ -138,7 +138,7 @@ const ServicesPage = () => {
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ approvedBy: adminUser?._id }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -151,7 +151,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -161,7 +161,7 @@ const ServicesPage = () => {
               approvedBy: adminUser?._id,
               approvedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -196,7 +196,7 @@ const ServicesPage = () => {
               rejectionReason: reason,
               rejectedBy: adminUser?._id,
             }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -209,7 +209,7 @@ const ServicesPage = () => {
       }
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId || r._id === leaveId
@@ -220,7 +220,7 @@ const ServicesPage = () => {
               rejectedBy: adminUser?._id,
               rejectedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -354,7 +354,7 @@ const ServicesPage = () => {
 
       const res = await fetch(
         `${API_BASE}/admin/services/${serviceId}`,
-        options
+        options,
       );
       const data = await parseJsonSafely(res);
       if (res.ok && data && data.success) {
@@ -431,7 +431,10 @@ const ServicesPage = () => {
   }
 
   return (
-    <div className="admin-main-container">
+    <div
+      className="admin-main-container"
+      style={{ background: "var(--bg)", color: "var(--ink)" }}
+    >
       <div className="relative min-h-screen">
         <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
         <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
@@ -447,31 +450,8 @@ const ServicesPage = () => {
             setMobileMenuOpen={setMobileOpen}
           />
 
-<<<<<<< Updated upstream
-        <main className="main-content">
-          <div className="navbar-wrapper">
-            <div
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4"
-              style={{ margin: "12px 12px 0" }}
-            >
-              <TopNav
-                title="Services"
-                adminUser={adminUser}
-                onLogout={handleLogout}
-                leaveRequests={leaveRequests}
-                onViewAllLeave={() => {}}
-                onApproveLeave={handleApproveLeave}
-                onRejectLeave={handleRejectLeave}
-              />
-            </div>
-          </div>
-
-          <div className="main-wrapper">
-            <div className="content-area">
-=======
-          <main className="flex-1 overflow-auto pt-20 p-2 md:p-4 md:ml-64">
+          <main className="flex-1 overflow-auto pt-4 p-2 md:p-4 md:ml-64">
             <div className="max-w-7xl mx-auto">
->>>>>>> Stashed changes
               <AdminServices
                 collections={collections}
                 staffUsers={staffUsers}

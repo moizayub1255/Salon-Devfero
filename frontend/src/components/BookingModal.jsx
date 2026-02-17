@@ -6,18 +6,14 @@ const BookingModal = ({ open, booking, onClose }) => {
   const b = booking || {};
   const userName = b.userName || b.name || "Guest";
   const staff =
-    b.staffName ||
-    b.staffId ||
-    (b.staff && (b.staff.name || b.staff.staffId)) ||
-    "Staff";
-  const service =
-    b.serviceName || (b.service && b.service.name) || b.serviceId || "Service";
+    b.staffName || (b.staff && (b.staff.name || b.staff.staffId)) || "Staff";
+  const service = b.serviceName || (b.service && b.service.name) || "Service";
   const date = b.date ? new Date(b.date).toLocaleDateString() : "";
   const time = b.timeSlot || "";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black opacity-40" onClick={onClose} />
+      <div className="absolute inset-0 " onClick={onClose} />
       <div className="relative max-w-lg w-full bg-white rounded-lg shadow-2xl p-6 z-10">
         <div className="flex items-start justify-between mb-6">
           <div>

@@ -6,8 +6,10 @@ import {
   Navigate,
 } from "react-router-dom";
 import Home from "./pages/Home";
+import "./components/admin/admin-dashboard.css";
 import NotFoundPage from "./components/NotFoundPage";
 import AdminNotFoundPage from "./components/AdminNotFoundPage";
+import AdminMarketingPage from "./pages/AdminMarketingPage";
 import ScrollToTop from "./components/ScrollToTop";
 import ScrollTop from "./components/ScrollTop";
 import Shop from "./pages/Shop";
@@ -21,9 +23,18 @@ import AdminStaffPage from "./pages/AdminStaffPage";
 import ServicesPage from "./admin-dashoard/ServicesPage";
 import AdminWalkInsPage from "./pages/AdminWalkInsPage";
 import AdminCustomersPage from "./pages/AdminCustomersPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
+import AdminPaymentsPage from "./pages/AdminPaymentsPage";
+import AdminInventoryPage from "./pages/AdminInventoryPage";
+import AdminSalonInventoryPage from "./pages/AdminSalonInventoryPage";
+import BusinessReportsPage from "./pages/BusinessReportsPage";
+import ManagerInventoryPage from "./pages/ManagerInventoryPage";
+import ManagerSalonInventoryPage from "./pages/ManagerSalonInventoryPage";
+import ManagerDashboardPage from "./pages/ManagerDashboardPage";
+import ManagerStaffPage from "./pages/ManagerStaffPage";
+import ManagerLeaveRequestsPage from "./pages/ManagerLeaveRequestsPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
-import ManagerDashboard from "./manager-dashboard/ManagerDashboard";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import GroupPackages from "./pages/Group&Events/GroupPackages";
@@ -101,13 +112,13 @@ function App() {
       try {
         const user = JSON.parse(localStorage.getItem("user"));
         setIsAdmin(
-          !!(user && user.role && user.role.toLowerCase() === "admin")
+          !!(user && user.role && user.role.toLowerCase() === "admin"),
         );
         setIsStaff(
-          !!(user && user.role && user.role.toLowerCase() === "staff")
+          !!(user && user.role && user.role.toLowerCase() === "staff"),
         );
         setIsManager(
-          !!(user && user.role && user.role.toLowerCase() === "manager")
+          !!(user && user.role && user.role.toLowerCase() === "manager"),
         );
       } catch (e) {
         setIsAdmin(false);
@@ -165,13 +176,17 @@ function App() {
         <Route
           path="/admin/reports"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? (
+              <BusinessReportsPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
           }
         />
         <Route
           path="/admin/payments"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminPaymentsPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route
@@ -183,19 +198,35 @@ function App() {
         <Route
           path="/admin/marketing"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminMarketingPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route
           path="/admin/inventory"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminInventoryPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/inventory/sale"
+          element={
+            isAdmin ? <AdminInventoryPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/admin/inventory/salon"
+          element={
+            isAdmin ? (
+              <AdminSalonInventoryPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
           }
         />
         <Route
           path="/admin/settings"
           element={
-            isAdmin ? <AdminNotFoundPage /> : <Navigate to="/signin" replace />
+            isAdmin ? <AdminSettingsPage /> : <Navigate to="/signin" replace />
           }
         />
         <Route
@@ -207,7 +238,57 @@ function App() {
         <Route
           path="/manager-dashboard"
           element={
-            isManager ? <ManagerDashboard /> : <Navigate to="/signin" replace />
+            isManager ? (
+              <ManagerDashboardPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
+          }
+        />
+        <Route
+          path="/manager/staff"
+          element={
+            isManager ? <ManagerStaffPage /> : <Navigate to="/signin" replace />
+          }
+        />
+        <Route
+          path="/manager/leave"
+          element={
+            isManager ? (
+              <ManagerLeaveRequestsPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
+          }
+        />
+        <Route
+          path="/manager/inventory"
+          element={
+            isManager ? (
+              <ManagerInventoryPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
+          }
+        />
+        <Route
+          path="/manager/inventory/sale"
+          element={
+            isManager ? (
+              <ManagerInventoryPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
+          }
+        />
+        <Route
+          path="/manager/inventory/salon"
+          element={
+            isManager ? (
+              <ManagerSalonInventoryPage />
+            ) : (
+              <Navigate to="/signin" replace />
+            )
           }
         />
         <Route path="/user-dashboard" element={<UserDashboard />} />

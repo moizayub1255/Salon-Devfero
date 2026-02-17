@@ -1,24 +1,24 @@
 const darkColors = [
-  "#7c2d12", // Dark orange-brown
-  "#1e1b4b", // Dark indigo
-  "#1e3a8a", // Dark blue
-  "#1e40af", // Deep blue
-  //"#2d3436", // Charcoal
-  //"#234e52", // Dark teal
-  "#42275a", // Deep purple
-  "#2c1810", // Dark brown
-  //"#3f2c2c", // Deep red-brown
-  "#1b4332", // Dark forest green
-  "#2a4e4d", // Dark cyan
-  "#3d405b", // Dark slate
-  "#4a1a2a", // Deep maroon
-  "#1f2937", // Very dark gray
-  "#2d5a3d", // Dark green
-  "#4a3728", // Dark tan
-  "#5c2e2e", // Dark burgundy
-  "#2b4c7e", // Navy blue
-  "#3d2f4e", // Dark purple-gray
-  "#1a3a3a", // Dark teal-gray
+  "#f97316", // Orange
+  "#3b82f6", // Blue
+  "#22c55e", // Green
+  "#a855f7", // Purple
+  "#ef4444", // Red
+  "#06b6d4", // Cyan
+  "#eab308", // Yellow
+  "#ec4899", // Pink
+  "#10b981", // Emerald
+  "#6366f1", // Indigo
+  "#f43f5e", // Rose
+  "#0ea5e9", // Sky blue
+  "#84cc16", // Lime
+  "#d946ef", // Magenta
+  "#14b8a6", // Teal
+  "#fb923c", // Light orange
+  "#4f46e5", // Deep indigo
+  "#65a30d", // Olive green
+  "#c026d3", // Strong purple
+  "#0284c7", // Ocean blue
 ];
 
 // Cache for consistent staff-to-color mapping

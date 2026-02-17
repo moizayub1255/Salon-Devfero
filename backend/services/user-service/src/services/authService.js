@@ -28,8 +28,8 @@ class AuthService {
     // Send welcome notification
     await NotificationService.sendWelcomeEmail(user);
 
-    // Generate token
-    const token = generateToken(user._id);
+    // Generate token with role included
+    const token = generateToken(user._id, user.role);
 
     return {
       user: {
@@ -61,8 +61,8 @@ class AuthService {
       throw new Error("Invalid email or password");
     }
 
-    // Generate token
-    const token = generateToken(user._id);
+    // Generate token with role included
+    const token = generateToken(user._id, user.role);
 
     return {
       user: {

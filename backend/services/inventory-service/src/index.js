@@ -1,9 +1,12 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import connectDB from './config/db.js';
-import inventoryRoutes from './routes/inventoryRoutes.js';
-import inventoryService from './services/inventoryService.js';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+import inventoryRoutes from "./routes/inventoryRoutes.js";
+import salonInventoryRoutes from "./routes/salonInventoryRoutes.js";
+import productSalesRoutes from "./routes/productSalesRoutes.js";
+import inventoryService from "./services/inventoryService.js";
+import salonInventoryService from "./services/salonInventoryService.js";
 
 // Load environment variables
 dotenv.config();
@@ -14,67 +17,85 @@ const PORT = process.env.PORT || 4006;
 // Connect to MongoDB
 connectDB();
 
+// Initialize salon inventory with default items
+salonInventoryService.initializeDefaultItems().catch((err) => {
+  console.error("Error initializing default items:", err.message);
+});
+
 // Middleware
-app.use(cors());
+// Configure CORS to allow frontend origin (set via env `CORS_ORIGIN`)
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || true,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  exposedHeaders: ["Authorization"],
+};
+app.use(cors(corsOptions));
+// Enable preflight responses
+app.options("*", cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/inventory', inventoryRoutes);
+app.use("/api/inventory", inventoryRoutes);
+app.use("/api/salon-inventory", salonInventoryRoutes);
+app.use("/api/product-sales", productSalesRoutes);
 
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Inventory Service is running healthy',
-    timestamp: new Date().toISOString()
+    message: "Inventory Service is running healthy",
+    timestamp: new Date().toISOString(),
   });
 });
 
 // Root endpoint
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: 'Inventory Service for Salon Microservices Architecture',
-    version: '1.0.0',
+    message: "Inventory Service for Salon Microservices Architecture",
+    version: "1.0.0",
     endpoints: {
-      health: '/health',
-      inventory: '/api/inventory',
-      docs: 'Coming soon...'
-    }
+      health: "/health",
+      inventory: "/api/inventory",
+      salonInventory: "/api/salon-inventory",
+      docs: "Coming soon...",
+    },
   });
 });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Error:', err.message);
-  
-  if (err.name === 'ValidationError') {
+  console.error("Error:", err.message);
+
+  if (err.name === "ValidationError") {
     return res.status(400).json({
       success: false,
-      message: 'Validation Error',
-      errors: Object.values(err.errors).map(e => e.message)
+      message: "Validation Error",
+      errors: Object.values(err.errors).map((e) => e.message),
     });
   }
-  
-  if (err.name === 'CastError') {
+
+  if (err.name === "CastError") {
     return res.status(400).json({
       success: false,
-      message: 'Invalid ID format'
+      message: "Invalid ID format",
     });
   }
-  
+
   res.status(500).json({
     success: false,
-    message: 'Internal server error'
+    message: "Internal server error",
   });
 });
 
 // 404 handler
-app.use('*', (req, res) => {
+app.use("*", (req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Route not found'
+    message: "Route not found",
   });
 });
 

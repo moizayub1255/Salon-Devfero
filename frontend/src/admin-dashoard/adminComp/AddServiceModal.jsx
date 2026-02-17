@@ -86,15 +86,18 @@ const AddServiceModal = ({ staffUsers, onCreate, onClose }) => {
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content modal-large">
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content add-product-modal"
+        style={{ maxWidth: "500px", width: "100%" }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <h2>Add Service</h2>
-          <button onClick={onClose} className="modal-close-btn" title="Close">
+          <button className="modal-close" onClick={onClose} aria-label="Close">
             ✕
           </button>
         </div>
-
         <form onSubmit={handleSubmit} className="modal-form">
           <div className="form-row">
             <div className="form-group">
@@ -221,11 +224,11 @@ const AddServiceModal = ({ staffUsers, onCreate, onClose }) => {
             </div>
           </div>
 
-          <div className="modal-actions">
+          <div className="modal-footer">
             <button
               type="button"
-              onClick={onClose}
               className="btn-secondary"
+              onClick={onClose}
               disabled={loading}
             >
               Cancel

@@ -1,69 +1,10 @@
 /* ===== ADMIN CALENDAR ENHANCEMENTS ===== */
 
-<<<<<<< Updated upstream
-/* Increase time slot height for better readability in week/day views */
-.admin-calendar .fc-timegrid-slot {
-  height: 12em;
-=======
 /* Main calendar container white theme */
 .admin-calendar {
   background-color: #ffffff !important;
 }
 
-.admin-calendar .fc {
-  background-color: #ffffff !important;
-  color: #1f2937;
-}
-
-/* Increase time slot height for better readability in week/day views */
-.admin-calendar .fc-timegrid-slot {
-  height: 12em;
-  background-color: #ffffff;
-  border-color: #e5e7eb;
-  color: #6b7280;
->>>>>>> Stashed changes
-}
-
-/* Ensure responsive behavior on smaller screens */
-@media (max-width: 768px) {
-  .admin-calendar .fc-timegrid-slot {
-    height: 11em;
-  }
-}
-
-/* On tablet */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .admin-calendar .fc-timegrid-slot {
-    height: 12.5em;
-  }
-}
-
-/* On desktop, even larger for maximum clarity */
-@media (min-width: 1024px) {
-  .admin-calendar .fc-timegrid-slot {
-    height: 14em;
-  }
-}
-
-/* On large desktop */
-@media (min-width: 1440px) {
-  .admin-calendar .fc-timegrid-slot {
-    height: 15em;
-  }
-}
-
-/* Event styling improvements */
-.admin-calendar .fc-event {
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.admin-calendar .fc-event:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  opacity: 0.95;
-}
-
-/* Event text styling */
 .admin-calendar .fc-event-title {
   font-weight: 600;
   color: white;
@@ -77,59 +18,50 @@
 
 /* Calendar header styling */
 .admin-calendar .fc-col-header-cell {
-<<<<<<< Updated upstream
-  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
-  color: #6b21a8;
-=======
-  background: linear-gradient(135deg, #f3e8ff 0%, #f8f9fa 100%);
-  color: #1f2937;
->>>>>>> Stashed changes
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+  color: white;
   font-weight: 600;
-  border-color: #ddd6fe;
+  border-color: var(--gradient-end);
 }
 
 /* Month view optimization (do not change) */
 .admin-calendar .fc-daygrid-day {
-<<<<<<< Updated upstream
-  border: 1px solid #e0e0e0;
-=======
   border: 1px solid #e5e7eb;
   background-color: #ffffff;
->>>>>>> Stashed changes
 }
 
 .admin-calendar .fc-daygrid-day-frame {
   min-height: 100px;
-<<<<<<< Updated upstream
-=======
   background-color: #ffffff;
->>>>>>> Stashed changes
 }
 
 /* Today indicator styling */
 .admin-calendar .fc-now-indicator {
-  background-color: #a855f7;
+  background-color: var(--gradient-start);
   opacity: 0.7;
 }
 
 /* Button styling */
 .admin-calendar .fc-button-primary {
-  background-color: #a855f7 !important;
-  border-color: #a855f7 !important;
+  background-color: var(--gradient-start) !important;
+  border-color: var(--gradient-start) !important;
   font-weight: 600;
+  color: white !important;
 }
 
 .admin-calendar .fc-button-primary:not(:disabled).fc-button-active {
-  background-color: #9333ea !important;
-  border-color: #9333ea !important;
+  background-color: var(--gradient-end) !important;
+  border-color: var(--gradient-end) !important;
 }
 
 .admin-calendar .fc-button-primary:hover:not(:disabled) {
-  background-color: #9333ea !important;
-  border-color: #9333ea !important;
+  background-color: var(--gradient-end) !important;
+  border-color: var(--gradient-end) !important;
 }
-<<<<<<< Updated upstream
-=======
 
 /* Timegrid and scrollgrid dark styling */
 .admin-calendar .fc-scrollgrid {
@@ -155,4 +87,3 @@
 .admin-calendar .fc-daygrid-day.fc-day-other {
   background-color: #f8f9fa;
 }
->>>>>>> Stashed changes

@@ -60,13 +60,13 @@ const LeaveNotificationDropdown = ({ leaveRequests = [], onViewAllClick }) => {
           ></div>
 
           {/* Dropdown Panel */}
-          <div className="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-lg border border-gray-200 z-40 overflow-hidden">
+          <div className="absolute right-0 mt-2 w-96 card rounded-lg shadow-lg border border-gray-200 z-40 overflow-hidden">
             {/* Header */}
             <div className="bg-gradient-to-r from-rose-400 to-pink-400 px-4 py-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-white font-bold text-sm">Leave Requests</h3>
                 {pendingCount > 0 && (
-                  <span className="bg-white text-rose-500 text-xs font-bold px-2.5 py-1 rounded-full">
+                  <span className="bg-card-alt text-rose-500 text-xs font-bold px-2.5 py-1 rounded-full">
                     {pendingCount} Pending
                   </span>
                 )}

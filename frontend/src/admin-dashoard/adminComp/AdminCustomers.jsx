@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import Avatar from "../../components/Avatar";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 import AddCustomerModal from "./AddCustomerModal";
 import EditCustomerModal from "./EditCustomerModal";
 import ServiceModal from "./ServiceModal";
@@ -16,6 +17,10 @@ const AdminCustomers = ({
   onUpdateUserRole,
   onUpdateUserProfile,
   refreshUsers,
+  // Optional server-side pagination props
+  page: serverPage,
+  totalUsers: serverTotalUsers,
+  onPageChange,
 }) => {
   const toast = useToast();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -29,7 +34,7 @@ const AdminCustomers = ({
       (u) =>
         (u.name || "").toLowerCase().includes(q) ||
         (u.email || "").toLowerCase().includes(q) ||
-        (u.phone || "").toLowerCase().includes(q)
+        (u.phone || "").toLowerCase().includes(q),
     );
   }, [users, query]);
 
@@ -72,6 +77,8 @@ const AdminCustomers = ({
   });
   const [showPrebookModal, setShowPrebookModal] = useState(false);
   const [prebookUser, setPrebookUser] = useState(null);
+  const [loadingBookings, setLoadingBookings] = useState(false);
+  const [userBookingRequests, setUserBookingRequests] = useState({});
 
   useEffect(() => {
     const loadServices = async () => {
@@ -106,57 +113,74 @@ const AdminCustomers = ({
   }, []);
 
   useEffect(() => {
+    if (loadingBookings) return; // Skip if already loading
+    if (!users || users.length === 0) return;
+
     const loadAllBookings = async () => {
-      if (!users || users.length === 0) return;
-      const newBookingsMap = {};
-      for (const user of users) {
-        const id = user._id || user.id;
-        try {
-          const stored = localStorage.getItem("user");
-          const token = stored ? JSON.parse(stored).token : null;
-          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setLoadingBookings(true);
+      try {
+        const newBookingsMap = {};
+        const stored = localStorage.getItem("user");
+        const token = stored ? JSON.parse(stored).token : null;
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-          // fetch regular bookings
-          const bRes = await fetch(
-            `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
-            { headers }
-          );
-          const bData = bRes.ok ? await bRes.json() : null;
-          const bookings = (bData && bData.data && bData.data.bookings) || [];
+        // Fetch bookings with a small delay between requests to prevent rate limiting
+        for (const user of users) {
+          const id = user._id || user.id;
+          try {
+            // fetch regular bookings
+            const bRes = await fetch(
+              `${API_BASE}/bookings?userId=${encodeURIComponent(id)}`,
+              { headers },
+            );
+            const bData = bRes.ok ? await bRes.json() : null;
+            const bookings = (bData && bData.data && bData.data.bookings) || [];
 
-          // fetch prebookings and flatten into booking-like entries so they persist in the map
-          const pRes = await fetch(
-            `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
-            { headers }
-          );
-          const pData = pRes.ok ? await pRes.json() : null;
-          const prebookings = (pData && pData.data) || [];
-          const preAsBookings = [];
-          for (const p of prebookings) {
-            const pDate = p.date;
-            (p.items || []).forEach((it, idx) => {
-              preAsBookings.push({
-                _id: `${p._id}_itm_${idx}`,
-                serviceId: it.serviceId,
-                staffId: it.staffId,
-                date: pDate,
-                timeSlot: it.timeSlot,
-                payment: it.payment || "Not Paid",
-                bookingType: "Prebook",
-                prebookingId: p._id,
+            // fetch prebookings and flatten into booking-like entries so they persist in the map
+            const pRes = await fetch(
+              `${API_BASE}/prebookings?userId=${encodeURIComponent(id)}`,
+              { headers },
+            );
+            const pData = pRes.ok ? await pRes.json() : null;
+            const prebookings = (pData && pData.data) || [];
+            const preAsBookings = [];
+            for (const p of prebookings) {
+              const pDate = p.date;
+              (p.items || []).forEach((it, idx) => {
+                preAsBookings.push({
+                  _id: `${p._id}_itm_${idx}`,
+                  serviceId: it.serviceId,
+                  staffId: it.staffId,
+                  date: pDate,
+                  timeSlot: it.timeSlot,
+                  payment: it.payment || "Not Paid",
+                  bookingType: "Prebook",
+                  prebookingId: p._id,
+                });
               });
-            });
-          }
+            }
 
-          newBookingsMap[id] = [...bookings, ...preAsBookings];
-        } catch (err) {
-          console.error(err);
-          newBookingsMap[id] = [];
+            newBookingsMap[id] = [...bookings, ...preAsBookings];
+
+            // Add a small delay between requests to avoid rate limiting
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          } catch (err) {
+            console.error(err);
+            newBookingsMap[id] = [];
+          }
         }
+        setBookingsMap(newBookingsMap);
+      } finally {
+        setLoadingBookings(false);
       }
-      setBookingsMap(newBookingsMap);
     };
-    loadAllBookings();
+
+    // Debounce the loading to prevent rapid successive calls
+    const timer = setTimeout(() => {
+      loadAllBookings();
+    }, 300);
+
+    return () => clearTimeout(timer);
   }, [users]);
 
   const formatDate = (d) => {
@@ -178,7 +202,7 @@ const AdminCustomers = ({
       // Fetch regular bookings
       const bRes = await fetch(
         `${API_BASE}/bookings?userId=${encodeURIComponent(userId)}`,
-        { headers }
+        { headers },
       );
       const bData = bRes.ok ? await bRes.json() : null;
       const bookings = (bData && bData.data && bData.data.bookings) || [];
@@ -186,7 +210,7 @@ const AdminCustomers = ({
       // Fetch prebookings for this user and flatten items into booking-like objects
       const pRes = await fetch(
         `${API_BASE}/prebookings?userId=${encodeURIComponent(userId)}`,
-        { headers }
+        { headers },
       );
       const pData = pRes.ok ? await pRes.json() : null;
       const prebookings = (pData && pData.data) || [];
@@ -217,9 +241,33 @@ const AdminCustomers = ({
 
   const toggleExpand = async (user) => {
     const id = user._id || user.id;
+
+    // Check if this user's bookings are already being fetched
+    if (userBookingRequests[id]) {
+      setExpanded((s) => ({ ...s, [id]: !s[id] }));
+      return;
+    }
+
+    // Mark that we're fetching bookings for this user
+    setUserBookingRequests((prev) => ({ ...prev, [id]: true }));
     setExpanded((s) => ({ ...s, [id]: !s[id] }));
-    const bookings = await fetchBookingsForUser(id);
-    setBookingsMap((m) => ({ ...m, [id]: bookings }));
+
+    try {
+      // Only fetch if we don't already have the data
+      if (!bookingsMap[id]) {
+        const bookings = await fetchBookingsForUser(id);
+        setBookingsMap((m) => ({ ...m, [id]: bookings }));
+      }
+    } catch (err) {
+      console.error("Error fetching bookings:", err);
+    } finally {
+      // Mark that the request is complete
+      setUserBookingRequests((prev) => {
+        const updated = { ...prev };
+        delete updated[id];
+        return updated;
+      });
+    }
   };
 
   const getServiceName = (serviceId) => {
@@ -229,7 +277,7 @@ const AdminCustomers = ({
         s.key === serviceId ||
         s._id === serviceId ||
         s.id === serviceId ||
-        s.name === serviceId
+        s.name === serviceId,
     );
     return service ? service.name || service.title || serviceId : serviceId;
   };
@@ -237,7 +285,7 @@ const AdminCustomers = ({
   const getStaffName = (staffId) => {
     if (!staffId || staffId === "unassigned") return "N/A";
     const staff = staffList.find(
-      (s) => s.staffId === staffId || s._id === staffId || s.id === staffId
+      (s) => s.staffId === staffId || s._id === staffId || s.id === staffId,
     );
     return staff ? staff.name || staff.email : staffId;
   };
@@ -247,7 +295,7 @@ const AdminCustomers = ({
     if (bookings && bookings.length > 0) {
       const sorted = [...bookings].sort(
         (a, b) =>
-          new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt)
+          new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt),
       );
       return formatDate(sorted[0].date || sorted[0].createdAt);
     }
@@ -255,15 +303,9 @@ const AdminCustomers = ({
   };
 
   return (
-<<<<<<< Updated upstream
-    <section className="mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">
-=======
     <section className="mb-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold text-slate-100">
->>>>>>> Stashed changes
+        <h2 className="text-2xl font-bold text-gray-800">
           {/* {limit ? "Recent Customers" : "Customers"} */}
         </h2>
         {!limit && (
@@ -273,7 +315,7 @@ const AdminCustomers = ({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
+                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer bg-white text-gray-800"
               >
                 <option value="recent">Recent</option>
                 <option value="name">Name (A-Z)</option>
@@ -309,7 +351,10 @@ const AdminCustomers = ({
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-[#732E9B] border-2 border-purple-300 text-white rounded-lg font-semibold  transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+              }}
             >
               <svg
                 className="w-5 h-5 text-white"
@@ -330,39 +375,42 @@ const AdminCustomers = ({
             placeholder="Search Here"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400"
+            className="flex-1 border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white text-gray-800"
           />
           <button
             onClick={() => setQuery("")}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer border border-gray-300"
           >
             Clear
           </button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-purple-100 to-purple-100 border-b border-gray-200">
+              <tr
+                className="border-b border-gray-200"
+                style={{
+                  background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                }}
+              >
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Name
-                  </span>
+                  <span className="text-sm font-semibold text-white">Name</span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Phone number
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Email
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Last Activity
                   </span>
                 </th>
@@ -370,11 +418,10 @@ const AdminCustomers = ({
             </thead>
             <tbody>
               {sorted.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center">
-                    <p className="text-gray-400">No customers found</p>
-                  </td>
-                </tr>
+                <tr
+                  onClick={() => toggleExpand(customer)}
+                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer"
+                ></tr>
               ) : (
                 pageItems.map((customer) => {
                   const id = customer._id || customer.id;
@@ -384,7 +431,7 @@ const AdminCustomers = ({
                     <React.Fragment key={id}>
                       <tr
                         onClick={() => toggleExpand(customer)}
-                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="border-b border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer"
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
@@ -418,7 +465,7 @@ const AdminCustomers = ({
                       </tr>
 
                       {isOpen && (
-                        <tr className="bg-white">
+                        <tr className="card">
                           <td
                             colSpan={4}
                             className="px-6 py-6 border-t-2 border-gray-200"
@@ -426,31 +473,31 @@ const AdminCustomers = ({
                             <div className="space-y-4 animate-in fade-in duration-300 ease-out">
                               {bookings.length === 0 ? (
                                 <div className="text-center py-8">
-                                  <p className="text-sm text-gray-500">
+                                  <p className="text-sm text-gray-600">
                                     No booking history
                                   </p>
                                 </div>
                               ) : (
-                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50">
+                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                                   <table className="w-full text-sm">
                                     <thead>
-                                      <tr className="bg-gradient-to-r from-gray-100 to-gray-200 border-b border-gray-200">
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                      <tr className="bg-gray-100 border-b border-gray-200">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Service
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Staff
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Type
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Date
                                         </th>
-                                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-left font-semibold text-gray-800">
                                           Payment Status
                                         </th>
-                                        <th className="px-4 py-3 text-center font-semibold text-gray-700">
+                                        <th className="px-4 py-3 text-center font-semibold text-gray-800">
                                           Actions
                                         </th>
                                       </tr>
@@ -459,18 +506,18 @@ const AdminCustomers = ({
                                       {bookings.map((b) => (
                                         <tr
                                           key={b._id || b.id}
-                                          className="hover:bg-gray-100 transition-colors"
+                                          className="hover:bg-gray-50 transition-colors"
                                         >
                                           <td className="px-4 py-3 text-gray-800">
                                             {getServiceName(
-                                              b.serviceId || b.service
+                                              b.serviceId || b.service,
                                             )}
                                           </td>
                                           <td className="px-4 py-3 text-gray-800">
                                             {getStaffName(b.staffId || b.staff)}
                                           </td>
                                           <td className="px-4 py-3">
-                                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                                            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-medium">
                                               {b.bookingType || b.type || "N/A"}
                                             </span>
                                           </td>
@@ -481,13 +528,13 @@ const AdminCustomers = ({
                                             <span
                                               className={`px-3 py-1 rounded text-xs font-medium inline-block ${
                                                 b.payment === "Cash"
-                                                  ? "bg-green-100 text-green-700"
+                                                  ? "bg-green-100 text-green-800"
                                                   : b.payment ===
-                                                    "Bank Transfer"
-                                                  ? "bg-green-100 text-green-700"
-                                                  : b.payment === "Not Paid"
-                                                  ? "bg-red-100 text-red-700"
-                                                  : "bg-gray-100 text-gray-700"
+                                                      "Bank Transfer"
+                                                    ? "bg-green-100 text-green-800"
+                                                    : b.payment === "Not Paid"
+                                                      ? "bg-red-100 text-red-800"
+                                                      : "bg-gray-100 text-gray-800"
                                               }`}
                                             >
                                               {b.payment || "N/A"}
@@ -514,7 +561,7 @@ const AdminCustomers = ({
                                                     String(b.paymentStatus)
                                                       .toLowerCase()
                                                       .includes(
-                                                        "pending"
+                                                        "pending",
                                                       ))) && (
                                                   <svg
                                                     title="Payment pending"
@@ -586,10 +633,13 @@ const AdminCustomers = ({
                                       mode: "add",
                                     });
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 text-white rounded-lg font-medium flex items-center gap-2"
+                                  style={{
+                                    background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="currentColor"
                                   >
@@ -602,10 +652,14 @@ const AdminCustomers = ({
                                     e.stopPropagation();
                                     setEditCustomer(customer);
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
+                                  style={{
+                                    borderColor: THEME.SECONDARY_LIGHT,
+                                    color: THEME.SECONDARY,
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                   >
@@ -625,10 +679,14 @@ const AdminCustomers = ({
                                     setPrebookUser(customer);
                                     setShowPrebookModal(true);
                                   }}
-                                  className="px-4 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-purple-300 transition-colors font-medium flex items-center gap-2"
+                                  className="px-4 py-2 border-2 text-gray-800 rounded-lg font-medium flex items-center gap-2 hover:shadow-md transition-all"
+                                  style={{
+                                    borderColor: THEME.SECONDARY_LIGHT,
+                                    color: THEME.SECONDARY,
+                                  }}
                                 >
                                   <svg
-                                    className="w-5 h-5 text-[#732E9B]"
+                                    className="w-5 h-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                   >
@@ -656,37 +714,82 @@ const AdminCustomers = ({
         </div>
       </div>
 
-      {/* Pagination controls (only when not in `limit` mode) */}
-      {!limit && sorted.length > PAGE_SIZE && (
+      {/* Pagination controls: prefer server-side controls when parent provides totals */}
+      {!limit && serverTotalUsers && typeof onPageChange === "function" ? (
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              disabled={page <= 0}
+              onClick={() => onPageChange(Math.max(1, (serverPage || 1) - 1))}
+              disabled={(serverPage || 1) <= 1}
               className={`px-3 py-1 rounded-lg border ${
-                page <= 0
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-white hover:bg-gray-50"
-              } `}
+                (serverPage || 1) <= 1
+                  ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                  : "bg-transparent hover:brightness-95"
+              }`}
             >
               Previous
             </button>
             <button
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              disabled={page >= totalPages - 1}
+              onClick={() =>
+                onPageChange(
+                  Math.min(
+                    Math.ceil((serverTotalUsers || 0) / PAGE_SIZE),
+                    (serverPage || 1) + 1,
+                  ),
+                )
+              }
+              disabled={
+                (serverPage || 1) >=
+                Math.ceil((serverTotalUsers || 0) / PAGE_SIZE)
+              }
               className={`px-3 py-1 rounded-lg border ${
-                page >= totalPages - 1
-                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-white hover:bg-gray-50"
-              } `}
+                (serverPage || 1) >=
+                Math.ceil((serverTotalUsers || 0) / PAGE_SIZE)
+                  ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                  : "bg-transparent hover:brightness-95"
+              }`}
             >
               Next
             </button>
           </div>
           <div className="text-sm text-gray-600">
-            Page {page + 1} of {totalPages}
+            Page {serverPage || 1} of{" "}
+            {Math.max(1, Math.ceil((serverTotalUsers || 0) / PAGE_SIZE))}
           </div>
         </div>
+      ) : (
+        !limit &&
+        sorted.length > PAGE_SIZE && (
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page <= 0}
+                className={`px-3 py-1 rounded-lg border ${
+                  page <= 0
+                    ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                    : "bg-transparent hover:brightness-95"
+                } `}
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}
+                className={`px-3 py-1 rounded-lg border ${
+                  page >= totalPages - 1
+                    ? "bg-card-alt text-gray-400 cursor-not-allowed"
+                    : "bg-transparent hover:brightness-95"
+                } `}
+              >
+                Next
+              </button>
+            </div>
+            <div className="text-sm text-gray-600">
+              Page {page + 1} of {totalPages}
+            </div>
+          </div>
+        )
       )}
 
       {/* Add Customer Modal */}
@@ -781,7 +884,7 @@ const AdminCustomers = ({
               ? "Showing 0 of 0 customers"
               : `Showing ${page * PAGE_SIZE + 1} - ${Math.min(
                   (page + 1) * PAGE_SIZE,
-                  sorted.length
+                  sorted.length,
                 )} of ${sorted.length} customers`}
           </span>
         )}

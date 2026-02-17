@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const GeneralSettings = ({ settings, onSave, saving }) => {
   const [formData, setFormData] = useState({
@@ -66,7 +67,7 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
           {
             method: "POST",
             body: cloudinaryFormData,
-          }
+          },
         );
 
         if (!response.ok) {
@@ -220,15 +221,15 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
   return (
     <form onSubmit={handleSubmit} className="settings-form space-y-8">
       {/* Salon Name */}
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">
+      <div className="settings-section bg-white rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Salon Information
         </h3>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Salon Name <span className="text-red-400">*</span>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Salon Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -236,23 +237,30 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               value={formData.salonName}
               onChange={handleInputChange}
               placeholder="Enter salon name"
-              className={`w-full px-4 py-2 bg-slate-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white ${
-                errors.salonName ? "border-red-500" : "border-slate-600"
+              className={`w-full px-4 py-2 bg-white border rounded-lg focus:outline-none text-gray-900 focus:ring-2 ${
+                errors.businessName ? "border-red-500" : "border-gray-300"
               }`}
+              style={{ boxShadow: "inset 0 0 0 0px transparent" }}
+              onFocus={(e) =>
+                (e.target.style.boxShadow = `inset 0 0 0 2px ${THEME.SECONDARY}`)
+              }
+              onBlur={(e) =>
+                (e.target.style.boxShadow = "inset 0 0 0 0px transparent")
+              }
             />
             {errors.salonName && (
-              <p className="text-red-400 text-xs mt-1">{errors.salonName}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.salonName}</p>
             )}
           </div>
 
           {/* Logo Upload */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               Salon Logo
             </label>
             <div className="flex gap-4">
               {logoPreview && (
-                <div className="w-24 h-24 bg-slate-700 rounded-lg p-2 flex items-center justify-center">
+                <div className="w-24 h-24 bg-gray-100 rounded-lg p-2 flex items-center justify-center border border-gray-200">
                   <img
                     src={logoPreview}
                     alt="Logo preview"
@@ -266,13 +274,17 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
                   accept="image/*"
                   onChange={handleLogoChange}
                   disabled={uploading || saving}
-                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 disabled:opacity-50"
+                  className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:text-white hover:file:shadow-md disabled:opacity-50 transition-all"
+                  style={{
+                    "--file-bg": `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                    "--focus-ring-color": THEME.SECONDARY,
+                  }}
                 />
-                <p className="text-xs text-slate-400 mt-2">
+                <p className="text-xs text-gray-500 mt-2">
                   Recommended: 200x200px (PNG, JPG, or WebP). Max 5MB.
                 </p>
                 {errors.logo && (
-                  <p className="text-red-400 text-xs mt-1">{errors.logo}</p>
+                  <p className="text-red-500 text-xs mt-1">{errors.logo}</p>
                 )}
               </div>
             </div>
@@ -281,15 +293,15 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
       </div>
 
       {/* Contact Information */}
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">
+      <div className="settings-section bg-white rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Contact Information
         </h3>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Phone Number <span className="text-red-400">*</span>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone Number <span className="text-red-500">*</span>
             </label>
             <input
               type="tel"
@@ -297,18 +309,18 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               value={formData.salonPhone}
               onChange={handleInputChange}
               placeholder="Enter salon phone number"
-              className={`w-full px-4 py-2 bg-slate-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white ${
-                errors.salonPhone ? "border-red-500" : "border-slate-600"
+              className={`w-full px-4 py-2 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-gray-900 ${
+                errors.salonPhone ? "border-red-500" : "border-gray-300"
               }`}
             />
             {errors.salonPhone && (
-              <p className="text-red-400 text-xs mt-1">{errors.salonPhone}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.salonPhone}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Email Address <span className="text-red-400">*</span>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email Address <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
@@ -316,17 +328,17 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               value={formData.salonEmail}
               onChange={handleInputChange}
               placeholder="Enter salon email"
-              className={`w-full px-4 py-2 bg-slate-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white ${
-                errors.salonEmail ? "border-red-500" : "border-slate-600"
+              className={`w-full px-4 py-2 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-gray-900 ${
+                errors.salonEmail ? "border-red-500" : "border-gray-300"
               }`}
             />
             {errors.salonEmail && (
-              <p className="text-red-400 text-xs mt-1">{errors.salonEmail}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.salonEmail}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               WhatsApp Number
             </label>
             <input
@@ -335,12 +347,12 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               value={formData.salonWhatsapp}
               onChange={handleInputChange}
               placeholder="Enter WhatsApp number (optional)"
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               Address
             </label>
             <textarea
@@ -349,28 +361,28 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
               onChange={handleInputChange}
               placeholder="Enter salon address"
               rows="3"
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+              className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 resize-none"
             />
           </div>
         </div>
       </div>
 
       {/* Regional Settings */}
-      <div className="settings-section bg-slate-800/50 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">
+      <div className="settings-section bg-white rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Regional Settings
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               Timezone
             </label>
             <select
               name="timezone"
               value={formData.timezone}
               onChange={handleInputChange}
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
             >
               {timezones.map((tz) => (
                 <option key={tz} value={tz}>
@@ -381,14 +393,14 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               Currency
             </label>
             <select
               name="currency"
               value={formData.currency}
               onChange={handleInputChange}
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-4 py-2 bg-white border border-gray-300 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"
             >
               {currencies.map((curr) => (
                 <option key={curr} value={curr}>
@@ -405,7 +417,11 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving || uploading}
-          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:from-purple-700 hover:to-purple-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/30"
+          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+            boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+          }}
         >
           {uploading ? "Uploading..." : saving ? "Saving..." : "Save Changes"}
         </button>

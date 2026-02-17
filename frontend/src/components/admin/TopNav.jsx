@@ -67,16 +67,10 @@ const TopNav = ({
           return;
         }
         window[KEY] = true;
-        // ensure page content is pushed below the fixed header
-        try {
-          document.body.style.paddingTop = "64px";
-        } catch (e) {}
+        // CSS margin-top on main element handles spacing for fixed header
         return () => {
           try {
             window[KEY] = false;
-          } catch (e) {}
-          try {
-            document.body.style.paddingTop = "";
           } catch (e) {}
         };
       }
@@ -104,7 +98,7 @@ const TopNav = ({
         const token = stored ? JSON.parse(stored).token : null;
         if (!token) {
           const requests = JSON.parse(
-            localStorage.getItem("leaveRequests") || "[]"
+            localStorage.getItem("leaveRequests") || "[]",
           );
           setLocalLeaveRequests(requests);
           return;
@@ -119,20 +113,20 @@ const TopNav = ({
             setLocalLeaveRequests(data.data?.requests || []);
           } else {
             const requests = JSON.parse(
-              localStorage.getItem("leaveRequests") || "[]"
+              localStorage.getItem("leaveRequests") || "[]",
             );
             setLocalLeaveRequests(requests);
           }
         } catch (e) {
           const requests = JSON.parse(
-            localStorage.getItem("leaveRequests") || "[]"
+            localStorage.getItem("leaveRequests") || "[]",
           );
           setLocalLeaveRequests(requests);
         }
 
         try {
           const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-            token
+            token,
           )}`;
           es = new EventSource(streamUrl);
           es.addEventListener("leave-created", (ev) => {
@@ -145,7 +139,7 @@ const TopNav = ({
             try {
               const d = JSON.parse(ev.data);
               setLocalLeaveRequests((prev) =>
-                (prev || []).map((r) => (r._id === d._id ? d : r))
+                (prev || []).map((r) => (r._id === d._id ? d : r)),
               );
             } catch (e) {}
           });
@@ -169,7 +163,7 @@ const TopNav = ({
     ? leaveRequests
     : localLeaveRequests || [];
   const pendingCount = (effectiveLeaveRequests || []).filter(
-    (r) => r.status === "Pending"
+    (r) => r.status === "Pending",
   ).length;
 
   const defaultApprove = async (leaveId) => {
@@ -187,17 +181,17 @@ const TopNav = ({
         });
         setLocalLeaveRequests((prev) =>
           (prev || []).map((r) =>
-            r._id === leaveId ? { ...r, status: "Approved" } : r
-          )
+            r._id === leaveId ? { ...r, status: "Approved" } : r,
+          ),
         );
       } else {
         const requests = JSON.parse(
-          localStorage.getItem("leaveRequests") || "[]"
+          localStorage.getItem("leaveRequests") || "[]",
         );
         const updated = requests.map((r) =>
           r._id === leaveId || r.id === leaveId
             ? { ...r, status: "Approved", approvedAt: new Date().toISOString() }
-            : r
+            : r,
         );
         localStorage.setItem("leaveRequests", JSON.stringify(updated));
         setLocalLeaveRequests(updated);
@@ -225,12 +219,12 @@ const TopNav = ({
         });
         setLocalLeaveRequests((prev) =>
           (prev || []).map((r) =>
-            r._id === leaveId ? { ...r, status: "Rejected" } : r
-          )
+            r._id === leaveId ? { ...r, status: "Rejected" } : r,
+          ),
         );
       } else {
         const requests = JSON.parse(
-          localStorage.getItem("leaveRequests") || "[]"
+          localStorage.getItem("leaveRequests") || "[]",
         );
         const updated = requests.map((r) =>
           r._id === leaveId || r.id === leaveId
@@ -240,7 +234,7 @@ const TopNav = ({
                 rejectionReason: reason,
                 rejectedAt: new Date().toISOString(),
               }
-            : r
+            : r,
         );
         localStorage.setItem("leaveRequests", JSON.stringify(updated));
         setLocalLeaveRequests(updated);
@@ -250,36 +244,6 @@ const TopNav = ({
     }
   };
 
-<<<<<<< Updated upstream
-  return (
-    <header className="w-full flex items-center justify-between py-3 px-0 bg-transparent">
-      <div className="flex items-center gap-4 flex-1 min-w-0">
-        <h1 className="text-4xl font-bold text-gray-800 truncate">{title}</h1>
-      </div>
-
-      <div className="flex items-center gap-5 flex-shrink-0">
-        {/* Notification Bell */}
-        <div className="relative" ref={ref}>
-          <button
-            onClick={() => {
-              try {
-                const r = ref.current.getBoundingClientRect();
-                const dropdownWidth = 320; // w-80
-                const left = Math.min(
-                  r.left,
-                  window.innerWidth - dropdownWidth - 12
-                );
-                const top = r.bottom + 8;
-                setMenuPos({ left, top });
-              } catch (err) {
-                setMenuPos(null);
-              }
-              setOpen((v) => !v);
-            }}
-            className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-            aria-haspopup="true"
-            aria-expanded={open}
-=======
   const nav = (
     <>
       <header className="fixed top-0 left-0 md:left-64 right-0 z-40 flex items-center justify-between py-4 px-6 bg-white border-b border-gray-200 shadow-sm">
@@ -288,7 +252,6 @@ const TopNav = ({
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
             aria-label="Open menu"
->>>>>>> Stashed changes
           >
             <svg
               className="w-6 h-6"
@@ -299,210 +262,6 @@ const TopNav = ({
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-<<<<<<< Updated upstream
-                strokeWidth="2"
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-              ></path>
-            </svg>
-            {pendingCount > 0 && (
-              <span
-                className="absolute top-1 right-1 w-2 h-2"
-                style={{ background: "#732E9B", borderRadius: "9999px" }}
-              ></span>
-            )}
-          </button>
-
-          {open &&
-            ReactDOM.createPortal(
-              <div
-                ref={bellMenuRef}
-                className="bg-white rounded-lg shadow-lg border border-gray-100 z-50"
-                style={{
-                  position: "fixed",
-                  width: 320,
-                  left:
-                    (menuPos && menuPos.left) ||
-                    (ref.current &&
-                      Math.min(
-                        ref.current.getBoundingClientRect().left,
-                        window.innerWidth - 320 - 12
-                      )) ||
-                    12,
-                  top:
-                    (menuPos && menuPos.top) ||
-                    (ref.current &&
-                      ref.current.getBoundingClientRect().bottom + 8) ||
-                    48,
-                }}
-              >
-                <div className="p-3 border-b border-gray-100 flex items-center justify-between">
-                  <div className="text-sm font-semibold">Leave Requests</div>
-                  <button
-                    onClick={() => {
-                      setOpen(false);
-                      if (onViewAllLeave) onViewAllLeave();
-                      else window.location.href = "/admin";
-                    }}
-                    className="text-xs"
-                    style={{ color: "#732E9B", textDecoration: "underline" }}
-                  >
-                    View All
-                  </button>
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {effectiveLeaveRequests &&
-                  effectiveLeaveRequests.length > 0 ? (
-                    effectiveLeaveRequests.map((r) => (
-                      <div
-                        key={r._id || r.id}
-                        className="p-3 flex items-start gap-3 border-b last:border-b-0"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-gray-800 truncate">
-                            {r.staffName || r.name || "Staff"}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {r.leaveDate
-                              ? new Date(r.leaveDate).toLocaleDateString()
-                              : r.requestedAt
-                              ? new Date(r.requestedAt).toLocaleDateString()
-                              : "—"}
-                          </div>
-                          <div className="text-xs text-gray-600 mt-1 truncate">
-                            {(r.reason || "").slice(0, 80)}
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-2">
-                          {r.status === "Pending" ? (
-                            <>
-                              <button
-                                onClick={() =>
-                                  (onApproveLeave
-                                    ? onApproveLeave
-                                    : defaultApprove)(r._id || r.id)
-                                }
-                                className="px-3 py-1 text-xs bg-green-500 text-white rounded-md"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => {
-                                  if (onRequestRejectWithReason) {
-                                    onRequestRejectWithReason(r._id || r.id);
-                                  } else if (onRejectLeave) {
-                                    onRejectLeave(r._id || r.id, "");
-                                  } else {
-                                    defaultReject(r._id || r.id, "");
-                                  }
-                                }}
-                                className="px-3 py-1 text-xs"
-                                style={{
-                                  background: "#732E9B",
-                                  color: "#fff",
-                                  borderRadius: "0.375rem",
-                                }}
-                              >
-                                Reject
-                              </button>
-                            </>
-                          ) : (
-                            <span className="text-xs text-gray-500">
-                              {r.status}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-4 text-sm text-gray-500">
-                      No leave requests
-                    </div>
-                  )}
-                </div>
-              </div>,
-              document.body
-            )}
-        </div>
-
-        {/* Profile Section with dropdown */}
-        <div
-          className="relative flex items-center gap-3 pl-3 border-l border-gray-200"
-          ref={profileRef}
-        >
-          <button
-            onClick={() => {
-              try {
-                const r = profileRef.current.getBoundingClientRect();
-                const dropdownWidth = 176; // w-44
-                const left = Math.min(
-                  r.left,
-                  window.innerWidth - dropdownWidth - 12
-                );
-                const top = r.bottom + 8;
-                setProfilePos({ left, top });
-              } catch (err) {
-                setProfilePos(null);
-              }
-              setProfileOpen((v) => !v);
-            }}
-            className="flex items-center gap-3 focus:outline-none"
-            aria-haspopup="true"
-            aria-expanded={profileOpen}
-          >
-            <div className="text-right hidden sm:block">
-              <div className="text-sm font-semibold text-gray-800 truncate">
-                {adminUser?.name || "Admin"}
-              </div>
-              <div className="text-xs text-gray-500">Administrator</div>
-            </div>
-            <Avatar user={adminUser} size="md" />
-            <svg
-              className={`w-4 h-4 text-gray-600 transition-transform ${
-                profileOpen ? "rotate-180" : ""
-              }`}
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.23 7.21a.75.75 0 011.06.02L10 10.939l3.71-3.71a.75.75 0 111.06 1.061l-4.24 4.24a.75.75 0 01-1.06 0l-4.24-4.24a.75.75 0 01.02-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </button>
-          {profileOpen &&
-            ReactDOM.createPortal(
-              <div
-                ref={profileMenuRef}
-                className="bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1"
-                style={{
-                  position: "fixed",
-                  width: 176,
-                  left:
-                    (profilePos && profilePos.left) ||
-                    (profileRef.current &&
-                      Math.min(
-                        profileRef.current.getBoundingClientRect().left,
-                        window.innerWidth - 176 - 12
-                      )) ||
-                    12,
-                  top:
-                    (profilePos && profilePos.top) ||
-                    (profileRef.current &&
-                      profileRef.current.getBoundingClientRect().bottom + 8) ||
-                    48,
-                }}
-              >
-                <button
-                  onClick={() => (onLogout ? onLogout() : defaultLogout())}
-                  className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  Logout
-                </button>
-              </div>,
-              document.body
-            )}
-=======
                 strokeWidth={2}
                 d="M4 6h16M4 12h16M4 18h16"
               />
@@ -511,7 +270,6 @@ const TopNav = ({
           <h1 className="text-xl md:text-2xl font-semibold text-gray-900 truncate">
             {title}
           </h1>
->>>>>>> Stashed changes
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">
@@ -523,7 +281,7 @@ const TopNav = ({
                   const dropdownWidth = 320;
                   const left = Math.min(
                     r.left,
-                    window.innerWidth - dropdownWidth - 12
+                    window.innerWidth - dropdownWidth - 12,
                   );
                   const top = r.bottom + 8;
                   setMenuPos({ left, top });
@@ -553,7 +311,10 @@ const TopNav = ({
               {pendingCount > 0 && (
                 <span
                   className="absolute top-0 right-0 w-2 h-2"
-                  style={{ background: "#732E9B", borderRadius: 9999 }}
+                  style={{
+                    background: "var(--button-color)",
+                    borderRadius: 9999,
+                  }}
                 />
               )}
             </button>
@@ -581,7 +342,10 @@ const TopNav = ({
                         else window.location.href = "/admin";
                       }}
                       className="text-xs"
-                      style={{ color: "#9d4edd", textDecoration: "underline" }}
+                      style={{
+                        color: "var(--button-color)",
+                        textDecoration: "underline",
+                      }}
                     >
                       View All
                     </button>
@@ -602,8 +366,8 @@ const TopNav = ({
                               {r.leaveDate
                                 ? new Date(r.leaveDate).toLocaleDateString()
                                 : r.requestedAt
-                                ? new Date(r.requestedAt).toLocaleDateString()
-                                : "—"}
+                                  ? new Date(r.requestedAt).toLocaleDateString()
+                                  : "—"}
                             </div>
                             <div className="text-xs text-gray-600 mt-1 truncate">
                               {(r.reason || "").slice(0, 80)}
@@ -634,7 +398,7 @@ const TopNav = ({
                                   }}
                                   className="px-3 py-1 text-xs"
                                   style={{
-                                    background: "#9d4edd",
+                                    background: "var(--button-color)",
                                     color: "#fff",
                                     borderRadius: ".375rem",
                                   }}
@@ -657,14 +421,14 @@ const TopNav = ({
                     )}
                   </div>
                 </div>,
-                document.body
+                document.body,
               )}
           </div>
 
-          <div className="relative" ref={profileRef}>
+          <div className="relative cursor-pointer" ref={profileRef}>
             <button
               onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-2 p-1 rounded-md hover:bg-slate-800 transition-colors"
+              className="flex items-center gap-2 p-1 rounded-md  transition-colors"
               title={adminUser?.name || "Admin Menu"}
             >
               <Avatar
@@ -673,7 +437,6 @@ const TopNav = ({
                 size={32}
               />
             </button>
-
             {profileOpen &&
               ReactDOM.createPortal(
                 <div
@@ -709,7 +472,7 @@ const TopNav = ({
                     </button>
                   </div>
                 </div>,
-                document.body
+                document.body,
               )}
           </div>
         </div>

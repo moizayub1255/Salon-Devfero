@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ServiceCard from "./ServiceCard";
 import AddServiceModal from "./AddServiceModal";
+import DeleteCollectionConfirmModal from "./DeleteAllCollectionsModal";
 
 const ServiceCollectionContainer = ({
   collection,
@@ -18,6 +19,7 @@ const ServiceCollectionContainer = ({
   loadCollections,
 }) => {
   const [showAddServiceModal, setShowAddServiceModal] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleAddService = async (serviceData) => {
     if (serviceData instanceof FormData) {
@@ -104,12 +106,17 @@ const ServiceCollectionContainer = ({
             >
               + Add Service
             </button>
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="collection-action-btn delete-btn"
+              title="Delete this collection"
+            >
+              Delete Collection
+            </button>
           </div>
         )}
       </div>
-
       {/* Add Service Modal is triggered from header button */}
-
       {/* Add Service Modal */}
       {showAddServiceModal && (
         <AddServiceModal
@@ -118,13 +125,12 @@ const ServiceCollectionContainer = ({
           onClose={() => setShowAddServiceModal(false)}
         />
       )}
-
       {/* Services Grid */}
       <div className="services-grid">
         {services.length === 0 ? (
           <div className="empty-collection">
             <p>No services in this collection yet.</p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-400">
               Click "Add Service" to add one
             </p>
           </div>
@@ -140,6 +146,18 @@ const ServiceCollectionContainer = ({
           ))
         )}
       </div>
+      {showDeleteConfirm && (
+        <DeleteCollectionConfirmModal
+          open={showDeleteConfirm}
+          collectionName={collection.name}
+          onClose={() => setShowDeleteConfirm(false)}
+          onConfirm={async () => {
+            await onDelete();
+            setShowDeleteConfirm(false);
+            loadCollections();
+          }}
+        />
+      )}{" "}
     </div>
   );
 };

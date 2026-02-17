@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useToast } from "../components/Toast";
+import { THEME } from "../config/theme";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
 import GeneralSettings from "../admin-dashoard/adminComp/GeneralSettings";
@@ -98,7 +99,7 @@ const SettingsPage = () => {
 
   if (loading) {
     return (
-      <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
+      <div className="admin-main-container min-h-screen flex flex-col bg-white">
         <Sidebar
           mobileOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
@@ -118,7 +119,7 @@ const SettingsPage = () => {
         />
         <main className="flex-1 overflow-auto ">
           <div className="flex items-center justify-center min-h-[60vh]">
-            <div className="text-slate-400">Loading settings...</div>
+            <div className="text-gray-400">Loading settings...</div>
           </div>
         </main>
       </div>
@@ -126,7 +127,7 @@ const SettingsPage = () => {
   }
 
   return (
-    <div className="admin-main-container min-h-screen flex flex-col bg-slate-950">
+    <div className="admin-main-container min-h-screen flex flex-col bg-white">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
@@ -146,18 +147,27 @@ const SettingsPage = () => {
         }}
       />
 
-      <main className="flex-1 overflow-auto pt-4 md:ml-64 pb-4">
+      <main className="flex-1 overflow-auto pt-4 md:ml-64 pb-4 bg-white">
         <div className="settings-container p-2 sm:p-3 md:p-4 max-w-7xl mx-auto">
           {/* Tab Navigation */}
-          <div className="settings-tabs mb-2 border-b border-slate-700">
+          <div className="settings-tabs mb-2 border-b border-gray-200">
             <div className="flex gap-2 overflow-x-auto pb-3">
               <button
                 onClick={() => setActiveTab("general")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "general"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    ? "text-white shadow-lg"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
+                style={
+                  activeTab === "general"
+                    ? {
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                        boxShadow: `0 4px 6px rgba(212, 51, 101, 0.15)`,
+                        color: "#ffffff",
+                      }
+                    : {}
+                }
               >
                 General Settings
               </button>
@@ -165,9 +175,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("businessHours")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "businessHours"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    ? "text-white shadow-lg"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
+                style={
+                  activeTab === "businessHours"
+                    ? {
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                        color: "#ffffff",
+                      }
+                    : {}
+                }
               >
                 Business Hours
               </button>
@@ -175,9 +194,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("notifications")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "notifications"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    ? "text-white shadow-lg"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
+                style={
+                  activeTab === "notifications"
+                    ? {
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                        color: "#ffffff",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                      }
+                    : {}
+                }
               >
                 Notifications
               </button>
@@ -185,9 +213,18 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab("payments")}
                 className={`settings-tab px-4 py-2 rounded-t-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === "payments"
-                    ? "bg-gradient-to-r from-purple-600 to-purple-700 text-white shadow-lg shadow-purple-500/30"
-                    : "text-slate-400 hover:text-slate-200 bg-slate-800/50"
+                    ? "text-white shadow-lg"
+                    : "text-black hover:text-gray-700 bg-gray-100"
                 }`}
+                style={
+                  activeTab === "payments"
+                    ? {
+                        background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                        color: "#ffffff",
+                        boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
+                      }
+                    : {}
+                }
               >
                 Payments
               </button>

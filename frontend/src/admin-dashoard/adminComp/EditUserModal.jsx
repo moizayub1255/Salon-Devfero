@@ -32,7 +32,7 @@ const EditUserModal = ({ isOpen, onClose, user, onSave }) => {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
-      <div className="bg-white p-6 rounded shadow-lg w-full max-w-md">
+      <div className="card p-6 rounded shadow-lg w-full max-w-md">
         <h3 className="text-lg font-bold mb-4">Edit User Profile</h3>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -114,3 +114,4 @@ const EditUserModal = ({ isOpen, onClose, user, onSave }) => {
 };
 
 export default EditUserModal;
+

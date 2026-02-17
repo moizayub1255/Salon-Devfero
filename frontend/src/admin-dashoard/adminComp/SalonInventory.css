@@ -1,0 +1,579 @@
+/* Salon Inventory Page Container */
+.salon-inventory-page-container {
+  --card: #ffffff;
+  --card-alt: #f8f9fa;
+  --ink: #1f2937;
+  --ink-2: #6b7280;
+  --brand: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  --brand-solid: var(--gradient-start);
+  --light-bg: #ffffff;
+
+  padding: 24px;
+  background-color: var(--light-bg);
+  min-height: 100vh;
+  color: var(--ink);
+}
+
+/* Page Header */
+.salon-inventory-page-container .inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.salon-inventory-page-container .inventory-header-left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.salon-inventory-page-container .inventory-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.salon-inventory-page-container .inventory-title-sub {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+/* Header Actions */
+.salon-inventory-page-container .inventory-header-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* View Toggle */
+.salon-inventory-page-container .view-toggle {
+  display: flex;
+  gap: 8px;
+  background-color: var(--card);
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.salon-inventory-page-container .toggle-btn {
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink-2);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salon-inventory-page-container .toggle-btn.active {
+  background: var(--brand);
+  color: white;
+}
+
+.salon-inventory-page-container .toggle-btn:hover:not(.active) {
+  background-color: var(--card-alt);
+}
+
+/* Add Button */
+.salon-inventory-page-container .add-product-btn {
+  background: var(--brand);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.salon-inventory-page-container .add-product-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(212, 51, 101, 0.3);
+}
+
+.salon-inventory-page-container .add-product-btn:active {
+  transform: translateY(0);
+}
+
+/* Product Grid */
+.salon-inventory-page-container .products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* Product Card */
+.salon-inventory-page-container .product-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 100%;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    0 12px 32px rgba(212, 51, 101, 0.15);
+}
+
+.salon-inventory-page-container .product-card:hover {
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.16),
+    0 16px 40px rgba(115, 46, 155, 0.2);
+  transform: translateY(-4px);
+  border-color: var(--secondary);
+}
+
+/* Product Image */
+.salon-inventory-page-container .product-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f5e6ef, #fce4f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.salon-inventory-page-container .product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Product Content */
+.salon-inventory-page-container .product-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Product Title */
+.salon-inventory-page-container .product-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111;
+  margin: 0;
+}
+
+/* Product Meta */
+.salon-inventory-page-container .product-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.salon-inventory-page-container .meta-item {
+  display: inline-block;
+}
+
+.salon-inventory-page-container .meta-separator {
+  display: inline-block;
+}
+
+/* Product Description */
+.salon-inventory-page-container .product-description {
+  font-size: 13px;
+  color: #666;
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+/* Product Footer */
+.salon-inventory-page-container .product-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* Stock Info */
+.salon-inventory-page-container .stock-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.salon-inventory-page-container .stock-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.salon-inventory-page-container .stock-value.low-stock {
+  color: #dc2626;
+}
+
+.salon-inventory-page-container .low-stock-badge {
+  background: #fecaca;
+  color: #991b1b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Actions */
+.salon-inventory-page-container .product-content .actions {
+  display: flex;
+  gap: 6px;
+}
+
+.salon-inventory-page-container .actions button {
+  border: none;
+  background: #f3f4f6;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--secondary);
+}
+
+.salon-inventory-page-container .actions button:hover {
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  color: white;
+}
+
+/* Add Product Card */
+.salon-inventory-page-container .add-product-card {
+  background: var(--card);
+  border-radius: 12px;
+  border: 2px dashed var(--secondary);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 16px;
+}
+
+.salon-inventory-page-container .add-product-card:hover {
+  background: rgba(212, 51, 101, 0.03);
+  border-color: var(--secondary);
+  box-shadow: 0 8px 24px rgba(212, 51, 101, 0.1);
+  transform: translateY(-4px);
+}
+
+.salon-inventory-page-container .add-product-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.salon-inventory-page-container .add-product-icon {
+  font-size: 40px;
+  color: var(--secondary);
+}
+
+.salon-inventory-page-container .add-product-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Empty State */
+.salon-inventory-page-container .inventory-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background-color: var(--card);
+  border-radius: 12px;
+  border: 2px dashed #e5e7eb;
+}
+
+.salon-inventory-page-container .empty-icon {
+  font-size: 60px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.salon-inventory-page-container .empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.salon-inventory-page-container .empty-text {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-bottom: 20px;
+}
+
+/* Error State */
+.salon-inventory-page-container .inventory-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  color: #991b1b;
+}
+
+.salon-inventory-page-container .inventory-error h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.salon-inventory-page-container .inventory-error p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Loading State */
+.salon-inventory-page-container .inventory-loading {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.salon-inventory-page-container .product-card-skeleton {
+  background: #f3f4f6;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  gap: 14px;
+  height: 140px;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.salon-inventory-page-container .skeleton-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  background: #e5e7eb;
+  flex-shrink: 0;
+}
+
+.salon-inventory-page-container .skeleton-content {
+  flex: 1;
+}
+
+.salon-inventory-page-container .skeleton-line {
+  height: 12px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* List View */
+.salon-inventory-page-container .products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.salon-inventory-page-container .product-list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+.salon-inventory-page-container .product-list-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.salon-inventory-page-container .list-item-image {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f5e6ef, #fce4f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.salon-inventory-page-container .list-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.salon-inventory-page-container .product-image-placeholder {
+  font-size: 24px;
+}
+
+.salon-inventory-page-container .list-item-info {
+  flex: 1;
+}
+
+.salon-inventory-page-container .list-item-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111;
+  margin: 0 0 4px 0;
+}
+
+.salon-inventory-page-container .list-item-description {
+  font-size: 13px;
+  color: #666;
+  margin: 0;
+}
+
+.salon-inventory-page-container .list-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.salon-inventory-page-container .list-item-stock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.salon-inventory-page-container .stock-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.salon-inventory-page-container .stock-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.salon-inventory-page-container .list-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.salon-inventory-page-container .action-btn {
+  border: none;
+  background: #f3f4f6;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--secondary);
+}
+
+.salon-inventory-page-container .action-btn:hover {
+  background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+  color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .salon-inventory-page-container .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .salon-inventory-page-container .inventory-loading {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .salon-inventory-page-container .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .salon-inventory-page-container .inventory-loading {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .salon-inventory-page-container .inventory-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .salon-inventory-page-container .inventory-header-right {
+    width: 100%;
+  }
+
+  .salon-inventory-page-container .add-product-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .salon-inventory-page-container .products-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .salon-inventory-page-container .inventory-loading {
+    grid-template-columns: 1fr;
+  }
+
+  .salon-inventory-page-container .product-card {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .salon-inventory-page-container .product-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  .salon-inventory-page-container .product-title {
+    font-size: 14px;
+  }
+
+  .salon-inventory-page-container .stock-value {
+    font-size: 14px;
+  }
+
+  .salon-inventory-page-container .list-item-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

@@ -1,8 +1,11 @@
 import React, { useState, useMemo } from "react";
 import Avatar from "../../components/Avatar";
+import { THEME } from "../../config/theme";
+
 import AddStaffModal from "./AddStaffModal";
 import EditStaffModal from "./EditStaffModal";
 import { useToast } from "../../components/Toast";
+import "./AdminStaff.css";
 
 const AdminStaff = ({
   staffUsers,
@@ -11,14 +14,15 @@ const AdminStaff = ({
   limit = null,
   onStaffAdded = () => {},
 }) => {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState("name");
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [localStaff, setLocalStaff] = useState(staffUsers || []);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [activityFilter, setActivityFilter] = useState("all");
+  const [showMenuId, setShowMenuId] = useState(null);
+  const [search, setSearch] = useState("");
   const toast = useToast();
 
   const USER_API_BASE =
@@ -30,27 +34,53 @@ const AdminStaff = ({
     setLocalStaff(staffUsers || []);
   }, [staffUsers]);
 
+  // (Specialist filter removed)
+
+  // Filter staff based on status, activity, and search
   const filtered = useMemo(() => {
-    const source = localStaff || [];
-    if (!query || !query.trim()) return source;
-    const q = query.trim().toLowerCase();
-    return source.filter(
-      (s) =>
-        (s.name || "").toLowerCase().includes(q) ||
-        (s.staffId || "").toLowerCase().includes(q) ||
-        (s.email || usersMap[s.staffId]?.email || "").toLowerCase().includes(q)
-    );
-  }, [localStaff, query, usersMap]);
+    let source = localStaff || [];
+
+    // Apply status filter (based on role)
+    if (statusFilter !== "all") {
+      source = source.filter((s) => {
+        const staffRole = s.role || usersMap[s.staffId]?.role || "Staff";
+        return staffRole.toLowerCase() === statusFilter.toLowerCase();
+      });
+    }
+
+    // Apply activity filter (active/inactive)
+    if (activityFilter && activityFilter !== "all") {
+      source = source.filter((s) => {
+        const isActive = typeof s.isActive === "boolean" ? s.isActive : true;
+        return activityFilter === "active"
+          ? isActive === true
+          : isActive === false;
+      });
+    }
+
+    // Apply search filter
+    if (search && search.trim() !== "") {
+      const q = search.trim().toLowerCase();
+      source = source.filter((s) => {
+        const name = (s.name || "").toLowerCase();
+        const email = (
+          s.email ||
+          usersMap[s.staffId]?.email ||
+          ""
+        ).toLowerCase();
+        const staffId = (s.staffId || "").toLowerCase();
+        return name.includes(q) || email.includes(q) || staffId.includes(q);
+      });
+    }
+
+    return source;
+  }, [localStaff, statusFilter, usersMap, activityFilter, search]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
-    if (sortBy === "name") {
-      arr.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    } else if (sortBy === "recent") {
-      arr.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    }
+    arr.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     return limit ? arr.slice(0, limit) : arr;
-  }, [filtered, sortBy, limit]);
+  }, [filtered, limit]);
 
   const handleAddStaff = async (formData) => {
     setIsLoading(true);
@@ -61,7 +91,7 @@ const AdminStaff = ({
       if (!token) {
         toast.push(
           "Authentication token missing. Please log in again.",
-          "error"
+          "error",
         );
         setIsLoading(false);
         return;
@@ -106,6 +136,8 @@ const AdminStaff = ({
           phone: formData.phone,
           role: formData.role,
           services: formData.services || [],
+          isActive:
+            typeof formData.isActive === "boolean" ? formData.isActive : true,
         }),
       });
 
@@ -114,7 +146,7 @@ const AdminStaff = ({
       if (!staffRes.ok || !staffData.success) {
         toast.push(
           staffData.message || "Staff created but could not link to services",
-          "warning"
+          "warning",
         );
       } else {
         // Update user with staffId reference
@@ -128,7 +160,7 @@ const AdminStaff = ({
                 Authorization: `Bearer ${token}`,
               },
               body: JSON.stringify({ staffId: formData.staffId }),
-            }
+            },
           );
         } catch (e) {
           console.warn("Failed to attach staffId to user profile", e);
@@ -150,7 +182,7 @@ const AdminStaff = ({
       console.error("Error adding staff:", error);
       toast.push(
         "An error occurred while adding staff: " + error.message,
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -179,8 +211,13 @@ const AdminStaff = ({
             email: formData.email,
             phone: formData.phone,
             role: formData.role,
+            // include isActive flag (default true if not provided)
+            isActive:
+              typeof formData.isActive === "boolean" ? formData.isActive : true,
+            // allow updating business-facing staffId
+            staffId: formData.staffId,
           }),
-        }
+        },
       );
 
       const updateData = await updateRes.json();
@@ -188,14 +225,14 @@ const AdminStaff = ({
       if (!updateRes.ok || !updateData.success) {
         toast.push(
           updateData.message || "Failed to update staff member",
-          "error"
+          "error",
         );
       } else {
         // update local staff list immediately
         try {
           const updated = updateData.data;
           setLocalStaff((prev) =>
-            (prev || []).map((s) => (s._id === updated._id ? updated : s))
+            (prev || []).map((s) => (s._id === updated._id ? updated : s)),
           );
         } catch (e) {}
         // Also update corresponding user (email/phone/name) if available
@@ -225,14 +262,43 @@ const AdminStaff = ({
             console.warn("Failed to update user-service profile", e);
             toast.push(
               "Staff updated but failed to update user profile",
-              "warning"
+              "warning",
             );
           }
         } else if (userObj && !token) {
           toast.push(
             "Staff updated but could not update user (missing auth)",
-            "warning"
+            "warning",
           );
+        }
+
+        // If role was changed, refetch and update the user's session in localStorage
+        // so their dashboard access is immediately updated
+        const roleChanged = formData.role !== (selectedStaff.role || "Staff");
+        if (roleChanged && userObj && token) {
+          try {
+            const profileRes = await fetch(`${USER_API_BASE}/auth/profile`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (profileRes.ok) {
+              const profileData = await profileRes.json();
+              const updatedUser = profileData.user || profileData.data;
+              if (updatedUser && updatedUser.role) {
+                // Update localStorage with the new role
+                const stored = JSON.parse(localStorage.getItem("user") || "{}");
+                const newUser = {
+                  ...stored,
+                  ...updatedUser,
+                  token: token,
+                };
+                localStorage.setItem("user", JSON.stringify(newUser));
+                // Emit event so other components/windows know user changed
+                window.dispatchEvent(new Event("userChanged"));
+              }
+            }
+          } catch (e) {
+            console.warn("Failed to refresh user session after role change", e);
+          }
         }
 
         toast.push("Staff member updated successfully!", "success");
@@ -244,68 +310,14 @@ const AdminStaff = ({
       console.error("Error updating staff:", error);
       toast.push(
         "An error occurred while updating staff: " + error.message,
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDeleteStaff = async (staff) => {
-    // deprecated; use modal-confirm flow
-    return;
-  };
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-
-  const openDeleteModal = (staff) => {
-    setDeleteTarget(staff);
-    setShowDeleteModal(true);
-  };
-
-  const confirmDelete = async () => {
-    const staff = deleteTarget;
-    if (!staff) return;
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/admin/staff/${staff._id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        toast.push(json.message || "Failed to delete staff", "error");
-      } else {
-        setLocalStaff((prev) =>
-          (prev || []).filter((s) => s._id !== staff._id)
-        );
-        toast.push("Staff member deleted", "success");
-
-        // best-effort: remove user in user-service
-        const userObj = usersMap[staff.staffId];
-        const local = JSON.parse(localStorage.getItem("user"));
-        const token = local?.token;
-        if (userObj && token) {
-          try {
-            await fetch(`${USER_API_BASE}/users/${userObj._id || userObj.id}`, {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${token}` },
-            });
-          } catch (e) {
-            console.warn("Failed to delete user in user-service", e);
-          }
-        }
-      }
-    } catch (e) {
-      console.error(e);
-      toast.push("Error deleting staff: " + e.message, "error");
-    } finally {
-      setIsLoading(false);
-      setShowDeleteModal(false);
-      setDeleteTarget(null);
-    }
-  };
+  // Delete functionality removed: staff records are retained and cannot be deleted via UI
 
   const openEditModal = (staff) => {
     setSelectedStaff(staff);
@@ -313,242 +325,313 @@ const AdminStaff = ({
   };
 
   return (
-<<<<<<< Updated upstream
-    <section className="mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">
-          {limit ? "Recent Staff Members" : "Staff Members"}
-        </h2>
-        {!limit && (
-          <div className="flex items-center gap-4">
-            <div>
-              <label className="text-sm text-gray-600 mr-2">Sort by</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
-              >
-                <option value="name">Name (A-Z)</option>
-                <option value="recent">Recent</option>
-              </select>
-            </div>
-=======
-    <section className="mb-3">
+    <>
       {/* Header and Filters */}
       {!limit && (
-        <div className="mb-3">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-3xl font-bold text-white">Staff Members</h2>
->>>>>>> Stashed changes
-            <button
-              title="Search staff"
-              onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+        <div className="mb-6 mt-4">
+          <div className="flex items-center justify-between mb-3 gap-4 flex-wrap">
+            <h2 className="text-3xl font-bold text-black">Staff Members</h2>
+            <div
+              style={{
+                position: "relative",
+                minWidth: 220,
+                maxWidth: 340,
+                width: "100%",
+              }}
             >
-              <svg
-                className="w-5 h-5 text-gray-600"
-                viewBox="0 0 24 24"
-                fill="none"
+              <input
+                type="text"
+                placeholder="Search staff by name, email, or ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "10px 38px 10px 16px",
+                  borderRadius: "24px",
+                  border: "1.5px solid #e0e0e0",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                  fontSize: "1rem",
+                  background: "#fff",
+                  outline: "none",
+                  transition: "border-color 0.2s",
+                }}
+                onFocus={(e) => (e.target.style.borderColor = "#ff69b4")}
+                onBlur={(e) => (e.target.style.borderColor = "#e0e0e0")}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  right: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#bbb",
+                  pointerEvents: "none",
+                }}
               >
-                <path
-                  d="M21 21l-4.35-4.35"
+                <svg
+                  width="20"
+                  height="20"
+                  fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="6"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+            </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-6 py-2 bg-gradient-to-r from-purple-400 to-purple-500 text-white rounded-lg font-semibold hover:from-purple-500 hover:to-purple-600 transition-all shadow-md hover:shadow-lg cursor-pointer"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+              }}
+              className="flex items-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl cursor-pointer hover:opacity-90"
+              title="Add new staff member"
             >
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
               Add Staff
             </button>
           </div>
-        )}
-      </div>
 
-      {!limit && searchOpen && (
-        <div className="mb-6 flex gap-2">
-          <input
-            placeholder="Search Here"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
-          <button
-            onClick={() => setQuery("")}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer"
-          >
-            Clear
-          </button>
+          {/* Filter Section */}
+          <div className="flex flex-wrap gap-3 items-end">
+            {/* Status Filter */}
+            <div className="flex flex-col gap-2">
+              <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                Role
+              </label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-4 py-2.5 bg-white border border-gray-300 text-black text-sm rounded-lg hover:border-pink-400 focus:outline-none focus:ring-0 focus:border-pink-500 cursor-pointer transition-all font-medium"
+              >
+                <option value="all">All Roles</option>
+                <option value="manager">Manager</option>
+                <option value="staff">Staff</option>
+              </select>
+            </div>
+
+            {/* Activity Filter (All / Active / Inactive) */}
+            <div className="flex flex-col gap-2">
+              <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                Status
+              </label>
+              <select
+                value={activityFilter}
+                onChange={(e) => setActivityFilter(e.target.value)}
+                className="px-4 py-2.5 bg-white border border-gray-300 text-black text-sm rounded-lg hover:border-pink-400 focus:outline-none focus:ring-0 focus:border-pink-500 cursor-pointer transition-all font-medium"
+              >
+                <option value="all">All Staff</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+            </div>
+          </div>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gradient-to-r from-purple-100 to-purple-100 border-b border-gray-200">
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Staff ID
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Name
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Email
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Role
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Services Assigned
-                  </span>
-                </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Actions
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center">
-                    <p className="text-gray-400">
-                      {limit
-                        ? "No staff members available"
-                        : "No staff members yet. Click 'Add Staff' to create one."}
-                    </p>
-                  </td>
-                </tr>
-              )}
-              {sorted.map((staff) => {
-                // derive assigned services from the staff.services array (authoritative)
-                const assignedServices = services.filter((svc) =>
-                  (staff.services || []).includes(svc.key)
-                );
-                return (
-                  <tr
-                    key={staff._id}
-                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+      {/* Grid of Staff Cards */}
+      {sorted.length === 0 ? (
+        <div className="flex items-center justify-center py-16">
+          <p className="text-center text-gray-500 text-lg">
+            {limit
+              ? "No staff members available"
+              : "No staff members found. Click 'Add Staff' to create one."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {sorted.map((staff) => {
+            const assignedServices = services.filter((svc) =>
+              (staff.services || []).includes(svc.key),
+            );
+            const staffName = staff.name || "N/A";
+            const staffEmail =
+              staff.email || usersMap[staff.staffId]?.email || "N/A";
+            const staffRole =
+              staff.role || usersMap[staff.staffId]?.role || "Staff";
+            const firstLetter = staffName.charAt(0).toUpperCase();
+
+            return (
+              <div
+                key={staff._id}
+                style={{
+                  borderColor:
+                    (typeof staff.isActive === "boolean"
+                      ? staff.isActive
+                      : true) === false
+                      ? "#d0d0d0"
+                      : THEME.SECONDARY_LIGHT,
+                }}
+                className={`relative bg-white rounded-2xl p-6 shadow-md border transition-all hover:shadow-lg hover:border-opacity-100 ${
+                  (typeof staff.isActive === "boolean"
+                    ? staff.isActive
+                    : true) === false
+                    ? "staff-inactive"
+                    : ""
+                }`}
+              >
+                {/* Three-dot Menu */}
+                <div className="absolute top-4 right-4">
+                  <button
+                    onClick={() =>
+                      setShowMenuId(showMenuId === staff._id ? null : staff._id)
+                    }
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 hover:text-gray-900"
+                    title="More options"
                   >
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-mono text-gray-700">
-                        {staff.staffId}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar
-                          user={{
-                            name: staff.name || "Staff",
-                            profileImage: staff.profileImage || null,
-                          }}
-                          size="sm"
-                        />
-                        <span className="text-sm font-medium text-gray-800">
-                          {staff.name || "N/A"}
-                        </span>
+                    <svg
+                      className="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <circle cx="12" cy="5" r="2"></circle>
+                      <circle cx="12" cy="12" r="2"></circle>
+                      <circle cx="12" cy="19" r="2"></circle>
+                    </svg>
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {showMenuId === staff._id && (
+                    <div className="absolute top-12 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-10 overflow-hidden min-w-max">
+                      <button
+                        onClick={() => {
+                          openEditModal(staff);
+                          setShowMenuId(null);
+                        }}
+                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors flex items-center gap-2"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        Edit
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Avatar and Name Section */}
+                <div className={`flex items-start gap-4 mb-4`}>
+                  {/* Circular Avatar */}
+                  <div className="flex-shrink-0">
+                    {staff.profileImage ? (
+                      <img
+                        src={staff.profileImage}
+                        alt={staffName}
+                        style={{
+                          borderColor: THEME.SECONDARY,
+                        }}
+                        className="w-14 h-14 rounded-full object-cover border-2"
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          background: `linear-gradient(to bottom right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                          borderColor: THEME.SECONDARY,
+                        }}
+                        className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 flex-shrink-0"
+                      >
+                        {firstLetter}
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
-                        {staff.email || usersMap[staff.staffId]?.email || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
-                        {staff.role || usersMap[staff.staffId]?.role || "N/A"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      {assignedServices.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {assignedServices.map((svc) => (
-                            <span
-                              key={svc.key}
-                              className="inline-block px-3 py-1 bg-purple-50 text-purple-700 text-xs font-medium rounded-full"
-                            >
-                              {svc.name}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400 italic">
-                          No services assigned
+                    )}
+                  </div>
+
+                  {/* Name and Details */}
+                  <div className="flex-1 pr-8">
+                    <h3 className="text-lg font-bold text-black mb-1 line-clamp-1">
+                      {staffName}
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-1">
+                      {staffEmail}
+                    </p>
+                    <p className="text-xs text-gray-500 font-mono">
+                      ID: {staff.staffId}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Role Badge and Activity */}
+                <div className="mb-4 flex items-center gap-2">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold inline-block ${
+                      staffRole === "Manager" || staffRole === "manager"
+                        ? "bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-blue-100 text-blue-800 border border-blue-300"
+                    }`}
+                  >
+                    {staffRole}
+                  </span>
+
+                  {/* Inactive Badge */}
+                  {(typeof staff.isActive === "boolean"
+                    ? staff.isActive
+                    : true) === false && (
+                    <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-gray-200 text-gray-700 border border-gray-300">
+                      Inactive
+                    </span>
+                  )}
+                </div>
+
+                {/* Specialization Pill */}
+                {staff.specialization && (
+                  <div className="mb-4">
+                    <p className="text-xs text-gray-600 mb-2">Specialization</p>
+                    <div className="bg-gray-50 px-3 py-2 rounded-full border border-gray-200">
+                      <p className="text-sm text-gray-700 text-center">
+                        {staff.specialization}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Services */}
+                {assignedServices.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <p className="text-xs text-gray-600 mb-2">
+                      Services Assigned
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {assignedServices.slice(0, 3).map((svc) => (
+                        <span
+                          key={svc.key}
+                          className="inline-block px-2 py-1 bg-pink-100 text-pink-700 text-xs font-medium rounded-md border border-pink-300"
+                        >
+                          {svc.name}
+                        </span>
+                      ))}
+                      {assignedServices.length > 3 && (
+                        <span className="inline-block px-2 py-1 text-xs text-gray-600">
+                          +{assignedServices.length - 3} more
                         </span>
                       )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => openEditModal(staff)}
-                          title="Edit staff"
-                          className="p-2 rounded-lg hover:bg-purple-100 transition-colors text-purple-600 hover:text-purple-700 cursor-pointer"
-                        >
-                          <svg
-                            className="w-5 h-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                          </svg>
-                        </button>
-                        <button
-                          onClick={() => openDeleteModal(staff)}
-                          title="Delete staff"
-                          className="p-2 rounded-lg hover:bg-red-100 transition-colors text-red-600 hover:text-red-700 cursor-pointer"
-                        >
-                          <svg
-                            className="w-5 h-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path d="M3 6h18"></path>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                            <path d="M10 11v6"></path>
-                            <path d="M14 11v6"></path>
-                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                          </svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
-      </div>
+      )}
 
-      <div className="mt-4 text-sm text-gray-600">
+      {/* Summary */}
+      <div className="mt-8 text-sm text-gray-600 text-center">
         {limit ? (
           <span>Showing {sorted.length} staff members</span>
         ) : (
@@ -581,38 +664,8 @@ const AdminStaff = ({
         />
       )}
 
-      {showDeleteModal && deleteTarget && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full mx-4 p-6">
-            <h3 className="text-lg font-semibold mb-2">Delete Staff</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              Are you sure you want to delete{" "}
-              <span className="font-medium">
-                {deleteTarget.name || deleteTarget.staffId}
-              </span>
-              ? This action cannot be undone.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setShowDeleteModal(false);
-                  setDeleteTarget(null);
-                }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
+      {/* Deleted functionality removed: staff cannot be deleted from UI */}
+    </>
   );
 };
 

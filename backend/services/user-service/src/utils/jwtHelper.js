@@ -1,11 +1,14 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
-const generateToken = (userId) => {
-  return jwt.sign(
-    { userId },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN }
-  );
+const generateToken = (userId, userRole = null) => {
+  const payload = { userId };
+  // Include role in JWT if provided, for better stateless verification
+  if (userRole) {
+    payload.role = userRole;
+  }
+  return jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN,
+  });
 };
 
 const verifyToken = (token) => {
@@ -19,5 +22,5 @@ const decodeToken = (token) => {
 module.exports = {
   generateToken,
   verifyToken,
-  decodeToken
+  decodeToken,
 };

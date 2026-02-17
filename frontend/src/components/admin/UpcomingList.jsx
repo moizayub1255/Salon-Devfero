@@ -1,11 +1,15 @@
 import React, { useState, useMemo, useRef } from "react";
 import Avatar from "../Avatar";
+import { THEME } from "../../config/theme";
 
 const UpcomingList = ({ bookings = [] }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [rangeOption, setRangeOption] = useState("today");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
+  // Always use 3-letter day names on ALL screen sizes for consistency
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
   // compute start-of-week (Monday) and the week's dates
@@ -41,7 +45,7 @@ const UpcomingList = ({ bookings = [] }) => {
     } else {
       // shift current week by one day
       setCurrentDate(
-        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir)
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir),
       );
     }
   };
@@ -123,6 +127,16 @@ const UpcomingList = ({ bookings = [] }) => {
       });
     }
 
+    if (rangeOption === "tomorrow") {
+      const t = new Date();
+      t.setDate(t.getDate() + 1);
+      const { sd, ed } = dayRange(t);
+      return resolveCollection(bookings).filter((b) => {
+        const st = resolveStart(b);
+        return st >= sd && st <= ed;
+      });
+    }
+
     if (rangeOption === "month") {
       const now = new Date(currentDate || new Date());
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -162,6 +176,22 @@ const UpcomingList = ({ bookings = [] }) => {
     }
   }, [displayedAppointments]);
 
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }
+  }, [isDropdownOpen]);
+
   const getPrice = (b) => {
     const p = parseFloat(b.price || b.amount || b.total);
     if (!isNaN(p) && p > 0) return `$${p.toFixed(2)}`;
@@ -181,73 +211,190 @@ const UpcomingList = ({ bookings = [] }) => {
     return b.timeSlot || "N/A";
   };
 
+  const handleNavigate = (dir) => {
+    // dir: -1 for previous, +1 for next
+    const opt = rangeOption;
+    if (opt === "today" || opt === "tomorrow") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir),
+      );
+      if (selectedDate) {
+        setSelectedDate((s) => {
+          const nd = new Date(s);
+          nd.setDate(nd.getDate() + dir);
+          return nd;
+        });
+      }
+      return;
+    }
+
+    if (opt === "week") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir * 7),
+      );
+      if (selectedDate) {
+        setSelectedDate((s) => {
+          const nd = new Date(s);
+          nd.setDate(nd.getDate() + dir * 7);
+          return nd;
+        });
+      }
+      return;
+    }
+
+    if (opt === "month") {
+      setCurrentDate(
+        (d) => new Date(d.getFullYear(), d.getMonth() + dir, d.getDate()),
+      );
+      if (selectedDate) {
+        setSelectedDate(
+          (s) => new Date(s.getFullYear(), s.getMonth() + dir, s.getDate()),
+        );
+      }
+      return;
+    }
+  };
+
   return (
-    <div className="appointments-panel bg-purple-50 rounded-xl p-5 sm:p-6 md:p-7 shadow-sm w-full min-h-[360px]">
-      <div className="flex items-center justify-between mb-4 sm:mb-5 md:mb-6 pb-4 sm:pb-5 md:pb-6">
-        <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">
-          Appointments
-        </h3>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <select
-            value={rangeOption}
-            onChange={(e) => {
-              const v = e.target.value;
-              setRangeOption(v);
-              setSelectedDate(null);
-            }}
-            className="text-sm px-3 w-2 py-1 rounded-lg border border-transparent bg-purple-600 text-white shadow-sm hover:bg-purple-700"
-            title="Filter range"
-            aria-label="Filter appointments range"
-          >
-            <option value="today">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-          </select>
+    <div className="mb-8 mt-4 appointments-panel bg-white rounded-xl p-4 sm:p-5 md:p-6 lg:p-7 w-full min-h-[360px] elev-3 shadow-lg">
+      {/* Header Section with Appointments Title and Date Range Dropdown */}
+      <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-3 xs:gap-4 sm:gap-5 md:gap-6 mb-5 xs:mb-6 sm:mb-7 md:mb-8 lg:mb-10 pb-3 xs:pb-4 sm:pb-5 md:pb-6 border-b border-gray-100">
+        <div className="flex items-center flex-shrink-0">
+          <h3 className="text-lg xs:text-xl sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 leading-tight">
+            Appointments
+          </h3>
+        </div>
+
+        {/* Custom Date Range Dropdown */}
+        <div
+          className="relative flex-shrink-0 w-full xs:w-auto"
+          ref={dropdownRef}
+        >
           <button
-            aria-label="Previous week"
-            onClick={() =>
-              setCurrentDate(
-                (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7)
-              )
-            }
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-            title="Previous week"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className="flex items-center justify-between xs:justify-start gap-2 px-3 xs:px-4 sm:px-5 py-2 xs:py-2.5 sm:py-3 w-full xs:w-auto min-w-[130px] xs:min-w-[150px] sm:min-w-[160px] md:min-w-[140px] rounded-lg border-2 border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 font-medium text-sm xs:text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 focus:border-pink-500"
+            title="Filter appointments by date range"
+            aria-label="Filter appointments by date range"
+            aria-haspopup="listbox"
+            aria-expanded={isDropdownOpen}
           >
+            <span className="flex-1 text-left truncate">
+              {rangeOption === "today" && "Today"}
+              {rangeOption === "tomorrow" && "Tomorrow"}
+              {rangeOption === "week" && "Weekly"}
+              {rangeOption === "month" && "Monthly"}
+            </span>
             <svg
-              className="w-4 h-4 sm:w-5 sm:h-5"
-              viewBox="0 0 24 24"
+              className={`w-4 h-4 xs:w-4 xs:h-4 sm:w-5 sm:h-5 text-gray-600 transition-transform duration-200 flex-shrink-0 ml-1`}
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button
-            aria-label="Next week"
-            onClick={() =>
-              setCurrentDate(
-                (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)
-              )
-            }
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-            title="Next week"
-          >
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5"
               viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.5"
             >
-              <path d="M9 5l7 7-7 7" />
+              <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
           </button>
+
+          {/* Dropdown Menu (no emojis; responsive width and safe positioning) */}
+          {isDropdownOpen && (
+            <div className="absolute top-full left-0 xs:left-auto xs:right-0 mt-2 bg-white border-2 border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden w-full xs:w-auto xs:min-w-[140px] sm:min-w-[160px] max-w-[calc(100vw-32px)] animate-in fade-in slide-in-from-top-2 duration-150">
+              {[
+                { value: "today", label: "Today" },
+                { value: "tomorrow", label: "Tomorrow" },
+                { value: "week", label: "Weekly" },
+                { value: "month", label: "Monthly" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => {
+                    setRangeOption(option.value);
+                    setSelectedDate(null);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full px-3 xs:px-4 sm:px-4 py-2 xs:py-2.5 sm:py-3 text-left font-medium transition-all duration-150 flex items-center gap-3 whitespace-nowrap ${
+                    rangeOption === option.value
+                      ? "bg-gradient-to-r from-pink-50 to-pink-100 text-pink-900 border-l-4 border-pink-500 pl-3"
+                      : "bg-white text-gray-800 hover:bg-gray-50 border-l-4 border-transparent"
+                  }`}
+                  aria-selected={rangeOption === option.value}
+                >
+                  <span className="flex-1 min-w-0 text-sm xs:text-sm sm:text-base">
+                    {option.label}
+                  </span>
+                  {rangeOption === option.value && (
+                    <svg
+                      className="w-4 h-4 xs:w-4 xs:h-4 sm:w-5 sm:h-5 text-pink-500 flex-shrink-0"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
+      <div className="flex items-center justify-between mb-4 xs:mb-5 sm:mb-5 md:mb-6 gap-2 xs:gap-3 sm:gap-4">
+        <button
+          aria-label="Previous"
+          title="Previous"
+          onClick={() => handleNavigate(-1)}
+          className="p-2 xs:p-2.5 sm:p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors focus:outline-none flex-shrink-0"
+        >
+          <svg
+            className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className="text-xs xs:text-xs sm:text-sm text-gray-600 font-medium text-center flex-1 min-w-0 truncate">
+          {rangeOption === "today" &&
+            new Date(currentDate).toLocaleDateString()}
+          {rangeOption === "tomorrow" &&
+            new Date(
+              new Date().getFullYear(),
+              new Date().getMonth(),
+              new Date().getDate() + 1,
+            ).toLocaleDateString()}
+          {rangeOption === "month" &&
+            new Date(currentDate).toLocaleString("en-US", {
+              month: "long",
+              year: "numeric",
+            })}
+          {rangeOption === "week" &&
+            weekDates &&
+            weekDates[0] &&
+            `Week of ${weekDates[0].toLocaleDateString()}`}
+        </div>
+
+        <button
+          aria-label="Next"
+          title="Next"
+          onClick={() => handleNavigate(1)}
+          className="p-2 xs:p-2.5 sm:p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors focus:outline-none flex-shrink-0"
+        >
+          <svg
+            className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
       <div
-        className="flex gap-2 mb-5 sm:mb-6 overflow-x-auto lg:grid lg:grid-cols-7 lg:overflow-visible"
+        className="flex gap-0.5 xs:gap-1 sm:gap-1.5 mb-4 xs:mb-5 sm:mb-6 md:mb-7 overflow-x-auto overflow-y-hidden flex-nowrap"
         onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const endX = e.changedTouches[0].clientX;
@@ -271,8 +418,6 @@ const UpcomingList = ({ bookings = [] }) => {
             ? new Date(selectedDate).toDateString() === date.toDateString()
             : false;
           const day = date.getDate();
-          const monthShort = date.toLocaleString("en-US", { month: "short" });
-          const monthLetter = monthShort ? monthShort.charAt(0) : "";
           return (
             <button
               key={idx}
@@ -289,35 +434,34 @@ const UpcomingList = ({ bookings = [] }) => {
                   setCurrentDate(date);
                 }
               }}
-              className={`flex-shrink-0 text-center p-2 sm:p-2.5 rounded-lg transition-all min-w-[56px] ${
+              className={`flex-shrink-0 text-center p-1.5 xs:p-2 sm:p-2.5 md:p-3 rounded-lg transition-all min-w-[48px] xs:min-w-[54px] sm:min-w-[62px] md:min-w-[68px] font-medium text-xs xs:text-xs sm:text-sm md:text-base ${
                 isSelected
-                  ? "text-white shadow-sm z-10"
-                  : isToday && !selectedDate
-                  ? "bg-white border text-gray-800"
-                  : "bg-white/60 text-gray-800 hover:brightness-95"
+                  ? "text-white shadow-md z-10"
+                  : "bg-transparent text-gray-800 hover:bg-gray-50"
               }`}
               style={{
                 ...(isSelected
-                  ? { background: "var(--brand)", borderColor: "var(--brand)" }
-                  : isToday && !selectedDate
-                  ? { borderColor: "var(--line)", color: "var(--brand)" }
+                  ? {
+                      background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                      borderColor: "transparent",
+                      boxShadow: `0 4px 12px ${THEME.SECONDARY}40`,
+                    }
                   : {}),
                 position: "relative",
               }}
             >
-              <div className="text-[10px] sm:text-xs font-semibold mb-1">
+              <div className="font-semibold mb-0.5 leading-tight">
                 {dayLabels[idx]}
               </div>
-              <div className="text-xs sm:text-sm font-bold">{day}</div>
-              <div className="hidden sm:block lg:hidden text-[10px] mt-1 text-gray-600">
-                {monthLetter}
+              <div className="text-xs xs:text-xs sm:text-sm md:text-base font-bold leading-tight">
+                {day}
               </div>
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-0 sm:space-y-1 md:space-y-2 max-h-96 overflow-y-auto scroll-custom">
+      <div className="space-y-0 xs:space-y-1 sm:space-y-1.5 md:space-y-2 max-h-96 overflow-y-auto scroll-custom hide-scrollbar">
         {displayedAppointments && displayedAppointments.length > 0 ? (
           displayedAppointments.map((booking, idx) => {
             // Determine if this is a guest booking (no userId means guest)
@@ -345,9 +489,9 @@ const UpcomingList = ({ bookings = [] }) => {
             return (
               <div
                 key={booking._id || booking.id || idx}
-                className={`flex items-center gap-3 sm:gap-4 py-3 ${
+                className={`flex items-center gap-2 xs:gap-3 sm:gap-3.5 md:gap-4 py-2 xs:py-2.5 sm:py-3 md:py-3.5 ${
                   (booking._id || booking.id) === newestBookingId
-                    ? "bg-white/80 rounded-md shadow-sm"
+                    ? "card rounded-md elev-3 shadow-lg"
                     : ""
                 }`}
               >
@@ -359,47 +503,47 @@ const UpcomingList = ({ bookings = [] }) => {
                   size="md"
                   className="flex-shrink-0"
                   square={true}
-                  accent="#732E9B"
+                  accent={THEME.SECONDARY}
                 />
 
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm sm:text-base font-bold text-gray-900 truncate">
+                  <div className="text-xs xs:text-sm sm:text-sm md:text-base font-bold text-gray-900 truncate">
                     {displayName}
                     {isGuest && displayName !== "Guest" && (
-                      <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">
+                      <span className="ml-1 xs:ml-2 text-xs inline-flex items-center px-1.5 xs:px-2 py-0.5 rounded bg-card-alt text-gray-300 font-medium">
                         Guest
                       </span>
                     )}
                   </div>
                   <div
-                    className="text-xs sm:text-sm font-semibold truncate mt-0.5"
+                    className="text-xs sm:text-xs md:text-sm font-semibold truncate mt-0.5"
                     style={{ color: "var(--brand)" }}
                   >
                     {svcLabel}
                   </div>
-                  <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                    <span className="font-medium">📱</span>
-                    <span className="truncate">
+                  <div className="text-xs text-gray-500 mt-0.5 xs:mt-1 flex items-center gap-1 truncate">
+                    <span className="font-medium flex-shrink-0">📱</span>
+                    <span className="truncate text-xs">
                       {booking.userInfo?.phone || booking.phone || "No phone"}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
+                <div className="flex flex-col items-end gap-0.5 xs:gap-1 sm:gap-1 flex-shrink-0 text-right">
                   <div
-                    className="text-sm sm:text-base font-bold whitespace-nowrap"
+                    className="text-xs xs:text-sm sm:text-base md:text-base font-bold whitespace-nowrap"
                     style={{ color: "var(--brand)" }}
                   >
                     {getPrice(booking)}
                   </div>
-                  <div className="text-xs sm:text-sm text-gray-500">
+                  <div className="text-xs text-gray-500">
                     {getTime(booking)}
                   </div>
                 </div>
 
-                <button className="p-1.5 sm:p-2 rounded-lg text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
+                <button className="p-1 xs:p-1.5 sm:p-2 rounded-lg text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
                   <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5"
+                    className="w-3 h-3 xs:w-4 xs:h-4 sm:w-5 sm:h-5"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -412,9 +556,9 @@ const UpcomingList = ({ bookings = [] }) => {
             );
           })
         ) : (
-          <div className="text-center py-8 sm:py-10 text-gray-400 text-sm sm:text-base">
+          <div className="text-center py-6 xs:py-8 sm:py-10 text-gray-400 text-xs xs:text-sm sm:text-base">
             <svg
-              className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 opacity-50"
+              className="w-10 h-10 xs:w-12 xs:h-12 sm:w-16 sm:h-16 mx-auto mb-2 xs:mb-3 opacity-50"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

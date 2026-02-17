@@ -1,47 +1,76 @@
 import React, { useEffect, useState, useMemo } from "react";
-import FullCalendar from "@fullcalendar/react";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import listPlugin from "@fullcalendar/list";
+import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
+import { format, parse, startOfWeek, getDay } from "date-fns";
+import "react-big-calendar/lib/css/react-big-calendar.css";
 import BookingModal from "./BookingModal";
 import { getStaffColor } from "../admin-dashoard/adminComp/staffColors";
 import "./AdminCalendar.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
-function parseSlotToRange(dateStr, timeSlot, serviceDurationMinutes = 60) {
-  try {
-    const baseDate = new Date(dateStr);
-    const parts = (timeSlot || "").split("-");
-    const startStr = parts[0] ? parts[0].trim() : null;
-    const endStr = parts[1] ? parts[1].trim() : null;
+const locales = {
+  "en-US": require("date-fns/locale/en-US"),
+};
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 1 }),
+  getDay,
+  locales,
+});
 
-    if (!startStr)
-      return {
-        start: baseDate.toISOString(),
-        end: new Date(
-          baseDate.getTime() + serviceDurationMinutes * 60000
-        ).toISOString(),
-      };
-
-    const start = new Date(`${baseDate.toDateString()} ${startStr}`);
-
-    if (endStr) {
-      const end = new Date(`${baseDate.toDateString()} ${endStr}`);
-      return { start: start.toISOString(), end: end.toISOString() };
-    }
-
-    // No explicit end — add service duration
-    const end = new Date(start.getTime() + serviceDurationMinutes * 60000);
-    return { start: start.toISOString(), end: end.toISOString() };
-  } catch (e) {
-    const fallbackStart = new Date(dateStr).toISOString();
-    const fallbackEnd = new Date(
-      new Date(dateStr).getTime() + 60 * 60000
-    ).toISOString();
-    return { start: fallbackStart, end: fallbackEnd };
+function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
+  let dateStr = booking.date;
+  if (!dateStr || typeof dateStr !== "string") {
+    console.warn("Booking missing valid date:", booking);
+    dateStr = new Date().toISOString().split("T")[0];
   }
+  if (dateStr.includes("T")) {
+    dateStr = dateStr.split("T")[0];
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    console.warn("Booking date not in YYYY-MM-DD format:", booking);
+    dateStr = new Date().toISOString().split("T")[0];
+  }
+  const timeSlot = (booking.timeSlot || "").trim();
+  let startTime = "09:00";
+  let endTime = null;
+  if (timeSlot) {
+    const parts = timeSlot.split("-").map((p) => p.trim());
+    if (/^\d{1,2}:\d{2}/.test(parts[0])) {
+      startTime = parts[0];
+    } else {
+      console.warn("Booking timeSlot start invalid:", booking);
+    }
+    if (parts[1] && /^\d{1,2}:\d{2}/.test(parts[1])) {
+      endTime = parts[1];
+    } else if (parts[1]) {
+      console.warn("Booking timeSlot end invalid:", booking);
+    }
+  } else {
+    console.warn("Booking missing timeSlot, defaulting to 09:00:", booking);
+  }
+  let startDateTime = new Date(`${dateStr}T${startTime}:00`);
+  let endDateTime;
+  if (endTime) {
+    endDateTime = new Date(`${dateStr}T${endTime}:00`);
+  } else {
+    endDateTime = new Date(
+      startDateTime.getTime() + serviceDurationMinutes * 60 * 1000,
+    );
+  }
+  if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
+    console.warn("Booking produced invalid start/end datetime:", booking);
+    startDateTime = new Date();
+    startDateTime.setHours(9, 0, 0, 0);
+    endDateTime = new Date(
+      startDateTime.getTime() + serviceDurationMinutes * 60 * 1000,
+    );
+  }
+  return {
+    start: startDateTime.toISOString(),
+    end: endDateTime.toISOString(),
+  };
 }
 
 const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
@@ -76,7 +105,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           console.warn(
             "Failed to load services for calendar:",
             res.status,
-            txt
+            txt,
           );
           return;
         }
@@ -102,14 +131,14 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
   }, []);
 
   useEffect(() => {
-    // Transform bookings into FullCalendar events
+    // Transform bookings into React Big Calendar events
     const evts = (bookingsRaw || []).map((b) => {
       const svc =
         (services || []).find(
           (s) =>
             s._id === b.serviceId ||
             s.id === b.serviceId ||
-            s.key === b.serviceId
+            s.key === b.serviceId,
         ) || {};
       const staffName =
         b.staffName ||
@@ -118,88 +147,94 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
         "Staff";
       const serviceName = svc.name || b.serviceName || "Service";
       const duration = svc.duration || 60;
-      const { start, end } = parseSlotToRange(b.date, b.timeSlot, duration);
-
-      const titleParts = [];
+      const { start, end } = parseBookingToEventTimes(b, duration);
       const uname =
         b.userName ||
         b.name ||
         (b.user && (b.user.name || b.userName)) ||
         "Guest";
-      titleParts.push(uname);
-      titleParts.push(serviceName);
-
       const staffColor = getStaffColor(staffName);
-
       return {
         id: b._id || b.id,
-        title: titleParts.join(" — "),
-        start,
-        end,
-        backgroundColor: staffColor,
-        borderColor: staffColor,
-        extendedProps: { booking: b, staffName, serviceName },
+        title: `${uname} — ${serviceName}`,
+        start: new Date(start),
+        end: new Date(end),
+        resource: { booking: b, staffName, serviceName, staffColor },
+        allDay: false,
       };
     });
-
     setEvents(evts);
   }, [bookingsRaw, services]);
 
-  const handleEventClick = (clickInfo) => {
-    const booking = clickInfo.event.extendedProps.booking || null;
-    setSelected(booking);
+  const handleEventClick = ({ event }) => {
+    const { booking, staffName, serviceName } = event.resource || {};
+    const enrichedBooking = {
+      ...booking,
+      serviceName,
+      staffName,
+    };
+    setSelected(enrichedBooking);
     setModalOpen(true);
   };
 
-  const eventContent = (arg) => {
-    const b = arg.event.extendedProps.booking || {};
-    const svc = arg.event.extendedProps.serviceName || "";
-    const staff = arg.event.extendedProps.staffName || "";
+  const eventPropGetter = (event) => {
+    const color = event.resource?.staffColor || "#888";
+    return {
+      style: {
+        backgroundColor: color,
+        borderColor: color,
+        color: "#fff",
+        borderRadius: 6,
+        padding: "2px 4px",
+        fontWeight: 600,
+        fontSize: 12,
+        boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+      },
+    };
+  };
+
+  const EventComponent = ({ event }) => {
+    const svc = event.resource?.serviceName || "";
+    const staff = event.resource?.staffName || "";
+    const uname = event.title.split("—")[0];
     return (
-      <div className="fc-event-custom">
-        <div className="text-sm font-semibold truncate">{arg.event.title}</div>
-        <div className="text-xs text-gray-600 truncate">
-          {svc} • {staff}
-        </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+        <span style={{ fontWeight: 600 }}>{uname}</span>
+        <span style={{ fontSize: 11, opacity: 0.9 }}>{svc}</span>
+        <span style={{ fontSize: 10, opacity: 0.7 }}>{staff}</span>
       </div>
     );
   };
 
   return (
     <div className={className}>
-<<<<<<< Updated upstream
-      <div className="admin-calendar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-=======
       <div
         className="admin-calendar card rounded-xl shadow-sm border border-gray-900 p-4"
         style={{ backgroundColor: "#ffffff", borderColor: "#e5e7eb" }}
       >
->>>>>>> Stashed changes
-        <FullCalendar
-          plugins={[
-            timeGridPlugin,
-            interactionPlugin,
-            dayGridPlugin,
-            listPlugin,
-          ]}
-          initialView={initialView}
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "timeGridWeek,timeGridDay,listWeek",
-          }}
-          height={"auto"}
-          slotMinTime={"06:00:00"}
-          slotMaxTime={"22:00:00"}
-          expandRows={true}
-          nowIndicator={true}
-          selectable={true}
+        <Calendar
+          localizer={localizer}
           events={events}
-          eventClick={handleEventClick}
-          eventContent={eventContent}
+          startAccessor="start"
+          endAccessor="end"
+          style={{ height: 600, minHeight: 400, width: "100%" }}
+          views={{
+            month: true,
+            week: true,
+            day: true,
+            agenda: true,
+          }}
+          defaultView={Views.WEEK}
+          components={{
+            event: EventComponent,
+          }}
+          eventPropGetter={eventPropGetter}
+          onSelectEvent={handleEventClick}
+          popup
+          toolbar
+          selectable={false}
         />
       </div>
-
       <BookingModal
         open={modalOpen}
         booking={selected}

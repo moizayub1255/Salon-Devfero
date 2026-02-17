@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
+import Avatar from "../../components/Avatar";
 import CreateBookingModal from "./CreateBookingModal";
+import { THEME } from "../../config/theme";
 
 const AdminBookings = ({
   bookings,
@@ -24,13 +26,31 @@ const AdminBookings = ({
   const filtered = useMemo(() => {
     let list = (bookings || []).slice();
 
+    // Helper: determine booking start timestamp using date + timeSlot when possible
+    const bookingStartTs = (b) => {
+      try {
+        if (!b) return 0;
+        const d = new Date(b.date);
+        if (isNaN(d)) return 0;
+        const ds = d.toDateString();
+        const rawTs = b.timeSlot || "";
+        const tsPart = String(rawTs).split("-")[0].trim();
+        if (!tsPart) return d.getTime();
+        const dt = new Date(`${ds} ${tsPart}`);
+        if (isNaN(dt)) return d.getTime();
+        return dt.getTime();
+      } catch (e) {
+        return new Date(b.date).getTime() || 0;
+      }
+    };
+
     const resolveStaffName = (b) => {
       if (b.staffName) return b.staffName;
       const st = staffUsers.find(
         (s) =>
           String(s.staffId) === String(b.staffId) ||
           String(s._id) === String(b.staffId) ||
-          String(s.id) === String(b.staffId)
+          String(s.id) === String(b.staffId),
       );
       if (st) return st.name || st.fullName || st.displayName || "";
       return "";
@@ -42,7 +62,7 @@ const AdminBookings = ({
         (s) =>
           String(s._id) === String(b.serviceId) ||
           String(s.key) === String(b.serviceId) ||
-          String(s.id) === String(b.serviceId)
+          String(s.id) === String(b.serviceId),
       );
       if (sv) return sv.name || sv.key || "";
       return "";
@@ -72,11 +92,11 @@ const AdminBookings = ({
       });
     }
 
-    // Sort
+    // Sort using booking start timestamp (date + timeSlot) for correct ordering
     if (sortBy === "recent") {
-      list.sort((a, b) => new Date(b.date) - new Date(a.date));
+      list.sort((a, b) => bookingStartTs(b) - bookingStartTs(a));
     } else if (sortBy === "oldest") {
-      list.sort((a, b) => new Date(a.date) - new Date(b.date));
+      list.sort((a, b) => bookingStartTs(a) - bookingStartTs(b));
     }
 
     // Apply limit if specified (for Recent Bookings section)
@@ -129,7 +149,7 @@ const AdminBookings = ({
                 onChange={(e) =>
                   handleFilterChange(() => setSortBy(e.target.value))
                 }
-                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer"
+                className="p-2 border border-gray-300 rounded-lg text-sm cursor-pointer bg-white text-gray-800"
               >
                 <option value="recent">Recent</option>
                 <option value="oldest">Oldest</option>
@@ -166,7 +186,9 @@ const AdminBookings = ({
             <button
               onClick={() => setCreateBookingOpen(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer"
-              style={{ background: "#732E9B" }}
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+              }}
             >
               New Booking
             </button>
@@ -182,7 +204,7 @@ const AdminBookings = ({
             onChange={(e) =>
               handleFilterChange(() => setStaffQuery(e.target.value))
             }
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 flex-1 min-w-xs bg-white text-gray-800"
           />
           <input
             placeholder="Search by service name..."
@@ -190,7 +212,7 @@ const AdminBookings = ({
             onChange={(e) =>
               handleFilterChange(() => setServiceQuery(e.target.value))
             }
-            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 flex-1 min-w-xs"
+            className="border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400 flex-1 min-w-xs bg-white text-gray-800"
           />
           <button
             onClick={() =>
@@ -199,46 +221,51 @@ const AdminBookings = ({
                 setServiceQuery("");
               })
             }
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer whitespace-nowrap border border-gray-300"
           >
             Clear
           </button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-purple-100 to-violet-100 border-b border-gray-200">
+              <tr
+                className="border-b border-gray-200"
+                style={{
+                  background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                }}
+              >
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Date & Time
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Customer
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Service
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Staff
                   </span>
                 </th>
                 <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
+                  <span className="text-sm font-semibold text-white">
                     Status
                   </span>
                 </th>
                 {!limit && (
                   <th className="px-6 py-4 text-center">
-                    <span className="text-sm font-semibold text-gray-700">
+                    <span className="text-sm font-semibold text-white">
                       Action
                     </span>
                   </th>
@@ -267,43 +294,54 @@ const AdminBookings = ({
                   (s) =>
                     s._id === b.serviceId ||
                     s.key === b.serviceId ||
-                    s.id === b.serviceId
+                    s.id === b.serviceId,
                 );
 
                 const staff = staffUsers.find(
                   (st) =>
                     st.staffId === b.staffId ||
                     st._id === b.staffId ||
-                    st.id === b.staffId
+                    st.id === b.staffId,
                 );
 
                 return (
                   <tr
                     key={b._id}
-                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                    className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div className="text-sm font-medium text-gray-800">
                         {new Date(b.date).toLocaleDateString()}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-gray-600">
                         {b.timeSlot || "N/A"}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-gray-800">
-                        {displayName}
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {user?.email || b.email ? (
-                          <div>{user?.email || b.email}</div>
-                        ) : null}
-                        {user?.phone || b.phone ? (
-                          <div>{user?.phone || b.phone}</div>
-                        ) : null}
+                      <div className="flex items-center gap-3">
+                        <Avatar
+                          user={{
+                            name: displayName,
+                            profileImage: user?.profileImage || null,
+                          }}
+                          size="sm"
+                        />
+                        <div>
+                          <div className="text-sm font-medium text-gray-800">
+                            {displayName}
+                          </div>
+                          <div className="text-xs text-gray-600 mt-1">
+                            {user?.email || b.email ? (
+                              <div>{user?.email || b.email}</div>
+                            ) : null}
+                            {user?.phone || b.phone ? (
+                              <div>{user?.phone || b.phone}</div>
+                            ) : null}
+                          </div>
+                        </div>
                       </div>
                       {b.notes ? (
-                        <div className="text-xs text-gray-700 mt-2 p-2 bg-amber-50 border-l-2 border-amber-300 rounded">
+                        <div className="text-xs text-amber-700 mt-2 p-2 bg-amber-100 border-l-2 border-amber-600 rounded">
                           <strong>Note:</strong> {b.notes}
                         </div>
                       ) : null}
@@ -320,7 +358,12 @@ const AdminBookings = ({
                     </td>
                     <td className="px-6 py-4">
                       {limit ? (
-                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-700">
+                        <span
+                          className="inline-block px-3 py-1 text-xs font-medium rounded-full text-white"
+                          style={{
+                            background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                          }}
+                        >
                           {b.status || "Pending"}
                         </span>
                       ) : (
@@ -329,7 +372,7 @@ const AdminBookings = ({
                           onChange={(e) =>
                             onUpdateBookingStatus(b._id, e.target.value)
                           }
-                          className="border border-gray-300 p-2 rounded-lg text-sm cursor-pointer focus:ring-2 focus:ring-purple-400"
+                          className="border border-gray-300 bg-white text-gray-800 p-2 rounded-lg text-sm cursor-pointer focus:ring-2 focus:ring-pink-400"
                         >
                           {STATUSES.map((s) => (
                             <option key={s} value={s}>
@@ -378,7 +421,7 @@ const AdminBookings = ({
             <button
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-white"
             >
               ◀ Previous
             </button>
@@ -391,13 +434,20 @@ const AdminBookings = ({
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       currentPage === page
-                        ? "bg-purple-500 text-white"
-                        : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                        ? "text-white"
+                        : "border border-gray-300 text-gray-700 hover:bg-gray-100 bg-white"
                     }`}
+                    style={
+                      currentPage === page
+                        ? {
+                            background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                          }
+                        : {}
+                    }
                   >
                     {page}
                   </button>
-                )
+                ),
               )}
             </div>
 
@@ -406,7 +456,7 @@ const AdminBookings = ({
                 setCurrentPage(Math.min(totalPages, currentPage + 1))
               }
               disabled={currentPage === totalPages}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors bg-white"
             >
               Next ▶
             </button>
