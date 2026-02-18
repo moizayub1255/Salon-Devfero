@@ -106,3 +106,12 @@ app.listen(PORT, () => {
 });
 
 export default app;
+
+// Global error handlers to prevent process exit
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught Exception:", err);
+});
+
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled Rejection:", reason);
+});
