@@ -373,10 +373,9 @@ const AdminBookingsPage = () => {
             {/* Calendar Section */}
             <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
               <StaffCalendar
-                rawBookings={allBookings}
-                services={services}
-                staffUsers={staffUsers}
-                usersById={usersById}
+                bookings={allBookings}
+                staffList={staffUsers}
+                events={allBookings}
               />
             </div>
 

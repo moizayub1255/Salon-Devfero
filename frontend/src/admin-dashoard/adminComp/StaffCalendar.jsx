@@ -1,30 +1,347 @@
+// Utility to normalize keys (case-insensitive, trimmed)
+function normalizeKey(str) {
+  if (!str) return "";
+  return String(str).trim().toLowerCase();
+}
+function StaffCalendar(props) {
+  // Style calendar events based on staff color
+  const eventPropGetter = (event) => {
+    const color =
+      event.resource?.color || getStaffColor(event.resource?.staffName || "");
+    return {
+      style: {
+        backgroundColor: color,
+        borderColor: color,
+        color: "#fff",
+        borderRadius: 6,
+        padding: "2px 4px",
+        fontWeight: 600,
+        fontSize: 12,
+        boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+      },
+    };
+  };
+  // Custom event rendering for react-big-calendar
+  const EventComponent = ({ event }) => {
+    const svc = event.resource?.serviceName || "";
+    const staff = event.resource?.staffName || "";
+    const customer = event.resource?.customerName || "";
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+        <span style={{ fontWeight: 600 }}>{svc}</span>
+        <span style={{ fontSize: 11, opacity: 0.9 }}>{customer}</span>
+        <span style={{ fontSize: 10, opacity: 0.7 }}>{staff}</span>
+      </div>
+    );
+  };
+  // --- State ---
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [calendarView, setCalendarView] = useState(Views.WEEK);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedStaff, setSelectedStaff] = useState(new Set());
+  const calendarRef = useRef(null);
+
+  // --- Data ---
+  const rawBookings = props.bookings || [];
+  const uniqueStaffList = props.staffList || [];
+  const allEvents = (props.events || []).map((booking) => {
+    // Defensive conversion to calendar event
+    const { start, end } = parseBookingToEventTimes(booking);
+    return {
+      ...booking,
+      start: new Date(start),
+      end: new Date(end),
+      title: booking.serviceName || booking.title || "Appointment",
+      resource: booking,
+    };
+  });
+
+  // --- Filtering ---
+  const filteredEvents = useMemo(() => {
+    let events = [];
+    if (!selectedStaff || selectedStaff.size === 0) {
+      events = allEvents;
+    } else {
+      events = allEvents.filter((event) => {
+        if (!event) return false;
+        const staffName = event.resource?.staffName || "";
+        const staffId = event.resource?.staffId || "";
+        const staffNameKey = normalizeKey(staffName);
+        const staffIdKey = normalizeKey(staffId);
+        return selectedStaff.has(staffNameKey) || selectedStaff.has(staffIdKey);
+      });
+    }
+    // Strictly filter for valid events
+    return (events || []).filter(
+      (e) =>
+        e &&
+        typeof e.title === "string" &&
+        e.title.length > 0 &&
+        e.start instanceof Date &&
+        e.end instanceof Date,
+    );
+  }, [allEvents, selectedStaff]);
+
+  // --- Handlers ---
+  function toggleStaff(staffName) {
+    setSelectedStaff((prev) => {
+      const next = new Set(prev);
+      const key = normalizeKey(staffName);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+  function handleUnselectAll() {
+    setSelectedStaff(new Set());
+  }
+  function handleEventClick({ event }) {
+    if (!event || !event.resource) return;
+    const { booking, staffName, serviceName, customerName } = event.resource;
+    const enrichedBooking = {
+      ...booking,
+      userName: customerName,
+      serviceName,
+      staffName,
+    };
+    setSelectedBooking(enrichedBooking);
+    setModalOpen(true);
+  }
+
+  // --- UI ---
+  return (
+    <div className="staff-calendar-grid">
+      {/* Left Sidebar: Mini Calendar + Staff List */}
+      <aside className="staff-calendar-sidebar">
+        {/* Mini Calendar Section */}
+        <div className="sidebar-section">
+          <CalendarMini
+            selectedDate={selectedDate}
+            onDateSelect={(date) => {
+              setSelectedDate(date);
+              setCalendarView("day");
+            }}
+          />
+        </div>
+        {/* Staff List Section */}
+        <div className="sidebar-section">
+          <div className="staff-section-header">
+            <h3 className="sidebar-title">Staff</h3>
+            <button
+              onClick={handleUnselectAll}
+              className="unselect-all-btn"
+              title="Unselect all staff"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.PRIMARY_DARK})`,
+              }}
+            >
+              Unselect All
+            </button>
+          </div>
+          <div className="staff-list">
+            {uniqueStaffList.map((staff) => {
+              const staffId = staff.staffId || staff._id || staff.id;
+              const staffName = staff.name || staff.fullName || "Unknown";
+              const color = getStaffColor(staffName);
+              const normalizedName = normalizeKey(staffName);
+              const isSelected = selectedStaff.has(normalizedName);
+              return (
+                <div
+                  key={staffId}
+                  className={`staff-item-bar ${isSelected ? "selected" : ""}`}
+                  style={{ backgroundColor: color }}
+                  onClick={() => toggleStaff(staffName)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleStaff(staffName);
+                    }
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    className="staff-checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleStaff(staffName)}
+                    aria-label={`Select ${staffName}`}
+                  />
+                  <span className="staff-name-text">{staffName}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
+      {/* Right Main Area: Big Calendar with Views */}
+      <main className="staff-calendar-main">
+        {/* View Control Buttons */}
+        <div className="calendar-toolbar">
+          <div className="view-buttons">
+            <button
+              onClick={() => setCalendarView(Views.MONTH)}
+              className={`view-btn${calendarView === Views.MONTH ? " active" : ""}`}
+              title="Month view"
+            >
+              Month
+            </button>
+            <button
+              onClick={() => setCalendarView(Views.WEEK)}
+              className={`view-btn${calendarView === Views.WEEK ? " active" : ""}`}
+              title="Week view"
+            >
+              Week
+            </button>
+            <button
+              onClick={() => setCalendarView(Views.DAY)}
+              className={`view-btn${calendarView === Views.DAY ? " active" : ""}`}
+              title="Day view"
+            >
+              Day
+            </button>
+            <button
+              onClick={() => setCalendarView(Views.AGENDA)}
+              className={`view-btn${calendarView === Views.AGENDA ? " active" : ""}`}
+              title="List view"
+            >
+              List
+            </button>
+          </div>
+        </div>
+        {/* Main Calendar */}
+        {(() => {
+          // Final strict filter for valid events
+          const validEvents = (filteredEvents || []).filter(
+            (e) =>
+              e &&
+              typeof e.title === "string" &&
+              e.title.length > 0 &&
+              e.start instanceof Date &&
+              !isNaN(e.start) &&
+              e.end instanceof Date &&
+              !isNaN(e.end),
+          );
+          if (filteredEvents.length !== validEvents.length) {
+            console.error(
+              "Invalid events filtered out before rendering Calendar:",
+              filteredEvents.filter(
+                (e) =>
+                  !e ||
+                  typeof e.title !== "string" ||
+                  !e.title.length ||
+                  !(e.start instanceof Date) ||
+                  isNaN(e.start) ||
+                  !(e.end instanceof Date) ||
+                  isNaN(e.end),
+              ),
+            );
+          }
+          if (validEvents.length === 0) {
+            return (
+              <div
+                style={{
+                  height: 600,
+                  minHeight: 400,
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#888",
+                }}
+              >
+                No valid appointments to display.
+              </div>
+            );
+          }
+          return (
+            <Calendar
+              localizer={localizer}
+              events={validEvents}
+              startAccessor="start"
+              endAccessor="end"
+              style={{ height: 600, minHeight: 400, width: "100%" }}
+              views={{
+                month: true,
+                week: true,
+                day: true,
+                agenda: true,
+              }}
+              view={calendarView}
+              onView={setCalendarView}
+              date={selectedDate}
+              onNavigate={setSelectedDate}
+              components={{
+                event: EventComponent,
+              }}
+              eventPropGetter={eventPropGetter}
+              onSelectEvent={handleEventClick}
+              popup
+              toolbar
+              selectable={false}
+            />
+          );
+        })()}
+      </main>
+      {/* Booking Details Modal */}
+      <BookingModal
+        open={modalOpen}
+        booking={selectedBooking}
+        onClose={() => {
+          setModalOpen(false);
+          setSelectedBooking(null);
+        }}
+      />
+    </div>
+  );
+}
 import React, { useEffect, useMemo, useRef, useState } from "react";
-// ...existing code...
-// ...existing code...
-// ErrorBoundary for catching calendar errors
-class CalendarErrorBoundary extends React.Component {
+// Error boundary component to catch runtime errors
+class StaffCalendarErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, error: null };
   }
   static getDerivedStateFromError(error) {
-    return { hasError: true };
+    return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    // You can log error here
-    // console.error("Calendar error:", error, errorInfo);
+    // Log error for debugging
+    console.error("StaffCalendar error boundary caught:", error, errorInfo);
   }
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ color: "red", padding: 16 }}>
-          An error occurred in the calendar. Please reload or contact support.
+        <div style={{ color: "red", padding: 32, textAlign: "center" }}>
+          <h2>An error occurred in the Appointments tab.</h2>
+          <div style={{ marginTop: 16, fontSize: 16 }}>
+            {this.state.error?.toString() || "Unknown error"}
+          </div>
+          <div style={{ marginTop: 24, color: "#888" }}>
+            Please reload the page or contact support.
+            <br />
+            <button
+              style={{ marginTop: 16, padding: "8px 24px", fontSize: 16 }}
+              onClick={() => window.location.reload()}
+            >
+              Reload
+            </button>
+          </div>
         </div>
       );
     }
     return this.props.children;
   }
 }
+/** @jsxImportSource react */
+import CalendarMini from "../../components/CalendarMini";
+// ...existing code...
+// ...existing code...
+// ErrorBoundary for catching calendar errors
 
 import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
@@ -52,7 +369,6 @@ const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
  * Handles various edge cases and ensures compatibility with all calendar views
  */
 function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
-  // Always return a valid ISO start/end for calendar
   let dateStr = booking.date;
   if (!dateStr || typeof dateStr !== "string") {
     dateStr = new Date().toISOString().split("T")[0];
@@ -61,7 +377,6 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
     dateStr = dateStr.split("T")[0];
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    // fallback to today
     dateStr = new Date().toISOString().split("T")[0];
   }
   const timeSlot = (booking.timeSlot || "").trim();
@@ -85,7 +400,6 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
       startDateTime.getTime() + serviceDurationMinutes * 60 * 1000,
     );
   }
-  // If invalid, fallback to today 09:00
   if (isNaN(startDateTime.getTime())) {
     startDateTime = new Date();
     startDateTime.setHours(9, 0, 0, 0);
@@ -97,188 +411,6 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
     start: startDateTime.toISOString(),
     end: endDateTime.toISOString(),
   };
-}
-
-/**
- * Generate unique event ID from booking
- */
-function getEventId(booking) {
-  if (booking.id) return String(booking.id);
-  if (booking._id) return String(booking._id);
-  return `booking_${Math.random().toString(36).substr(2, 9)}`;
-}
-
-/**
- * Get staff name from booking with fallbacks
- */
-function getStaffNameFromBooking(booking, staffUsers = [], usersById = {}) {
-  // Direct staffName field
-  if (booking.staffName) return booking.staffName;
-
-  // Try to find in staffUsers
-  const staffId = booking.staffId || booking.staff;
-  if (staffId && staffUsers.length > 0) {
-    const staff = staffUsers.find(
-      (s) =>
-        String(s._id) === String(staffId) ||
-        String(s.id) === String(staffId) ||
-        String(s.staffId) === String(staffId),
-    );
-    if (staff) return staff.name || staff.fullName || staff.displayName || "";
-  }
-
-  // Try to find in usersById
-  if (staffId && usersById[staffId]) {
-    return (
-      usersById[staffId].name ||
-      usersById[staffId].fullName ||
-      usersById[staffId].displayName ||
-      ""
-    );
-  }
-
-  return staffId || "Unknown Staff";
-}
-
-function StaffCalendar({
-  staffUsers = [],
-  services = [],
-  usersById = {},
-  events: initialEventsProp = null,
-  rawBookings = null,
-}) {
-  const calendarRef = useRef(null);
-  const miniRef = useRef(null);
-
-  const [events, setEvents] = useState([]);
-  const [calendarView, setCalendarView] = useState("timeGridWeek");
-  const [selectedStaff, setSelectedStaff] = useState(() => new Set());
-  const [todayDate, setTodayDate] = useState(() => {
-    const today = new Date();
-    return today.toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  });
-
-  // Normalize keys for consistent matching
-  const normalizeKey = (v) =>
-    (v || "")
-      .toString()
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
-
-  // Get unique staff list
-  const uniqueStaffList = useMemo(() => {
-    const seen = new Map();
-    (staffUsers || []).forEach((s) => {
-      const key =
-        s.staffId || s._id || s.id || s.name || `staff_${Math.random()}`;
-      if (!seen.has(String(key))) {
-        seen.set(String(key), s);
-      }
-    });
-    return Array.from(seen.values());
-  }, [staffUsers]);
-
-  /**
-   * Convert raw bookings to calendar events
-   * Ensures all events have proper start/end times for all views
-   */
-  const allEvents = useMemo(() => {
-    let bookingsToProcess = [];
-    if (initialEventsProp && Array.isArray(initialEventsProp)) {
-      bookingsToProcess = initialEventsProp;
-    } else if (Array.isArray(rawBookings)) {
-      bookingsToProcess = rawBookings;
-    }
-    const events = bookingsToProcess.map((booking, index) => {
-      if (!booking) return null;
-      const id = getEventId(booking);
-      const staffName = getStaffNameFromBooking(booking, staffUsers, usersById);
-      const customerName = booking.userName || booking.name || "Guest";
-      // Get service duration
-      const serviceDuration = (() => {
-        const serviceId = booking.serviceId;
-        const service = (services || []).find(
-          (s) =>
-            String(s._id) === String(serviceId) ||
-            String(s.id) === String(serviceId) ||
-            String(s.key) === String(serviceId),
-        );
-        return (service && service.duration) || 60;
-      })();
-      // Always get valid times
-      const times = parseBookingToEventTimes(booking, serviceDuration);
-      const color = getStaffColor(staffName);
-      // Defensive: ensure all required fields
-      let title = `${booking.serviceName || "Booking"} - ${customerName}`;
-      if (
-        !id ||
-        !times.start ||
-        !times.end ||
-        !title ||
-        typeof title !== "string" ||
-        !title.trim()
-      )
-        return null;
-      return {
-        id,
-        title,
-        start: new Date(times.start),
-        end: new Date(times.end),
-        resource: {
-          booking,
-          staffName,
-          customerName,
-          staffId: booking.staffId || booking.staff || "",
-          serviceName: booking.serviceName || "",
-          color,
-        },
-        allDay: false,
-      };
-    });
-    // Remove any null/undefined/invalid events
-    return events.filter((e) => e && e.title && e.start && e.end);
-  }, [rawBookings, initialEventsProp, services, staffUsers, usersById]);
-
-  /**
-   * Filter events based on selected staff
-   * If no staff selected, show all events
-   */
-  const filteredEvents = useMemo(() => {
-    let events = [];
-    if (!selectedStaff || selectedStaff.size === 0) {
-      events = allEvents;
-    } else {
-      events = allEvents.filter((event) => {
-        if (!event) return false;
-        const staffName = event.resource?.staffName || "";
-        const staffId = event.resource?.staffId || "";
-        const staffNameKey = normalizeKey(staffName);
-        const staffIdKey = normalizeKey(staffId);
-        return selectedStaff.has(staffNameKey) || selectedStaff.has(staffIdKey);
-      });
-    }
-    // Filter out any events missing required fields or with undefined/null
-    const validEvents = (events || []).filter(
-      (e) =>
-        e &&
-        typeof e.title === "string" &&
-        e.title.length > 0 &&
-        e.start &&
-        e.end,
-    );
-    if (validEvents.length !== (events || []).length) {
-      // Log for debugging
-      console.warn(
-        "Filtered out invalid events:",
-        (events || []).filter((e) => !e || !e.title || !e.start || !e.end),
-      );
-    }
-    return validEvents;
-  }, [allEvents, selectedStaff]);
 
   /**
    * Update events when raw bookings change
@@ -411,26 +543,13 @@ function StaffCalendar({
       <aside className="staff-calendar-sidebar">
         {/* Mini Calendar Section */}
         <div className="sidebar-section">
-          <div className="mini-calendar-header">
-            <button
-              onClick={() => miniRef.current?.getApi()?.prev()}
-              className="mini-nav-btn"
-              title="Previous month"
-            >
-              ◀
-            </button>
-            <div className="mini-calendar-month-title">{todayDate}</div>
-            <button
-              onClick={() => miniRef.current?.getApi()?.next()}
-              className="mini-nav-btn"
-              title="Next month"
-            >
-              ▶
-            </button>
-          </div>
-          <div className="mini-calendar">
-            {/* Mini calendar will be replaced with React Big Calendar or a suitable alternative */}
-          </div>
+          <CalendarMini
+            selectedDate={selectedDate}
+            onDateSelect={(date) => {
+              setSelectedDate(date);
+              setCalendarView("day");
+            }}
+          />
         </div>
 
         {/* Staff List Section */}
@@ -455,7 +574,6 @@ function StaffCalendar({
               const color = getStaffColor(staffName);
               const normalizedName = normalizeKey(staffName);
               const isSelected = selectedStaff.has(normalizedName);
-
               return (
                 <div
                   key={staffId}
@@ -522,50 +640,79 @@ function StaffCalendar({
           </div>
         </div>
 
+        {/* Main Calendar */}
         {(() => {
-          console.log(
-            "[StaffCalendar] About to render calendar with",
-            filteredEvents.length,
-            "events",
+          // Final strict filter for valid events
+          const validEvents = (filteredEvents || []).filter(
+            (e) =>
+              e &&
+              typeof e.title === "string" &&
+              e.title.length > 0 &&
+              e.start instanceof Date &&
+              !isNaN(e.start) &&
+              e.end instanceof Date &&
+              !isNaN(e.end),
           );
-          if (filteredEvents.length > 0) {
-            console.log(
-              "[StaffCalendar] First 5 event times:",
-              filteredEvents.slice(0, 5).map((e) => ({
-                title: e.title,
-                start: e.start,
-                end: e.end,
-              })),
+          if (filteredEvents.length !== validEvents.length) {
+            console.error(
+              "Invalid events filtered out before rendering Calendar:",
+              filteredEvents.filter(
+                (e) =>
+                  !e ||
+                  typeof e.title !== "string" ||
+                  !e.title.length ||
+                  !(e.start instanceof Date) ||
+                  isNaN(e.start) ||
+                  !(e.end instanceof Date) ||
+                  isNaN(e.end),
+              ),
             );
           }
+          if (validEvents.length === 0) {
+            return (
+              <div
+                style={{
+                  height: 600,
+                  minHeight: 400,
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#888",
+                }}
+              >
+                No valid appointments to display.
+              </div>
+            );
+          }
+          return (
+            <Calendar
+              localizer={localizer}
+              events={validEvents}
+              startAccessor="start"
+              endAccessor="end"
+              style={{ height: 600, minHeight: 400, width: "100%" }}
+              views={{
+                month: true,
+                week: true,
+                day: true,
+                agenda: true,
+              }}
+              view={calendarView}
+              onView={setCalendarView}
+              date={selectedDate}
+              onNavigate={setSelectedDate}
+              components={{
+                event: EventComponent,
+              }}
+              eventPropGetter={eventPropGetter}
+              onSelectEvent={handleEventClick}
+              popup
+              toolbar
+              selectable={false}
+            />
+          );
         })()}
-
-        {/* Main Calendar */}
-        <CalendarErrorBoundary>
-          <Calendar
-            localizer={localizer}
-            events={filteredEvents}
-            startAccessor="start"
-            endAccessor="end"
-            style={{ height: 600, minHeight: 400, width: "100%" }}
-            views={{
-              month: true,
-              week: true,
-              day: true,
-              agenda: true,
-            }}
-            view={calendarView}
-            onView={setCalendarView}
-            components={{
-              event: EventComponent,
-            }}
-            eventPropGetter={eventPropGetter}
-            onSelectEvent={handleEventClick}
-            popup
-            toolbar
-            selectable={false}
-          />
-        </CalendarErrorBoundary>
       </main>
 
       {/* Booking Details Modal */}
