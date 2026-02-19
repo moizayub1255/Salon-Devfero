@@ -8,8 +8,9 @@ import "./AdminCalendar.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
+import enUS from "date-fns/locale/en-US";
 const locales = {
-  "en-US": require("date-fns/locale/en-US"),
+  "en-US": enUS,
 };
 const localizer = dateFnsLocalizer({
   format,

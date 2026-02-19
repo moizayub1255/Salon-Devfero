@@ -8,13 +8,43 @@ const BookingModal = ({ open, booking, onClose }) => {
   const staff =
     b.staffName || (b.staff && (b.staff.name || b.staff.staffId)) || "Staff";
   const service = b.serviceName || (b.service && b.service.name) || "Service";
-  const date = b.date ? new Date(b.date).toLocaleDateString() : "";
-  const time = b.timeSlot || "";
+  // Try to get date and time from booking, fallback to start/end if available
+  let date = "";
+  let time = "";
+  // Try all possible fields for date
+  if (b.date) {
+    date = new Date(b.date).toLocaleDateString();
+  } else if (b.start) {
+    date = new Date(b.start).toLocaleDateString();
+  } else if (b.bookingDate) {
+    date = new Date(b.bookingDate).toLocaleDateString();
+  }
+  // Try all possible fields for time
+  if (b.timeSlot) {
+    time = b.timeSlot;
+  } else if (b.start && b.end) {
+    const start = new Date(b.start);
+    const end = new Date(b.end);
+    time = `${start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  } else if (b.bookingTime) {
+    time = b.bookingTime;
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 " onClick={onClose} />
-      <div className="relative max-w-lg w-full bg-white rounded-lg shadow-2xl p-6 z-10">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ minHeight: "100vh", minWidth: "100vw" }}
+    >
+      {/* Fullscreen dark overlay */}
+      <div
+        className="fixed inset-0"
+        style={{ background: "rgba(0,0,0,0.65)", zIndex: 49 }}
+        onClick={onClose}
+      />
+      <div
+        className="relative max-w-lg w-full bg-white rounded-lg shadow-2xl p-6 z-50"
+        style={{ margin: "auto" }}
+      >
         <div className="flex items-start justify-between mb-6">
           <div>
             <h3 className="text-xl font-bold text-gray-800">Booking Details</h3>

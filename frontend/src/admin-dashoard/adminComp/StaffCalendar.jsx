@@ -99,14 +99,29 @@ function StaffCalendar(props) {
   function handleUnselectAll() {
     setSelectedStaff(new Set());
   }
-  function handleEventClick({ event }) {
+  function handleEventClick(event) {
+    console.log("Booking clicked:", event);
     if (!event || !event.resource) return;
-    const { booking, staffName, serviceName, customerName } = event.resource;
+    const {
+      booking,
+      staffName,
+      serviceName,
+      customerName,
+      start,
+      end,
+      timeSlot,
+      date,
+    } = event.resource;
+    // Always pass start/end/timeSlot/date if present
     const enrichedBooking = {
       ...booking,
       userName: customerName,
       serviceName,
       staffName,
+      start: booking?.start || start,
+      end: booking?.end || end,
+      timeSlot: booking?.timeSlot || timeSlot,
+      date: booking?.date || date,
     };
     setSelectedBooking(enrichedBooking);
     setModalOpen(true);
@@ -180,39 +195,7 @@ function StaffCalendar(props) {
       </aside>
       {/* Right Main Area: Big Calendar with Views */}
       <main className="staff-calendar-main">
-        {/* View Control Buttons */}
-        <div className="calendar-toolbar">
-          <div className="view-buttons">
-            <button
-              onClick={() => setCalendarView(Views.MONTH)}
-              className={`view-btn${calendarView === Views.MONTH ? " active" : ""}`}
-              title="Month view"
-            >
-              Month
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.WEEK)}
-              className={`view-btn${calendarView === Views.WEEK ? " active" : ""}`}
-              title="Week view"
-            >
-              Week
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.DAY)}
-              className={`view-btn${calendarView === Views.DAY ? " active" : ""}`}
-              title="Day view"
-            >
-              Day
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.AGENDA)}
-              className={`view-btn${calendarView === Views.AGENDA ? " active" : ""}`}
-              title="List view"
-            >
-              List
-            </button>
-          </div>
-        </div>
+        {/* Removed custom view buttons above the big calendar */}
         {/* Main Calendar */}
         {(() => {
           // Final strict filter for valid events
@@ -606,39 +589,7 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
 
       {/* Right Main Area: Big Calendar with Views */}
       <main className="staff-calendar-main">
-        {/* View Control Buttons */}
-        <div className="calendar-toolbar">
-          <div className="view-buttons">
-            <button
-              onClick={() => setCalendarView(Views.MONTH)}
-              className={`view-btn${calendarView === Views.MONTH ? " active" : ""}`}
-              title="Month view"
-            >
-              Month
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.WEEK)}
-              className={`view-btn${calendarView === Views.WEEK ? " active" : ""}`}
-              title="Week view"
-            >
-              Week
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.DAY)}
-              className={`view-btn${calendarView === Views.DAY ? " active" : ""}`}
-              title="Day view"
-            >
-              Day
-            </button>
-            <button
-              onClick={() => setCalendarView(Views.AGENDA)}
-              className={`view-btn${calendarView === Views.AGENDA ? " active" : ""}`}
-              title="List view"
-            >
-              List
-            </button>
-          </div>
-        </div>
+        {/* No custom view buttons. Only use built-in toolbar of react-big-calendar. */}
 
         {/* Main Calendar */}
         {(() => {
