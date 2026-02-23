@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import ManagerSidebar from "./components/ManagerSidebar";
+import { THEME } from "../config/theme";
 import ManagerStaffManagement from "./components/ManagerStaffManagement";
 import ManagerLeaveRequests from "./components/ManagerLeaveRequests";
 import ManagerInventory from "./components/ManagerInventory";
@@ -27,51 +28,27 @@ const ManagerDashboard = () => {
 
   // Load manager user info from localStorage
   useEffect(() => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      if (!user) {
-        navigate("/signin");
-        return;
-      }
+    const verifyManagerRole = async () => {
+      try {
+        const stored = localStorage.getItem("user");
+        const user = stored ? JSON.parse(stored) : null;
+        const token = user?.token;
 
-      // Verify with backend to ensure role is current
-      const verifyManagerRole = async () => {
-        try {
-          const token = user.token;
-          if (!token) {
-            navigate("/signin");
-            return;
-          }
+        if (!token) {
+          navigate("/signin");
+          return;
+        }
 
-          const res = await fetch(`${USER_API_BASE}/auth/profile`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+        const res = await fetch(`${USER_API_BASE}/auth/profile`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-          if (res.ok) {
-            const data = await res.json();
-            const userRole = data.user?.role || "";
+        if (res.ok) {
+          const data = await res.json();
+          const userRole = data.user?.role || "";
 
-            if (userRole.toLowerCase() === "manager") {
-              const user = data.user;
-              setManagerUser(user);
-              setProfileForm({
-                name: user.name || "",
-                email: user.email || "",
-                phone: user.phone || "",
-              });
-              loadStaffMembers();
-              loadLeaveRequests();
-            } else {
-              toast.push("Access denied. Manager role required.", "error");
-              navigate("/signin");
-            }
-          } else {
-            navigate("/signin");
-          }
-        } catch (e) {
-          console.error("Failed to verify manager role:", e);
-          // Fallback to localStorage check
-          if (user && user.role && user.role.toLowerCase() === "manager") {
+          if (userRole.toLowerCase() === "manager") {
+            const user = data.user;
             setManagerUser(user);
             setProfileForm({
               name: user.name || "",
@@ -81,16 +58,33 @@ const ManagerDashboard = () => {
             loadStaffMembers();
             loadLeaveRequests();
           } else {
+            toast.push("Access denied. Manager role required.", "error");
             navigate("/signin");
           }
+        } else {
+          navigate("/signin");
         }
-      };
+      } catch (e) {
+        console.error("Failed to verify manager role:", e);
+        // Fallback to localStorage check
+        const stored = localStorage.getItem("user");
+        const user = stored ? JSON.parse(stored) : null;
+        if (user && user.role && user.role.toLowerCase() === "manager") {
+          setManagerUser(user);
+          setProfileForm({
+            name: user.name || "",
+            email: user.email || "",
+            phone: user.phone || "",
+          });
+          loadStaffMembers();
+          loadLeaveRequests();
+        } else {
+          navigate("/signin");
+        }
+      }
+    };
 
-      verifyManagerRole();
-    } catch (e) {
-      console.error("Failed to load user from localStorage", e);
-      navigate("/signin");
-    }
+    verifyManagerRole();
   }, [navigate]);
 
   const loadStaffMembers = async () => {
@@ -131,7 +125,7 @@ const ManagerDashboard = () => {
           // If backend returned something unexpected, attempt to fetch all users and filter client-side
           console.warn(
             "Unexpected users response shape, attempting fallback fetch all users",
-            data
+            data,
           );
           const allRes = await fetch(`${USER_API_BASE}/users`, {
             headers: { Authorization: `Bearer ${token}` },
@@ -143,12 +137,12 @@ const ManagerDashboard = () => {
               (allData.data && allData.data.users) ||
               (Array.isArray(allData) ? allData : []);
             const staffOnly = (allUsers || []).filter(
-              (u) => (u.role || "").toLowerCase() === "staff"
+              (u) => (u.role || "").toLowerCase() === "staff",
             );
             setStaffMembers(staffOnly);
             console.debug(
               "Fallback loaded staff members from all users",
-              staffOnly.length
+              staffOnly.length,
             );
           } else {
             toast.push("Failed to load staff members (fallback)", "error");
@@ -159,7 +153,7 @@ const ManagerDashboard = () => {
         // final fallback: try to fetch all users and filter client-side
         console.warn(
           "users?role query not allowed or failed, trying fetch all users",
-          res.status
+          res.status,
         );
         const allRes = await fetch(`${USER_API_BASE}/users`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -171,12 +165,12 @@ const ManagerDashboard = () => {
             (allData.data && allData.data.users) ||
             (Array.isArray(allData) ? allData : []);
           const staffOnly = (allUsers || []).filter(
-            (u) => (u.role || "").toLowerCase() === "staff"
+            (u) => (u.role || "").toLowerCase() === "staff",
           );
           setStaffMembers(staffOnly);
           console.debug(
             "Fallback loaded staff members from all users",
-            staffOnly.length
+            staffOnly.length,
           );
         } else {
           toast.push("Failed to load staff members", "error");
@@ -215,7 +209,7 @@ const ManagerDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       setLeaveRequests(requests);
     } catch (error) {
@@ -232,7 +226,7 @@ const ManagerDashboard = () => {
     if (!token) return;
 
     const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-      token
+      token,
     )}`;
     let es;
     try {
@@ -255,7 +249,7 @@ const ManagerDashboard = () => {
       try {
         const data = JSON.parse(ev.data);
         setLeaveRequests((prev) =>
-          prev.map((r) => (r._id === data._id ? data : r))
+          prev.map((r) => (r._id === data._id ? data : r)),
         );
       } catch (e) {
         console.error(e);
@@ -305,7 +299,7 @@ const ManagerDashboard = () => {
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ approvedBy: managerUser._id }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -319,7 +313,7 @@ const ManagerDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId
@@ -329,7 +323,7 @@ const ManagerDashboard = () => {
               approvedBy: managerUser._id,
               approvedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -364,7 +358,7 @@ const ManagerDashboard = () => {
               rejectionReason: reason,
               rejectedBy: managerUser._id,
             }),
-          }
+          },
         );
 
         if (res.ok) {
@@ -378,7 +372,7 @@ const ManagerDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const updated = requests.map((r) =>
         r.id === leaveId
@@ -389,7 +383,7 @@ const ManagerDashboard = () => {
               rejectedBy: managerUser._id,
               rejectedAt: new Date().toISOString(),
             }
-          : r
+          : r,
       );
       localStorage.setItem("leaveRequests", JSON.stringify(updated));
       setLeaveRequests(updated);
@@ -434,53 +428,45 @@ const ManagerDashboard = () => {
   };
 
   const renderContent = () => {
-    switch (currentView) {
-      case "dashboard":
-        return (
-          <ManagerDashboardHome
-            managerUser={managerUser}
-            staffCount={staffMembers.length}
-            pendingLeaveRequests={
-              leaveRequests.filter((r) => r.status === "Pending").length
-            }
-            onNavigate={setCurrentView}
-          />
-        );
-      case "staff":
-        return (
-          <ManagerStaffManagement
-            staffMembers={staffMembers}
-            onRefresh={loadStaffMembers}
-            loading={loading}
-          />
-        );
-      case "leave":
-        return (
-          <ManagerLeaveRequests
-            leaveRequests={leaveRequests}
-            onApprove={handleApproveLeave}
-            onReject={handleRejectLeave}
-            loading={loading}
-          />
-        );
-      case "inventory":
-        return <ManagerInventory />;
-      default:
-        return (
-          <ManagerDashboardHome
-            managerUser={managerUser}
-            staffCount={staffMembers.length}
-            pendingLeaveRequests={
-              leaveRequests.filter((r) => r.status === "Pending").length
-            }
-            onNavigate={setCurrentView}
-          />
-        );
+    if (currentView === "dashboard") {
+      return (
+        <ManagerDashboardHome
+          managerUser={managerUser}
+          staffCount={staffMembers.length}
+          pendingLeaveRequests={
+            leaveRequests.filter((r) => r.status === "Pending").length
+          }
+          onNavigate={setCurrentView}
+        />
+      );
     }
+    if (currentView === "staff") {
+      return (
+        <ManagerStaffManagement
+          staffMembers={staffMembers}
+          onRefresh={loadStaffMembers}
+          loading={loading}
+        />
+      );
+    }
+    if (currentView === "leave") {
+      return (
+        <ManagerLeaveRequests
+          leaveRequests={leaveRequests}
+          onApprove={handleApproveLeave}
+          onReject={handleRejectLeave}
+          loading={loading}
+        />
+      );
+    }
+    if (currentView === "inventory") {
+      return <ManagerInventory />;
+    }
+    return null;
   };
 
   return (
-    <div className="manager-dashboard-container">
+    <div className="manager-dashboard-container bg-white">
       <ManagerSidebar
         currentView={currentView}
         onViewChange={setCurrentView}
@@ -491,9 +477,11 @@ const ManagerDashboard = () => {
         onEditProfile={() => setShowEditProfile(true)}
       />
       <div
-        className={`manager-content ${
-          sidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`manager-content ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
+        style={{
+          marginLeft: sidebarOpen ? "260px" : "0",
+          transition: "margin-left 0.3s ease",
+        }}
       >
         {renderContent()}
       </div>
@@ -502,7 +490,12 @@ const ManagerDashboard = () => {
       {showEditProfile && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="bg-gradient-to-r from-[#C59D5F] to-[#b48c52] p-6 rounded-t-lg">
+            <div
+              className="p-6 rounded-t-lg"
+              style={{
+                background: `linear-gradient(90deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+              }}
+            >
               <h2 className="text-xl font-bold text-white">Edit Profile</h2>
             </div>
             <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
@@ -516,7 +509,10 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{
+                    "--tw-ring-color": THEME.PRIMARY,
+                  }}
                   required
                 />
               </div>
@@ -530,7 +526,10 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, email: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{
+                    "--tw-ring-color": THEME.PRIMARY,
+                  }}
                   required
                 />
               </div>
@@ -544,7 +543,10 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, phone: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{
+                    "--tw-ring-color": THEME.PRIMARY,
+                  }}
                 />
               </div>
               <div className="flex gap-3 pt-4">
@@ -557,7 +559,10 @@ const ManagerDashboard = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-gradient-to-r from-[#C59D5F] to-[#b48c52] text-white rounded-lg hover:opacity-90 transition"
+                  className="flex-1 px-4 py-2 rounded-lg text-white hover:opacity-90 transition"
+                  style={{
+                    background: `linear-gradient(90deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                  }}
                 >
                   Update Profile
                 </button>

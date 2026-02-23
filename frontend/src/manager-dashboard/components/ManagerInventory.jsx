@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const ManagerInventory = () => {
   const [inventory, setInventory] = useState([
@@ -42,11 +43,11 @@ const ManagerInventory = () => {
   const categories = ["Hair Care", "Styling", "Skincare", "Nail Care", "Other"];
 
   const lowStockItems = inventory.filter(
-    (item) => item.quantity <= item.minStock
+    (item) => item.quantity <= item.minStock,
   );
   const totalValue = inventory.reduce(
     (sum, item) => sum + item.quantity * item.price,
-    0
+    0,
   );
 
   const handleAddItem = (e) => {
@@ -67,7 +68,7 @@ const ManagerInventory = () => {
 
     if (editingItem) {
       setInventory(
-        inventory.map((item) => (item.id === editingItem.id ? newItem : item))
+        inventory.map((item) => (item.id === editingItem.id ? newItem : item)),
       );
       toast.push("Item updated successfully", "success");
     } else {
@@ -118,7 +119,10 @@ const ManagerInventory = () => {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div
+      className="p-6 lg:p-8 space-y-6 bg-white"
+      style={{ minHeight: "100vh" }}
+    >
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
@@ -130,7 +134,8 @@ const ManagerInventory = () => {
         </div>
         <button
           onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
+          className="px-4 py-2 rounded-lg text-white transition-colors font-medium"
+          style={{ background: THEME.PRIMARY, border: "none" }}
         >
           + Add Item
         </button>
@@ -138,7 +143,13 @@ const ManagerInventory = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#fff7ed] rounded-lg border border-[#F7E9E3] p-6">
+        <div
+          className="rounded-lg border p-6"
+          style={{
+            background: THEME.ADMIN_TAB_BG,
+            borderColor: THEME.BG_LIGHT,
+          }}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className="text-gray-600 text-sm">Total Items</p>
@@ -146,10 +157,27 @@ const ManagerInventory = () => {
                 {inventory.length}
               </p>
             </div>
-            <span className="text-3xl">📦</span>
+            <span>
+              <svg
+                className="w-8 h-8 text-primary"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <rect x="3" y="7" width="18" height="13" rx="2" />
+                <path d="M16 3v4M8 3v4M3 11h18" />
+              </svg>
+            </span>
           </div>
         </div>
-        <div className="bg-yellow-50 rounded-lg border border-yellow-200 p-6">
+        <div
+          className="rounded-lg border p-6"
+          style={{
+            background: THEME.ADMIN_TAB_BG,
+            borderColor: THEME.BG_LIGHT,
+          }}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className="text-gray-600 text-sm">Low Stock Items</p>
@@ -157,10 +185,27 @@ const ManagerInventory = () => {
                 {lowStockItems.length}
               </p>
             </div>
-            <span className="text-3xl">⚠️</span>
+            <span>
+              <svg
+                className="w-8 h-8 text-yellow-500"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+            </span>
           </div>
         </div>
-        <div className="bg-green-50 rounded-lg border border-green-200 p-6">
+        <div
+          className="rounded-lg border p-6"
+          style={{
+            background: THEME.ADMIN_TAB_BG,
+            borderColor: THEME.BG_LIGHT,
+          }}
+        >
           <div className="flex items-start justify-between">
             <div>
               <p className="text-gray-600 text-sm">Inventory Value</p>
@@ -168,14 +213,30 @@ const ManagerInventory = () => {
                 ${totalValue.toFixed(2)}
               </p>
             </div>
-            <span className="text-3xl">💰</span>
+            <span>
+              <svg
+                className="w-8 h-8 text-green-600"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 0V4m0 16v-4" />
+              </svg>
+            </span>
           </div>
         </div>
       </div>
 
       {/* Low Stock Alert */}
       {lowStockItems.length > 0 && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <div
+          className="rounded-lg p-4"
+          style={{
+            background: "#FFF7ED",
+            border: `1px solid ${THEME.BG_LIGHT}`,
+          }}
+        >
           <h3 className="font-semibold text-yellow-900 mb-2">
             Low Stock Alert
           </h3>
@@ -211,7 +272,8 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{ "--tw-ring-color": THEME.PRIMARY }}
                   required
                 />
               </div>
@@ -224,7 +286,8 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{ "--tw-ring-color": THEME.PRIMARY }}
                   required
                 >
                   <option value="">Select Category</option>
@@ -245,7 +308,8 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, quantity: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{ "--tw-ring-color": THEME.PRIMARY }}
                   required
                 />
               </div>
@@ -259,7 +323,8 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, minStock: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{ "--tw-ring-color": THEME.PRIMARY }}
                 />
               </div>
               <div>
@@ -273,7 +338,8 @@ const ManagerInventory = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, price: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
+                  style={{ "--tw-ring-color": THEME.PRIMARY }}
                 />
               </div>
             </div>
@@ -287,7 +353,8 @@ const ManagerInventory = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
+                className="px-4 py-2 rounded-lg text-white transition-colors font-medium"
+                style={{ background: THEME.PRIMARY, border: "none" }}
               >
                 {editingItem ? "Update Item" : "Add Item"}
               </button>
@@ -299,28 +366,28 @@ const ManagerInventory = () => {
       {/* Inventory Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full min-w-[700px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-gray-900">
                   Item Name
                 </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-left text-sm font-semibold text-gray-900">
                   Category
                 </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-center text-sm font-semibold text-gray-900">
                   Quantity
                 </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-center text-sm font-semibold text-gray-900">
                   Unit Price
                 </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-center text-sm font-semibold text-gray-900">
                   Total Value
                 </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-center text-sm font-semibold text-gray-900">
                   Status
                 </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold text-gray-900">
+                <th className="px-4 md:px-6 py-3 text-center text-sm font-semibold text-gray-900">
                   Actions
                 </th>
               </tr>

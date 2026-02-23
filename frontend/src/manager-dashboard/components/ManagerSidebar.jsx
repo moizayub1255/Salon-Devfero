@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 import { useNavigate, useLocation } from "react-router-dom";
 import Avatar from "../../components/Avatar";
 
@@ -12,8 +13,32 @@ const ManagerSidebar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Close sidebar on mobile when location changes (tab switching)
+  // Only close if sidebar is open and we're on mobile
+  useEffect(() => {
+    if (isMobile && isOpen) {
+      // Use setTimeout to allow navigation to complete first
+      const timer = setTimeout(() => {
+        onToggle();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname]);
+
   const [inventoryOpen, setInventoryOpen] = useState(
-    location.pathname.startsWith("/manager/inventory") || false
+    location.pathname.startsWith("/manager/inventory") || false,
   );
 
   const navItems = [
@@ -26,13 +51,14 @@ const ManagerSidebar = ({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          style={{ color: "inherit" }}
         >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="2"
-            d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6"
-          ></path>
+            d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h4a1 1 0 001-1v-6h4v6a1 1 0 001 1h4a1 1 0 001-1V10"
+          />
         </svg>
       ),
     },
@@ -45,13 +71,14 @@ const ManagerSidebar = ({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          style={{ color: "inherit" }}
         >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="2"
-            d="M17 20h5v-2a4 4 0 00-4-4h-1M12 7a4 4 0 100-8 4 4 0 000 8z"
-          ></path>
+            d="M16 11c1.104 0 2 .896 2 2v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5c0-1.104.896-2 2-2h8zm-4-4a4 4 0 110-8 4 4 0 010 8z"
+          />
         </svg>
       ),
     },
@@ -64,13 +91,25 @@ const ManagerSidebar = ({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          style={{ color: "inherit" }}
         >
-          <path
+          <rect
+            x="3"
+            y="4"
+            width="18"
+            height="18"
+            rx="2"
+            ry="2"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+          <path
             strokeWidth="2"
-            d="M8 7V3m8 4V3m-9 8h18M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-          ></path>
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M16 2v4M8 2v4M3 10h18"
+          />
         </svg>
       ),
     },
@@ -83,13 +122,22 @@ const ManagerSidebar = ({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          style={{ color: "inherit" }}
         >
-          <path
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+          <path
             strokeWidth="2"
-            d="M20 7l-8-4-8 4m0 0l8 4m-8-4v10l8 4m0-10l8 4m-8-4v10M3 12a9 9 0 1118 0 9 9 0 01-18 0z"
-          ></path>
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 6v6l4 2"
+          />
         </svg>
       ),
       subItems: [
@@ -109,11 +157,15 @@ const ManagerSidebar = ({
 
   return (
     <>
-      {/* Mobile Toggle Button */}
+      {/* Mobile Toggle Button - Hidden on desktop (lg: hidden) */}
       <button
         onClick={onToggle}
-        className="fixed top-4 left-4 z-50 lg:hidden p-2 rounded-lg bg-[#C59D5F] text-white hover:bg-[#b48c52] transition-colors"
+        className="fixed top-3 left-3 z-50 p-2 rounded-lg text-white transition-colors shadow-lg lg:hidden"
+        style={{
+          background: THEME.PRIMARY,
+        }}
         title="Toggle sidebar"
+        aria-label="Toggle sidebar"
       >
         <svg
           className="w-6 h-6"
@@ -121,31 +173,66 @@ const ManagerSidebar = ({
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M4 6h16M4 12h16M4 18h16"
-          ></path>
+          {isOpen ? (
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          ) : (
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          )}
         </svg>
       </button>
 
-      {/* Overlay for mobile */}
-      {isOpen && (
+      {/* Mobile Overlay */}
+      {isOpen && isMobile && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 lg:hidden z-30"
+          className="fixed inset-0 bg-black bg-opacity-50 z-30"
           onClick={onToggle}
+          style={{
+            animation: "fadeIn 0.2s ease",
+          }}
         ></div>
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar - Always visible on desktop, slide-in on mobile */}
       <aside
-        className={`fixed left-0 top-0 h-screen bg-[#C59D5F] text-black transition-all duration-300 z-40 lg:z-auto
-          ${
-            isOpen ? "w-64" : "w-0 lg:w-64"
-          } overflow-hidden lg:relative lg:w-64`}
+        className={`manager-sidebar ${isOpen ? "open" : "closed"} ${
+          isMobile && isOpen ? "sidebar-mobile-open" : ""
+        }`}
+        style={{
+          background: THEME.BG_PRIMARY,
+          position: "fixed",
+          left: 0,
+          top: 0,
+          height: "100vh",
+          width: "260px",
+          minWidth: "260px",
+          maxWidth: "260px",
+          zIndex: 40,
+          overflow: "hidden",
+          boxShadow: "2px 0 8px rgba(0,0,0,0.04)",
+          transform: isMobile
+            ? isOpen
+              ? "translateX(0)"
+              : "translateX(-100%)"
+            : "translateX(0)",
+          transition: isMobile
+            ? "transform 0.3s ease, box-shadow 0.3s ease"
+            : "none",
+        }}
       >
-        <div className="p-6 border-b border-blue-400">
+        <div
+          className="p-6 border-b"
+          style={{ borderColor: THEME.PRIMARY_DARK }}
+        >
           <div className="flex items-center gap-3">
             <Avatar user={managerUser} size="md" />
             <div>
@@ -168,33 +255,36 @@ const ManagerSidebar = ({
                     navigate(
                       item.id === "dashboard"
                         ? "/manager-dashboard"
-                        : `/manager/${item.id}`
+                        : `/manager/${item.id}`,
                     );
-                    if (
-                      typeof window !== "undefined" &&
-                      window.innerWidth < 1024
-                    ) {
+                    if (window.innerWidth < 1024) {
                       onToggle();
                     }
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
-                    ${
-                      (item.id === "dashboard" &&
-                        location.pathname === "/manager-dashboard") ||
-                      (item.id !== "dashboard" &&
-                        location.pathname.includes(`/manager/${item.id}`))
-                        ? "bg-white text-black font-semibold"
-                        : "text-black hover:bg-[#C59D5F]/20"
-                    }`}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-semibold ${
+                  (item.id === "dashboard" &&
+                    location.pathname === "/manager-dashboard") ||
+                  (item.id !== "dashboard" &&
+                    location.pathname.includes(`/manager/${item.id}`))
+                    ? "text-white"
+                    : "text-black hover:bg-opacity-80"
+                }`}
+                style={
+                  (item.id === "dashboard" &&
+                    location.pathname === "/manager-dashboard") ||
+                  (item.id !== "dashboard" &&
+                    location.pathname.includes(`/manager/${item.id}`))
+                    ? { background: THEME.PRIMARY }
+                    : {}
+                }
               >
                 {item.icon}
                 <span className="flex-1 text-left">{item.label}</span>
+
                 {item.subItems && (
                   <svg
-                    className={`w-4 h-4 transition-transform ${
-                      inventoryOpen ? "rotate-180" : ""
-                    }`}
+                    className={`w-4 h-4 transition-transform ${inventoryOpen ? "rotate-180" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -204,12 +294,11 @@ const ManagerSidebar = ({
                       strokeLinejoin="round"
                       strokeWidth="2"
                       d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                    ></path>
+                    />
                   </svg>
                 )}
               </button>
 
-              {/* Submenu */}
               {item.subItems && inventoryOpen && (
                 <div className="ml-4 mt-1 space-y-1">
                   {item.subItems.map((subItem) => (
@@ -217,19 +306,20 @@ const ManagerSidebar = ({
                       key={subItem.id}
                       onClick={() => {
                         navigate(subItem.path);
-                        if (
-                          typeof window !== "undefined" &&
-                          window.innerWidth < 1024
-                        ) {
+                        if (window.innerWidth < 1024) {
                           onToggle();
                         }
                       }}
-                      className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors
-                        ${
-                          location.pathname === subItem.path
-                            ? "bg-white text-black font-semibold"
-                            : "text-black hover:bg-[#C59D5F]/20"
-                        }`}
+                      className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors font-semibold ${
+                        location.pathname === subItem.path
+                          ? "text-white"
+                          : "text-black hover:bg-opacity-80"
+                      }`}
+                      style={
+                        location.pathname === subItem.path
+                          ? { background: THEME.PRIMARY }
+                          : {}
+                      }
                     >
                       <span className="w-1 h-1 rounded-full bg-current"></span>
                       {subItem.label}
@@ -244,7 +334,7 @@ const ManagerSidebar = ({
         <div className="absolute bottom-6 left-4 right-4 space-y-2">
           <button
             onClick={onEditProfile}
-            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-black hover:bg-[#C59D5F]/20 transition-colors text-sm"
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-black hover:bg-opacity-80 transition-colors text-sm"
           >
             <svg
               className="w-4 h-4"
@@ -257,10 +347,11 @@ const ManagerSidebar = ({
                 strokeLinejoin="round"
                 strokeWidth="2"
                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              ></path>
+              />
             </svg>
             My Profile
           </button>
+
           <button
             onClick={onLogout}
             className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-red-500 hover:bg-red-600 hover:text-black transition-colors text-sm"
@@ -276,7 +367,7 @@ const ManagerSidebar = ({
                 strokeLinejoin="round"
                 strokeWidth="2"
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-              ></path>
+              />
             </svg>
             Logout
           </button>

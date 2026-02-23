@@ -1,4 +1,5 @@
 import React from "react";
+import { THEME } from "../../config/theme";
 
 const ManagerDashboardHome = ({
   managerUser,
@@ -10,31 +11,73 @@ const ManagerDashboardHome = ({
     {
       title: "Staff Members",
       value: staffCount,
-      icon: "👥",
-      bgColor: "bg-blue-50",
+      icon: (
+        <svg
+          className="w-8 h-8 text-primary"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M17 20h5v-2a4 4 0 00-4-4h-1M12 7a4 4 0 100-8 4 4 0 000 8z"
+          />
+        </svg>
+      ),
+      bgColor: THEME.ADMIN_TAB_BG,
       action: () => onNavigate("staff"),
       actionText: "Manage Staff",
     },
     {
       title: "Pending Leave Requests",
       value: pendingLeaveRequests,
-      icon: "📋",
-      bgColor: "bg-yellow-50",
+      icon: (
+        <svg
+          className="w-8 h-8 text-primary"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9 17v-6a2 2 0 012-2h2a2 2 0 012 2v6m-6 0h6"
+          />
+        </svg>
+      ),
+      bgColor: THEME.ADMIN_TAB_BG,
       action: () => onNavigate("leave"),
       actionText: "Review Requests",
     },
     {
       title: "Inventory Items",
       value: 0,
-      icon: "📦",
-      bgColor: "bg-green-50",
+      icon: (
+        <svg
+          className="w-8 h-8 text-primary"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M16 3v4M8 3v4M3 11h18" />
+        </svg>
+      ),
+      bgColor: THEME.ADMIN_TAB_BG,
       action: () => onNavigate("inventory"),
       actionText: "Manage Inventory",
     },
   ];
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div
+      className="p-6 lg:p-8 space-y-6"
+      style={{ backgroundColor: "#fff", minHeight: "100vh" }}
+    >
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
@@ -57,22 +100,23 @@ const ManagerDashboardHome = ({
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {stats.map((stat, idx) => (
           <div
             key={idx}
-            className={`${stat.bgColor} rounded-lg p-6 border border-gray-200 hover:shadow-lg transition-shadow`}
+            className="rounded-lg p-4 md:p-6 border border-gray-200 hover:shadow-lg transition-shadow"
+            style={{ background: stat.bgColor }}
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <p className="text-gray-600 text-sm font-medium">
                   {stat.title}
                 </p>
-                <p className="text-4xl font-bold text-gray-900 mt-2">
+                <p className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
                   {stat.value}
                 </p>
               </div>
-              <span className="text-4xl">{stat.icon}</span>
+              <span className="hidden sm:block">{stat.icon}</span>
             </div>
             <button
               onClick={stat.action}

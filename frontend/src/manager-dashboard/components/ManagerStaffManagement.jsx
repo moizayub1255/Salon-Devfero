@@ -5,9 +5,8 @@ const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
-const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
+const ManagerStaffManagement = ({ staffMembers = [], onRefresh, loading }) => {
   const [searchQuery, setSearchQuery] = useState("");
-  // empty string means show all statuses by default
   const [filterStatus, setFilterStatus] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingStaff, setEditingStaff] = useState(null);
@@ -17,20 +16,27 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
     phone: "",
     specialization: "",
   });
+
   const toast = useToast();
   const [services, setServices] = useState([]);
 
   useEffect(() => {
     let mounted = true;
+
     const loadServices = async () => {
       try {
         const res = await fetch(`${API_BASE}/services`);
         if (!res.ok) return;
+
         const data = await res.json();
-        if (mounted && data && data.data && Array.isArray(data.data.services)) {
+
+        if (
+          mounted &&
+          data?.data?.services &&
+          Array.isArray(data.data.services)
+        ) {
           setServices(data.data.services);
-        } else if (mounted && data && Array.isArray(data)) {
-          // fallback if service returns array directly
+        } else if (mounted && Array.isArray(data)) {
           setServices(data);
         }
       } catch (e) {
@@ -39,6 +45,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
     };
 
     loadServices();
+
     return () => {
       mounted = false;
     };
@@ -57,10 +64,8 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         (s) =>
           s.name?.toLowerCase().includes(q) ||
           s.email?.toLowerCase().includes(q) ||
-          s.phone?.includes(q) ||
-          (s.role || "").toLowerCase().includes(q) ||
-          (s.specialization || "").toLowerCase().includes(q) ||
-          (s.skills || "").toLowerCase().includes(q)
+          s.phone?.toLowerCase().includes(q) ||
+          (s.specialization || "").toLowerCase().includes(q),
       );
     }
 
@@ -95,7 +100,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         toast.push("Staff member added successfully", "success");
         setFormData({ name: "", email: "", phone: "", specialization: "" });
         setShowAddForm(false);
-        onRefresh();
+        onRefresh?.();
       } else {
         const err = await res.json();
         toast.push(err.message || "Failed to add staff member", "error");
@@ -130,7 +135,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         toast.push("Staff member updated successfully", "success");
         setFormData({ name: "", email: "", phone: "", specialization: "" });
         setEditingStaff(null);
-        onRefresh();
+        onRefresh?.();
       } else {
         const err = await res.json();
         toast.push(err.message || "Failed to update staff member", "error");
@@ -160,7 +165,7 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
 
       if (res.ok) {
         toast.push("Staff member deleted successfully", "success");
-        onRefresh();
+        onRefresh?.();
       } else {
         toast.push("Failed to delete staff member", "error");
       }
@@ -187,99 +192,67 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div
+      className="p-6 lg:p-8 space-y-6"
+      style={{ backgroundColor: "#fff", minHeight: "100vh" }}
+    >
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Staff Management</h1>
           <p className="text-gray-600 mt-1">Manage your salon staff members</p>
         </div>
-        {/* <button
-          onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
-        >
-          + Add Staff Member
-        </button> */}
       </div>
 
-      {/* Add/Edit Form */}
       {(showAddForm || editingStaff) && (
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-4">
             {editingStaff ? "Edit Staff Member" : "Add New Staff Member"}
           </h2>
+
           <form
             onSubmit={editingStaff ? handleEditStaff : handleAddStaff}
             className="space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) =>
-                    setFormData({ ...formData, phone: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Specialization
-                </label>
-                <input
-                  type="text"
-                  value={formData.specialization}
-                  onChange={(e) =>
-                    setFormData({ ...formData, specialization: e.target.value })
-                  }
-                  placeholder="e.g., Hair Styling, Makeup"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+              <Input
+                label="Full Name"
+                value={formData.name}
+                onChange={(v) => setFormData({ ...formData, name: v })}
+                type="text"
+              />
+              <Input
+                label="Email"
+                value={formData.email}
+                onChange={(v) => setFormData({ ...formData, email: v })}
+                type="email"
+              />
+              <Input
+                label="Phone"
+                value={formData.phone}
+                onChange={(v) => setFormData({ ...formData, phone: v })}
+                type="tel"
+              />
+              <Input
+                label="Specialization"
+                value={formData.specialization}
+                onChange={(v) =>
+                  setFormData({ ...formData, specialization: v })
+                }
+              />
             </div>
+
             <div className="flex gap-3 justify-end">
               <button
                 type="button"
                 onClick={handleCloseForm}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
               >
                 Cancel
               </button>
+
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium"
+                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52]"
               >
                 {editingStaff ? "Update Staff Member" : "Add Staff Member"}
               </button>
@@ -288,7 +261,6 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         </div>
       )}
 
-      {/* Search and Filter */}
       <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
         <div className="flex flex-col md:flex-row gap-4">
           <input
@@ -296,12 +268,13 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
             placeholder="Search by name, email, or phone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           />
+
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C59D5F]"
           >
             <option value="">All Status</option>
             <option value="Active">Active</option>
@@ -313,34 +286,26 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
         </div>
       </div>
 
-      {/* Staff Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full min-w-[600px]">
             <thead>
-              <tr className="bg-gradient-to-r from-rose-100 to-pink-100 border-b border-gray-200">
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Staff ID
-                  </span>
+              <tr className=" from-rose-100 to-pink-100 border-b border-gray-200">
+                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
+                  Staff ID
                 </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Name
-                  </span>
+                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
+                  Name
                 </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Email
-                  </span>
+                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
+                  Email
                 </th>
-                <th className="px-6 py-4 text-left">
-                  <span className="text-sm font-semibold text-gray-700">
-                    Services Assigned
-                  </span>
+                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
+                  Services Assigned
                 </th>
               </tr>
             </thead>
+
             <tbody>
               {loading ? (
                 <tr>
@@ -363,35 +328,30 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
               ) : (
                 filteredStaff.map((staff) => {
                   const assignedServices = services.filter((svc) =>
-                    (svc.staffIds || []).includes(staff.staffId)
+                    (svc.staffIds || []).includes(staff.staffId),
                   );
+
                   return (
                     <tr
                       key={staff._id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                      className="border-b border-gray-100 hover:bg-gray-50"
                     >
-                      <td className="px-6 py-4">
-                        <span className="text-sm font-mono text-gray-700">
-                          {staff.staffId || "—"}
-                        </span>
+                      <td className="px-6 py-4 text-sm font-mono text-gray-700">
+                        {staff.staffId || "—"}
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm font-medium text-gray-800">
-                          {staff.name || "N/A"}
-                        </span>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-800">
+                        {staff.name || "N/A"}
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-600">
-                          {staff.email || "N/A"}
-                        </span>
+                      <td className="px-6 py-4 text-sm text-gray-600">
+                        {staff.email || "N/A"}
                       </td>
                       <td className="px-6 py-4">
                         {assignedServices.length > 0 ? (
                           <div className="flex flex-wrap gap-2">
                             {assignedServices.map((svc) => (
                               <span
-                                key={svc.key}
-                                className="inline-block px-3 py-1 bg-rose-50 text-rose-700 text-xs font-medium rounded-full"
+                                key={svc._id || svc.id}
+                                className="px-3 py-1 bg-rose-50 text-rose-700 text-xs rounded-full"
                               >
                                 {svc.name}
                               </span>
@@ -420,5 +380,20 @@ const ManagerStaffManagement = ({ staffMembers, onRefresh, loading }) => {
     </div>
   );
 };
+
+const Input = ({ label, value, onChange, type = "text" }) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+      {label}
+    </label>
+    <input
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+      required={type !== "text" || label !== "Specialization" ? true : false}
+    />
+  </div>
+);
 
 export default ManagerStaffManagement;

@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const ManagerLeaveRequests = ({
-  leaveRequests,
+  leaveRequests = [],
   onApprove,
   onReject,
   loading,
@@ -15,11 +16,7 @@ const ManagerLeaveRequests = ({
 
   const filteredRequests = useMemo(() => {
     if (!leaveRequests) return [];
-
-    if (filterStatus === "All") {
-      return leaveRequests;
-    }
-
+    if (filterStatus === "All") return leaveRequests;
     return leaveRequests.filter((r) => r.status === filterStatus);
   }, [leaveRequests, filterStatus]);
 
@@ -33,10 +30,6 @@ const ManagerLeaveRequests = ({
   };
 
   const handleRejectSubmit = () => {
-    if (!rejectionReason.trim()) {
-      toast.push("Please provide a rejection reason", "error");
-      return;
-    }
     onReject(selectedLeaveId, rejectionReason);
     setShowRejectModal(false);
     setRejectionReason("");
@@ -69,7 +62,11 @@ const ManagerLeaveRequests = ({
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div
+      className="p-6 lg:p-8 space-y-6"
+      style={{ backgroundColor: "#fff", minHeight: "100vh" }}
+    >
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Leave Requests</h1>
@@ -109,7 +106,7 @@ const ManagerLeaveRequests = ({
         </div>
       </div>
 
-      {/* Leave Requests List */}
+      {/* Requests List */}
       <div className="space-y-4">
         {loading ? (
           <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-gray-600">
@@ -140,12 +137,13 @@ const ManagerLeaveRequests = ({
                     </h3>
                     <span
                       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                        request.status
+                        request.status,
                       )}`}
                     >
                       {request.status}
                     </span>
                   </div>
+
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-sm">
                     <div>
                       <p className="text-gray-600">Leave Date</p>
@@ -172,6 +170,7 @@ const ManagerLeaveRequests = ({
                       </p>
                     </div>
                   </div>
+
                   <div className="mt-4">
                     <p className="text-gray-600 text-sm font-medium mb-1">
                       Reason
@@ -180,6 +179,7 @@ const ManagerLeaveRequests = ({
                       {request.reason || "No reason provided"}
                     </p>
                   </div>
+
                   {request.status === "Rejected" && request.rejectionReason && (
                     <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                       <p className="text-red-700 text-sm">
@@ -190,14 +190,14 @@ const ManagerLeaveRequests = ({
                   )}
                 </div>
 
-                {/* Action Buttons */}
                 {request.status === "Pending" && (
                   <div className="flex gap-3 md:flex-col">
                     <button
                       onClick={() =>
                         handleApproveClick(request._id || request.id)
                       }
-                      className="flex-1 px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52] transition-colors font-medium text-sm"
+                      className="flex-1 px-4 py-2 rounded-lg text-white transition-colors font-medium text-sm"
+                      style={{ background: THEME.PRIMARY, border: "none" }}
                     >
                       Approve
                     </button>
@@ -217,43 +217,39 @@ const ManagerLeaveRequests = ({
         )}
       </div>
 
-      {/* Rejection Modal */}
+      {/* Reject Modal */}
       {showRejectModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               Reject Leave Request
             </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Rejection Reason
-                </label>
-                <textarea
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(e.target.value)}
-                  placeholder="Explain why this leave request is rejected..."
-                  rows="4"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                />
-              </div>
-              <div className="flex gap-3 justify-end">
-                <button
-                  onClick={() => {
-                    setShowRejectModal(false);
-                    setRejectionReason("");
-                  }}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleRejectSubmit}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
-                >
-                  Reject Request
-                </button>
-              </div>
+
+            <textarea
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              placeholder="Explain why this leave request is rejected..."
+              rows="4"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+
+            <div className="flex gap-3 justify-end mt-4">
+              <button
+                onClick={() => {
+                  setShowRejectModal(false);
+                  setRejectionReason("");
+                }}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleRejectSubmit}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+              >
+                Reject Request
+              </button>
             </div>
           </div>
         </div>
