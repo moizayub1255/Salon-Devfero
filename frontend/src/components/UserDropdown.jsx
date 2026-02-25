@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "./Toast";
 import Avatar from "./Avatar";
+import { THEME } from "../config/theme";
 
 const UserDropdown = ({ user }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,10 +35,10 @@ const UserDropdown = ({ user }) => {
       role === "admin"
         ? "/admin"
         : role === "staff"
-        ? "/worker-dashboard"
-        : role === "manager"
-        ? "/manager-dashboard"
-        : "/user-dashboard";
+          ? "/worker-dashboard"
+          : role === "manager"
+            ? "/manager-dashboard"
+            : "/user-dashboard";
     navigate(path);
     setIsOpen(false);
   };
@@ -58,7 +59,8 @@ const UserDropdown = ({ user }) => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 text-[#3D3D3D] hover:text-[#C59D5F] transition-colors duration-300"
+        style={{ color: THEME.PRIMARY }}
+        className="flex items-center space-x-2 text-[#3D3D3D] transition-colors duration-300"
       >
         <Avatar user={user} size="md" className="hover:opacity-80" />
         <span className="font-medium hidden sm:inline">{user.name}</span>
@@ -83,19 +85,21 @@ const UserDropdown = ({ user }) => {
         <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
           <button
             onClick={handleDashboard}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+            style={{ color: THEME.PRIMARY }}
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200"
           >
             {(user.role || "").toLowerCase() === "admin"
               ? "Admin Dashboard"
               : (user.role || "").toLowerCase() === "staff"
-              ? "Worker Dashboard"
-              : (user.role || "").toLowerCase() === "manager"
-              ? "Manager Dashboard"
-              : "Dashboard"}
+                ? "Worker Dashboard"
+                : (user.role || "").toLowerCase() === "manager"
+                  ? "Manager Dashboard"
+                  : "Dashboard"}
           </button>
           <button
             onClick={handleLogout}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+            style={{ color: THEME.PRIMARY }}
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200"
           >
             Logout
           </button>

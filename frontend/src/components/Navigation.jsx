@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import UserDropdown from "./UserDropdown";
+import { THEME } from "../config/theme";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -151,7 +152,10 @@ const Navigation = () => {
 
   return (
     <>
-      <nav className="bg-[#F7E9E3] py-4 hidden lg:block">
+      <nav
+        className="py-4 hidden lg:block"
+        style={{ backgroundColor: THEME.BG_LIGHT }}
+      >
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center">
             {/* Left side - main navigation */}
@@ -165,7 +169,10 @@ const Navigation = () => {
                 >
                   {item.dropdown ? (
                     <div className="relative">
-                      <button className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300 flex items-center">
+                      <button
+                        style={{ color: THEME.PRIMARY }}
+                        className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300 flex items-center"
+                      >
                         {item.name}
                         <svg
                           className={`w-4 h-4 ml-1 transition-transform duration-300 ${
@@ -194,7 +201,14 @@ const Navigation = () => {
                             <Link
                               key={dropdownIndex}
                               to={dropdownItem.path}
-                              className="block px-4 py-2 text-sm text-[#3D3D3D] hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-colors duration-200"
+                              style={{ color: THEME.PRIMARY }}
+                              className="block px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200"
+                              onMouseEnter={(e) =>
+                                (e.target.style.color = THEME.PRIMARY)
+                              }
+                              onMouseLeave={(e) =>
+                                (e.target.style.color = THEME.PRIMARY)
+                              }
                             >
                               {dropdownItem.name}
                             </Link>
@@ -205,7 +219,8 @@ const Navigation = () => {
                   ) : (
                     <Link
                       to={item.path}
-                      className="text-[#3D3D3D] font-medium hover:text-[#C59D5F] transition-colors duration-300"
+                      style={{ color: THEME.PRIMARY }}
+                      className="text-[#3D3D3D] font-medium transition-colors duration-300"
                     >
                       {item.name}
                     </Link>
@@ -223,12 +238,16 @@ const Navigation = () => {
       </nav>
 
       {/* Mobile Navigation */}
-      <nav className="bg-[#F7E9E3] py-4 lg:hidden">
+      <nav
+        className="py-4 lg:hidden"
+        style={{ backgroundColor: THEME.BG_LIGHT }}
+      >
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center">
             <button
               onClick={openMobileMenu}
-              className="text-[#3D3D3D] p-2 transition-all duration-300 hover:scale-110 hover:text-[#C59D5F]"
+              style={{ color: THEME.PRIMARY }}
+              className="text-[#3D3D3D] p-2 transition-all duration-300 hover:scale-110"
             >
               <svg
                 className="w-6 h-6"
@@ -308,7 +327,8 @@ const Navigation = () => {
                       <div className="py-2">
                         <button
                           onClick={() => toggleMobileDropdown(index)}
-                          className="flex justify-between items-center w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg hover:bg-[#F7E9E3] transition-all duration-300 hover:text-[#C59D5F]"
+                          style={{ color: THEME.PRIMARY }}
+                          className="flex justify-between items-center w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg transition-all duration-300"
                         >
                           <span>{item.name}</span>
                           <svg
@@ -344,11 +364,15 @@ const Navigation = () => {
                                     onClick={() =>
                                       handleMobileNavigation(dropdownItem.path)
                                     }
-                                    className="block w-full text-left py-2 px-4 text-[#3D3D3D] hover:text-[#C59D5F] transition-all duration-300 border-l-2 border-[#F7E9E3] hover:border-[#C59D5F] rounded-r-lg hover:bg-[#F7E9E3] transform hover:translate-x-1"
+                                    style={{
+                                      color: THEME.PRIMARY,
+                                      borderLeftColor: THEME.BG_LIGHT,
+                                    }}
+                                    className="block w-full text-left py-2 px-4 text-[#3D3D3D] transition-all duration-300 border-l-2 rounded-r-lg transform"
                                   >
                                     {dropdownItem.name}
                                   </button>
-                                )
+                                ),
                               )}
                             </div>
                           )}
@@ -357,7 +381,8 @@ const Navigation = () => {
                     ) : (
                       <button
                         onClick={() => handleMobileNavigation(item.path)}
-                        className="block w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg hover:bg-[#F7E9E3] hover:text-[#C59D5F] transition-all duration-300 transform hover:translate-x-2"
+                        style={{ color: THEME.PRIMARY }}
+                        className="block w-full text-left text-[#3D3D3D] text-lg font-medium py-3 px-2 rounded-lg transition-all duration-300"
                       >
                         {item.name}
                       </button>
@@ -372,7 +397,8 @@ const Navigation = () => {
                 <p className="font-semibold">40+ SALONS GLOBALLY</p>
                 <button
                   onClick={() => handleMobileNavigation("/find-salon")}
-                  className="text-[#C59D5F] font-medium hover:underline mt-2 transition-all duration-300 hover:scale-105"
+                  style={{ color: THEME.PRIMARY }}
+                  className="font-medium hover:underline mt-2 transition-all duration-300 hover:scale-105"
                 >
                   FIND YOUR SALON
                 </button>

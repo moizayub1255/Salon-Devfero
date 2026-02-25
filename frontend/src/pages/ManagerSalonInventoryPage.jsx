@@ -218,7 +218,7 @@ const ManagerSalonInventoryPage = () => {
       />
 
       {/* Top Navigation Bar */}
-      <div className="fixed top-0 right-0 left-0 lg:left-64 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 z-40 h-20 flex items-center px-4 md:px-8 shadow-sm">
+      <div className="manager-topnav">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4">
             <button
@@ -239,7 +239,7 @@ const ManagerSalonInventoryPage = () => {
                 ></path>
               </svg>
             </button>
-            <h1 className="text-2xl font-bold">Salon Inventory</h1>
+            <h1>Salon Inventory</h1>
           </div>
           <button
             onClick={handleLogout}
@@ -251,8 +251,11 @@ const ManagerSalonInventoryPage = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 overflow-x-hidden">
-        <main className="pt-4 p-2 md:p-4 md:ml-64">
+      <div
+        className="flex-1 min-w-0 overflow-x-hidden"
+        style={{ marginTop: "64px" }}
+      >
+        <main className="p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <div className="salon-inventory-page-container">
               {/* Page Header */}

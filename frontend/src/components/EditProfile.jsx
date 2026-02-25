@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useToast } from "./Toast";
+import { THEME } from "../config/theme";
 
 const USER_API = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
@@ -177,7 +178,8 @@ const EditProfile = ({ initialUser }) => {
           <div className="flex items-center gap-3">
             <button
               type="submit"
-              className="px-4 py-2 bg-[#C59D5F] text-white rounded"
+              className="px-4 py-2 text-white rounded hover:opacity-90 transition"
+              style={{ backgroundColor: THEME.PRIMARY }}
               disabled={saving}
             >
               {saving ? "Saving..." : "Save Changes"}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -196,12 +197,12 @@ const ManagerStaffManagement = ({ staffMembers = [], onRefresh, loading }) => {
       className="p-6 lg:p-8 space-y-6"
       style={{ backgroundColor: "#fff", minHeight: "100vh" }}
     >
-      <div className="flex items-center justify-between">
+      {/* <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Staff Management</h1>
           <p className="text-gray-600 mt-1">Manage your salon staff members</p>
         </div>
-      </div>
+      </div> */}
 
       {(showAddForm || editingStaff) && (
         <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -252,7 +253,8 @@ const ManagerStaffManagement = ({ staffMembers = [], onRefresh, loading }) => {
 
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#C59D5F] text-white rounded-lg hover:bg-[#b48c52]"
+                className="px-4 py-2 text-white rounded-lg hover:opacity-90 transition"
+                style={{ backgroundColor: THEME.PRIMARY }}
               >
                 {editingStaff ? "Update Staff Member" : "Add Staff Member"}
               </button>

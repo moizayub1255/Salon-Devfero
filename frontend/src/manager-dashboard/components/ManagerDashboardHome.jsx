@@ -79,15 +79,15 @@ const ManagerDashboardHome = ({
       style={{ backgroundColor: "#fff", minHeight: "100vh" }}
     >
       <div className="flex items-center justify-between">
-        <div>
+        {/* <div>
           <h1 className="text-3xl font-bold text-gray-900">
             Manager Dashboard
           </h1>
           <p className="text-gray-600 mt-1">
             Welcome back, {managerUser?.name}!
           </p>
-        </div>
-        <div className="text-right hidden md:block">
+        </div> */}
+        {/* <div className="text-right hidden md:block">
           <p className="text-sm text-gray-600">Today</p>
           <p className="text-lg font-semibold text-gray-900">
             {new Date().toLocaleDateString("en-US", {
@@ -96,7 +96,7 @@ const ManagerDashboardHome = ({
               day: "numeric",
             })}
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Quick Stats */}

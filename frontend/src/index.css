@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  /* Primary Theme Colors */
-  --primary: #c59d5f;
-  --primary-dark: #b88d4f;
-  --primary-light: #d4ae72;
-  --secondary: #732e9b;
+  /* Primary Theme Colors - from theme.js */
+  --primary: #d43365;
+  --primary-dark: #b22b53;
+  --primary-light: #e993ae;
+  --secondary: #d43365;
   --secondary-light: #e993ae;
 
-  /* Backgrounds */
+  /* Backgrounds - from theme.js */
   --bg-primary: #ffffff;
   --bg-light: #f7e9e3;
 
@@ -19,7 +19,7 @@
 
   /* Borders */
   --border-light: #e5e7eb;
-  --border-primary: #c59d5f;
+  --border-primary: #d43365;
 
   /* Status Colors */
   --success: #22c55e;

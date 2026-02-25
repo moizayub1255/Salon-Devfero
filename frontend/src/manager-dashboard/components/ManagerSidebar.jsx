@@ -262,7 +262,7 @@ const ManagerSidebar = ({
                     }
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-semibold ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-normal ${
                   (item.id === "dashboard" &&
                     location.pathname === "/manager-dashboard") ||
                   (item.id !== "dashboard" &&
@@ -310,7 +310,7 @@ const ManagerSidebar = ({
                           onToggle();
                         }
                       }}
-                      className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors font-semibold ${
+                      className={`w-full flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors font-normal ${
                         location.pathname === subItem.path
                           ? "text-white"
                           : "text-black hover:bg-opacity-80"
@@ -354,7 +354,7 @@ const ManagerSidebar = ({
 
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-red-500 hover:bg-red-600 hover:text-black transition-colors text-sm"
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors text-sm"
           >
             <svg
               className="w-4 h-4"

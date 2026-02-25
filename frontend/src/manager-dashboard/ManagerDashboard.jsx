@@ -493,12 +493,15 @@ const ManagerDashboard = () => {
             <div
               className="p-6 rounded-t-lg"
               style={{
-                background: `linear-gradient(90deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                background: THEME.PRIMARY,
               }}
             >
               <h2 className="text-xl font-bold text-white">Edit Profile</h2>
             </div>
             <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
+       >
+              <h2 className="text-xl font-bold text-white">Edit Profile</h2>
+            </div>={ space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Name
@@ -561,7 +564,7 @@ const ManagerDashboard = () => {
                   type="submit"
                   className="flex-1 px-4 py-2 rounded-lg text-white hover:opacity-90 transition"
                   style={{
-                    background: `linear-gradient(90deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                    background: THEME.PRIMARY,
                   }}
                 >
                   Update Profile

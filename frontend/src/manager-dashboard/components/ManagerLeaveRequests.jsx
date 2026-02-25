@@ -68,7 +68,7 @@ const ManagerLeaveRequests = ({
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
+        {/* <div>
           <h1 className="text-3xl font-bold text-gray-900">Leave Requests</h1>
           <p className="text-gray-600 mt-1">
             Review and manage staff leave requests
@@ -79,7 +79,7 @@ const ManagerLeaveRequests = ({
           <p className="text-2xl font-bold text-gray-900">
             {leaveRequests.length}
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Filter Tabs */}
@@ -91,9 +91,12 @@ const ManagerLeaveRequests = ({
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 filterStatus === status
-                  ? "bg-[#C59D5F] text-white"
+                  ? "text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
+              style={{
+                background: filterStatus === status ? THEME.PRIMARY : undefined,
+              }}
             >
               {status}
               {status === "Pending" && leaveRequests.length > 0 && (

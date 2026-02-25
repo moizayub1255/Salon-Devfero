@@ -224,7 +224,14 @@ const SignUp = () => {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, name: e.target.value }))
                   }
-                  className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-4 py-2 border rounded-md focus:outline-none"
+                  style={{
+                    borderColor: THEME.BG_LIGHT,
+                    boxShadow: `0 0 0 3px ${THEME.PRIMARY}33`,
+                  }}
+                  onFocus={(e) =>
+                    (e.target.style.boxShadow = `0 0 0 3px ${THEME.PRIMARY}33`)
+                  }
                   required
                 />
               </div>
@@ -240,7 +247,14 @@ const SignUp = () => {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, email: e.target.value }))
                   }
-                  className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-4 py-2 border rounded-md focus:outline-none"
+                  style={{
+                    borderColor: THEME.BG_LIGHT,
+                    boxShadow: `0 0 0 3px ${THEME.PRIMARY}33`,
+                  }}
+                  onFocus={(e) =>
+                    (e.target.style.boxShadow = `0 0 0 3px ${THEME.PRIMARY}33`)
+                  }
                   required
                 />
               </div>
@@ -256,7 +270,14 @@ const SignUp = () => {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, phone: e.target.value }))
                   }
-                  className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-4 py-2 border rounded-md focus:outline-none"
+                  style={{
+                    borderColor: THEME.BG_LIGHT,
+                    boxShadow: `0 0 0 3px ${THEME.PRIMARY}33`,
+                  }}
+                  onFocus={(e) =>
+                    (e.target.style.boxShadow = `0 0 0 3px ${THEME.PRIMARY}33`)
+                  }
                   required
                 />
               </div>
@@ -272,7 +293,14 @@ const SignUp = () => {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, password: e.target.value }))
                   }
-                  className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-4 py-2 border rounded-md focus:outline-none"
+                  style={{
+                    borderColor: THEME.BG_LIGHT,
+                    boxShadow: `0 0 0 3px ${THEME.PRIMARY}33`,
+                  }}
+                  onFocus={(e) =>
+                    (e.target.style.boxShadow = `0 0 0 3px ${THEME.PRIMARY}33`)
+                  }
                   required
                 />
               </div>
@@ -288,14 +316,28 @@ const SignUp = () => {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, confirmPassword: e.target.value }))
                   }
-                  className="w-full px-4 py-2 border border-[#F7E9E3] rounded-md focus:outline-none focus:ring-2 focus:ring-[#C59D5F]"
+                  className="w-full px-4 py-2 border rounded-md focus:outline-none"
+                  style={{
+                    borderColor: THEME.BG_LIGHT,
+                    boxShadow: `0 0 0 3px ${THEME.PRIMARY}33`,
+                  }}
+                  onFocus={(e) =>
+                    (e.target.style.boxShadow = `0 0 0 3px ${THEME.PRIMARY}33`)
+                  }
                   required
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2 bg-[#C59D5F] text-white font-medium rounded-md hover:bg-[#b48c52] transition-all"
+                className="w-full py-2 text-white font-medium rounded-md transition-all"
+                style={{ backgroundColor: THEME.PRIMARY }}
+                onMouseEnter={(e) =>
+                  (e.target.style.backgroundColor = THEME.PRIMARY_DARK)
+                }
+                onMouseLeave={(e) =>
+                  (e.target.style.backgroundColor = THEME.PRIMARY)
+                }
                 disabled={loading}
               >
                 {loading ? "Signing up..." : "Sign Up"}
@@ -306,7 +348,8 @@ const SignUp = () => {
               Already have an account?{" "}
               <a
                 href="/signin"
-                className="text-[#C59D5F] hover:underline cursor-pointer"
+                style={{ color: THEME.PRIMARY }}
+                className="hover:underline cursor-pointer"
               >
                 Sign In
               </a>

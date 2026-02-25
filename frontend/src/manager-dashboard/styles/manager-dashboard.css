@@ -2,8 +2,8 @@
 
 /* CSS Variables */
 :root {
-  --primary: #c59d5f;
-  --primary-dark: #b48c52;
+  --primary: #d43365;
+  --primary-dark: #b22b53;
   --muted: #6b7280;
   --bg: #fafbfc;
   --card: #ffffff;
@@ -16,11 +16,20 @@
   display: flex;
   min-height: 100vh;
   background-color: var(--bg);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  font-family: "Poppins", sans-serif;
   position: relative;
   width: 100%;
+}
+
+/* Headings with Playfair Display font */
+.manager-dashboard-container h1,
+.manager-dashboard-container h2,
+.manager-dashboard-container h3,
+.manager-dashboard-container h4,
+.manager-dashboard-container h5,
+.manager-dashboard-container h6 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
 }
 
 /* Sidebar fixed on the left - Desktop */
@@ -35,7 +44,13 @@
   z-index: 50;
   background: var(--card);
   overflow: hidden;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    2px 0 16px 2px rgba(0, 0, 0, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+  border-right: 1px solid #ececec;
+  transition:
+    box-shadow 0.3s,
+    border-color 0.3s;
   transition: transform 0.3s ease;
 }
 
@@ -44,12 +59,12 @@
   flex: 1;
   background-color: #fff !important;
   transition: margin-left 0.3s ease;
-  margin-top: 0;
+  margin-top: 76px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  height: 100vh;
-  padding: 24px;
+  height: calc(100vh - 76px);
+  padding: 16px 20px;
   margin-left: var(--sidebar-width);
 }
 
@@ -157,8 +172,80 @@
 aside .nav-item {
   position: relative;
   overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #f3f3f3;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+/* Manager sidebar shadow and card look */
+.manager-sidebar {
+  box-shadow:
+    2px 0 16px 2px rgba(0, 0, 0, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+  border-right: 1px solid #ececec;
+  background: #fff;
+  border-radius: 12px 0 0 12px;
+  transition:
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+/* Manager Top Navigation Bar */
+.manager-topnav {
+  position: fixed;
+  top: 0;
+  left: 260px;
+  right: 0;
+  height: 76px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  transition: all 0.3s ease;
 }
 
+.manager-topnav h1 {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: "Playfair Display", serif;
+  color: #1f2937;
+  margin: 0;
+}
+
+.manager-topnav button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #4b5563;
+  transition: all 0.2s ease;
+}
+
+.manager-topnav button:hover {
+  background: #f3f4f6;
+}
+
+@media (max-width: 1024px) {
+  .manager-topnav {
+    left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .manager-topnav {
+    padding: 10px 16px;
+    height: 60px;
+  }
+
+  .manager-topnav h1 {
+    font-size: 20px;
+  }
+}
 aside .nav-item::before {
   content: "";
   position: absolute;
@@ -403,45 +490,87 @@ textarea:focus-visible {
 
 /* ===== RESPONSIVE HEADINGS ===== */
 h1 {
-  font-size: 1.875rem;
-  line-height: 2.25rem;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
 }
 
 @media (max-width: 768px) {
   h1 {
-    font-size: 1.5rem;
-    line-height: 2rem;
+    font-size: 24px;
+    line-height: 32px;
   }
 }
 
 @media (max-width: 480px) {
   h1 {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 
 h2 {
-  font-size: 1.5rem;
-  line-height: 2rem;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
 }
 
 @media (max-width: 768px) {
   h2 {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 
 h3 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
 }
 
 @media (max-width: 768px) {
   h3 {
-    font-size: 1.125rem;
-    line-height: 1.5rem;
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+h4 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  h4 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+h5 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  h5 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+h6 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  h6 {
+    font-size: 12px;
+    line-height: 18px;
   }
 }
 
