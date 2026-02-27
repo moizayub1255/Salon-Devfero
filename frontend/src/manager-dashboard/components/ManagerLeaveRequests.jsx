@@ -83,7 +83,7 @@ const ManagerLeaveRequests = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-xl">
         <div className="flex gap-2 overflow-x-auto">
           {["All", "Pending", "Approved", "Rejected"].map((status) => (
             <button
@@ -112,11 +112,11 @@ const ManagerLeaveRequests = ({
       {/* Requests List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-gray-600">
+          <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-gray-600 shadow-xl">
             Loading leave requests...
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center shadow-xl">
             <p className="text-gray-600 mb-2">
               No {filterStatus.toLowerCase()} leave requests
             </p>
@@ -130,7 +130,7 @@ const ManagerLeaveRequests = ({
           filteredRequests.map((request) => (
             <div
               key={request._id || request.id}
-              className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow"
+              className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-2xl transition-shadow shadow-xl"
             >
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div className="flex-1">

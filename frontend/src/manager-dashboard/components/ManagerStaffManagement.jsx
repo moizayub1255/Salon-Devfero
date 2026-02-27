@@ -1,195 +1,140 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { useToast } from "../../components/Toast";
-import { THEME } from "../../config/theme";
+import React, { useState, useEffect } from "react";
+import ManagerStaff from "./ManagerStaff";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const ManagerStaffManagement = ({ staffMembers = [], onRefresh, loading }) => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [editingStaff, setEditingStaff] = useState(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    specialization: "",
-  });
-
-  const toast = useToast();
   const [services, setServices] = useState([]);
+  const [usersMap, setUsersMap] = useState({});
+  const [localStaffMembers, setLocalStaffMembers] = useState([]);
+  const [isLoadingLocal, setIsLoadingLocal] = useState(false);
 
-  useEffect(() => {
-    let mounted = true;
-
-    const loadServices = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/services`);
-        if (!res.ok) return;
-
-        const data = await res.json();
-
-        if (
-          mounted &&
-          data?.data?.services &&
-          Array.isArray(data.data.services)
-        ) {
-          setServices(data.data.services);
-        } else if (mounted && Array.isArray(data)) {
-          setServices(data);
-        }
-      } catch (e) {
-        console.warn("Failed to load services", e);
-      }
-    };
-
-    loadServices();
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const filteredStaff = useMemo(() => {
-    let filtered = staffMembers || [];
-
-    if (filterStatus && filterStatus !== "All") {
-      filtered = filtered.filter((s) => s.status === filterStatus);
-    }
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (s) =>
-          s.name?.toLowerCase().includes(q) ||
-          s.email?.toLowerCase().includes(q) ||
-          s.phone?.toLowerCase().includes(q) ||
-          (s.specialization || "").toLowerCase().includes(q),
-      );
-    }
-
-    return filtered;
-  }, [staffMembers, searchQuery, filterStatus]);
-
-  const handleAddStaff = async (e) => {
-    e.preventDefault();
+  // Load staff directly from services endpoint
+  const loadStaffDirect = async () => {
     try {
+      setIsLoadingLocal(true);
       const stored = localStorage.getItem("user");
       const token = stored ? JSON.parse(stored).token : null;
 
       if (!token) {
-        toast.push("Authentication required", "error");
+        console.warn("No token for loading staff");
         return;
       }
 
-      const res = await fetch(`${USER_API_BASE}/users`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          ...formData,
-          role: "Staff",
-          status: "Active",
-        }),
-      });
-
-      if (res.ok) {
-        toast.push("Staff member added successfully", "success");
-        setFormData({ name: "", email: "", phone: "", specialization: "" });
-        setShowAddForm(false);
-        onRefresh?.();
-      } else {
-        const err = await res.json();
-        toast.push(err.message || "Failed to add staff member", "error");
-      }
-    } catch (error) {
-      console.error("Error adding staff:", error);
-      toast.push("Error adding staff member", "error");
-    }
-  };
-
-  const handleEditStaff = async (e) => {
-    e.preventDefault();
-    try {
-      const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
-
-      if (!token) {
-        toast.push("Authentication required", "error");
-        return;
-      }
-
-      const res = await fetch(`${USER_API_BASE}/users/${editingStaff._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        toast.push("Staff member updated successfully", "success");
-        setFormData({ name: "", email: "", phone: "", specialization: "" });
-        setEditingStaff(null);
-        onRefresh?.();
-      } else {
-        const err = await res.json();
-        toast.push(err.message || "Failed to update staff member", "error");
-      }
-    } catch (error) {
-      console.error("Error updating staff:", error);
-      toast.push("Error updating staff member", "error");
-    }
-  };
-
-  const handleDeleteStaff = async (staffId) => {
-    if (!confirm("Are you sure you want to delete this staff member?")) return;
-
-    try {
-      const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
-
-      if (!token) {
-        toast.push("Authentication required", "error");
-        return;
-      }
-
-      const res = await fetch(`${USER_API_BASE}/users/${staffId}`, {
-        method: "DELETE",
+      const res = await fetch(`${API_BASE}/services`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (res.ok) {
-        toast.push("Staff member deleted successfully", "success");
-        onRefresh?.();
-      } else {
-        toast.push("Failed to delete staff member", "error");
+      if (!res.ok) {
+        console.error("Failed to load staff from services", res.status);
+        return;
       }
-    } catch (error) {
-      console.error("Error deleting staff:", error);
-      toast.push("Error deleting staff member", "error");
+
+      const data = await res.json();
+
+      if (data && data.success && data.data && data.data.staff) {
+        const staffData = data.data.staff;
+        const normalizedStaff = Array.isArray(staffData)
+          ? staffData
+          : Object.keys(staffData || {}).map((k) => ({
+              staffId: k,
+              ...(staffData[k] || {}),
+            }));
+
+        // Filter only Staff role (not Manager)
+        const staffOnly = (normalizedStaff || []).filter(
+          (s) => (s.role || "Staff").toLowerCase() === "staff",
+        );
+
+        setLocalStaffMembers(staffOnly);
+        console.debug("Loaded staff directly from component", staffOnly.length);
+      } else {
+        console.warn("No staff data found in response", data);
+        setLocalStaffMembers([]);
+      }
+    } catch (e) {
+      console.error("Error loading staff directly:", e);
+      setLocalStaffMembers([]);
+    } finally {
+      setIsLoadingLocal(false);
     }
   };
 
-  const handleEditClick = (staff) => {
-    setEditingStaff(staff);
-    setFormData({
-      name: staff.name || "",
-      email: staff.email || "",
-      phone: staff.phone || "",
-      specialization: staff.specialization || "",
-    });
+  // Load services
+  const loadServices = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/services`);
+      if (!res.ok) return;
+
+      const data = await res.json();
+
+      if (data?.success && data?.data?.services) {
+        const svcData = data.data.services;
+        const normalizedServices = Array.isArray(svcData)
+          ? svcData
+          : Object.keys(svcData || {}).map((k) => ({
+              key: k,
+              ...(svcData[k] || {}),
+            }));
+        setServices(normalizedServices);
+      } else if (Array.isArray(data)) {
+        setServices(data);
+      }
+    } catch (e) {
+      console.warn("Failed to load services", e);
+    }
   };
 
-  const handleCloseForm = () => {
-    setShowAddForm(false);
-    setEditingStaff(null);
-    setFormData({ name: "", email: "", phone: "", specialization: "" });
+  // Load users for mapping
+  const loadUsers = async () => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user?.token;
+
+      const res = await fetch(`${USER_API_BASE}/users`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      const data = await res.json();
+
+      if (data.success && data.data?.users) {
+        const sortedUsers = data.data.users.sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        );
+        const map = {};
+        sortedUsers.forEach((u) => {
+          if (u.staffId) map[u.staffId] = u;
+        });
+        setUsersMap(map);
+      }
+    } catch (err) {
+      console.error("Error loading users:", err);
+    }
+  };
+
+  // Initial load
+  useEffect(() => {
+    loadStaffDirect();
+    loadServices();
+    loadUsers();
+  }, []);
+
+  // Handle refresh when staff is added/updated - reload everything
+  const handleStaffRefresh = async () => {
+    // Load staff directly
+    await loadStaffDirect();
+    // Also reload services and users
+    await Promise.all([loadServices(), loadUsers()]);
+    // Call parent refresh if provided
+    if (onRefresh) {
+      onRefresh();
+    }
   };
 
   return (
@@ -197,205 +142,14 @@ const ManagerStaffManagement = ({ staffMembers = [], onRefresh, loading }) => {
       className="p-6 lg:p-8 space-y-6"
       style={{ backgroundColor: "#fff", minHeight: "100vh" }}
     >
-      {/* <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Staff Management</h1>
-          <p className="text-gray-600 mt-1">Manage your salon staff members</p>
-        </div>
-      </div> */}
-
-      {(showAddForm || editingStaff) && (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">
-            {editingStaff ? "Edit Staff Member" : "Add New Staff Member"}
-          </h2>
-
-          <form
-            onSubmit={editingStaff ? handleEditStaff : handleAddStaff}
-            className="space-y-4"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                label="Full Name"
-                value={formData.name}
-                onChange={(v) => setFormData({ ...formData, name: v })}
-                type="text"
-              />
-              <Input
-                label="Email"
-                value={formData.email}
-                onChange={(v) => setFormData({ ...formData, email: v })}
-                type="email"
-              />
-              <Input
-                label="Phone"
-                value={formData.phone}
-                onChange={(v) => setFormData({ ...formData, phone: v })}
-                type="tel"
-              />
-              <Input
-                label="Specialization"
-                value={formData.specialization}
-                onChange={(v) =>
-                  setFormData({ ...formData, specialization: v })
-                }
-              />
-            </div>
-
-            <div className="flex gap-3 justify-end">
-              <button
-                type="button"
-                onClick={handleCloseForm}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                className="px-4 py-2 text-white rounded-lg hover:opacity-90 transition"
-                style={{ backgroundColor: THEME.PRIMARY }}
-              >
-                {editingStaff ? "Update Staff Member" : "Add Staff Member"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
-        <div className="flex flex-col md:flex-row gap-4">
-          <input
-            type="text"
-            placeholder="Search by name, email, or phone..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-          />
-
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C59D5F]"
-          >
-            <option value="">All Status</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-            <option value="Suspended">Suspended</option>
-            <option value="Deleted">Deleted</option>
-            <option value="All">All</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px]">
-            <thead>
-              <tr className=" from-rose-100 to-pink-100 border-b border-gray-200">
-                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
-                  Staff ID
-                </th>
-                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
-                  Name
-                </th>
-                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
-                  Email
-                </th>
-                <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-700">
-                  Services Assigned
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td
-                    colSpan="9"
-                    className="px-6 py-4 text-center text-gray-600"
-                  >
-                    Loading staff members...
-                  </td>
-                </tr>
-              ) : filteredStaff.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="9"
-                    className="px-6 py-4 text-center text-gray-600"
-                  >
-                    No staff members found
-                  </td>
-                </tr>
-              ) : (
-                filteredStaff.map((staff) => {
-                  const assignedServices = services.filter((svc) =>
-                    (svc.staffIds || []).includes(staff.staffId),
-                  );
-
-                  return (
-                    <tr
-                      key={staff._id}
-                      className="border-b border-gray-100 hover:bg-gray-50"
-                    >
-                      <td className="px-6 py-4 text-sm font-mono text-gray-700">
-                        {staff.staffId || "—"}
-                      </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-800">
-                        {staff.name || "N/A"}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
-                        {staff.email || "N/A"}
-                      </td>
-                      <td className="px-6 py-4">
-                        {assignedServices.length > 0 ? (
-                          <div className="flex flex-wrap gap-2">
-                            {assignedServices.map((svc) => (
-                              <span
-                                key={svc._id || svc.id}
-                                className="px-3 py-1 bg-rose-50 text-rose-700 text-xs rounded-full"
-                              >
-                                {svc.name}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-gray-400 italic">
-                            No services assigned
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {filteredStaff.length > 0 && (
-        <div className="text-sm text-gray-600 text-center">
-          Showing {filteredStaff.length} of {staffMembers.length} staff members
-        </div>
-      )}
+      <ManagerStaff
+        staffUsers={localStaffMembers}
+        services={services}
+        usersMap={usersMap}
+        onStaffAdded={handleStaffRefresh}
+      />
     </div>
   );
 };
-
-const Input = ({ label, value, onChange, type = "text" }) => (
-  <div>
-    <label className="block text-sm font-medium text-gray-700 mb-1">
-      {label}
-    </label>
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-      required={type !== "text" || label !== "Specialization" ? true : false}
-    />
-  </div>
-);
 
 export default ManagerStaffManagement;

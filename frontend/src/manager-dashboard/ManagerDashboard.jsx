@@ -26,7 +26,6 @@ const ManagerDashboard = () => {
   const [profileForm, setProfileForm] = useState({});
   const toast = useToast();
 
-  // Load manager user info from localStorage
   useEffect(() => {
     const verifyManagerRole = async () => {
       try {
@@ -66,7 +65,6 @@ const ManagerDashboard = () => {
         }
       } catch (e) {
         console.error("Failed to verify manager role:", e);
-        // Fallback to localStorage check
         const stored = localStorage.getItem("user");
         const user = stored ? JSON.parse(stored) : null;
         if (user && user.role && user.role.toLowerCase() === "manager") {
@@ -98,88 +96,40 @@ const ManagerDashboard = () => {
         return;
       }
 
-      // Try with capitalized role first (backend may expect exact value)
-      let res = await fetch(`${USER_API_BASE}/users?role=Staff`, {
+      const res = await fetch(`${API_BASE}/services`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.ok) {
-        // Try lowercase role param
-        console.warn("users?role=Staff returned", res.status);
-        res = await fetch(`${USER_API_BASE}/users?role=staff`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        toast.push("Failed to load staff members", "error");
+        setStaffMembers([]);
+        setLoading(false);
+        return;
       }
 
-      if (res.ok) {
-        const data = await res.json();
-        // Support multiple response shapes: { users: [...] } or { data: { users: [...] } } or array
-        const users =
-          data.users ||
-          (data.data && data.data.users) ||
-          (Array.isArray(data) ? data : null);
-        if (users) {
-          setStaffMembers(users || []);
-          console.debug("Loaded staff members", users.length);
-        } else {
-          // If backend returned something unexpected, attempt to fetch all users and filter client-side
-          console.warn(
-            "Unexpected users response shape, attempting fallback fetch all users",
-            data,
-          );
-          const allRes = await fetch(`${USER_API_BASE}/users`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (allRes.ok) {
-            const allData = await allRes.json();
-            const allUsers =
-              allData.users ||
-              (allData.data && allData.data.users) ||
-              (Array.isArray(allData) ? allData : []);
-            const staffOnly = (allUsers || []).filter(
-              (u) => (u.role || "").toLowerCase() === "staff",
-            );
-            setStaffMembers(staffOnly);
-            console.debug(
-              "Fallback loaded staff members from all users",
-              staffOnly.length,
-            );
-          } else {
-            toast.push("Failed to load staff members (fallback)", "error");
-            console.error("Fallback all users fetch failed", allRes.status);
-          }
-        }
-      } else {
-        // final fallback: try to fetch all users and filter client-side
-        console.warn(
-          "users?role query not allowed or failed, trying fetch all users",
-          res.status,
+      const data = await res.json();
+
+      if (data && data.success && data.data) {
+        const staffData = data.data.staff;
+        const normalizedStaff = Array.isArray(staffData)
+          ? staffData
+          : Object.keys(staffData || {}).map((k) => ({
+              staffId: k,
+              ...(staffData[k] || {}),
+            }));
+
+        const staffOnly = (normalizedStaff || []).filter(
+          (s) => (s.role || "Staff").toLowerCase() === "staff",
         );
-        const allRes = await fetch(`${USER_API_BASE}/users`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (allRes.ok) {
-          const allData = await allRes.json();
-          const allUsers =
-            allData.users ||
-            (allData.data && allData.data.users) ||
-            (Array.isArray(allData) ? allData : []);
-          const staffOnly = (allUsers || []).filter(
-            (u) => (u.role || "").toLowerCase() === "staff",
-          );
-          setStaffMembers(staffOnly);
-          console.debug(
-            "Fallback loaded staff members from all users",
-            staffOnly.length,
-          );
-        } else {
-          toast.push("Failed to load staff members", "error");
-          console.error("Failed fetching users", allRes && allRes.status);
-        }
+
+        setStaffMembers(staffOnly);
+      } else {
+        setStaffMembers([]);
       }
     } catch (error) {
       console.error("Error loading staff members:", error);
       toast.push("Error loading staff members", "error");
+      setStaffMembers([]);
     } finally {
       setLoading(false);
     }
@@ -189,10 +139,8 @@ const ManagerDashboard = () => {
     try {
       const stored = localStorage.getItem("user");
       const token = stored ? JSON.parse(stored).token : null;
-
       if (!token) return;
 
-      // Try backend first
       try {
         const res = await fetch(`${USER_API_BASE}/leave-requests`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -203,11 +151,8 @@ const ManagerDashboard = () => {
           setLeaveRequests(data.data?.requests || []);
           return;
         }
-      } catch (e) {
-        console.log("Backend leave requests not available, using localStorage");
-      }
+      } catch {}
 
-      // Fallback to localStorage
       const requests = JSON.parse(
         localStorage.getItem("leaveRequests") || "[]",
       );
@@ -217,7 +162,6 @@ const ManagerDashboard = () => {
     }
   };
 
-  // Subscribe to server-sent events for live leave updates
   useEffect(() => {
     if (!managerUser) return;
 
@@ -228,178 +172,40 @@ const ManagerDashboard = () => {
     const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
       token,
     )}`;
+
     let es;
     try {
       es = new EventSource(streamUrl);
-    } catch (e) {
-      console.warn("SSE not supported or failed to open", e);
+    } catch {
       return;
     }
 
     es.addEventListener("leave-created", (ev) => {
-      try {
-        const data = JSON.parse(ev.data);
-        setLeaveRequests((prev) => [data, ...prev]);
-      } catch (e) {
-        console.error(e);
-      }
+      const data = JSON.parse(ev.data);
+      setLeaveRequests((prev) => [data, ...prev]);
     });
 
     es.addEventListener("leave-updated", (ev) => {
-      try {
-        const data = JSON.parse(ev.data);
-        setLeaveRequests((prev) =>
-          prev.map((r) => (r._id === data._id ? data : r)),
-        );
-      } catch (e) {
-        console.error(e);
-      }
+      const data = JSON.parse(ev.data);
+      setLeaveRequests((prev) =>
+        prev.map((r) => (r._id === data._id ? data : r)),
+      );
     });
 
-    es.onerror = (err) => {
-      // Attempt simple reconnect logic handled by browser EventSource automatically
-      console.warn("SSE error", err);
-    };
-
-    return () => {
-      if (es) es.close();
-    };
+    return () => es && es.close();
   }, [managerUser]);
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
-      toast.push("Logged out successfully", "success");
-      navigate("/signin");
-    } catch (error) {
-      console.error("Logout error:", error);
-      toast.push("Error logging out", "error");
-    }
-  };
-
-  const handleApproveLeave = async (leaveId) => {
-    try {
-      const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
-
-      if (!token) {
-        toast.push("Authentication required", "error");
-        return;
-      }
-
-      // Try backend first
-      try {
-        const res = await fetch(
-          `${USER_API_BASE}/leave-requests/${leaveId}/approve`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ approvedBy: managerUser._id }),
-          },
-        );
-
-        if (res.ok) {
-          toast.push("Leave request approved", "success");
-          loadLeaveRequests();
-          return;
-        }
-      } catch (e) {
-        console.log("Backend approval not available, using localStorage");
-      }
-
-      // Fallback to localStorage
-      const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]",
-      );
-      const updated = requests.map((r) =>
-        r.id === leaveId
-          ? {
-              ...r,
-              status: "Approved",
-              approvedBy: managerUser._id,
-              approvedAt: new Date().toISOString(),
-            }
-          : r,
-      );
-      localStorage.setItem("leaveRequests", JSON.stringify(updated));
-      setLeaveRequests(updated);
-      toast.push("Leave request approved", "success");
-    } catch (error) {
-      console.error("Error approving leave:", error);
-      toast.push("Error approving leave request", "error");
-    }
-  };
-
-  const handleRejectLeave = async (leaveId, reason = "") => {
-    try {
-      const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
-
-      if (!token) {
-        toast.push("Authentication required", "error");
-        return;
-      }
-
-      // Try backend first
-      try {
-        const res = await fetch(
-          `${USER_API_BASE}/leave-requests/${leaveId}/reject`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              rejectionReason: reason,
-              rejectedBy: managerUser._id,
-            }),
-          },
-        );
-
-        if (res.ok) {
-          toast.push("Leave request rejected", "success");
-          loadLeaveRequests();
-          return;
-        }
-      } catch (e) {
-        console.log("Backend rejection not available, using localStorage");
-      }
-
-      // Fallback to localStorage
-      const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]",
-      );
-      const updated = requests.map((r) =>
-        r.id === leaveId
-          ? {
-              ...r,
-              status: "Rejected",
-              rejectionReason: reason,
-              rejectedBy: managerUser._id,
-              rejectedAt: new Date().toISOString(),
-            }
-          : r,
-      );
-      localStorage.setItem("leaveRequests", JSON.stringify(updated));
-      setLeaveRequests(updated);
-      toast.push("Leave request rejected", "success");
-    } catch (error) {
-      console.error("Error rejecting leave:", error);
-      toast.push("Error rejecting leave request", "error");
-    }
+    localStorage.removeItem("user");
+    window.dispatchEvent(new Event("userChanged"));
+    toast.push("Logged out successfully", "success");
+    navigate("/signin");
   };
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
-    if (!managerUser?._id) {
-      toast.push("Manager user not loaded", "error");
-      return;
-    }
+    if (!managerUser?._id)
+      return toast.push("Manager user not loaded", "error");
 
     try {
       const token = localStorage.getItem("token");
@@ -412,35 +218,30 @@ const ManagerDashboard = () => {
         body: JSON.stringify(profileForm),
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      if (!response.ok) throw new Error();
 
       const updatedUser = await response.json();
       setManagerUser(updatedUser);
       localStorage.setItem("managerUser", JSON.stringify(updatedUser));
       setShowEditProfile(false);
       toast.push("Profile updated successfully", "success");
-    } catch (error) {
-      console.error("Error updating profile:", error);
+    } catch {
       toast.push("Error updating profile", "error");
     }
   };
 
   const renderContent = () => {
-    if (currentView === "dashboard") {
+    if (currentView === "dashboard")
       return (
         <ManagerDashboardHome
           managerUser={managerUser}
-          staffCount={staffMembers.length}
-          pendingLeaveRequests={
-            leaveRequests.filter((r) => r.status === "Pending").length
-          }
+          staffMembers={staffMembers}
+          leaveRequests={leaveRequests}
           onNavigate={setCurrentView}
         />
       );
-    }
-    if (currentView === "staff") {
+
+    if (currentView === "staff")
       return (
         <ManagerStaffManagement
           staffMembers={staffMembers}
@@ -448,20 +249,14 @@ const ManagerDashboard = () => {
           loading={loading}
         />
       );
-    }
-    if (currentView === "leave") {
+
+    if (currentView === "leave")
       return (
-        <ManagerLeaveRequests
-          leaveRequests={leaveRequests}
-          onApprove={handleApproveLeave}
-          onReject={handleRejectLeave}
-          loading={loading}
-        />
+        <ManagerLeaveRequests leaveRequests={leaveRequests} loading={loading} />
       );
-    }
-    if (currentView === "inventory") {
-      return <ManagerInventory />;
-    }
+
+    if (currentView === "inventory") return <ManagerInventory />;
+
     return null;
   };
 
@@ -476,8 +271,11 @@ const ManagerDashboard = () => {
         onLogout={handleLogout}
         onEditProfile={() => setShowEditProfile(true)}
       />
+
       <div
-        className={`manager-content ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
+        className={`manager-content ${
+          sidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
         style={{
           marginLeft: sidebarOpen ? "260px" : "0",
           transition: "margin-left 0.3s ease",
@@ -486,22 +284,17 @@ const ManagerDashboard = () => {
         {renderContent()}
       </div>
 
-      {/* Profile Edit Modal */}
       {showEditProfile && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
             <div
               className="p-6 rounded-t-lg"
-              style={{
-                background: THEME.PRIMARY,
-              }}
+              style={{ background: THEME.PRIMARY }}
             >
               <h2 className="text-xl font-bold text-white">Edit Profile</h2>
             </div>
+
             <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
-       >
-              <h2 className="text-xl font-bold text-white">Edit Profile</h2>
-            </div>={ space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Name
@@ -512,13 +305,11 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
-                  style={{
-                    "--tw-ring-color": THEME.PRIMARY,
-                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                   required
                 />
               </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Email
@@ -529,13 +320,11 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, email: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
-                  style={{
-                    "--tw-ring-color": THEME.PRIMARY,
-                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                   required
                 />
               </div>
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Phone
@@ -546,26 +335,23 @@ const ManagerDashboard = () => {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, phone: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2"
-                  style={{
-                    "--tw-ring-color": THEME.PRIMARY,
-                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
               </div>
+
               <div className="flex gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowEditProfile(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                  className="flex-1 px-4 py-2 border rounded-lg"
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 rounded-lg text-white hover:opacity-90 transition"
-                  style={{
-                    background: THEME.PRIMARY,
-                  }}
+                  className="flex-1 px-4 py-2 rounded-lg text-white"
+                  style={{ background: THEME.PRIMARY }}
                 >
                   Update Profile
                 </button>
