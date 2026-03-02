@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import ManagerSidebar from "./components/ManagerSidebar";
@@ -54,8 +54,6 @@ const ManagerDashboard = () => {
               email: user.email || "",
               phone: user.phone || "",
             });
-            loadStaffMembers();
-            loadLeaveRequests();
           } else {
             toast.push("Access denied. Manager role required.", "error");
             navigate("/signin");
@@ -74,8 +72,6 @@ const ManagerDashboard = () => {
             email: user.email || "",
             phone: user.phone || "",
           });
-          loadStaffMembers();
-          loadLeaveRequests();
         } else {
           navigate("/signin");
         }
@@ -83,25 +79,44 @@ const ManagerDashboard = () => {
     };
 
     verifyManagerRole();
-  }, [navigate]);
+  }, [navigate, toast]);
 
-  const loadStaffMembers = async () => {
+  // Load data only once when component mounts
+  useEffect(() => {
+    const loadAllData = async () => {
+      if (managerUser) {
+        try {
+          await loadStaffMembers();
+          await loadLeaveRequests();
+        } catch (error) {
+          console.error("Error loading data:", error);
+        }
+      }
+    };
+
+    loadAllData();
+  }, []); // Run only once on mount
+
+  const loadStaffMembers = useCallback(async () => {
     try {
       setLoading(true);
       const stored = localStorage.getItem("user");
       const token = stored ? JSON.parse(stored).token : null;
 
       if (!token) {
-        toast.push("Authentication required", "error");
+        setStaffMembers([]);
+        setLoading(false);
         return;
       }
 
       const res = await fetch(`${API_BASE}/services`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
 
       if (!res.ok) {
-        toast.push("Failed to load staff members", "error");
         setStaffMembers([]);
         setLoading(false);
         return;
@@ -109,58 +124,83 @@ const ManagerDashboard = () => {
 
       const data = await res.json();
 
-      if (data && data.success && data.data) {
-        const staffData = data.data.staff;
-        const normalizedStaff = Array.isArray(staffData)
-          ? staffData
-          : Object.keys(staffData || {}).map((k) => ({
+      if (data && data.success) {
+        const staffData = data.data?.staff || [];
+
+        let normalizedStaff = [];
+        if (Array.isArray(staffData)) {
+          normalizedStaff = staffData;
+        } else if (typeof staffData === "object" && staffData !== null) {
+          normalizedStaff = Object.keys(staffData).map((k) => {
+            const staffObj = staffData[k];
+            return {
               staffId: k,
-              ...(staffData[k] || {}),
-            }));
+              name: staffObj?.name || staffObj || `Staff ${k}`,
+              ...(typeof staffObj === "object" ? staffObj : {}),
+            };
+          });
+        }
 
-        const staffOnly = (normalizedStaff || []).filter(
-          (s) => (s.role || "Staff").toLowerCase() === "staff",
-        );
-
-        setStaffMembers(staffOnly);
+        setStaffMembers(normalizedStaff);
       } else {
         setStaffMembers([]);
       }
     } catch (error) {
       console.error("Error loading staff members:", error);
-      toast.push("Error loading staff members", "error");
       setStaffMembers([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const loadLeaveRequests = async () => {
+  const loadLeaveRequests = useCallback(async () => {
     try {
       const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
-      if (!token) return;
+      const user = stored ? JSON.parse(stored) : null;
+      const token = user?.token;
 
-      try {
-        const res = await fetch(`${USER_API_BASE}/leave-requests`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+      if (!token) {
+        setLeaveRequests([]);
+        return;
+      }
 
-        if (res.ok) {
-          const data = await res.json();
-          setLeaveRequests(data.data?.requests || []);
-          return;
+      const res = await fetch(`${USER_API_BASE}/leave-requests`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+
+        // Handle multiple response formats
+        let requests = [];
+        if (data.data?.requests && Array.isArray(data.data.requests)) {
+          requests = data.data.requests;
+        } else if (Array.isArray(data.data)) {
+          requests = data.data;
+        } else if (Array.isArray(data.requests)) {
+          requests = data.requests;
+        } else if (Array.isArray(data)) {
+          requests = data;
         }
-      } catch {}
 
-      const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]",
-      );
-      setLeaveRequests(requests);
+        if (Array.isArray(requests)) {
+          setLeaveRequests(requests);
+        } else {
+          setLeaveRequests([]);
+        }
+        return;
+      }
+
+      setLeaveRequests([]);
     } catch (error) {
       console.error("Error loading leave requests:", error);
+      setLeaveRequests([]);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!managerUser) return;
@@ -231,13 +271,18 @@ const ManagerDashboard = () => {
   };
 
   const renderContent = () => {
+    // Ensure setCurrentView wrapper is always available
+    const handleViewChange = (view) => {
+      setCurrentView(view);
+    };
+
     if (currentView === "dashboard")
       return (
         <ManagerDashboardHome
           managerUser={managerUser}
           staffMembers={staffMembers}
           leaveRequests={leaveRequests}
-          onNavigate={setCurrentView}
+          onNavigate={handleViewChange}
         />
       );
 

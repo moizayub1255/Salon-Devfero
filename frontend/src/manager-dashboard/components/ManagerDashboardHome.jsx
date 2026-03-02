@@ -3,6 +3,8 @@ import { THEME } from "../../config/theme";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+const INVENTORY_API_BASE =
+  import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
 const ManagerDashboardHome = ({
   managerUser,
@@ -13,10 +15,18 @@ const ManagerDashboardHome = ({
   const [inventoryCount, setInventoryCount] = useState(0);
   const [loadingInventory, setLoadingInventory] = useState(true);
 
-  // Handle navigation - use React Router navigate as fallback
+  // Handle navigation
   const handleNavigate = (view) => {
+    if (!onNavigate) {
+      return;
+    }
+
     if (typeof onNavigate === "function") {
-      onNavigate(view);
+      try {
+        onNavigate(view);
+      } catch (error) {
+        console.error("Error during navigation:", error);
+      }
     }
   };
 
@@ -45,7 +55,7 @@ const ManagerDashboardHome = ({
           return;
         }
 
-        const res = await fetch(`${USER_API_BASE}/inventory`, {
+        const res = await fetch(`${INVENTORY_API_BASE}/inventory`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -56,7 +66,6 @@ const ManagerDashboardHome = ({
             setInventoryCount(items.length);
           }
         } else {
-          // If inventory API fails, just set count to 0
           setInventoryCount(0);
         }
       } catch (error) {
@@ -75,7 +84,9 @@ const ManagerDashboardHome = ({
       title: "Total Staff",
       value: staffCount,
       subtitle: `${activeStaff} Active`,
-      action: () => handleNavigate("/manager/staff"),
+      action: () => {
+        handleNavigate("staff");
+      },
       icon: (
         <svg
           className="w-10 h-10"
@@ -98,7 +109,9 @@ const ManagerDashboardHome = ({
       title: "Pending Leaves",
       value: pendingLeaves,
       subtitle: `${approvedLeaves} Approved`,
-      action: () => handleNavigate("/manager/leave"),
+      action: () => {
+        handleNavigate("leave");
+      },
       icon: (
         <svg
           className="w-10 h-10"
@@ -121,7 +134,9 @@ const ManagerDashboardHome = ({
       title: "Inventory Items",
       value: inventoryCount,
       subtitle: loadingInventory ? "Loading..." : "In Stock",
-      action: () => handleNavigate("/manager/inventory/sale"),
+      action: () => {
+        handleNavigate("inventory");
+      },
       icon: (
         <svg
           className="w-10 h-10"

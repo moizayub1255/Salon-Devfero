@@ -19,6 +19,7 @@ const ManagerDashboardPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({});
+  const [currentView, setCurrentView] = useState("dashboard");
   const toast = useToast();
 
   // Load manager user info from localStorage
@@ -96,21 +97,45 @@ const ManagerDashboardPage = () => {
       const token = stored ? JSON.parse(stored).token : null;
 
       if (!token) {
-        console.warn("No token found");
         setStaffMembers([]);
         setLoading(false);
         return;
       }
 
-      const res = await fetch(`${USER_API_BASE}/users?role=staff`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await fetch(`${API_BASE}/services`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        setStaffMembers(data.data?.users || []);
+      if (!res.ok) {
+        setStaffMembers([]);
+        setLoading(false);
+        return;
+      }
+
+      const data = await res.json();
+
+      if (data && data.success) {
+        const staffData = data.data?.staff || [];
+
+        let normalizedStaff = [];
+        if (Array.isArray(staffData)) {
+          normalizedStaff = staffData;
+        } else if (typeof staffData === "object" && staffData !== null) {
+          normalizedStaff = Object.keys(staffData).map((k) => {
+            const staffObj = staffData[k];
+            return {
+              staffId: k,
+              name: staffObj?.name || staffObj || `Staff ${k}`,
+              ...(typeof staffObj === "object" ? staffObj : {}),
+            };
+          });
+        }
+
+        setStaffMembers(normalizedStaff);
       } else {
-        console.warn("Failed to fetch staff members");
         setStaffMembers([]);
       }
     } catch (error) {
@@ -124,25 +149,46 @@ const ManagerDashboardPage = () => {
   const loadLeaveRequests = async () => {
     try {
       const stored = localStorage.getItem("user");
-      const token = stored ? JSON.parse(stored).token : null;
+      const user = stored ? JSON.parse(stored) : null;
+      const token = user?.token;
 
       if (!token) {
-        console.warn("No token found");
         setLeaveRequests([]);
         return;
       }
 
       const res = await fetch(`${USER_API_BASE}/leave-requests`, {
-        headers: { Authorization: `Bearer ${token}` },
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       });
 
       if (res.ok) {
         const data = await res.json();
-        setLeaveRequests(data.data?.requests || []);
-      } else {
-        console.warn("Failed to fetch leave requests");
-        setLeaveRequests([]);
+
+        // Handle multiple response formats
+        let requests = [];
+        if (data.data?.requests && Array.isArray(data.data.requests)) {
+          requests = data.data.requests;
+        } else if (Array.isArray(data.data)) {
+          requests = data.data;
+        } else if (Array.isArray(data.requests)) {
+          requests = data.requests;
+        } else if (Array.isArray(data)) {
+          requests = data;
+        }
+
+        if (Array.isArray(requests)) {
+          setLeaveRequests(requests);
+        } else {
+          setLeaveRequests([]);
+        }
+        return;
       }
+
+      setLeaveRequests([]);
     } catch (error) {
       console.error("Error loading leave requests:", error);
       setLeaveRequests([]);
@@ -264,10 +310,18 @@ const ManagerDashboardPage = () => {
       >
         <ManagerDashboardHome
           managerUser={managerUser}
-          staffCount={staffMembers.length}
-          pendingLeaveRequests={
-            leaveRequests.filter((r) => r.status === "Pending").length
-          }
+          staffMembers={staffMembers}
+          leaveRequests={leaveRequests}
+          onNavigate={(view) => {
+            // Navigate to different routes based on view
+            if (view === "staff") {
+              navigate("/manager/staff");
+            } else if (view === "leave") {
+              navigate("/manager/leave");
+            } else if (view === "inventory") {
+              navigate("/manager/inventory");
+            }
+          }}
         />
       </div>
 
