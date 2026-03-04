@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from "react";
-import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
-import PaymentLink from "./components/PaymentLink";
-import CardPayment from "./components/CardPayment";
-import CashPayment from "./components/CashPayment";
+import { THEME } from "../config/theme";
+import WorkerSidebar from "./components/WorkerSidebar";
+import WorkerTopNav from "./components/WorkerTopNav";
+import WorkerDashboardHome from "./components/WorkerDashboardHome";
+import WorkerBookings from "./components/WorkerBookings";
+import WorkerPayments from "./components/WorkerPayments";
+import WorkerLeaveRequests from "./components/WorkerLeaveRequests";
 import EditProfile from "../components/EditProfile";
 import InventoryConsumptionModal from "./components/InventoryConsumptionModal";
+import "../worker-dashboard/styles/worker-dashboard.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -14,19 +19,19 @@ const INVENTORY_API_BASE =
   import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
 
 const WorkerDashboard = () => {
+  const navigate = useNavigate();
+  const [currentView, setCurrentView] = useState("dashboard");
   const [staffBookings, setStaffBookings] = useState([]);
   const [walkInPayments, setWalkInPayments] = useState([]);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [showPaymentSection, setShowPaymentSection] = useState(true);
-  const [showBookingsSection, setShowBookingsSection] = useState(true);
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [showLeaveRequest, setShowLeaveRequest] = useState(false);
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [showInventoryModal, setShowInventoryModal] = useState(false);
   const [inventoryModalBooking, setInventoryModalBooking] = useState(null);
   const [consumingInventory, setConsumingInventory] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [leaveForm, setLeaveForm] = useState({
     leaveDate: "",
     duration: "1",
@@ -83,7 +88,7 @@ const WorkerDashboard = () => {
     if (!token) return;
 
     const streamUrl = `${USER_API_BASE}/leave-requests/stream?token=${encodeURIComponent(
-      token
+      token,
     )}`;
     let es;
     try {
@@ -97,7 +102,7 @@ const WorkerDashboard = () => {
       try {
         const data = JSON.parse(ev.data);
         setLeaveRequests((prev) =>
-          prev.map((r) => (r._id === data._id ? data : r))
+          prev.map((r) => (r._id === data._id ? data : r)),
         );
       } catch (e) {
         console.error(e);
@@ -123,7 +128,7 @@ const WorkerDashboard = () => {
         `${API_BASE}/bookings?staffId=${encodeURIComponent(staffId)}`,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
+        },
       );
 
       if (!res.ok) {
@@ -161,7 +166,7 @@ const WorkerDashboard = () => {
       const token = stored ? JSON.parse(stored).token : null;
       const res = await fetch(
         `${API_BASE}/walk-in-payments/staff/${encodeURIComponent(staffId)}`,
-        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} },
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -180,7 +185,7 @@ const WorkerDashboard = () => {
       const data = await res.json();
       if (data && data.success && data.data) {
         setServices(
-          Array.isArray(data.data.services) ? data.data.services : []
+          Array.isArray(data.data.services) ? data.data.services : [],
         );
       }
     } catch (err) {
@@ -212,7 +217,7 @@ const WorkerDashboard = () => {
 
       // Fallback to localStorage
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       const staffRequests = requests.filter((r) => r.staffId === staffId);
       setLeaveRequests(staffRequests);
@@ -221,9 +226,7 @@ const WorkerDashboard = () => {
     }
   };
 
-  const handleSubmitLeaveRequest = async (e) => {
-    e.preventDefault();
-
+  const handleSubmitLeaveRequest = async () => {
     if (!leaveForm.leaveDate || !leaveForm.reason.trim()) {
       toast.push("Please fill in all required fields", "error");
       return;
@@ -263,7 +266,6 @@ const WorkerDashboard = () => {
             leaveType: "Casual",
             reason: "",
           });
-          setShowLeaveRequest(false);
           toast.push("Leave request submitted successfully", "success");
           return;
         }
@@ -273,7 +275,7 @@ const WorkerDashboard = () => {
 
       // Fallback to localStorage
       const newLeaveRequest = {
-        id: Date.now().toString(),
+        _id: Date.now().toString(),
         staffId: currentUser._id || currentUser.id,
         staffName: currentUser.name,
         leaveDate: leaveForm.leaveDate,
@@ -285,7 +287,7 @@ const WorkerDashboard = () => {
       };
 
       const requests = JSON.parse(
-        localStorage.getItem("leaveRequests") || "[]"
+        localStorage.getItem("leaveRequests") || "[]",
       );
       requests.push(newLeaveRequest);
       localStorage.setItem("leaveRequests", JSON.stringify(requests));
@@ -297,12 +299,18 @@ const WorkerDashboard = () => {
         leaveType: "Casual",
         reason: "",
       });
-      setShowLeaveRequest(false);
       toast.push("Leave request submitted successfully", "success");
     } catch (error) {
       console.error("Error submitting leave request:", error);
       toast.push("Error submitting leave request", "error");
     }
+  };
+
+  const handleLeaveFormChange = (field, value) => {
+    setLeaveForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
   };
 
   const handleUpdateBookingStatus = async (bookingId, newStatus) => {
@@ -323,7 +331,7 @@ const WorkerDashboard = () => {
         method: "PUT",
         headers: Object.assign(
           { "Content-Type": "application/json" },
-          token ? { Authorization: `Bearer ${token}` } : {}
+          token ? { Authorization: `Bearer ${token}` } : {},
         ),
         body: JSON.stringify({ status: newStatus }),
       });
@@ -374,7 +382,7 @@ const WorkerDashboard = () => {
         method: "POST",
         headers: Object.assign(
           { "Content-Type": "application/json" },
-          token ? { Authorization: `Bearer ${token}` } : {}
+          token ? { Authorization: `Bearer ${token}` } : {},
         ),
         body: JSON.stringify({
           appointmentId: bookingId,
@@ -390,7 +398,7 @@ const WorkerDashboard = () => {
       if (!res.ok) {
         const errData = await res.json();
         throw new Error(
-          errData.message || "Failed to record inventory consumption"
+          errData.message || "Failed to record inventory consumption",
         );
       }
 
@@ -405,7 +413,7 @@ const WorkerDashboard = () => {
         method: "PUT",
         headers: Object.assign(
           { "Content-Type": "application/json" },
-          token ? { Authorization: `Bearer ${token}` } : {}
+          token ? { Authorization: `Bearer ${token}` } : {},
         ),
         body: JSON.stringify({ status: "Completed" }),
       });
@@ -413,7 +421,7 @@ const WorkerDashboard = () => {
       if (bookingRes.ok) {
         toast.push(
           `Inventory recorded (${consumptionData.productName}: ${consumptionData.quantityUsed} ${consumptionData.productUnit}) and booking marked as completed`,
-          "success"
+          "success",
         );
         loadBookings(currentUser.staffId || currentUser.id || currentUser._id);
       } else {
@@ -423,7 +431,7 @@ const WorkerDashboard = () => {
           `Inventory recorded but failed to update booking status: ${
             errData.message || "Unknown error"
           }`,
-          "error"
+          "error",
         );
       }
     } catch (err) {
@@ -432,441 +440,187 @@ const WorkerDashboard = () => {
       setInventoryModalBooking(null);
       toast.push(
         err.message || "Failed to record inventory consumption",
-        "error"
+        "error",
       );
     } finally {
       setConsumingInventory(false);
     }
   };
 
-  const getServiceName = (serviceId) => {
-    const service = services.find(
-      (s) => s.key === serviceId || s._id === serviceId
-    );
-    return service ? service.name : serviceId;
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem("user");
+      window.dispatchEvent(new Event("userChanged"));
+      toast.push("Logged out successfully", "success");
+      navigate("/signin");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.push("Error logging out", "error");
+    }
   };
 
   return (
-    <Layout>
-      <div className="max-w-7xl mx-auto p-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            Staff Dashboard
-          </h1>
-          {currentUser && (
-            <p className="text-gray-600">
-              Welcome, <span className="font-semibold">{currentUser.name}</span>
-            </p>
-          )}
-        </div>
-        <div className="flex justify-end mb-6">
-          <button
-            className="px-3 py-1 border rounded bg-white"
-            onClick={() => setShowEditProfile((s) => !s)}
-          >
-            {showEditProfile ? "Close Edit" : "Edit Profile"}
-          </button>
-        </div>
-        {showEditProfile && (
-          <div className="mb-6 max-w-md">
-            <EditProfile
-              initialUser={JSON.parse(localStorage.getItem("user") || "null")}
-            />
-          </div>
-        )}
+    <div
+      className="worker-dashboard-container"
+      style={{
+        backgroundColor: THEME.BG_PRIMARY,
+      }}
+    >
+      {/* Sidebar */}
+      <WorkerSidebar
+        currentView={currentView}
+        onTabChange={setCurrentView}
+        staffUser={currentUser}
+        onLogout={handleLogout}
+        onEditProfile={() => setShowEditProfile(true)}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+      />
 
-        {/* Payment Section */}
-        <div className="mb-12">
-          <button
-            onClick={() => setShowPaymentSection(!showPaymentSection)}
-            className="flex items-center gap-2 mb-6 text-lg font-semibold text-gray-800 hover:text-gray-600"
-          >
-            <svg
-              className={`w-5 h-5 transition-transform ${
-                showPaymentSection ? "rotate-90" : ""
-              }`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-            Payment Section
-          </button>
-
-          {showPaymentSection && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <PaymentLink />
-              <CardPayment />
-              <CashPayment />
-            </div>
-          )}
-        </div>
-
-        {/* Bookings Section */}
-        <div className="mb-12">
-          <button
-            onClick={() => setShowBookingsSection(!showBookingsSection)}
-            className="flex items-center gap-2 mb-6 text-lg font-semibold text-gray-800 hover:text-gray-600"
-          >
-            <svg
-              className={`w-5 h-5 transition-transform ${
-                showBookingsSection ? "rotate-90" : ""
-              }`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-            My Bookings ({staffBookings.length})
-          </button>
-
-          {showBookingsSection && (
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
-              {loading ? (
-                <div className="p-6 text-center text-gray-500">
-                  Loading bookings...
-                </div>
-              ) : staffBookings.length === 0 ? (
-                <div className="p-6 text-center text-gray-500">
-                  No bookings assigned yet
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
-                      <tr>
-                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                          Client
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                          Service
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                          Date & Time
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                          Status
-                        </th>
-                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {staffBookings.map((booking) => (
-                        <tr key={booking._id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 text-sm text-gray-800">
-                            {booking.name || booking.userName || "Guest"}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-800">
-                            {getServiceName(booking.serviceId)}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-600">
-                            {new Date(booking.date).toLocaleDateString()} —{" "}
-                            {booking.timeSlot}
-                          </td>
-                          <td className="px-6 py-4 text-sm">
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                booking.status === "Completed"
-                                  ? "bg-green-100 text-green-800"
-                                  : booking.status === "Cancelled"
-                                  ? "bg-red-100 text-red-800"
-                                  : booking.status === "In-Service"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-yellow-100 text-yellow-800"
-                              }`}
-                            >
-                              {booking.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-sm">
-                            <select
-                              value={booking.status}
-                              onChange={(e) =>
-                                handleUpdateBookingStatus(
-                                  booking._id,
-                                  e.target.value
-                                )
-                              }
-                              className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                              {STATUSES.map((status) => (
-                                <option key={status} value={status}>
-                                  {status}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Leave Request Section */}
-        <div className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-800">
-              Leave Management
-            </h3>
-            <button
-              onClick={() => setShowLeaveRequest(!showLeaveRequest)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm"
-            >
-              {showLeaveRequest ? "Cancel" : "+ Request Leave"}
-            </button>
-          </div>
-
-          {showLeaveRequest && (
-            <div className="bg-white rounded-lg shadow-md p-6 mb-6 border-l-4 border-blue-500">
-              <h4 className="text-lg font-semibold text-gray-800 mb-4">
-                Submit Leave Request
-              </h4>
-              <form onSubmit={handleSubmitLeaveRequest} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Leave Date
-                    </label>
-                    <input
-                      type="date"
-                      value={leaveForm.leaveDate}
-                      onChange={(e) =>
-                        setLeaveForm({
-                          ...leaveForm,
-                          leaveDate: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Duration
-                    </label>
-                    <select
-                      value={leaveForm.duration}
-                      onChange={(e) =>
-                        setLeaveForm({ ...leaveForm, duration: e.target.value })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="1">1 Day</option>
-                      <option value="2">2 Days</option>
-                      <option value="3">3 Days</option>
-                      <option value="4">4 Days</option>
-                      <option value="5">5 Days</option>
-                      <option value="Half">Half Day</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Leave Type
-                    </label>
-                    <select
-                      value={leaveForm.leaveType}
-                      onChange={(e) =>
-                        setLeaveForm({
-                          ...leaveForm,
-                          leaveType: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="Casual">Casual Leave</option>
-                      <option value="Sick">Sick Leave</option>
-                      <option value="Personal">Personal Leave</option>
-                      <option value="Emergency">Emergency Leave</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Reason <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    value={leaveForm.reason}
-                    onChange={(e) =>
-                      setLeaveForm({ ...leaveForm, reason: e.target.value })
-                    }
-                    placeholder="Provide a brief reason for your leave request..."
-                    rows="3"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-                <div className="flex gap-3 justify-end">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowLeaveRequest(false);
-                      setLeaveForm({
-                        leaveDate: "",
-                        duration: "1",
-                        leaveType: "Casual",
-                        reason: "",
-                      });
-                    }}
-                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-                  >
-                    Submit Request
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {/* Leave Status Display */}
-          {leaveRequests.length > 0 && (
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                <h4 className="font-semibold text-gray-800">
-                  Your Leave Requests ({leaveRequests.length})
-                </h4>
-              </div>
-              <div className="space-y-4 p-6">
-                {leaveRequests.map((request) => (
-                  <div
-                    key={request.id}
-                    className={`p-4 border-l-4 rounded-lg ${
-                      request.status === "Approved"
-                        ? "border-green-500 bg-green-50"
-                        : request.status === "Rejected"
-                        ? "border-red-500 bg-red-50"
-                        : "border-yellow-500 bg-yellow-50"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {new Date(request.leaveDate).toLocaleDateString(
-                            "en-US",
-                            {
-                              weekday: "short",
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            }
-                          )}{" "}
-                          - {request.duration} {request.leaveType}
-                        </p>
-                        <p className="text-sm text-gray-600 mt-1">
-                          {request.reason}
-                        </p>
-                      </div>
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                          request.status === "Approved"
-                            ? "bg-green-200 text-green-800"
-                            : request.status === "Rejected"
-                            ? "bg-red-200 text-red-800"
-                            : "bg-yellow-200 text-yellow-800"
-                        }`}
-                      >
-                        {request.status}
-                      </span>
-                    </div>
-                    {request.status === "Rejected" &&
-                      request.rejectionReason && (
-                        <p className="text-sm text-red-700 mt-2">
-                          <span className="font-medium">Rejection Reason:</span>{" "}
-                          {request.rejectionReason}
-                        </p>
-                      )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Walk-in Payments History */}
-        {walkInPayments.length > 0 && (
-          <div className="mb-12">
-            <h3 className="text-lg font-semibold text-gray-800 mb-6">
-              Walk-in Payment History
-            </h3>
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                        Client Name
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                        Service
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                        Amount
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
-                        Date
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {walkInPayments.map((payment) => (
-                      <tr key={payment._id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 text-sm text-gray-800 font-medium">
-                          {payment.clientName}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-800">
-                          {payment.serviceTaken}
-                        </td>
-                        <td className="px-6 py-4 text-sm font-semibold text-green-600">
-                          ${payment.amountReceived.toFixed(2)}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">
-                          {new Date(payment.createdAt).toLocaleDateString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Inventory Consumption Modal */}
-        <InventoryConsumptionModal
-          isOpen={showInventoryModal}
-          onClose={() => {
-            setShowInventoryModal(false);
-            setInventoryModalBooking(null);
+      {/* Mobile Sidebar Overlay */}
+      {sidebarOpen && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            zIndex: 99,
+            display: "none",
           }}
-          onSubmit={handleInventoryConsumption}
-          booking={inventoryModalBooking}
-          isLoading={consumingInventory}
+          className="worker-sidebar-overlay open"
+          onClick={() => setSidebarOpen(false)}
         />
-      </div>
-    </Layout>
+      )}
+
+      {/* Top Nav */}
+      <nav style={{ paddingLeft: "260px" }}>
+        <WorkerTopNav
+          staffUser={currentUser}
+          onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+          isMobileOpen={sidebarOpen}
+        />
+      </nav>
+
+      {/* Main Content */}
+      <main
+        style={{
+          marginLeft: "260px",
+          marginTop: "64px",
+          backgroundColor: "#fafbfc",
+          minHeight: "calc(100vh - 64px)",
+        }}
+      >
+        <div className="worker-dashboard-content">
+          {/* Edit Profile Modal */}
+          {showEditProfile && (
+            <div
+              style={{
+                backgroundColor: THEME.BG_PRIMARY,
+                borderRadius: "12px",
+                padding: "24px",
+                boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+                marginBottom: "24px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "16px",
+                }}
+              >
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "18px",
+                    fontWeight: 700,
+                    color: "#1f2937",
+                  }}
+                >
+                  Edit Profile
+                </h3>
+                <button
+                  onClick={() => setShowEditProfile(false)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: "24px",
+                    color: "#6b7280",
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+              <EditProfile
+                initialUser={JSON.parse(localStorage.getItem("user") || "null")}
+              />
+            </div>
+          )}
+
+          {/* Content Views */}
+          {currentView === "dashboard" && (
+            <WorkerDashboardHome
+              staffUser={currentUser}
+              staffBookings={staffBookings}
+              loading={loading}
+            />
+          )}
+
+          {currentView === "bookings" && (
+            <WorkerBookings
+              staffBookings={staffBookings}
+              loading={loading}
+              onUpdateStatus={handleUpdateBookingStatus}
+              onOpenConsumption={(booking) => {
+                setInventoryModalBooking(booking);
+                setShowInventoryModal(true);
+              }}
+            />
+          )}
+
+          {currentView === "payments" && (
+            <WorkerPayments
+              walkInPayments={walkInPayments}
+              loading={loading}
+              currentUser={currentUser}
+              onPaymentSuccess={() => {
+                loadWalkInPayments(
+                  currentUser.staffId || currentUser.id || currentUser._id,
+                );
+              }}
+              services={services}
+            />
+          )}
+
+          {currentView === "leaves" && (
+            <WorkerLeaveRequests
+              leaveRequests={leaveRequests}
+              loading={loading}
+              onSubmitLeave={handleSubmitLeaveRequest}
+              leaveForm={leaveForm}
+              onLeaveFormChange={handleLeaveFormChange}
+            />
+          )}
+        </div>
+      </main>
+
+      {/* Inventory Consumption Modal */}
+      <InventoryConsumptionModal
+        isOpen={showInventoryModal}
+        onClose={() => {
+          setShowInventoryModal(false);
+          setInventoryModalBooking(null);
+        }}
+        onSubmit={handleInventoryConsumption}
+        booking={inventoryModalBooking}
+        isLoading={consumingInventory}
+      />
+    </div>
   );
 };
 

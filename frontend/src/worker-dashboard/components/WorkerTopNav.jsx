@@ -1,0 +1,128 @@
+import React from "react";
+import { THEME } from "../../config/theme";
+import Avatar from "../../components/Avatar";
+
+const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: "260px",
+        right: 0,
+        height: "64px",
+        backgroundColor: THEME.BG_PRIMARY,
+        borderBottom: `1px solid #e5e5e5`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingRight: "24px",
+        zIndex: 30,
+        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
+        transition: "left 0.3s ease",
+      }}
+    >
+      {/* Mobile Menu Button */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          paddingLeft: "24px",
+        }}
+      >
+        <button
+          onClick={onMenuToggle}
+          style={{
+            display: "none",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            padding: "8px",
+            fontSize: "20px",
+          }}
+          className="worker-mobile-menu-btn"
+        >
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "18px",
+            fontWeight: 600,
+            color: "#1f2937",
+          }}
+        >
+          Welcome back, {staffUser?.name?.split(" ")[0] || "Staff"}!
+        </h2>
+      </div>
+
+      {/* User Info */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "16px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            paddingRight: "16px",
+            borderRight: `1px solid #e5e5e5`,
+          }}
+        >
+          <div
+            style={{
+              textAlign: "right",
+              display: "none",
+              "@media (max-width: 768px)": {
+                display: "none",
+              },
+            }}
+            className="worker-user-info"
+          >
+            <div
+              style={{
+                fontWeight: 600,
+                fontSize: "14px",
+                color: "#1f2937",
+              }}
+            >
+              {staffUser?.name || "Staff Member"}
+            </div>
+            <div
+              style={{
+                fontSize: "12px",
+                color: "#9ca3af",
+              }}
+            >
+              {staffUser?.role || "Staff"}
+            </div>
+          </div>
+          <Avatar
+            name={staffUser?.name || "Staff"}
+            size={36}
+            backgroundColor={THEME.SECONDARY}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default WorkerTopNav;
