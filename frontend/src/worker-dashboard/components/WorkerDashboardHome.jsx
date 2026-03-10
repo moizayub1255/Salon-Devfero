@@ -1,7 +1,30 @@
 import React from "react";
 import { THEME } from "../../config/theme";
+import {
+  Calendar,
+  CheckCircle,
+  DollarSign,
+  BarChart3,
+  Waves,
+} from "lucide-react";
 
-const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
+const WorkerDashboardHome = ({
+  staffUser,
+  staffBookings,
+  loading,
+  onUpdateStatus,
+  onOpenConsumption,
+}) => {
+  const STATUSES = [
+    "Pending",
+    "Confirmed",
+    "Checked-In",
+    "In-Service",
+    "Completed",
+    "Cancelled",
+    "No-Show",
+  ];
+
   // Calculate stats
   const completedBookings = staffBookings.filter(
     (b) => b.status === "Completed",
@@ -13,7 +36,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
   }).length;
   const totalEarnings = staffBookings
     .filter((b) => b.status === "Completed")
-    .reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+    .reduce((sum, b) => sum + (b.price || 0), 0);
 
   const StatCard = ({ icon, title, value, color }) => (
     <div
@@ -22,11 +45,11 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
         border: `1px solid #e5e5e5`,
         borderRadius: "12px",
         padding: "20px",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         display: "flex",
         alignItems: "center",
         gap: "16px",
       }}
+      className="shadow-md hover:shadow-lg transition-shadow duration-300"
     >
       <div
         style={{
@@ -38,16 +61,19 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
           alignItems: "center",
           justifyContent: "center",
           color: color,
-          fontSize: "28px",
         }}
       >
-        {icon}
+        {React.isValidElement(icon) ? (
+          icon
+        ) : (
+          <span style={{ fontSize: "28px" }}>{icon}</span>
+        )}
       </div>
       <div>
         <div
           style={{
             fontSize: "12px",
-            color: "#9ca3af",
+            color: "#6B7280",
             fontWeight: 500,
           }}
         >
@@ -57,7 +83,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
           style={{
             fontSize: "24px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           {value}
@@ -77,10 +103,9 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
       {/* Welcome Section */}
       <div
         style={{
-          backgroundColor: `linear-gradient(135deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+          backgroundColor: THEME.SECONDARY,
           borderRadius: "12px",
           padding: "32px",
-          color: "white",
         }}
       >
         <h2
@@ -89,15 +114,16 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
             fontSize: "28px",
             fontWeight: 700,
             marginBottom: "8px",
+            color: "white",
           }}
         >
-          Welcome back, {staffUser?.name?.split(" ")[0]}! 👋
+          Welcome back, {staffUser?.name?.split(" ")[0]}{" "}
         </h2>
         <p
           style={{
             margin: 0,
             fontSize: "14px",
-            opacity: 0.9,
+            color: "rgba(255,255,255,0.8)",
           }}
         >
           Here's your performance overview for today
@@ -113,25 +139,25 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
         }}
       >
         <StatCard
-          icon="📅"
+          icon={<Calendar size={28} />}
           title="Today's Bookings"
           value={todayBookings}
           color={THEME.SECONDARY}
         />
         <StatCard
-          icon="✅"
+          icon={<CheckCircle size={28} />}
           title="Completed Services"
           value={completedBookings}
           color="#10b981"
         />
         <StatCard
-          icon="💰"
+          icon={<DollarSign size={28} />}
           title="Total Earnings"
-          value={`₹${totalEarnings.toFixed(0)}`}
+          value={`$${totalEarnings.toFixed(0)}`}
           color="#8b5cf6"
         />
         <StatCard
-          icon="📊"
+          icon={<BarChart3 size={28} />}
           title="Total Bookings"
           value={staffBookings.length}
           color="#0ea5e9"
@@ -144,22 +170,22 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
           backgroundColor: THEME.BG_PRIMARY,
           borderRadius: "12px",
           padding: "24px",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         }}
+        className="shadow-md hover:shadow-lg transition-shadow duration-300"
       >
         <h3
           style={{
             margin: "0 0 16px 0",
             fontSize: "18px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           Recent Bookings
         </h3>
         {loading ? (
           <div
-            style={{ textAlign: "center", padding: "20px", color: "#9ca3af" }}
+            style={{ textAlign: "center", padding: "20px", color: "#6B7280" }}
           >
             Loading...
           </div>
@@ -168,7 +194,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
             style={{
               textAlign: "center",
               padding: "40px 20px",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
           >
             <p style={{ margin: 0 }}>No bookings yet</p>
@@ -188,7 +214,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
               <thead>
                 <tr
                   style={{
-                    borderBottom: `1px solid #e5e5e5`,
+                    borderBottom: `1px solid ${THEME.SECONDARY}30`,
                   }}
                 >
                   <th
@@ -197,7 +223,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -209,7 +235,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -221,7 +247,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -233,7 +259,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -246,26 +272,26 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                   <tr
                     key={booking._id}
                     style={{
-                      borderBottom: `1px solid #f3f4f6`,
+                      borderBottom: `1px solid ${THEME.SECONDARY}15`,
                     }}
                   >
                     <td
                       style={{
                         padding: "12px",
                         fontSize: "14px",
-                        color: "#1f2937",
+                        color: "#1F2937",
                       }}
                     >
-                      {booking.customerName || "N/A"}
+                      {booking.name || "N/A"}
                     </td>
                     <td
                       style={{
                         padding: "12px",
                         fontSize: "14px",
-                        color: "#1f2937",
+                        color: "#1F2937",
                       }}
                     >
-                      {booking.serviceName || "N/A"}
+                      {booking.serviceId || "N/A"}
                     </td>
                     <td
                       style={{
@@ -273,32 +299,66 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                         fontSize: "14px",
                       }}
                     >
-                      <span
-                        style={{
-                          padding: "4px 12px",
-                          borderRadius: "20px",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                          backgroundColor:
-                            booking.status === "Completed"
-                              ? "#dcfce7"
-                              : booking.status === "In-Service"
-                                ? "#bfdbfe"
-                                : booking.status === "Pending"
-                                  ? "#fef3c7"
-                                  : "#fee2e2",
-                          color:
-                            booking.status === "Completed"
-                              ? "#166534"
-                              : booking.status === "In-Service"
-                                ? "#1e40af"
-                                : booking.status === "Pending"
-                                  ? "#92400e"
-                                  : "#991b1b",
-                        }}
-                      >
-                        {booking.status}
-                      </span>
+                      {onUpdateStatus ? (
+                        <select
+                          value={booking.status}
+                          onChange={(e) => {
+                            const newStatus = e.target.value;
+                            if (
+                              newStatus === "Completed" &&
+                              onOpenConsumption
+                            ) {
+                              onOpenConsumption(booking);
+                            } else if (onUpdateStatus) {
+                              onUpdateStatus(booking._id, newStatus);
+                            }
+                          }}
+                          style={{
+                            padding: "4px 8px",
+                            border: `1px solid ${THEME.SECONDARY}30`,
+                            borderRadius: "4px",
+                            fontSize: "12px",
+                            fontFamily: "Poppins, sans-serif",
+                            backgroundColor: THEME.BG_PRIMARY,
+                            color: "#1F2937",
+                            cursor: "pointer",
+                            width: "100%",
+                          }}
+                        >
+                          {STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span
+                          style={{
+                            padding: "4px 12px",
+                            borderRadius: "20px",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            backgroundColor:
+                              booking.status === "Completed"
+                                ? "#dcfce7"
+                                : booking.status === "In-Service"
+                                  ? "#bfdbfe"
+                                  : booking.status === "Pending"
+                                    ? "#fef3c7"
+                                    : "#fee2e2",
+                            color:
+                              booking.status === "Completed"
+                                ? "#166534"
+                                : booking.status === "In-Service"
+                                  ? "#1e40af"
+                                  : booking.status === "Pending"
+                                    ? "#92400e"
+                                    : "#991b1b",
+                          }}
+                        >
+                          {booking.status}
+                        </span>
+                      )}
                     </td>
                     <td
                       style={{
@@ -308,7 +368,7 @@ const WorkerDashboardHome = ({ staffUser, staffBookings, loading }) => {
                         color: THEME.SECONDARY,
                       }}
                     >
-                      ₹{booking.totalPrice || 0}
+                      ${booking.price || 0}
                     </td>
                   </tr>
                 ))}

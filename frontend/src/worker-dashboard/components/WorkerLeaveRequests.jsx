@@ -1,16 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { THEME } from "../../config/theme";
 
-const WorkerLeaveRequests = ({
-  leaveRequests,
-  loading,
-  onSubmitLeave,
-  leaveForm,
-  onLeaveFormChange,
-  onShowLeaveRequest,
-}) => {
-  const [showForm, setShowForm] = useState(false);
-
+const WorkerLeaveRequests = ({ leaveRequests, loading, onOpenLeaveModal }) => {
   const getStatusColor = (status) => {
     const colors = {
       Pending: { bg: "#fef3c7", text: "#92400e" },
@@ -18,14 +9,6 @@ const WorkerLeaveRequests = ({
       Rejected: { bg: "#fee2e2", text: "#991b1b" },
     };
     return colors[status] || { bg: "#f3f4f6", text: "#6b7280" };
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (onSubmitLeave) {
-      onSubmitLeave();
-      setShowForm(false);
-    }
   };
 
   return (
@@ -50,7 +33,7 @@ const WorkerLeaveRequests = ({
               margin: 0,
               fontSize: "24px",
               fontWeight: 700,
-              color: "#1f2937",
+              color: "#1F2937",
               marginBottom: "4px",
             }}
           >
@@ -60,14 +43,14 @@ const WorkerLeaveRequests = ({
             style={{
               margin: 0,
               fontSize: "14px",
-              color: "#6b7280",
+              color: "#6B7280",
             }}
           >
             Request and track your leave days
           </p>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={onOpenLeaveModal}
           style={{
             padding: "10px 20px",
             backgroundColor: THEME.SECONDARY,
@@ -87,211 +70,9 @@ const WorkerLeaveRequests = ({
             e.currentTarget.style.backgroundColor = THEME.SECONDARY;
           }}
         >
-          {showForm ? "Cancel" : "+ Request Leave"}
+          + Request Leave
         </button>
       </div>
-
-      {/* Request Form */}
-      {showForm && (
-        <div
-          style={{
-            backgroundColor: THEME.BG_PRIMARY,
-            border: `1px solid #e5e5e5`,
-            borderRadius: "12px",
-            padding: "24px",
-            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-          }}
-        >
-          <h3
-            style={{
-              margin: "0 0 16px 0",
-              fontSize: "18px",
-              fontWeight: 700,
-              color: "#1f2937",
-            }}
-          >
-            Submit Leave Request
-          </h3>
-          <form onSubmit={handleSubmit}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                gap: "16px",
-                marginBottom: "16px",
-              }}
-            >
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontSize: "13px",
-                    fontWeight: 600,
-                    color: "#1f2937",
-                  }}
-                >
-                  Leave Date *
-                </label>
-                <input
-                  type="date"
-                  value={leaveForm.leaveDate}
-                  onChange={(e) =>
-                    onLeaveFormChange("leaveDate", e.target.value)
-                  }
-                  required
-                  style={{
-                    width: "100%",
-                    padding: "10px 12px",
-                    border: `1px solid #d1d5db`,
-                    borderRadius: "6px",
-                    fontSize: "14px",
-                    fontFamily: "Poppins, sans-serif",
-                    boxSizing: "border-box",
-                  }}
-                />
-              </div>
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontSize: "13px",
-                    fontWeight: 600,
-                    color: "#1f2937",
-                  }}
-                >
-                  Duration (Days) *
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="30"
-                  value={leaveForm.duration}
-                  onChange={(e) =>
-                    onLeaveFormChange("duration", e.target.value)
-                  }
-                  required
-                  style={{
-                    width: "100%",
-                    padding: "10px 12px",
-                    border: `1px solid #d1d5db`,
-                    borderRadius: "6px",
-                    fontSize: "14px",
-                    fontFamily: "Poppins, sans-serif",
-                    boxSizing: "border-box",
-                  }}
-                />
-              </div>
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontSize: "13px",
-                    fontWeight: 600,
-                    color: "#1f2937",
-                  }}
-                >
-                  Leave Type *
-                </label>
-                <select
-                  value={leaveForm.leaveType}
-                  onChange={(e) =>
-                    onLeaveFormChange("leaveType", e.target.value)
-                  }
-                  required
-                  style={{
-                    width: "100%",
-                    padding: "10px 12px",
-                    border: `1px solid #d1d5db`,
-                    borderRadius: "6px",
-                    fontSize: "14px",
-                    fontFamily: "Poppins, sans-serif",
-                    boxSizing: "border-box",
-                    backgroundColor: THEME.BG_PRIMARY,
-                  }}
-                >
-                  <option value="Casual">Casual</option>
-                  <option value="Sick">Sick</option>
-                  <option value="Personal">Personal</option>
-                  <option value="Emergency">Emergency</option>
-                </select>
-              </div>
-            </div>
-            <div style={{ marginBottom: "16px" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "8px",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                  color: "#1f2937",
-                }}
-              >
-                Reason
-              </label>
-              <textarea
-                value={leaveForm.reason}
-                onChange={(e) => onLeaveFormChange("reason", e.target.value)}
-                placeholder="Explain the reason for your leave..."
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  border: `1px solid #d1d5db`,
-                  borderRadius: "6px",
-                  fontSize: "14px",
-                  fontFamily: "Poppins, sans-serif",
-                  boxSizing: "border-box",
-                  minHeight: "100px",
-                  resize: "vertical",
-                }}
-              />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                gap: "12px",
-                justifyContent: "flex-end",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setShowForm(false)}
-                style={{
-                  padding: "10px 20px",
-                  backgroundColor: "#f3f4f6",
-                  color: "#1f2937",
-                  border: "none",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  fontFamily: "Poppins, sans-serif",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                style={{
-                  padding: "10px 20px",
-                  backgroundColor: THEME.SECONDARY,
-                  color: "white",
-                  border: "none",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  fontFamily: "Poppins, sans-serif",
-                }}
-              >
-                Submit Request
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
 
       {/* Leave Requests List */}
       <div>
@@ -300,7 +81,7 @@ const WorkerLeaveRequests = ({
             style={{
               textAlign: "center",
               padding: "40px 20px",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
           >
             <p style={{ margin: 0 }}>Loading leave requests...</p>
@@ -313,8 +94,9 @@ const WorkerLeaveRequests = ({
               borderRadius: "12px",
               padding: "40px 20px",
               textAlign: "center",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
+            className="shadow-md transition-shadow duration-300"
           >
             <p style={{ margin: 0 }}>
               No leave requests yet. Click "Request Leave" to submit one.
@@ -335,8 +117,8 @@ const WorkerLeaveRequests = ({
                   border: `1px solid #e5e5e5`,
                   borderRadius: "12px",
                   padding: "16px",
-                  boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
                 }}
+                className="shadow-md hover:shadow-lg transition-shadow duration-300"
               >
                 <div
                   style={{
@@ -353,7 +135,7 @@ const WorkerLeaveRequests = ({
                         margin: "0 0 4px 0",
                         fontSize: "16px",
                         fontWeight: 700,
-                        color: "#1f2937",
+                        color: "#1F2937",
                       }}
                     >
                       {leave.leaveType} Leave
@@ -362,7 +144,7 @@ const WorkerLeaveRequests = ({
                       style={{
                         margin: 0,
                         fontSize: "13px",
-                        color: "#6b7280",
+                        color: "#6B7280",
                       }}
                     >
                       {new Date(leave.leaveDate).toLocaleDateString()} •{" "}
@@ -387,10 +169,10 @@ const WorkerLeaveRequests = ({
                     style={{
                       margin: "12px 0 0 0",
                       fontSize: "13px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       lineHeight: 1.5,
                       padding: "12px",
-                      backgroundColor: "#f9fafb",
+                      backgroundColor: THEME.BG_LIGHT,
                       borderRadius: "6px",
                     }}
                   >

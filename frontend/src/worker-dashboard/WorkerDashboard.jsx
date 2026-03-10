@@ -8,7 +8,8 @@ import WorkerDashboardHome from "./components/WorkerDashboardHome";
 import WorkerBookings from "./components/WorkerBookings";
 import WorkerPayments from "./components/WorkerPayments";
 import WorkerLeaveRequests from "./components/WorkerLeaveRequests";
-import EditProfile from "../components/EditProfile";
+import EditProfileModal from "./components/EditProfileModal";
+import LeaveRequestModal from "./components/LeaveRequestModal";
 import InventoryConsumptionModal from "./components/InventoryConsumptionModal";
 import "../worker-dashboard/styles/worker-dashboard.css";
 
@@ -27,6 +28,7 @@ const WorkerDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showLeaveRequestModal, setShowLeaveRequestModal] = useState(false);
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [showInventoryModal, setShowInventoryModal] = useState(false);
   const [inventoryModalBooking, setInventoryModalBooking] = useState(null);
@@ -509,65 +511,22 @@ const WorkerDashboard = () => {
         style={{
           marginLeft: "260px",
           marginTop: "64px",
-          backgroundColor: "#fafbfc",
+          backgroundColor: THEME.BG_PRIMARY,
           minHeight: "calc(100vh - 64px)",
         }}
       >
         <div className="worker-dashboard-content">
-          {/* Edit Profile Modal */}
-          {showEditProfile && (
-            <div
-              style={{
-                backgroundColor: THEME.BG_PRIMARY,
-                borderRadius: "12px",
-                padding: "24px",
-                boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-                marginBottom: "24px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: "16px",
-                }}
-              >
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: "18px",
-                    fontWeight: 700,
-                    color: "#1f2937",
-                  }}
-                >
-                  Edit Profile
-                </h3>
-                <button
-                  onClick={() => setShowEditProfile(false)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: "24px",
-                    color: "#6b7280",
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-              <EditProfile
-                initialUser={JSON.parse(localStorage.getItem("user") || "null")}
-              />
-            </div>
-          )}
-
           {/* Content Views */}
           {currentView === "dashboard" && (
             <WorkerDashboardHome
               staffUser={currentUser}
               staffBookings={staffBookings}
               loading={loading}
+              onUpdateStatus={handleUpdateBookingStatus}
+              onOpenConsumption={(booking) => {
+                setInventoryModalBooking(booking);
+                setShowInventoryModal(true);
+              }}
             />
           )}
 
@@ -601,9 +560,7 @@ const WorkerDashboard = () => {
             <WorkerLeaveRequests
               leaveRequests={leaveRequests}
               loading={loading}
-              onSubmitLeave={handleSubmitLeaveRequest}
-              leaveForm={leaveForm}
-              onLeaveFormChange={handleLeaveFormChange}
+              onOpenLeaveModal={() => setShowLeaveRequestModal(true)}
             />
           )}
         </div>
@@ -619,6 +576,25 @@ const WorkerDashboard = () => {
         onSubmit={handleInventoryConsumption}
         booking={inventoryModalBooking}
         isLoading={consumingInventory}
+      />
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={currentUser}
+      />
+
+      {/* Leave Request Modal */}
+      <LeaveRequestModal
+        isOpen={showLeaveRequestModal}
+        onClose={() => setShowLeaveRequestModal(false)}
+        leaveForm={leaveForm}
+        onLeaveFormChange={handleLeaveFormChange}
+        onSubmit={() => {
+          handleSubmitLeaveRequest();
+          setShowLeaveRequestModal(false);
+        }}
       />
     </div>
   );

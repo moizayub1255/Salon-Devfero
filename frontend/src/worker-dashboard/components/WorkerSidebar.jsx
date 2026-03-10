@@ -133,7 +133,7 @@ const WorkerSidebar = ({
         height: "100vh",
         width: isMobile && !isOpen ? 0 : "260px",
         backgroundColor: THEME.BG_PRIMARY,
-        color: "#1f2937",
+        color: "#1F2937",
         zIndex: 40,
         overflow: "hidden",
         boxShadow: "2px 0 16px 2px rgba(0, 0, 0, 0.08)",
@@ -143,15 +143,24 @@ const WorkerSidebar = ({
     >
       {/* Header */}
       <div
-        style={{
-          padding: "20px",
-          borderBottom: `1px solid #e5e5e5`,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+        // style={{
+        //   padding: "20px",
+        //   borderBottom: `1px solid #e5e5e5`,
+        //   display: "flex",
+        //   justifyContent: "space-between",
+        //   alignItems: "center",
+        // }}
       >
-        <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 700 }}>Staff</h1>
+        {/* <h1
+          style={{
+            margin: 0,
+            fontSize: "20px",
+            fontWeight: 700,
+            color: THEME.SECONDARY,
+          }}
+        >
+          Staff
+        </h1> */}
         {isMobile && (
           <button
             onClick={onToggle}
@@ -191,9 +200,10 @@ const WorkerSidebar = ({
           }}
         >
           <Avatar
+            user={staffUser}
             name={staffUser.name || "Staff"}
             size={40}
-            backgroundColor={THEME.SECONDARY}
+            accent={THEME.SECONDARY}
           />
           <div
             style={{
@@ -237,8 +247,8 @@ const WorkerSidebar = ({
               marginBottom: "4px",
               border: "none",
               background:
-                currentView === item.id ? THEME.ADMIN_TAB_BG : "transparent",
-              color: currentView === item.id ? THEME.SECONDARY : "#6b7280",
+                currentView === item.id ? THEME.PRIMARY : "transparent",
+              color: currentView === item.id ? "#FFFFFF" : "#6b7280",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",

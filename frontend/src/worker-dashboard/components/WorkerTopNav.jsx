@@ -62,7 +62,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
             margin: 0,
             fontSize: "18px",
             fontWeight: 600,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           Welcome back, {staffUser?.name?.split(" ")[0] || "Staff"}!
@@ -83,7 +83,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
             alignItems: "center",
             gap: "12px",
             paddingRight: "16px",
-            borderRight: `1px solid #e5e5e5`,
+            borderRight: `1px solid ${THEME.SECONDARY}20`,
           }}
         >
           <div
@@ -100,7 +100,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
               style={{
                 fontWeight: 600,
                 fontSize: "14px",
-                color: "#1f2937",
+                color: "#1F2937",
               }}
             >
               {staffUser?.name || "Staff Member"}
@@ -108,16 +108,17 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
             <div
               style={{
                 fontSize: "12px",
-                color: "#9ca3af",
+                color: "#6B7280",
               }}
             >
               {staffUser?.role || "Staff"}
             </div>
           </div>
           <Avatar
+            user={staffUser}
             name={staffUser?.name || "Staff"}
             size={36}
-            backgroundColor={THEME.SECONDARY}
+            accent={THEME.SECONDARY}
           />
         </div>
       </div>

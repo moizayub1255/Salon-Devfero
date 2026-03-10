@@ -54,15 +54,8 @@ const WorkerBookings = ({
         borderRadius: "12px",
         padding: "16px",
         marginBottom: "12px",
-        boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
-        transition: "all 0.2s ease",
       }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.1)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.boxShadow = "0 1px 2px rgba(0, 0, 0, 0.05)";
-      }}
+      className="shadow-md hover:shadow-lg transition-shadow duration-300"
     >
       <div
         style={{
@@ -78,19 +71,19 @@ const WorkerBookings = ({
               margin: "0 0 4px 0",
               fontSize: "16px",
               fontWeight: 700,
-              color: "#1f2937",
+              color: "#1F2937",
             }}
           >
-            {booking.serviceName || "Service"}
+            {booking.serviceId || "Service"}
           </h4>
           <p
             style={{
               margin: 0,
               fontSize: "13px",
-              color: "#6b7280",
+              color: "#6B7280",
             }}
           >
-            Customer: {booking.customerName || "N/A"}
+            Customer: {booking.name || "N/A"}
           </p>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -116,22 +109,22 @@ const WorkerBookings = ({
           gap: "12px",
           marginBottom: "12px",
           fontSize: "13px",
-          color: "#6b7280",
+          color: "#6B7280",
         }}
       >
         <div>
-          <span style={{ fontWeight: 600, color: "#1f2937" }}>
+          <span style={{ fontWeight: 600, color: "#1F2937" }}>
             {new Date(booking.date).toLocaleDateString()}
           </span>
         </div>
         <div>
-          <span style={{ fontWeight: 600, color: "#1f2937" }}>
+          <span style={{ fontWeight: 600, color: "#1F2937" }}>
             {booking.startTime || "N/A"}
           </span>
         </div>
         <div>
           <span style={{ fontWeight: 700, color: THEME.SECONDARY }}>
-            ₹{booking.totalPrice || 0}
+            ${booking.price || 0}
           </span>
         </div>
       </div>
@@ -139,7 +132,7 @@ const WorkerBookings = ({
       {/* Status Update */}
       <div
         style={{
-          borderTop: `1px solid #e5e5e5`,
+          borderTop: `1px solid ${THEME.SECONDARY}20`,
           paddingTop: "12px",
           display: "flex",
           gap: "8px",
@@ -158,12 +151,12 @@ const WorkerBookings = ({
             flex: 1,
             minWidth: "140px",
             padding: "8px 12px",
-            border: `1px solid #d1d5db`,
+            border: `1px solid ${THEME.SECONDARY}30`,
             borderRadius: "6px",
             fontSize: "12px",
             fontFamily: "Poppins, sans-serif",
             backgroundColor: THEME.BG_PRIMARY,
-            color: "#1f2937",
+            color: "#1F2937",
             cursor: "pointer",
           }}
         >
@@ -225,7 +218,7 @@ const WorkerBookings = ({
             margin: 0,
             fontSize: "24px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           My Bookings
@@ -242,12 +235,12 @@ const WorkerBookings = ({
             onChange={(e) => setFilterStatus(e.target.value)}
             style={{
               padding: "8px 12px",
-              border: `1px solid #d1d5db`,
+              border: `1px solid ${THEME.SECONDARY}30`,
               borderRadius: "6px",
               fontSize: "13px",
               fontFamily: "Poppins, sans-serif",
               backgroundColor: THEME.BG_PRIMARY,
-              color: "#1f2937",
+              color: "#1F2937",
               cursor: "pointer",
             }}
           >
@@ -268,7 +261,7 @@ const WorkerBookings = ({
             style={{
               textAlign: "center",
               padding: "40px 20px",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
           >
             <p style={{ margin: 0 }}>Loading bookings...</p>
@@ -281,8 +274,9 @@ const WorkerBookings = ({
               borderRadius: "12px",
               padding: "40px 20px",
               textAlign: "center",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
+            className="shadow-md transition-shadow duration-300"
           >
             <p style={{ margin: 0 }}>
               No bookings found
@@ -294,7 +288,7 @@ const WorkerBookings = ({
             <div
               style={{
                 fontSize: "12px",
-                color: "#6b7280",
+                color: "#6B7280",
                 marginBottom: "12px",
                 fontWeight: 600,
               }}

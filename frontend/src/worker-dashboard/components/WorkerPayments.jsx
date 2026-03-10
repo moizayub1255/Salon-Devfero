@@ -3,6 +3,7 @@ import { THEME } from "../../config/theme";
 import PaymentLink from "./PaymentLink";
 import CardPayment from "./CardPayment";
 import CashPayment from "./CashPayment";
+import { DollarSign, Clock, CheckCircle } from "lucide-react";
 
 const WorkerPayments = ({
   walkInPayments,
@@ -32,11 +33,11 @@ const WorkerPayments = ({
         border: `1px solid #e5e5e5`,
         borderRadius: "12px",
         padding: "20px",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         display: "flex",
         alignItems: "center",
         gap: "16px",
       }}
+      className="shadow-md hover:shadow-lg transition-shadow duration-300"
     >
       <div
         style={{
@@ -48,16 +49,19 @@ const WorkerPayments = ({
           alignItems: "center",
           justifyContent: "center",
           color: color,
-          fontSize: "28px",
         }}
       >
-        {icon}
+        {React.isValidElement(icon) ? (
+          icon
+        ) : (
+          <span style={{ fontSize: "28px" }}>{icon}</span>
+        )}
       </div>
       <div>
         <div
           style={{
             fontSize: "12px",
-            color: "#9ca3af",
+            color: "#6B7280",
             fontWeight: 500,
           }}
         >
@@ -67,7 +71,7 @@ const WorkerPayments = ({
           style={{
             fontSize: "24px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           {value}
@@ -91,7 +95,7 @@ const WorkerPayments = ({
             margin: "0 0 4px 0",
             fontSize: "24px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           Payments
@@ -100,7 +104,7 @@ const WorkerPayments = ({
           style={{
             margin: 0,
             fontSize: "14px",
-            color: "#6b7280",
+            color: "#6B7280",
           }}
         >
           Track walk-in payments and commission
@@ -116,19 +120,19 @@ const WorkerPayments = ({
         }}
       >
         <StatCard
-          icon="💰"
+          icon={<DollarSign size={28} />}
           title="Total Collected"
-          value={`₹${totalCollected.toFixed(0)}`}
+          value={`$${totalCollected.toFixed(0)}`}
           color={THEME.SECONDARY}
         />
         <StatCard
-          icon="⏳"
+          icon={<Clock size={28} />}
           title="Pending Payments"
           value={pendingPayments}
           color="#f59e0b"
         />
         <StatCard
-          icon="✅"
+          icon={<CheckCircle size={28} />}
           title="Completed"
           value={completedPayments}
           color="#10b981"
@@ -142,15 +146,15 @@ const WorkerPayments = ({
           border: `1px solid #e5e5e5`,
           borderRadius: "12px",
           padding: "24px",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         }}
+        className="shadow-md hover:shadow-lg transition-shadow duration-300"
       >
         <h3
           style={{
             margin: "0 0 16px 0",
             fontSize: "18px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           Record Payment
@@ -162,7 +166,7 @@ const WorkerPayments = ({
             display: "flex",
             gap: "4px",
             marginBottom: "20px",
-            borderBottom: `1px solid #e5e5e5`,
+            borderBottom: `1px solid ${THEME.SECONDARY}20`,
             overflowX: "auto",
           }}
         >
@@ -179,7 +183,7 @@ const WorkerPayments = ({
                 border: "none",
                 background: "none",
                 color:
-                  paymentMethod === method.id ? THEME.SECONDARY : "#9ca3af",
+                  paymentMethod === method.id ? THEME.SECONDARY : "#6B7280",
                 fontWeight: paymentMethod === method.id ? 600 : 500,
                 fontSize: "14px",
                 fontFamily: "Poppins, sans-serif",
@@ -245,15 +249,15 @@ const WorkerPayments = ({
           border: `1px solid #e5e5e5`,
           borderRadius: "12px",
           padding: "24px",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         }}
+        className="shadow-md hover:shadow-lg transition-shadow duration-300"
       >
         <h3
           style={{
             margin: "0 0 16px 0",
             fontSize: "18px",
             fontWeight: 700,
-            color: "#1f2937",
+            color: "#1F2937",
           }}
         >
           Payment History
@@ -261,7 +265,7 @@ const WorkerPayments = ({
 
         {loading ? (
           <div
-            style={{ textAlign: "center", padding: "20px", color: "#9ca3af" }}
+            style={{ textAlign: "center", padding: "20px", color: "#6B7280" }}
           >
             Loading...
           </div>
@@ -270,7 +274,7 @@ const WorkerPayments = ({
             style={{
               textAlign: "center",
               padding: "30px 20px",
-              color: "#9ca3af",
+              color: "#6B7280",
             }}
           >
             <p style={{ margin: 0 }}>No payments recorded yet</p>
@@ -290,7 +294,7 @@ const WorkerPayments = ({
               <thead>
                 <tr
                   style={{
-                    borderBottom: `1px solid #e5e5e5`,
+                    borderBottom: "1px solid #e5e5e5",
                   }}
                 >
                   <th
@@ -299,7 +303,7 @@ const WorkerPayments = ({
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -311,7 +315,7 @@ const WorkerPayments = ({
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -323,7 +327,7 @@ const WorkerPayments = ({
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -335,7 +339,7 @@ const WorkerPayments = ({
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -347,7 +351,7 @@ const WorkerPayments = ({
                       textAlign: "left",
                       fontWeight: 600,
                       fontSize: "12px",
-                      color: "#6b7280",
+                      color: "#6B7280",
                       textTransform: "uppercase",
                     }}
                   >
@@ -360,14 +364,14 @@ const WorkerPayments = ({
                   <tr
                     key={payment._id}
                     style={{
-                      borderBottom: `1px solid #f3f4f6`,
+                      borderBottom: `1px solid ${THEME.SECONDARY}10`,
                     }}
                   >
                     <td
                       style={{
                         padding: "12px",
                         fontSize: "14px",
-                        color: "#1f2937",
+                        color: "#1F2937",
                       }}
                     >
                       {payment.customerName || "Walk-In"}
@@ -380,13 +384,13 @@ const WorkerPayments = ({
                         color: THEME.SECONDARY,
                       }}
                     >
-                      ₹{payment.amount || 0}
+                      ${payment.amount || 0}
                     </td>
                     <td
                       style={{
                         padding: "12px",
                         fontSize: "14px",
-                        color: "#6b7280",
+                        color: "#6B7280",
                       }}
                     >
                       {payment.paymentMethod || "Cash"}
@@ -422,7 +426,7 @@ const WorkerPayments = ({
                       style={{
                         padding: "12px",
                         fontSize: "14px",
-                        color: "#6b7280",
+                        color: "#6B7280",
                       }}
                     >
                       {new Date(payment.createdAt).toLocaleDateString()}
