@@ -34,6 +34,12 @@ const WorkerDashboard = () => {
   const [inventoryModalBooking, setInventoryModalBooking] = useState(null);
   const [consumingInventory, setConsumingInventory] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth < 1024;
+    }
+    return false;
+  });
   const [leaveForm, setLeaveForm] = useState({
     leaveDate: "",
     duration: "1",
@@ -119,6 +125,28 @@ const WorkerDashboard = () => {
       if (es) es.close();
     };
   }, [currentUser]);
+
+  // Mobile detection and sidebar control
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (!mobile && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+
+    // Run immediately
+    checkMobile();
+
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Close sidebar when clicking overlay on mobile
+  const handleOverlayClick = () => {
+    setSidebarOpen(false);
+  };
 
   const loadBookings = async (staffId) => {
     try {
@@ -470,6 +498,7 @@ const WorkerDashboard = () => {
     >
       {/* Sidebar */}
       <WorkerSidebar
+        className={isMobile && sidebarOpen ? "sidebar-open" : ""}
         currentView={currentView}
         onTabChange={setCurrentView}
         staffUser={currentUser}
@@ -477,10 +506,11 @@ const WorkerDashboard = () => {
         onEditProfile={() => setShowEditProfile(true)}
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen(!sidebarOpen)}
+        isMobile={isMobile}
       />
 
       {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
+      {isMobile && sidebarOpen && (
         <div
           style={{
             position: "fixed",
@@ -490,29 +520,36 @@ const WorkerDashboard = () => {
             bottom: 0,
             backgroundColor: "rgba(0, 0, 0, 0.5)",
             zIndex: 99,
-            display: "none",
           }}
-          className="worker-sidebar-overlay open"
-          onClick={() => setSidebarOpen(false)}
+          onClick={handleOverlayClick}
         />
       )}
 
       {/* Top Nav */}
-      <nav style={{ paddingLeft: "260px" }}>
+      <nav
+        className="worker-topnav"
+        style={{
+          paddingLeft: isMobile ? "16px" : "260px",
+        }}
+      >
         <WorkerTopNav
           staffUser={currentUser}
           onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
           isMobileOpen={sidebarOpen}
+          isMobile={isMobile}
         />
       </nav>
 
       {/* Main Content */}
       <main
+        className="worker-main-content"
         style={{
-          marginLeft: "260px",
-          marginTop: "64px",
+          marginLeft: isMobile ? "0" : "260px",
+          marginTop: isMobile ? "56px" : "64px",
           backgroundColor: THEME.BG_PRIMARY,
-          minHeight: "calc(100vh - 64px)",
+          minHeight: isMobile ? "calc(100vh - 56px)" : "calc(100vh - 64px)",
+          padding: isMobile ? "16px" : "24px",
+          transition: "margin-left 0.3s ease",
         }}
       >
         <div className="worker-dashboard-content">

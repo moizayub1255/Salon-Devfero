@@ -2,15 +2,15 @@ import React from "react";
 import { THEME } from "../../config/theme";
 import Avatar from "../../components/Avatar";
 
-const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
+const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
   return (
     <div
       style={{
         position: "fixed",
         top: 0,
-        left: "260px",
+        left: isMobile ? 0 : "260px",
         right: 0,
-        height: "64px",
+        height: isMobile ? "56px" : "64px",
         backgroundColor: THEME.BG_PRIMARY,
         borderBottom: `1px solid #e5e5e5`,
         display: "flex",
@@ -19,48 +19,67 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
         paddingRight: "24px",
         zIndex: 30,
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        transition: "left 0.3s ease",
+        transition: "left 0.3s ease, height 0.3s ease",
       }}
     >
-      {/* Mobile Menu Button */}
+      {/* Mobile Menu Button - Always visible for testing */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          paddingLeft: "24px",
+          paddingLeft: "16px",
         }}
       >
         <button
           onClick={onMenuToggle}
           style={{
-            display: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             background: "none",
             border: "none",
             cursor: "pointer",
             padding: "8px",
             fontSize: "20px",
+            color: "#1F2937",
           }}
-          className="worker-mobile-menu-btn"
+          aria-label="Toggle menu"
         >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M4 6h16M4 12h16M4 18h16"
-            />
-          </svg>
+          {isMobileOpen ? (
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          )}
         </button>
         <h2
           style={{
             margin: 0,
-            fontSize: "18px",
+            fontSize: isMobile ? "16px" : "18px",
             fontWeight: 600,
             color: "#1F2937",
           }}
@@ -89,10 +108,6 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen }) => {
           <div
             style={{
               textAlign: "right",
-              display: "none",
-              "@media (max-width: 768px)": {
-                display: "none",
-              },
             }}
             className="worker-user-info"
           >

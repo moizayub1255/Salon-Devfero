@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { THEME } from "../../config/theme";
-import { useLocation } from "react-router-dom";
 import Avatar from "../../components/Avatar";
 
 const WorkerSidebar = ({
@@ -11,30 +10,9 @@ const WorkerSidebar = ({
   onEditProfile,
   isOpen,
   onToggle,
+  isMobile,
+  className = "",
 }) => {
-  const location = useLocation();
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  // Close sidebar on mobile when tab changes
-  useEffect(() => {
-    if (isMobile && isOpen) {
-      const timer = setTimeout(() => {
-        onToggle();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [currentView]);
-
   const navItems = [
     {
       id: "dashboard",
@@ -114,81 +92,209 @@ const WorkerSidebar = ({
     },
   ];
 
-  const handleTabClick = (tabId) => {
-    onTabChange(tabId);
+  // Base sidebar style
+  const sidebarStyle = {
+    position: "fixed",
+    left: 0,
+    top: 0,
+    height: "100vh",
+    width: "260px",
+    backgroundColor: THEME.BG_PRIMARY,
+    color: "#1F2937",
+    boxShadow: "2px 0 16px 2px rgba(0, 0, 0, 0.08)",
+    borderRight: "1px solid #e5e5e5",
+    transition: "transform 0.3s ease-in-out",
+    zIndex: 100,
   };
 
-  const handleLogoutClick = () => {
-    if (onLogout) {
-      onLogout();
-    }
+  // Mobile-specific styles
+  const mobileStyles = {
+    ...sidebarStyle,
+    transform: isOpen ? "translateX(0)" : "translateX(-100%)",
+    boxShadow: isOpen ? "4px 0 20px rgba(0,0,0,0.2)" : "none",
   };
 
-  return (
-    <aside
-      style={{
-        position: isMobile && !isOpen ? "fixed" : "fixed",
-        left: 0,
-        top: 0,
-        height: "100vh",
-        width: isMobile && !isOpen ? 0 : "260px",
-        backgroundColor: THEME.BG_PRIMARY,
-        color: "#1F2937",
-        zIndex: 40,
-        overflow: "hidden",
-        boxShadow: "2px 0 16px 2px rgba(0, 0, 0, 0.08)",
-        borderRight: `1px solid #e5e5e5`,
-        transition: "width 0.3s ease",
-      }}
-    >
-      {/* Header */}
-      <div
-        // style={{
-        //   padding: "20px",
-        //   borderBottom: `1px solid #e5e5e5`,
-        //   display: "flex",
-        //   justifyContent: "space-between",
-        //   alignItems: "center",
-        // }}
-      >
-        {/* <h1
-          style={{
-            margin: 0,
-            fontSize: "20px",
-            fontWeight: 700,
-            color: THEME.SECONDARY,
-          }}
-        >
-          Staff
-        </h1> */}
-        {isMobile && (
-          <button
+  // Desktop styles
+  const desktopStyles = {
+    ...sidebarStyle,
+    zIndex: 40,
+  };
+
+  // If on mobile, add overlay when sidebar is open
+  if (isMobile) {
+    return (
+      <>
+        {/* Overlay */}
+        {isOpen && (
+          <div
             onClick={onToggle}
             style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: "4px",
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              zIndex: 99,
+              transition: "opacity 0.3s ease-in-out",
+            }}
+          />
+        )}
+
+        {/* Sidebar */}
+        <aside className={className} style={mobileStyles}>
+          <div
+            style={{
+              padding: "16px",
+              display: "flex",
+              justifyContent: "flex-end",
             }}
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+            <button
+              onClick={onToggle}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                padding: "4px",
+              }}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M6 18L18 6M6 6l12 12"
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+          {staffUser && (
+            <div
+              style={{
+                padding: "16px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                borderBottom: "1px solid #e5e5e5",
+              }}
+            >
+              <Avatar
+                user={staffUser}
+                name={staffUser.name || "Staff"}
+                size={40}
+                accent={THEME.SECONDARY}
               />
-            </svg>
-          </button>
-        )}
-      </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: "14px",
+                    color: "#1f2937",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {staffUser.name || "Staff Member"}
+                </div>
+                <div style={{ fontSize: "12px", color: "#9ca3af" }}>
+                  {staffUser.role || "Staff"}
+                </div>
+              </div>
+            </div>
+          )}
+          <nav style={{ padding: "12px" }}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  onTabChange(item.id);
+                  onToggle(); // Close sidebar after navigation on mobile
+                }}
+                style={{
+                  width: "100%",
+                  padding: "12px 16px",
+                  marginBottom: "4px",
+                  border: "none",
+                  background:
+                    currentView === item.id ? THEME.PRIMARY : "transparent",
+                  color: currentView === item.id ? "#FFFFFF" : "#6b7280",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  borderRadius: "8px",
+                  fontWeight: currentView === item.id ? 600 : 500,
+                  fontSize: "14px",
+                }}
+              >
+                {item.icon}
+                <span style={{ flex: 1, textAlign: "left" }}>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+          <div
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              padding: "12px",
+              borderTop: "1px solid #e5e5e5",
+            }}
+          >
+            <button
+              onClick={onEditProfile}
+              style={{
+                width: "100%",
+                padding: "12px",
+                marginBottom: "8px",
+                border: "none",
+                background: "#f3f4f6",
+                color: "#374151",
+                cursor: "pointer",
+                borderRadius: "8px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                justifyContent: "center",
+              }}
+            >
+              Edit Profile
+            </button>
+            <button
+              onClick={onLogout}
+              style={{
+                width: "100%",
+                padding: "12px",
+                border: "none",
+                background: `${THEME.SECONDARY}15`,
+                color: THEME.SECONDARY,
+                cursor: "pointer",
+                borderRadius: "8px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                justifyContent: "center",
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        </aside>
+      </>
+    );
+  }
 
-      {/* User Profile Card */}
+  // Desktop - always visible
+  return (
+    <aside className={className} style={desktopStyles}>
       {staffUser && (
         <div
           style={{
@@ -196,7 +302,7 @@ const WorkerSidebar = ({
             display: "flex",
             alignItems: "center",
             gap: "12px",
-            borderBottom: `1px solid #e5e5e5`,
+            borderBottom: "1px solid #e5e5e5",
           }}
         >
           <Avatar
@@ -205,12 +311,7 @@ const WorkerSidebar = ({
             size={40}
             accent={THEME.SECONDARY}
           />
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div
               style={{
                 fontWeight: 600,
@@ -223,24 +324,17 @@ const WorkerSidebar = ({
             >
               {staffUser.name || "Staff Member"}
             </div>
-            <div
-              style={{
-                fontSize: "12px",
-                color: "#9ca3af",
-              }}
-            >
+            <div style={{ fontSize: "12px", color: "#9ca3af" }}>
               {staffUser.role || "Staff"}
             </div>
           </div>
         </div>
       )}
-
-      {/* Navigation Items */}
       <nav style={{ padding: "12px" }}>
         {navItems.map((item) => (
           <button
             key={item.id}
-            onClick={() => handleTabClick(item.id)}
+            onClick={() => onTabChange(item.id)}
             style={{
               width: "100%",
               padding: "12px 16px",
@@ -254,41 +348,15 @@ const WorkerSidebar = ({
               alignItems: "center",
               gap: "12px",
               borderRadius: "8px",
-              transition: "all 0.2s ease",
               fontWeight: currentView === item.id ? 600 : 500,
               fontSize: "14px",
-              fontFamily: "Poppins, sans-serif",
-            }}
-            onMouseEnter={(e) => {
-              if (currentView !== item.id) {
-                e.currentTarget.style.backgroundColor = "#f3f4f6";
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (currentView !== item.id) {
-                e.currentTarget.style.backgroundColor = "transparent";
-              }
             }}
           >
-            <span style={{ display: "flex", alignItems: "center" }}>
-              {item.icon}
-            </span>
+            {item.icon}
             <span style={{ flex: 1, textAlign: "left" }}>{item.label}</span>
-            {currentView === item.id && (
-              <div
-                style={{
-                  width: "4px",
-                  height: "4px",
-                  borderRadius: "50%",
-                  backgroundColor: THEME.SECONDARY,
-                }}
-              />
-            )}
           </button>
         ))}
       </nav>
-
-      {/* Footer Actions */}
       <div
         style={{
           position: "absolute",
@@ -296,91 +364,44 @@ const WorkerSidebar = ({
           left: 0,
           right: 0,
           padding: "12px",
-          borderTop: `1px solid #e5e5e5`,
-          backgroundColor: THEME.BG_PRIMARY,
+          borderTop: "1px solid #e5e5e5",
         }}
       >
         <button
-          onClick={() => onEditProfile?.()}
+          onClick={onEditProfile}
           style={{
             width: "100%",
-            padding: "12px 16px",
+            padding: "12px",
             marginBottom: "8px",
             border: "none",
             background: "#f3f4f6",
             color: "#374151",
             cursor: "pointer",
             borderRadius: "8px",
-            transition: "all 0.2s ease",
-            fontWeight: 500,
-            fontSize: "14px",
-            fontFamily: "Poppins, sans-serif",
             display: "flex",
             alignItems: "center",
             gap: "8px",
             justifyContent: "center",
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#e5e7eb";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "#f3f4f6";
-          }}
         >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-            />
-          </svg>
           Edit Profile
         </button>
         <button
-          onClick={handleLogoutClick}
+          onClick={onLogout}
           style={{
             width: "100%",
-            padding: "12px 16px",
+            padding: "12px",
             border: "none",
             background: `${THEME.SECONDARY}15`,
             color: THEME.SECONDARY,
             cursor: "pointer",
             borderRadius: "8px",
-            transition: "all 0.2s ease",
-            fontWeight: 500,
-            fontSize: "14px",
-            fontFamily: "Poppins, sans-serif",
             display: "flex",
             alignItems: "center",
             gap: "8px",
             justifyContent: "center",
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = `${THEME.SECONDARY}25`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = `${THEME.SECONDARY}15`;
-          }}
         >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-            />
-          </svg>
           Logout
         </button>
       </div>
