@@ -31,7 +31,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
           paddingLeft: "16px",
         }}
       >
-        <button
+        {/* <button
           onClick={onMenuToggle}
           style={{
             display: "flex",
@@ -75,7 +75,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
               />
             </svg>
           )}
-        </button>
+        </button> */}
         <h2
           style={{
             margin: 0,

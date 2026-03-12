@@ -207,13 +207,34 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
           <div className="modal-actions">
             <button
               type="button"
+              style={{
+                backgroundColor: "#f8fafc",
+                color: "#475569",
+                border: "1px solid #e2e8f0",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+              }}
               onClick={onClose}
-              className="btn-secondary"
               disabled={loading}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={loading}>
+            <button
+              type="submit"
+              style={{
+                background: "linear-gradient(135deg, #D43365, #B22B53)",
+                color: "white",
+                border: "none",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+                cursor: loading ? "not-allowed" : "pointer",
+                opacity: loading ? 0.7 : 1,
+                boxShadow: "0 4px 15px rgba(212, 51, 101, 0.3)",
+              }}
+              disabled={loading}
+            >
               {loading ? "Saving..." : "Save Changes"}
             </button>
           </div>
@@ -224,4 +245,3 @@ const EditServiceModal = ({ service, staffUsers, onSave, onClose }) => {
 };
 
 export default EditServiceModal;
-

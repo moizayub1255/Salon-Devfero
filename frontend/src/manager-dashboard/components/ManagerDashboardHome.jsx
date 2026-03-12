@@ -102,7 +102,7 @@ const ManagerDashboardHome = ({
           />
         </svg>
       ),
-      gradient: "linear-gradient(135deg, #D43365 0%, #E993AE 100%)",
+      gradient: `linear-gradient(135deg, ${THEME.PRIMARY} 0%, ${THEME.PRIMARY_DARK} 100%)`,
       actionText: "Manage Staff",
     },
     {

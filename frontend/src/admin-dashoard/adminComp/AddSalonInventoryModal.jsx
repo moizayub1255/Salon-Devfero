@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { THEME } from "../../config/theme";
 
 const AddSalonInventoryModal = ({
   isOpen = false,
@@ -325,18 +326,39 @@ const AddSalonInventoryModal = ({
           <div className="modal-footer">
             <button
               type="button"
-              className="btn-secondary"
+              style={{
+                backgroundColor: "#f8fafc",
+                color: "#475569",
+                border: "1px solid #e2e8f0",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+              }}
               onClick={onClose}
               disabled={isLoading}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={isLoading}>
+            <button
+              type="submit"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                color: "white",
+                border: "none",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+                cursor: isLoading ? "not-allowed" : "pointer",
+                opacity: isLoading ? 0.7 : 1,
+                boxShadow: "0 4px 15px rgba(0, 128, 0, 0.3)",
+              }}
+              disabled={isLoading}
+            >
               {isLoading
                 ? "Saving..."
                 : itemToEdit
-                ? "Update Item"
-                : "Add Item"}
+                  ? "Update Item"
+                  : "Add Item"}
             </button>
           </div>
         </form>
@@ -346,4 +368,3 @@ const AddSalonInventoryModal = ({
 };
 
 export default AddSalonInventoryModal;
-

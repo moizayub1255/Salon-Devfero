@@ -584,7 +584,12 @@ const ManagerStaff = ({
                       {assignedServices.slice(0, 3).map((svc) => (
                         <span
                           key={svc.key}
-                          className="inline-block px-2 py-1 bg-pink-100 text-pink-700 text-xs font-medium rounded-md border border-pink-300"
+                          className="inline-block px-2 py-1 text-xs font-medium rounded-md border"
+                          style={{
+                            backgroundColor: THEME.ADMIN_TAB_BG + "dd",
+                            color: THEME.PRIMARY,
+                            borderColor: THEME.PRIMARY + "88",
+                          }}
                         >
                           {svc.name}
                         </span>

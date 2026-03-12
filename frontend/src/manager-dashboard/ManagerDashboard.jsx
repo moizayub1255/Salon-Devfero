@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "../components/Toast";
+import { useToast } from "../../components/Toast";
 import ManagerSidebar from "./components/ManagerSidebar";
-import { THEME } from "../config/theme";
+import { THEME } from "../../config/theme";
 import ManagerStaffManagement from "./components/ManagerStaffManagement";
 import ManagerLeaveRequests from "./components/ManagerLeaveRequests";
 import ManagerInventory from "./components/ManagerInventory";
 import ManagerDashboardHome from "./components/ManagerDashboardHome";
+import EditProfile from "../../components/EditProfile";
 
 import "../manager-dashboard/styles/manager-dashboard.css";
 
@@ -23,7 +24,6 @@ const ManagerDashboard = () => {
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({});
   const toast = useToast();
 
   useEffect(() => {
@@ -49,11 +49,6 @@ const ManagerDashboard = () => {
           if (userRole.toLowerCase() === "manager") {
             const user = data.user;
             setManagerUser(user);
-            setProfileForm({
-              name: user.name || "",
-              email: user.email || "",
-              phone: user.phone || "",
-            });
           } else {
             toast.push("Access denied. Manager role required.", "error");
             navigate("/signin");
@@ -67,11 +62,6 @@ const ManagerDashboard = () => {
         const user = stored ? JSON.parse(stored) : null;
         if (user && user.role && user.role.toLowerCase() === "manager") {
           setManagerUser(user);
-          setProfileForm({
-            name: user.name || "",
-            email: user.email || "",
-            phone: user.phone || "",
-          });
         } else {
           navigate("/signin");
         }
@@ -151,7 +141,7 @@ const ManagerDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [API_BASE]);
 
   const loadLeaveRequests = useCallback(async () => {
     try {
@@ -200,7 +190,7 @@ const ManagerDashboard = () => {
       console.error("Error loading leave requests:", error);
       setLeaveRequests([]);
     }
-  }, []);
+  }, [USER_API_BASE]);
 
   useEffect(() => {
     if (!managerUser) return;
@@ -233,7 +223,7 @@ const ManagerDashboard = () => {
     });
 
     return () => es && es.close();
-  }, [managerUser]);
+  }, [managerUser, USER_API_BASE]);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -242,32 +232,8 @@ const ManagerDashboard = () => {
     navigate("/signin");
   };
 
-  const handleProfileUpdate = async (e) => {
-    e.preventDefault();
-    if (!managerUser?._id)
-      return toast.push("Manager user not loaded", "error");
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`/api/users/${managerUser._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(profileForm),
-      });
-
-      if (!response.ok) throw new Error();
-
-      const updatedUser = await response.json();
-      setManagerUser(updatedUser);
-      localStorage.setItem("managerUser", JSON.stringify(updatedUser));
-      setShowEditProfile(false);
-      toast.push("Profile updated successfully", "success");
-    } catch {
-      toast.push("Error updating profile", "error");
-    }
+  const handleCloseProfile = () => {
+    setShowEditProfile(false);
   };
 
   const renderContent = () => {
@@ -306,7 +272,7 @@ const ManagerDashboard = () => {
   };
 
   return (
-    <div className="manager-dashboard-container bg-white">
+    <div className="manager-dashboard-container bg-white min-h-screen">
       <ManagerSidebar
         currentView={currentView}
         onViewChange={setCurrentView}
@@ -318,92 +284,79 @@ const ManagerDashboard = () => {
       />
 
       <div
-        className={`manager-content ${
-          sidebarOpen ? "sidebar-open" : "sidebar-closed"
+        className={`manager-content flex-1 transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-16"
         }`}
-        style={{
-          marginLeft: sidebarOpen ? "260px" : "0",
-          transition: "margin-left 0.3s ease",
-        }}
       >
         {renderContent()}
       </div>
 
+      {/* Professional Edit Profile Modal */}
       {showEditProfile && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div
-              className="p-6 rounded-t-lg"
-              style={{ background: THEME.PRIMARY }}
-            >
-              <h2 className="text-xl font-bold text-white">Edit Profile</h2>
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in zoom-in duration-200"
+            onClick={handleCloseProfile}
+          />
+
+          {/* Modal */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in zoom-in duration-200">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-gray-100 animate-in slide-in-from-bottom-4 duration-200">
+              {/* Header */}
+              <div
+                className="p-6 pb-4 border-b border-gray-100"
+                style={{ background: THEME.PRIMARY }}
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                    <svg
+                      className="w-7 h-7"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                      />
+                    </svg>
+                    Edit Profile
+                  </h2>
+                  <button
+                    onClick={handleCloseProfile}
+                    className="p-2 hover:bg-white/20 rounded-xl transition-all duration-200"
+                    aria-label="Close"
+                  >
+                    <svg
+                      className="w-6 h-6 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 pb-8">
+                <EditProfile
+                  initialUser={managerUser}
+                  onClose={handleCloseProfile}
+                />
+              </div>
             </div>
-
-            <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  value={profileForm.name || ""}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, name: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={profileForm.email || ""}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, email: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  value={profileForm.phone || ""}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, phone: e.target.value })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowEditProfile(false)}
-                  className="flex-1 px-4 py-2 border rounded-lg"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 rounded-lg text-white"
-                  style={{ background: THEME.PRIMARY }}
-                >
-                  Update Profile
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { THEME } from "../../config/theme";
 
 const AddStaffModal = ({
   onClose,
@@ -95,9 +96,19 @@ const AddStaffModal = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-form space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="modal-form space-y-4 transition-all"
+        >
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            <div
+              className="mb-4 p-3 border rounded-lg text-sm"
+              style={{
+                backgroundColor: "#FEF2F2",
+                borderColor: "#FECACA",
+                color: "#DC2626",
+              }}
+            >
               {error}
             </div>
           )}
@@ -225,13 +236,34 @@ const AddStaffModal = ({
           <div className="modal-footer">
             <button
               type="button"
-              className="btn-secondary"
+              style={{
+                backgroundColor: "#f8fafc",
+                color: "#475569",
+                border: "1px solid #e2e8f0",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+              }}
               onClick={onClose}
               disabled={isLoading}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={isLoading}>
+            <button
+              type="submit"
+              style={{
+                background: `linear-gradient(135deg, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                color: "white",
+                border: "none",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                fontWeight: "600",
+                cursor: isLoading ? "not-allowed" : "pointer",
+                opacity: isLoading ? 0.7 : 1,
+                boxShadow: "0 4px 15px rgba(0, 128, 0, 0.3)",
+              }}
+              disabled={isLoading}
+            >
               {isLoading ? "Creating..." : "Add Staff"}
             </button>
           </div>

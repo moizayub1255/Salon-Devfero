@@ -2,7 +2,7 @@ export const THEME = {
   // Primary Colors - Used for gradients and primary buttons
   PRIMARY: "#D43365", // Primary pink/magenta accent (used as gradient start)
   PRIMARY_DARK: "#B22B53", // Darker shade for gradient end / hover
-  PRIMARY_LIGHT: "#E993AE", // Lighter shade (optional)
+  PRIMARY_LIGHT: "#E993AE", // Lighter shade 
 
   // Secondary Color - Primary working color
   SECONDARY: "#D43365", // Pink/Magenta accent - Primary working color

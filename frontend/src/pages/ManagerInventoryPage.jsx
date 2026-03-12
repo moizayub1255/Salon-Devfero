@@ -248,9 +248,9 @@ const ManagerInventoryPage = () => {
       {/* Main Content Area */}
       <div
         className="flex-1 min-w-0 overflow-x-hidden"
-        style={{ marginTop: "64px" }}
+        style={{ marginTop: "70px" }}
       >
-        <main className="p-2 md:p-4 md:ml-64">
+        <main className="pt-1 p-1 md:pt-2 md:p-2 md:ml-64">
           <div className="max-w-7xl mx-auto">
             <div className="inventory-page-container">
               {/* Page Header */}

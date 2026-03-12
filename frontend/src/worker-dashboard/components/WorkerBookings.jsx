@@ -119,7 +119,7 @@ const WorkerBookings = ({
         </div>
         <div>
           <span style={{ fontWeight: 600, color: "#1F2937" }}>
-            {booking.startTime || "N/A"}
+            {booking.timeSlot || "N/A"}
           </span>
         </div>
         <div>

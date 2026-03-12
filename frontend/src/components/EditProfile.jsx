@@ -4,7 +4,7 @@ import { THEME } from "../config/theme";
 
 const USER_API = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
-const EditProfile = ({ initialUser }) => {
+const EditProfile = ({ initialUser, onClose }) => {
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -107,6 +107,7 @@ const EditProfile = ({ initialUser }) => {
           window.dispatchEvent(new Event("userChanged"));
         } catch (e) {}
         toast.push("Profile updated", "success");
+        onClose?.();
         setForm((f) => ({ ...f, password: "" }));
       } else {
         toast.push(data.message || "Failed to update profile", "error");
@@ -120,7 +121,7 @@ const EditProfile = ({ initialUser }) => {
   };
 
   return (
-    <div className="bg-white rounded-md shadow p-4">
+    <div className="space-y-4">
       <h3 className="text-lg font-semibold mb-3">Edit Profile</h3>
       {loading ? (
         <div className="text-gray-500">Loading...</div>
