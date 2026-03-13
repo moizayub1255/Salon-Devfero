@@ -1,0 +1,393 @@
+/* User Dashboard Styles - Professional, Responsive, Theme-Compliant */
+
+/* CSS Variables - Matching theme.js */
+:root {
+  --primary: #d43365;
+  --primary-dark: #b22b53;
+  --primary-light: #e993ae;
+  --bg-primary: #ffffff;
+  --bg-light: #f7e9e3;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --border: #e5e7eb;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --sidebar-width: 260px;
+  --header-height: 70px;
+}
+
+/* Main container - flexbox layout matching manager/worker */
+.user-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  font-family: "Poppins", sans-serif;
+}
+
+/* Typography - Playfair Display for headings */
+.user-dashboard-container h1,
+.user-dashboard-container h2,
+.user-dashboard-container h3,
+.user-dashboard-container h4,
+.user-dashboard-container h5,
+.user-dashboard-container h6 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.user-dashboard-container h2 {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+@media (max-width: 768px) {
+  .user-dashboard-container h2 {
+    font-size: 20px;
+  }
+}
+
+/* Sidebar - Fixed left, matching manager */
+.user-dashboard-container > aside {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  background: var(--bg-primary);
+  z-index: 50;
+  box-shadow:
+    var(--shadow-lg),
+    2px 0 16px rgba(0, 0, 0, 0.08);
+  border-right: 1px solid var(--border);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+}
+
+/* Top Navigation - Fixed */
+.user-topnav {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--header-height);
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  box-shadow: var(--shadow-sm);
+  transition: left 0.3s ease;
+}
+
+/* Main Content Area */
+.user-main-content {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--header-height);
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  min-height: calc(100vh - var(--header-height));
+  transition: margin-left 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+  .user-topnav {
+    left: 0;
+  }
+
+  .user-main-content {
+    margin-left: 0;
+  }
+
+  .user-dashboard-container > aside {
+    transform: translateX(-100%);
+  }
+
+  .user-dashboard-container > aside.sidebar-open {
+    transform: translateX(0);
+  }
+}
+
+/* Mobile overlay */
+.user-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 45;
+}
+
+@media (max-width: 1024px) {
+  .user-sidebar-overlay.active {
+    display: block;
+  }
+}
+
+/* Cards - Professional with hover effects */
+.user-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.user-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+
+/* Bookings specific cards */
+.user-booking-card {
+  border-left: 4px solid var(--primary-light);
+}
+
+.user-booking-card:hover {
+  border-left-color: var(--primary);
+}
+
+/* Status badges */
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-confirmed {
+  background: rgba(34, 197, 94, 0.1);
+  color: #15803d;
+}
+
+.status-pending {
+  background: rgba(251, 191, 36, 0.1);
+  color: #b45309;
+}
+
+.status-cancelled {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.status-completed {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+/* Buttons */
+.user-btn {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 14px rgba(212, 51, 101, 0.4);
+}
+
+.user-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(212, 51, 101, 0.5);
+}
+
+.user-btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary-light);
+}
+
+.user-btn-secondary:hover {
+  background: var(--primary-light);
+}
+
+/* Edit button - matches current but enhanced */
+.edit-profile-btn {
+  padding: 8px 16px;
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.edit-profile-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Responsive padding */
+@media (max-width: 768px) {
+  .user-main-content {
+    padding: 16px;
+  }
+
+  .user-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-main-content {
+    padding: 12px;
+  }
+
+  .user-card {
+    padding: 16px;
+  }
+}
+
+/* Custom Scrollbars */
+.user-main-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.user-main-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.user-main-content::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.5);
+  border-radius: 4px;
+}
+
+.user-main-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Loading states */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-secondary);
+}
+
+.empty-state svg {
+  height: 64px;
+  width: 64px;
+  opacity: 0.5;
+  margin-bottom: 16px;
+}
+
+/* Responsive Grid for future stats */
+.user-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 640px) {
+  .user-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Nav item active state */
+.nav-item {
+  padding: 12px 20px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.nav-item:hover {
+  background: var(--bg-light);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, var(--primary-light), var(--bg-light));
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Modal overlay */
+.user-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.user-modal {
+  background: var(--bg-primary);
+  border-radius: 20px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+}
+
+.user-modal-header {
+  padding: 24px 32px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-radius: 20px 20px 0 0;
+}
+
+/* Responsive table/grid for bookings */
+.user-bookings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .user-bookings-grid {
+    gap: 20px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .user-dashboard-container > aside,
+  .user-topnav,
+  .no-print {
+    display: none !important;
+  }
+
+  .user-main-content {
+    margin: 0 !important;
+  }
+}

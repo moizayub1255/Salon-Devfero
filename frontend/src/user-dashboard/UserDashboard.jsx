@@ -1,162 +1,216 @@
-import React, { useEffect, useState } from "react";
-import Layout from "../components/Layout";
+import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import UserSidebar from "./components/UserSidebar";
+import UserTopNav from "./components/UserTopNav";
+import UserBookings from "./components/UserBookings";
+import EditProfileModal from "./components/EditProfileModal";
+import DashboardHome from "./components/DashboardHome";
 import { useToast } from "../components/Toast";
-import EditProfile from "../components/EditProfile";
+import { THEME } from "../config/theme";
+import "./styles/user-dashboard.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const UserDashboard = () => {
-  const [bookings, setBookings] = useState([]);
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [showEdit, setShowEdit] = useState(false);
+  const navigate = useNavigate();
   const toast = useToast();
 
+  // State
+  const [currentView, setCurrentView] = useState("dashboard");
+  const [user, setUser] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [cancellingBooking, setCancellingBooking] = useState(null);
+
+  // Load data on mount
   useEffect(() => {
-    const stored = localStorage.getItem("user");
-    if (!stored) return; // not logged in
-    const u = JSON.parse(stored);
-    // Load bookings
-    fetch(`${API_BASE}/bookings?userId=${encodeURIComponent(u.id)}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) setBookings(data.data.bookings || []);
-        else toast.push("Failed to load bookings", "error");
-      })
-      .catch((e) => {
-        console.error(e);
-        toast.push("Failed to load bookings", "error");
-      });
-    // Load services for name mapping
-    fetch(`${API_BASE}/services`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success && res.data) {
-          const svcData = res.data.services;
+    const init = async () => {
+      const stored = localStorage.getItem("user");
+      if (!stored) {
+        toast.push("Please sign in to access your dashboard", "error");
+        navigate("/signin");
+        return;
+      }
+
+      const u = JSON.parse(stored);
+      setUser(u);
+
+      setLoading(true);
+      try {
+        // Load bookings
+        const bookingsRes = await fetch(
+          `${API_BASE}/bookings?userId=${encodeURIComponent(u.id)}`,
+        );
+        const bookingsData = await bookingsRes.json();
+        if (bookingsData.success) {
+          setBookings(bookingsData.data.bookings || []);
+        } else {
+          toast.push("Failed to load bookings", "error");
+        }
+
+        // Load services
+        const servicesRes = await fetch(`${API_BASE}/services`);
+        const servicesData = await servicesRes.json();
+        if (servicesData.success && servicesData.data) {
+          const svcData = servicesData.data.services;
           const normalizedServices = Array.isArray(svcData)
             ? svcData.map((s) => ({ key: s.key, name: s.name || s.key }))
             : Object.keys(svcData || {}).map((k) => ({
                 key: k,
-                name: svcData[k].name || k,
+                name: svcData[k]?.name || k,
               }));
           setServices(normalizedServices);
         }
-      })
-      .catch(() => {});
+      } catch (error) {
+        console.error("Load error:", error);
+        toast.push("Failed to load dashboard data", "error");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    init();
+  }, [navigate, toast]);
+
+  // Responsive sidebar
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (!mobile) setSidebarOpen(false);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  return (
-    <Layout>
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="flex justify-end mb-4">
-          <button
-            className="px-3 py-1 border rounded bg-white"
-            onClick={() => setShowEdit((s) => !s)}
-          >
-            {showEdit ? "Close Edit" : "Edit Profile"}
-          </button>
-        </div>
-        {showEdit && (
-          <div className="mb-6">
-            <EditProfile
-              initialUser={JSON.parse(localStorage.getItem("user") || "null")}
-            />
-          </div>
-        )}
-        <h2 className="text-2xl font-bold mb-4">My Bookings</h2>
-        {!localStorage.getItem("user") && (
-          <div className="p-4 bg-yellow-50 border rounded">
-            You are not logged in. Bookings made while not logged in won't
-            appear here.
-          </div>
-        )}
+  // Handle booking cancellation
+  const handleCancelBooking = useCallback(
+    async (bookingId) => {
+      setCancellingBooking(bookingId);
+      try {
+        const res = await fetch(`${API_BASE}/bookings/${bookingId}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "User requested cancellation" }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setBookings((prev) =>
+            prev.map((b) =>
+              b._id === bookingId ? { ...b, status: "Cancelled" } : b,
+            ),
+          );
+          toast.push("Booking cancelled successfully", "success");
+        } else {
+          toast.push(data.message || "Failed to cancel", "error");
+        }
+      } catch (e) {
+        toast.push("Failed to cancel booking", "error");
+      } finally {
+        setCancellingBooking(null);
+      }
+    },
+    [toast],
+  );
 
-        <div className="mt-4 space-y-3">
-          {bookings.length === 0 && (
-            <div className="text-gray-500">No bookings found</div>
-          )}
-          {bookings.map((b) => {
-            const nameByKey = Object.fromEntries(
-              services.map((s) => [s.key, s.name])
-            );
-            const svcName =
-              nameByKey[b.serviceId] || b.serviceName || b.serviceId;
-            const appointment = new Date(
-              `${new Date(b.date).toDateString()} ${b.timeSlot}`
-            );
-            const hoursLeft =
-              (appointment.getTime() - Date.now()) / (1000 * 60 * 60);
-            const canCancel =
-              b.status !== "Cancelled" &&
-              b.status !== "Completed" &&
-              hoursLeft >= 3;
-            const onCancel = async () => {
-              if (!confirm("Are you sure you want to cancel this booking?"))
-                return;
-              try {
-                setLoading(true);
-                const res = await fetch(`${API_BASE}/bookings/${b._id}`, {
-                  method: "DELETE",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    reason: "User requested cancellation",
-                  }),
-                });
-                const data = await res.json();
-                if (data.success) {
-                  toast.push("Booking cancelled", "success");
-                  // Refresh list locally
-                  setBookings((prev) =>
-                    prev.map((x) =>
-                      x._id === b._id ? { ...x, status: "Cancelled" } : x
-                    )
-                  );
-                } else {
-                  toast.push(
-                    data.message || "Failed to cancel booking",
-                    "error"
-                  );
-                }
-              } catch (e) {
-                console.error(e);
-                toast.push("Failed to cancel booking", "error");
-              } finally {
-                setLoading(false);
-              }
-            };
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    window.dispatchEvent(new Event("userChanged"));
+    toast.push("Logged out successfully", "success");
+    navigate("/signin");
+  };
 
-            return (
-              <div key={b._id} className="border rounded p-3">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="font-semibold">{svcName}</div>
-                    <div className="text-sm text-gray-600">
-                      {new Date(b.date).toLocaleDateString()} — {b.timeSlot}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-sm">{b.status}</div>
-                    {canCancel && (
-                      <button
-                        className="px-3 py-1 rounded disabled:opacity-50"
-                        style={{
-                          color: "#732E9B",
-                          border: "1px solid #732E9B",
-                        }}
-                        onClick={onCancel}
-                        disabled={loading}
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+  const renderContent = () => {
+    switch (currentView) {
+      case "dashboard":
+        return (
+          <DashboardHome user={user} bookings={bookings} services={services} />
+        );
+      case "bookings":
+        return (
+          <UserBookings
+            bookings={bookings}
+            services={services}
+            onCancelBooking={handleCancelBooking}
+            loading={loading || cancellingBooking}
+          />
+        );
+      case "profile":
+        setShowEditProfile(true);
+        return (
+          <div className="user-card p-12 text-center">
+            <div className="loading">Profile loading...</div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (loading && !user) {
+    return (
+      <div className="user-dashboard-container flex items-center justify-center min-h-screen">
+        <div className="text-center p-12">
+          <div className="loading w-16 h-16 border-4 border-pink-200 border-t-pink-500 rounded-full mx-auto mb-6 animate-spin"></div>
+          <p className="text-xl text-gray-600">Loading your dashboard...</p>
         </div>
       </div>
-    </Layout>
+    );
+  }
+
+  return (
+    <div className="user-dashboard-container">
+      {/* Sidebar */}
+      <UserSidebar
+        currentView={currentView}
+        onViewChange={setCurrentView}
+        user={user}
+        onLogout={handleLogout}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+        isMobile={isMobile}
+      />
+
+      {/* Mobile Sidebar Overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          className="user-sidebar-overlay active"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Top Navigation */}
+      <UserTopNav
+        title={
+          currentView === "dashboard"
+            ? "Dashboard"
+            : currentView === "bookings"
+              ? "My Bookings"
+              : "Profile"
+        }
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+        user={user}
+        isMobileOpen={sidebarOpen}
+        isMobile={isMobile}
+      />
+
+      {/* Main Content */}
+      <main className="user-main-content">{renderContent()}</main>
+
+      {/* Global Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={user}
+      />
+    </div>
   );
 };
 
