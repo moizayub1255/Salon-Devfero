@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import UserSidebar from "./components/UserSidebar";
 import UserTopNav from "./components/UserTopNav";
-import UserBookings from "./components/UserBookings";
+
 import EditProfileModal from "./components/EditProfileModal";
-import DashboardHome from "./components/DashboardHome";
+import UserDashboardContext from "./context/UserDashboardContext";
+
 import { useToast } from "../components/Toast";
 import { THEME } from "../config/theme";
 import "./styles/user-dashboard.css";
@@ -16,7 +17,7 @@ const UserDashboard = () => {
   const toast = useToast();
 
   // State
-  const [currentView, setCurrentView] = useState("dashboard");
+
   const [user, setUser] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [services, setServices] = useState([]);
@@ -25,6 +26,8 @@ const UserDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [cancellingBooking, setCancellingBooking] = useState(null);
+
+  const location = useLocation();
 
   // Load data on mount
   useEffect(() => {
@@ -127,33 +130,6 @@ const UserDashboard = () => {
     navigate("/signin");
   };
 
-  const renderContent = () => {
-    switch (currentView) {
-      case "dashboard":
-        return (
-          <DashboardHome user={user} bookings={bookings} services={services} />
-        );
-      case "bookings":
-        return (
-          <UserBookings
-            bookings={bookings}
-            services={services}
-            onCancelBooking={handleCancelBooking}
-            loading={loading || cancellingBooking}
-          />
-        );
-      case "profile":
-        setShowEditProfile(true);
-        return (
-          <div className="user-card p-12 text-center">
-            <div className="loading">Profile loading...</div>
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
-
   if (loading && !user) {
     return (
       <div className="user-dashboard-container flex items-center justify-center min-h-screen">
@@ -169,8 +145,6 @@ const UserDashboard = () => {
     <div className="user-dashboard-container">
       {/* Sidebar */}
       <UserSidebar
-        currentView={currentView}
-        onViewChange={setCurrentView}
         user={user}
         onLogout={handleLogout}
         isOpen={sidebarOpen}
@@ -189,20 +163,35 @@ const UserDashboard = () => {
       {/* Top Navigation */}
       <UserTopNav
         title={
-          currentView === "dashboard"
-            ? "Dashboard"
-            : currentView === "bookings"
+          location.pathname.endsWith("/profile")
+            ? "Profile"
+            : location.pathname.endsWith("/bookings")
               ? "My Bookings"
-              : "Profile"
+              : "Dashboard"
         }
         onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
         user={user}
         isMobileOpen={sidebarOpen}
         isMobile={isMobile}
+        onLogout={handleLogout}
       />
 
       {/* Main Content */}
-      <main className="user-main-content">{renderContent()}</main>
+      <UserDashboardContext.Provider
+        value={{
+          user,
+          bookings,
+          services,
+          loading,
+          cancellingBooking,
+          handleCancelBooking,
+          onEditProfile: () => setShowEditProfile(true),
+        }}
+      >
+        <main className="user-main-content">
+          <Outlet />
+        </main>
+      </UserDashboardContext.Provider>
 
       {/* Global Edit Profile Modal */}
       <EditProfileModal

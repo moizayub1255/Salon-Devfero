@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-// import { useToast } from "../../../components/Toast";
-// import { THEME } from "../../../config/theme";
+import { THEME } from "../../config/theme";
+import { useUserDashboard } from "../context/UserDashboardContext";
+import { CalendarIcon } from "./Icons";
 
-const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
-  const toast = useToast();
+const UserBookings = () => {
+  const { bookings, services, onCancelBooking, loading, cancellingBooking } =
+    useUserDashboard();
   const [cancelling, setCancelling] = useState({});
 
   const getServiceName = (serviceId) => {
@@ -38,14 +40,13 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
 
       const data = await res.json();
       if (data.success) {
-        toast.push("Booking cancelled successfully", "success");
         onCancelBooking?.(booking._id);
       } else {
-        toast.push(data.message || "Failed to cancel booking", "error");
+        alert(data.message || "Failed to cancel booking");
       }
     } catch (error) {
       console.error(error);
-      toast.push("Failed to cancel booking", "error");
+      alert("Failed to cancel booking");
     } finally {
       setCancelling((prev) => ({ ...prev, [booking._id]: false }));
     }
@@ -93,7 +94,7 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
 
         {bookings.length === 0 ? (
           <div className="empty-state text-center py-20">
-            <div className="text-6xl mb-6 opacity-25">📅</div>
+            <CalendarIcon size="6xl" className="opacity-25 mb-6 mx-auto" />
             <h3 className="text-2xl font-playfair font-bold mb-3 text-gray-700">
               No bookings yet
             </h3>
@@ -101,7 +102,6 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
               Your bookings will appear here once you schedule appointments with
               our team.
             </p>
-            {/* Future: <Link to="/services" className="user-btn user-btn-primary">Book Now</Link> */}
           </div>
         ) : (
           <div className="user-bookings-grid">
@@ -122,8 +122,13 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-4 mb-4">
                         <div className="flex-shrink-0">
-                          <div className="w-16 h-16 bg-gradient-to-br from-pink-400 to-pink-600 rounded-2xl flex items-center justify-center shadow-md">
-                            <span className="text-2xl">
+                          <div
+                            className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-md"
+                            style={{
+                              backgroundImage: `linear-gradient(to bottom right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                            }}
+                          >
+                            <span className="text-2xl text-white font-semibold">
                               {serviceName.charAt(0).toUpperCase()}
                             </span>
                           </div>
@@ -150,7 +155,7 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
                             </span>
                           </div>
                           {hoursLeft > 0 && hoursLeft < 24 && (
-                            <p className="text-sm text-pink-600 font-medium bg-pink-50 px-3 py-1 rounded-full inline-flex items-center gap-1">
+                            <p className="text-sm font-medium bg-[var(--primary-light)]/50 text-[var(--primary)] px-3 py-1 rounded-full inline-flex items-center gap-1">
                               ⏰ {Math.ceil(hoursLeft)} hours remaining
                             </p>
                           )}
@@ -200,7 +205,10 @@ const UserBookings = ({ bookings, services, onCancelBooking, loading }) => {
                           <span className="text-gray-500 block mb-1">
                             Price
                           </span>
-                          <span className="font-bold text-2xl text-pink-600">
+                          <span
+                            className="font-bold text-2xl"
+                            style={{ color: THEME.PRIMARY }}
+                          >
                             ${booking.price}
                           </span>
                         </div>

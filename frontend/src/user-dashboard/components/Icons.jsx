@@ -1,0 +1,165 @@
+import React from "react";
+
+const iconSizeClasses = {
+  xs: "w-4 h-4",
+  sm: "w-5 h-5",
+  md: "w-6 h-6",
+  lg: "w-7 h-7",
+  xl: "w-8 h-8",
+  "2xl": "w-10 h-10",
+  "3xl": "w-12 h-12",
+  "4xl": "w-14 h-14",
+  "5xl": "w-16 h-16",
+};
+
+export const BarChart3Icon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"
+    />
+  </svg>
+);
+
+export const UserIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.93 17.93 0 0112 21.75a17.93 17.93 0 01-2.499-.618z"
+    />
+  </svg>
+);
+
+export const CalendarIcon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6.75 3v2.25M17.25 3v2.25m-10.5 9h12a2.25 2.25 0 002.25 2.25M6.75 21H3m3 3h10.5a2.25 2.25 0 002.25-2.25V9m-19.5 9V7.5A2.25 2.25 0 016.75 5.25h10.5A2.25 2.25 0 0121 7.5v10.5a2.25 2.25 0 01-2.25 2.25H9.75"
+    />
+  </svg>
+);
+
+export const LogOutIcon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
+    />
+  </svg>
+);
+
+export const HandIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+    />
+  </svg>
+);
+
+export const TrendingUpIcon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 7.75a1.227 1.227 0 110-2.456A1.227 1.227 0 0112 7.75zm5.856-2.256a1.227 1.227 0 11-2.456 0 1.227 1.227 0 012.456 0zm-1.505 5.772l.856.852M4 15.25l.856 1.442M12 15.75l.856-1.442M9.5 18.75l.856-1.442M15.75 18.75l.856-1.442M7.75 16.25L9.5 15.75"
+    />
+  </svg>
+);
+
+export const StarIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+    />
+  </svg>
+);
+
+export const PlusIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 4.5v15m7.5-7.5h-15"
+    />
+  </svg>
+);

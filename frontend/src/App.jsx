@@ -40,6 +40,9 @@ import SignUp from "./pages/SignUp";
 import GroupPackages from "./pages/Group&Events/GroupPackages";
 import PrivateEvents from "./pages/Group&Events/PrivateEvents";
 import ExternalEvents from "./pages/Group&Events/ExternalEvents";
+import DashboardHome from "./user-dashboard/components/DashboardHome";
+import UserProfile from "./user-dashboard/components/UserProfile";
+import UserBookings from "./user-dashboard/components/UserBookings";
 
 function App() {
   const API_USER = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -291,7 +294,11 @@ function App() {
             )
           }
         />
-        <Route path="/user-dashboard" element={<UserDashboard />} />
+        <Route path="/user-dashboard/*" element={<UserDashboard />}>
+          <Route index element={<DashboardHome />} />
+          <Route path="profile" element={<UserProfile />} />
+          <Route path="bookings" element={<UserBookings />} />
+        </Route>
         <Route
           path="/groups-events/group-packages"
           element={<GroupPackages />}

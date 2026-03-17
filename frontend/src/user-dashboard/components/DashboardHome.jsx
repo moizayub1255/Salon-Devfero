@@ -1,7 +1,17 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { THEME } from "../../config/theme";
+import { useUserDashboard } from "../context/UserDashboardContext";
+import {
+  HandIcon,
+  CalendarIcon,
+  TrendingUpIcon,
+  StarIcon,
+  PlusIcon,
+} from "./Icons";
 
-const DashboardHome = ({ user, bookings, services }) => {
+const DashboardHome = () => {
+  const { user, bookings, services } = useUserDashboard();
   const upcomingCount = bookings.filter(
     (b) =>
       b.status !== "Cancelled" &&
@@ -35,10 +45,13 @@ const DashboardHome = ({ user, bookings, services }) => {
             </div>
           </div>
           <div className="flex-shrink-0">
-            <div className="w-32 h-32 lg:w-40 lg:h-40 bg-gradient-to-br from-pink-400 via-pink-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl mx-auto lg:mx-0">
-              <span className="text-4xl lg:text-5xl font-bold text-white drop-shadow-lg">
-                👋
-              </span>
+            <div
+              className="w-32 h-32 lg:w-40 lg:h-40 rounded-3xl flex items-center justify-center shadow-2xl mx-auto lg:mx-0"
+              style={{
+                backgroundImage: `linear-gradient(to bottom right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK}, ${THEME.ADMIN_BUTTON_COLOR})`,
+              }}
+            >
+              <HandIcon size="5xl" />
             </div>
           </div>
         </div>
@@ -47,9 +60,12 @@ const DashboardHome = ({ user, bookings, services }) => {
       {/* Stats Grid */}
       <div className="user-stats-grid">
         <div className="user-card text-center p-10">
-          <div className="text-4xl mb-4">📅</div>
+          <CalendarIcon size="4xl" />
           <h3 className="text-2xl font-bold mb-2">Upcoming</h3>
-          <div className="text-4xl font-bold text-pink-600 mb-2">
+          <div
+            className="text-4xl font-bold mb-2"
+            style={{ color: THEME.PRIMARY }}
+          >
             {upcomingCount}
           </div>
           <p className="text-gray-600 text-lg">
@@ -58,7 +74,7 @@ const DashboardHome = ({ user, bookings, services }) => {
         </div>
 
         <div className="user-card text-center p-10">
-          <div className="text-4xl mb-4">📈</div>
+          <TrendingUpIcon size="4xl" />
           <h3 className="text-2xl font-bold mb-2">Total Bookings</h3>
           <div className="text-4xl font-bold text-blue-600 mb-2">
             {bookings.length}
@@ -67,7 +83,7 @@ const DashboardHome = ({ user, bookings, services }) => {
         </div>
 
         <div className="user-card text-center p-10">
-          <div className="text-4xl mb-4">⭐</div>
+          <StarIcon size="4xl" />
           <h3 className="text-2xl font-bold mb-2">Services Used</h3>
           <div className="text-4xl font-bold text-emerald-600 mb-2">
             {new Set(bookings.map((b) => b.serviceId)).size}
@@ -85,22 +101,32 @@ const DashboardHome = ({ user, bookings, services }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Link
               to="/services"
-              className="group flex items-center gap-4 p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-pink-300 hover:shadow-lg transition-all"
+              className="group flex items-center gap-4 p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-[var(--primary-light)] hover:shadow-lg transition-all"
             >
-              <div className="w-14 h-14 bg-gradient-to-br from-pink-400 to-pink-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                <span className="text-2xl text-white">➕</span>
+              <div
+                className="w-14 h-14 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"
+                style={{
+                  backgroundImage: `linear-gradient(to bottom right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                }}
+              >
+                <PlusIcon />
               </div>
               <div>
-                <h4 className="font-bold text-lg mb-1 text-gray-900 group-hover:text-pink-600">
+                <h4 className="font-bold text-lg mb-1 text-gray-900 group-hover:text-[var(--primary)]">
                   Book Service
                 </h4>
                 <p className="text-gray-600">Schedule new appointment</p>
               </div>
             </Link>
 
-            <button className="group flex items-center gap-4 p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-emerald-300 hover:shadow-lg transition-all cursor-pointer">
-              <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                <span className="text-2xl text-white">⭐</span>
+            <button className="group flex items-center gap-4 p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-[var(--admin-button-color)] hover:shadow-lg transition-all cursor-pointer">
+              <div
+                className="w-14 h-14 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"
+                style={{
+                  backgroundImage: `linear-gradient(to bottom right, #10b981, #059669)`,
+                }}
+              >
+                <StarIcon />
               </div>
               <div>
                 <h4 className="font-bold text-lg mb-1 text-gray-900 group-hover:text-emerald-600">
@@ -160,6 +186,7 @@ const getServiceInitial = (serviceId) =>
 
 const getServiceName = (serviceId, services) =>
   services?.find((s) => s.key === serviceId)?.name || serviceId || "Service";
+
 const getStatusClass = (status) => {
   const classes = {
     Confirmed: "status-confirmed",

@@ -1,21 +1,27 @@
 import React from "react";
-import { Link } from "react-router-dom";
-// import { THEME } from "../../../config/theme";
+import { Link, useLocation } from "react-router-dom";
+import { THEME } from "../../config/theme";
+import { BarChart3Icon, UserIcon, CalendarIcon, LogOutIcon } from "./Icons";
 
-const UserSidebar = ({
-  currentView,
-  onViewChange,
-  user,
-  onLogout,
-  isOpen,
-  onToggle,
-  isMobile,
-}) => {
+const UserSidebar = ({ user, onLogout, isOpen, onToggle, isMobile }) => {
+  const location = useLocation();
+  const getIcon = (iconKey) => {
+    switch (iconKey) {
+      case "dashboard":
+        return BarChart3Icon;
+      case "profile":
+        return UserIcon;
+      case "bookings":
+        return CalendarIcon;
+      default:
+        return BarChart3Icon;
+    }
+  };
+
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: "📊" },
-    { id: "profile", label: "My Profile", icon: "👤" },
-    { id: "bookings", label: "My Bookings", icon: "📅" },
-    // Future: { id: 'book-new', label: 'Book New', icon: '➕' }
+    { id: "dashboard", label: "Dashboard", iconKey: "dashboard" },
+    { id: "profile", label: "My Profile", iconKey: "profile" },
+    { id: "bookings", label: "My Bookings", iconKey: "bookings" },
   ];
 
   return (
@@ -24,22 +30,15 @@ const UserSidebar = ({
     >
       {/* Logo/Header */}
       <div className="p-6 border-b border-gray-100">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center">
-            <span className="text-white font-bold text-lg">U</span>
-          </div>
-          <div>
-            <h3 className="font-playfair text-xl font-bold text-gray-900 leading-tight">
-              My Dashboard
-            </h3>
-            <p className="text-sm text-gray-500">Customer Portal</p>
-          </div>
-        </div>
-
         {/* User Info */}
         {user && (
           <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-            <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-white font-semibold">
+            <div
+              className="w-10 h-10 rounded-full flex items-center justify-center shadow-md text-white font-semibold"
+              style={{
+                backgroundImage: `linear-gradient(to bottom right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+              }}
+            >
               {user.name?.charAt(0)?.toUpperCase() || "U"}
             </div>
             <div className="min-w-0 flex-1">
@@ -56,31 +55,36 @@ const UserSidebar = ({
 
       {/* Navigation */}
       <nav className="p-4 py-6 space-y-2">
-        {menuItems.map((item) => (
-          <div
-            key={item.id}
-            className={`nav-item flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all duration-200 group ${
-              currentView === item.id
-                ? "nav-item active bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-200 shadow-sm"
-                : "hover:bg-pink-50 hover:shadow-sm"
-            }`}
-            onClick={() => onViewChange(item.id)}
-          >
-            <span className="text-xl">{item.icon}</span>
-            <span className="font-medium text-gray-900 group-hover:text-pink-600">
-              {item.label}
-            </span>
-          </div>
-        ))}
+        {menuItems.map((item) => {
+          const Icon = getIcon(item.iconKey);
+          const to = `/user-dashboard/${item.id === "dashboard" ? "" : item.id}`;
+          const isActive = location.pathname === to;
+          return (
+            <Link
+              key={item.id}
+              to={to}
+              className={`nav-item flex items-center gap-3 p-4 rounded-xl transition-all duration-200 group ${
+                isActive
+                  ? "nav-item active bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] border border-[var(--primary)] shadow-md text-white font-semibold"
+                  : "hover:bg-[var(--bg-light)] hover:shadow-md"
+              }`}
+            >
+              <Icon size="xl" />
+              <span className="font-medium text-sm text-gray-900 group-hover:text-[var(--primary)]">
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
       {/* Bottom Actions */}
       <div className="absolute bottom-6 left-6 right-6">
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700 transition-all duration-200 text-left"
+          className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-[var(--primary-light)] hover:bg-[var(--primary-light)]/20 hover:text-[var(--primary)] transition-all duration-200 text-left"
         >
-          <span className="text-xl">🚪</span>
+          <LogOutIcon size="xl" />
           <span>Logout</span>
         </button>
       </div>
@@ -88,7 +92,7 @@ const UserSidebar = ({
       {/* Mobile Toggle - Hidden on desktop */}
       {isMobile && (
         <button
-          className="md:hidden absolute -right-12 top-6 p-3 bg-white shadow-lg rounded-l-xl border border-gray-200 hover:bg-pink-50"
+          className="md:hidden absolute -right-12 top-6 p-3 bg-white shadow-lg rounded-l-xl border border-gray-200 hover:bg-[var(--bg-light)]"
           onClick={onToggle}
         >
           <svg
