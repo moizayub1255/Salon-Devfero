@@ -2,14 +2,18 @@
 
 /* CSS Variables - Matching theme.js */
 :root {
-  --primary: #d43365;
-  --primary-dark: #b22b53;
-  --primary-light: #e993ae;
-  --bg-primary: #ffffff;
-  --bg-light: #f7e9e3;
-  --text-primary: #1f2937;
-  --text-secondary: #6b7280;
-  --border: #e5e7eb;
+  /* Theme variables - values are injected from src/main.jsx using THEME as the single source of truth.
+     These provide sensible fallbacks so the dashboard remains styled if injection hasn't run yet. */
+  --primary: var(--theme-primary, #d43365);
+  --primary-dark: var(--theme-primary-dark, #b22b53);
+  --primary-light: var(--theme-primary-light, #e993ae);
+  --bg-primary: var(--theme-bg-primary, #ffffff);
+  --bg-light: var(--theme-bg-light, #f7e9e3);
+  --text-primary: var(--theme-text-primary, #1f2937);
+  --text-secondary: var(--theme-text-secondary, #6b7280);
+  --border: var(--theme-border, #e5e7eb);
+
+  /* shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md:
     0 10px 25px -5px rgb(0 0 0 / 0.15), 0 4px 10px -2px rgb(0 0 0 / 0.1);
@@ -17,6 +21,7 @@
     0 20px 50px -10px rgb(0 0 0 / 0.2), 0 10px 20px -5px rgb(0 0 0 / 0.15);
   --shadow-xl:
     0 35px 80px -20px rgb(0 0 0 / 0.25), 0 20px 40px -10px rgb(0 0 0 / 0.2);
+
   --sidebar-width: 260px;
   --header-height: 70px;
 }
@@ -89,14 +94,19 @@
 
 /* Main Content Area */
 .user-main-content {
-  margin-left: var(--sidebar-width);
-  margin-top: var(--header-height);
+  margin-left: 0;
+  margin-left: 0;
+  @media (min-width: 768px) {
+    margin-left: var(--sidebar-width);
+  }
+  margin-top: 0;
   flex: 1;
-  padding: 24px;
+  padding: 1.5rem;
+  padding-top: 5rem;
+  padding-bottom: 3rem;
   overflow-y: auto;
   background: var(--bg-primary);
-  min-height: calc(100vh - var(--header-height));
-  transition: margin-left 0.3s ease;
+  min-height: 100vh;
 }
 
 @media (max-width: 1024px) {
@@ -267,21 +277,23 @@
 /* Responsive padding */
 @media (max-width: 768px) {
   .user-main-content {
-    padding: 16px;
+    padding: 1rem;
+    padding-top: 5.5rem;
   }
 
   .user-card {
-    padding: 20px;
+    padding: 1.25rem;
   }
 }
 
 @media (max-width: 480px) {
   .user-main-content {
-    padding: 12px;
+    padding: 0.75rem;
+    padding-top: 5.5rem;
   }
 
   .user-card {
-    padding: 16px;
+    padding: 1rem;
   }
 }
 
@@ -326,14 +338,15 @@
 /* Responsive Grid for future stats */
 .user-stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
 }
 
 @media (max-width: 640px) {
   .user-stats-grid {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 }
 

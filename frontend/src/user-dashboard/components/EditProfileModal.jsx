@@ -1,8 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 // import EditProfile from "../../../components/EditProfile";
 // import { THEME } from "../../../config/theme";
 
 const EditProfileModal = ({ isOpen, onClose, initialUser }) => {
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      document.addEventListener("keydown", handleEsc);
+      return () => document.removeEventListener("keydown", handleEsc);
+    }
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -11,7 +23,7 @@ const EditProfileModal = ({ isOpen, onClose, initialUser }) => {
       <div className="user-modal-overlay" onClick={onClose} />
 
       {/* Modal */}
-      <div className="user-modal relative z-50 animate-in fade-in zoom-in duration-200">
+      <div className="user-modal max-w-md mx-auto relative z-50 animate-in fade-in zoom-in duration-200 md:max-w-lg">
         {/* Header */}
         <div className="user-modal-header">
           <div className="flex items-center justify-between">

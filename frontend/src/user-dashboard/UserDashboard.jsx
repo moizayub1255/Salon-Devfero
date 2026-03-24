@@ -17,7 +17,6 @@ const UserDashboard = () => {
   const toast = useToast();
 
   // State
-
   const [user, setUser] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [services, setServices] = useState([]);
@@ -28,6 +27,13 @@ const UserDashboard = () => {
   const [cancellingBooking, setCancellingBooking] = useState(null);
 
   const location = useLocation();
+
+  // Ensure default dashboard route has trailing slash for consistent matching
+  useEffect(() => {
+    if (location.pathname === "/user-dashboard") {
+      navigate("/user-dashboard/");
+    }
+  }, [location.pathname, navigate]);
 
   // Load data on mount
   useEffect(() => {
@@ -124,18 +130,17 @@ const UserDashboard = () => {
 
   // Logout
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.dispatchEvent(new Event("userChanged"));
-    toast.push("Logged out successfully", "success");
-    navigate("/signin");
+    window.location.replace("/signin");
   };
 
   if (loading && !user) {
     return (
       <div className="user-dashboard-container flex items-center justify-center min-h-screen">
         <div className="text-center p-12">
-          <div className="loading w-16 h-16 border-4 border-pink-200 border-t-pink-500 rounded-full mx-auto mb-6 animate-spin"></div>
-          <p className="text-xl text-gray-600">Loading your dashboard...</p>
+          <div className="loading w-12 h-12 sm:w-16 sm:h-16 border-4 border-pink-200 border-t-pink-500 rounded-full mx-auto mb-6 animate-spin"></div>
+          <p className="text-lg sm:text-xl text-gray-600">
+            Loading your dashboard...
+          </p>
         </div>
       </div>
     );
@@ -147,6 +152,7 @@ const UserDashboard = () => {
       <UserSidebar
         user={user}
         onLogout={handleLogout}
+        onEditProfile={() => setShowEditProfile(true)}
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen(!sidebarOpen)}
         isMobile={isMobile}
@@ -188,7 +194,7 @@ const UserDashboard = () => {
           onEditProfile: () => setShowEditProfile(true),
         }}
       >
-        <main className="user-main-content">
+        <main className="user-main-content pt-[72px] sm:pt-[80px] md:ml-[260px]">
           <Outlet />
         </main>
       </UserDashboardContext.Provider>

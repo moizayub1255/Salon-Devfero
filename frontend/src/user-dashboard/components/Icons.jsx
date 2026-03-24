@@ -8,8 +8,6 @@ const iconSizeClasses = {
   xl: "w-8 h-8",
   "2xl": "w-10 h-10",
   "3xl": "w-12 h-12",
-  "4xl": "w-14 h-14",
-  "5xl": "w-16 h-16",
 };
 
 export const BarChart3Icon = ({
@@ -67,6 +65,44 @@ export const CalendarIcon = ({
       strokeLinecap="round"
       strokeLinejoin="round"
       d="M6.75 3v2.25M17.25 3v2.25m-10.5 9h12a2.25 2.25 0 002.25 2.25M6.75 21H3m3 3h10.5a2.25 2.25 0 002.25-2.25V9m-19.5 9V7.5A2.25 2.25 0 016.75 5.25h10.5A2.25 2.25 0 0121 7.5v10.5a2.25 2.25 0 01-2.25 2.25H9.75"
+    />
+  </svg>
+);
+
+export const UsersIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v-.003a9.359 9.359 0 013.214-3.141M8.31 12c1.468.642 2.448 2.262 2.448 4.128v2.999a4.125 4.125 0 01-4.125 4.125H3a4.125 4.125 0 01-4.125-4.125v-2.998c0-1.867.98-3.487 2.449-4.129M15 19.128L11.172 15.3a4.125 4.125 0 01-1.172-4.627 4.124 4.124 0 014.625-1.172L15 8.872m3.172 6.428a4.125 4.125 0 01-1.172 4.627L15 19.128"
+    />
+  </svg>
+);
+
+export const LayersIcon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M7.5 8.25h9m-9 3H12m-9.75 1.51a14.406 14.406 0 009.75 9.751M7.5 19.75V8.25m-3 4.5h12m-9.75-3.75a14.406 14.406 0 009.75-9.75M7.5 16.5v1.5m-3-4.5h12M12 15a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"
     />
   </svg>
 );

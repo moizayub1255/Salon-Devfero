@@ -14,6 +14,7 @@ const EditProfile = ({ initialUser, onClose }) => {
     phone: "",
     password: "",
   });
+  const [errors, setErrors] = useState({});
   const [serverUser, setServerUser] = useState(null);
 
   // Load authoritative data from server
@@ -63,8 +64,26 @@ const EditProfile = ({ initialUser, onClose }) => {
     load();
   }, [initialUser]);
 
+  const validateForm = () => {
+    const newErrors = {};
+    if (!form.name.trim()) {
+      newErrors.name = "Name is required";
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) {
+      newErrors.email = "Valid email is required";
+    }
+    if (form.password && form.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
+
     try {
       setSaving(true);
       const stored = localStorage.getItem("user");
@@ -74,11 +93,11 @@ const EditProfile = ({ initialUser, onClose }) => {
       // Build payload with only changed fields
       const payload = {};
       if (form.name !== (serverUser?.name || initialUser?.name || ""))
-        payload.name = form.name;
+        payload.name = form.name.trim();
       if (form.email !== (serverUser?.email || initialUser?.email || ""))
-        payload.email = form.email;
+        payload.email = form.email.trim();
       if (form.phone !== (serverUser?.phone || initialUser?.phone || ""))
-        payload.phone = form.phone;
+        payload.phone = form.phone.trim();
       if (form.password && form.password.trim().length > 0)
         payload.password = form.password;
 
@@ -106,9 +125,10 @@ const EditProfile = ({ initialUser, onClose }) => {
         try {
           window.dispatchEvent(new Event("userChanged"));
         } catch (e) {}
-        toast.push("Profile updated", "success");
+        toast.push("Profile updated successfully", "success");
         onClose?.();
         setForm((f) => ({ ...f, password: "" }));
+        setErrors({});
       } else {
         toast.push(data.message || "Failed to update profile", "error");
       }
@@ -120,70 +140,126 @@ const EditProfile = ({ initialUser, onClose }) => {
     }
   };
 
+  const hasError = (field) => !!errors[field];
+
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold mb-3">Edit Profile</h3>
+    <div className="space-y-6">
+      <h3 className="text-xl font-bold text-gray-900">Edit Profile</h3>
       {loading ? (
-        <div className="text-gray-500">Loading...</div>
+        <div className="flex items-center justify-center py-12">
+          <div className="loading w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin"></div>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Name *
+            </label>
             <input
+              type="text"
               value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="w-full px-3 py-2 border rounded"
+              onChange={(e) => {
+                setForm((f) => ({ ...f, name: e.target.value }));
+                if (errors.name) setErrors((err) => ({ ...err, name: "" }));
+              }}
+              className={`w-full px-4 py-3 rounded-xl border-2 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 ${
+                hasError("name")
+                  ? "border-red-300 focus:border-red-500"
+                  : "border-gray-200 focus:border-primary"
+              } bg-white shadow-sm`}
+              placeholder="Enter your full name"
               required
             />
+            {hasError("name") && (
+              <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Email *
+            </label>
             <input
               type="email"
               value={form.email}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, email: e.target.value }))
-              }
-              className="w-full px-3 py-2 border rounded"
+              onChange={(e) => {
+                setForm((f) => ({ ...f, email: e.target.value }));
+                if (errors.email) setErrors((err) => ({ ...err, email: "" }));
+              }}
+              className={`w-full px-4 py-3 rounded-xl border-2 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 ${
+                hasError("email")
+                  ? "border-red-300 focus:border-red-500"
+                  : "border-gray-200 focus:border-primary"
+              } bg-white shadow-sm`}
+              placeholder="your@email.com"
               required
             />
+            {hasError("email") && (
+              <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+            )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Phone</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Phone (optional)
+            </label>
             <input
+              type="tel"
               value={form.phone}
               onChange={(e) =>
                 setForm((f) => ({ ...f, phone: e.target.value }))
               }
-              className="w-full px-3 py-2 border rounded"
+              className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 bg-white shadow-sm transition-all"
+              placeholder="Enter phone number"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Password (leave blank to keep)
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              New Password (leave blank to keep current)
             </label>
             <input
               type="password"
               value={form.password}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, password: e.target.value }))
-              }
-              className="w-full px-3 py-2 border rounded"
-              placeholder="New password (optional)"
+              onChange={(e) => {
+                setForm((f) => ({ ...f, password: e.target.value }));
+                if (errors.password)
+                  setErrors((err) => ({ ...err, password: "" }));
+              }}
+              className={`w-full px-4 py-3 rounded-xl border-2 transition-all focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 ${
+                hasError("password")
+                  ? "border-red-300 focus:border-red-500"
+                  : "border-gray-200 focus:border-primary"
+              } bg-white shadow-sm`}
+              placeholder="Enter new password (min 6 chars)"
             />
+            {hasError("password") && (
+              <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+            )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <button
               type="submit"
-              className="px-4 py-2 text-white rounded hover:opacity-90 transition"
-              style={{ backgroundColor: THEME.PRIMARY }}
+              disabled={saving}
+              className="flex-1 bg-gradient-to-r from-primary to-primary-dark text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {saving ? (
+                <>
+                  <div className="loading w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2 inline-block"></div>
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 px-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-200"
               disabled={saving}
             >
-              {saving ? "Saving..." : "Save Changes"}
+              Cancel
             </button>
           </div>
         </form>
