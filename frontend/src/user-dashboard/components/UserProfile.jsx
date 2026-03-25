@@ -1,9 +1,12 @@
 import React from "react";
 import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import UserDashboardContext from "../context/UserDashboardContext";
 import { useToast } from "../../components/Toast";
+import { THEME } from "../../config/theme";
 
 const UserProfile = () => {
+  const navigate = useNavigate();
   const context = useContext(UserDashboardContext);
   const { user, onEditProfile } = context;
 
@@ -15,39 +18,82 @@ const UserProfile = () => {
     );
   }
 
+  const handleBookAppointment = () => {
+    navigate("/booking");
+  };
+
+  const handleViewBookings = () => {
+    navigate("/user-dashboard/bookings");
+  };
+
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="text-center mb-8 sm:mb-12">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl flex items-center justify-center shadow-2xl mx-auto lg:mx-0 border-4 border-white bg-gradient-to-br from-primary to-primary-dark text-white font-bold text-xl sm:text-2xl lg:text-3xl mb-4 sm:mb-6">
-          {user.name?.charAt(0)?.toUpperCase() || "U"}
-        </div>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
-          {user.name || "Customer"}
-        </h1>
-        <p className="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8">
-          Welcome back!
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-          <button
-            onClick={onEditProfile}
-            className="bg-gradient-to-r from-primary to-primary-dark text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 font-semibold text-base sm:text-lg"
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+      {/* Header Section - Avatar and Info in One Row */}
+      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-12">
+        <div className="flex items-center gap-6">
+          {/* Avatar */}
+          <div
+            className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-2xl flex items-center justify-center shadow-lg border-4 border-white flex-shrink-0"
+            style={{
+              backgroundColor: THEME.SECONDARY,
+              color: THEME.PRIMARY,
+            }}
           >
-            Edit Profile
-          </button>
-          <button className="border-2 border-gray-200 px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl shadow-sm hover:shadow-md hover:border-primary transition-all duration-200 font-semibold text-base sm:text-lg">
-            Download Reports
-          </button>
+            <span className="font-bold text-2xl sm:text-3xl lg:text-4xl">
+              {user.name?.charAt(0)?.toUpperCase() || "U"}
+            </span>
+          </div>
+
+          {/* User Info */}
+          <div className="flex-1">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
+                  {user.name || "Customer"}
+                </h1>
+                <p className="text-base sm:text-lg text-gray-500 mt-1">
+                  Welcome back!
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={onEditProfile}
+                  className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 shadow-md hover:shadow-lg"
+                  style={{
+                    background: `linear-gradient(135deg, ${THEME.PRIMARY} 0%, ${THEME.PRIMARY_DARK} 100%)`,
+                    color: "white",
+                  }}
+                >
+                  Edit Profile
+                </button>
+                <button
+                  className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border-2 hover:shadow-md"
+                  style={{
+                    borderColor: THEME.PRIMARY,
+                    color: THEME.PRIMARY,
+                  }}
+                >
+                  Download Reports
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto">
+          <div
+            className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto"
+            style={{ backgroundColor: `${THEME.SECONDARY}20` }}
+          >
             <svg
-              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-white"
+              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              style={{ color: THEME.SECONDARY }}
             >
               <path
                 strokeLinecap="round"
@@ -119,12 +165,16 @@ const UserProfile = () => {
         </div>
 
         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto">
+          <div
+            className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto"
+            style={{ backgroundColor: `${THEME.SECONDARY}20` }}
+          >
             <svg
-              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-white"
+              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              style={{ color: THEME.SECONDARY }}
             >
               <path
                 strokeLinecap="round"
@@ -138,7 +188,10 @@ const UserProfile = () => {
             Account Status
           </h3>
           <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-emerald-600 mb-2">
+            <p
+              className="text-2xl sm:text-3xl font-bold mb-2"
+              style={{ color: THEME.SECONDARY }}
+            >
               Active
             </p>
             <p className="text-sm sm:text-base text-gray-500">
@@ -148,18 +201,22 @@ const UserProfile = () => {
         </div>
 
         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto">
+          <div
+            className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-2xl flex items-center justify-center mb-4 sm:mb-6 mx-auto"
+            style={{ backgroundColor: `${THEME.SECONDARY}20` }}
+          >
             <svg
-              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-white"
+              className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              style={{ color: THEME.SECONDARY }}
             >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3.682 6.253m13.36 0c.564.236 1.687.658 1.818 1.253m0 0c.236.564.658 1.687 1.253 1.818m-8.818 0c-.564.236-1.687.658-1.253 1.818m8.818 0c.236.564 .658 1.687 1.253 1.818M8 6c-.564.236-1.687.658-1.253 1.818m8.818 0c.236.564 .658 1.687 1.253 1.818m0 0c.564 .236 1.687 .658 1.818 1.253m-8.818 0c-.564 .236-1.687 .658-1.253 1.818m13.36 0C19.832 6.477 21.246 6 22.5 6S25.332 6.477 26.318 6.253"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
           </div>
@@ -169,28 +226,43 @@ const UserProfile = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs sm:text-sm p-2.5 bg-gray-50 rounded-lg">
               <span>Profile viewed</span>
-              <span className="font-semibold text-primary">2h ago</span>
+              <span className="font-semibold" style={{ color: THEME.PRIMARY }}>
+                2h ago
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs sm:text-sm p-2.5 bg-gray-50 rounded-lg">
               <span>Booking confirmed</span>
-              <span className="font-semibold text-emerald-600">1 day ago</span>
+              <span
+                className="font-semibold"
+                style={{ color: THEME.SECONDARY }}
+              >
+                1 day ago
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 sm:mt-12 p-6 sm:p-8 bg-gradient-to-r from-gray-50 to-blue-50 rounded-3xl shadow-lg">
+      {/* Upcoming Actions */}
+      <div className="p-6 sm:p-8 bg-gradient-to-r from-gray-50 to-blue-50 rounded-3xl shadow-lg">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">
           Upcoming Actions
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="group flex items-center gap-3 sm:gap-4 p-5 sm:p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-primary hover:shadow-lg transition-all cursor-pointer">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-primary/20 transition-all flex-shrink-0">
+          <div
+            onClick={handleBookAppointment}
+            className="group flex items-center gap-3 sm:gap-4 p-5 sm:p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:shadow-lg transition-all cursor-pointer"
+          >
+            <div
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center transition-all flex-shrink-0"
+              style={{ backgroundColor: `${THEME.PRIMARY}10` }}
+            >
               <svg
-                className="w-5 h-5 sm:w-6 sm:h-6 text-primary"
+                className="w-5 h-5 sm:w-6 sm:h-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                style={{ color: THEME.PRIMARY }}
               >
                 <path
                   strokeLinecap="round"
@@ -209,13 +281,20 @@ const UserProfile = () => {
               </p>
             </div>
           </div>
-          <div className="group flex items-center gap-3 sm:gap-4 p-5 sm:p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:border-primary hover:shadow-lg transition-all cursor-pointer">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-100 rounded-xl flex items-center justify-center group-hover:bg-emerald-200 transition-all flex-shrink-0">
+          <div
+            onClick={handleViewBookings}
+            className="group flex items-center gap-3 sm:gap-4 p-5 sm:p-6 border-2 border-dashed border-gray-200 rounded-2xl hover:shadow-lg transition-all cursor-pointer"
+          >
+            <div
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center transition-all flex-shrink-0"
+              style={{ backgroundColor: `${THEME.PRIMARY}10` }}
+            >
               <svg
-                className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600"
+                className="w-5 h-5 sm:w-6 sm:h-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                style={{ color: THEME.PRIMARY }}
               >
                 <path
                   strokeLinecap="round"
