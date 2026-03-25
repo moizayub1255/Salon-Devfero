@@ -144,7 +144,7 @@ const EditProfile = ({ initialUser, onClose }) => {
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-bold text-gray-900">Edit Profile</h3>
+     
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="loading w-8 h-8 border-2 border-gray-200 border-t-primary rounded-full animate-spin"></div>
@@ -242,7 +242,11 @@ const EditProfile = ({ initialUser, onClose }) => {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-gradient-to-r from-primary to-primary-dark text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-4 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                background: `linear-gradient(to right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
+                color: "white",
+              }}
             >
               {saving ? (
                 <>

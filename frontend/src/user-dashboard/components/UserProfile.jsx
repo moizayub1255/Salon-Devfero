@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import UserDashboardContext from "../context/UserDashboardContext";
 import { useToast } from "../../components/Toast";
 import { THEME } from "../../config/theme";
+import Avatar from "../../components/Avatar";
 
 const UserProfile = () => {
   const navigate = useNavigate();
@@ -30,56 +31,52 @@ const UserProfile = () => {
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
       {/* Header Section - Avatar and Info in One Row */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-12">
-        <div className="flex items-center gap-6">
-          {/* Avatar */}
-          <div
-            className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-2xl flex items-center justify-center shadow-lg border-4 border-white flex-shrink-0"
+  <div className="flex items-center gap-6">
+    {/* Avatar - Added margin left for slight right shift */}
+    <div className="flex-shrink-0 ml-2">
+      <Avatar
+        user={user}
+        size={80}
+        className="shadow-lg border-4 border-white"
+      />
+    </div>
+
+    {/* User Info */}
+    <div className="flex-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
+            {user.name || "Customer"}
+          </h1>
+          <p className="text-base sm:text-lg text-gray-500 mt-1">
+            Welcome back!
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={onEditProfile}
+            className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap"
             style={{
-              backgroundColor: THEME.SECONDARY,
+              background: `linear-gradient(135deg, ${THEME.PRIMARY} 0%, ${THEME.PRIMARY_DARK} 100%)`,
+              color: "white",
+            }}
+          >
+            Edit Profile
+          </button>
+          <button
+            className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border-2 hover:shadow-md whitespace-nowrap"
+            style={{
+              borderColor: THEME.PRIMARY,
               color: THEME.PRIMARY,
             }}
           >
-            <span className="font-bold text-2xl sm:text-3xl lg:text-4xl">
-              {user.name?.charAt(0)?.toUpperCase() || "U"}
-            </span>
-          </div>
-
-          {/* User Info */}
-          <div className="flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900">
-                  {user.name || "Customer"}
-                </h1>
-                <p className="text-base sm:text-lg text-gray-500 mt-1">
-                  Welcome back!
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={onEditProfile}
-                  className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 shadow-md hover:shadow-lg"
-                  style={{
-                    background: `linear-gradient(135deg, ${THEME.PRIMARY} 0%, ${THEME.PRIMARY_DARK} 100%)`,
-                    color: "white",
-                  }}
-                >
-                  Edit Profile
-                </button>
-                <button
-                  className="px-6 py-2.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 border-2 hover:shadow-md"
-                  style={{
-                    borderColor: THEME.PRIMARY,
-                    color: THEME.PRIMARY,
-                  }}
-                >
-                  Download Reports
-                </button>
-              </div>
-            </div>
-          </div>
+            Download Reports
+          </button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
