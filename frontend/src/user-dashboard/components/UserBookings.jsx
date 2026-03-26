@@ -211,7 +211,7 @@ const UserBookings = () => {
                         />
                       </svg>
                       <span className="text-sm text-gray-600">
-                        {booking.staffName || "Staff assigned"}
+                        {booking.staffName || "Not assigned"}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">

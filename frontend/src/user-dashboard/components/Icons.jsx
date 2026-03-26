@@ -183,6 +183,27 @@ export const StarIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
   </svg>
 );
 
+export const FolderIcon = ({
+  className = "w-6 h-6",
+  size = "md",
+  ...props
+}) => (
+  <svg
+    className={`${iconSizeClasses[size] || className} ${props.className || ""}`}
+    fill="none"
+    {...props}
+    viewBox="0 0 24 24"
+    strokeWidth={1.5}
+    stroke="currentColor"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 19.75v-9.5A2.25 2.25 0 015.25 8h13.5A2.25 2.25 0 0121 10.25v9.5A2.25 2.25 0 0118.75 22H5.25A2.25 2.25 0 013 19.75zM3 5.25A2.25 2.25 0 015.25 3h5.522c.543 0 1.068.19 1.496.538l2.615 2.658A2.25 2.25 0 0118.75 7.5h-6.523A2.25 2.25 0 019.75 5.25H5.25zM12 15.75a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm3-3a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"
+    />
+  </svg>
+);
+
 export const PlusIcon = ({ className = "w-6 h-6", size = "md", ...props }) => (
   <svg
     className={`${iconSizeClasses[size] || className} ${props.className || ""}`}

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { THEME } from "../../config/theme";
-import { BarChart3Icon, UserIcon, CalendarIcon, LogOutIcon } from "./Icons";
+import { BarChart3Icon, UserIcon, FolderIcon, LogOutIcon } from "./Icons";
 
 const UserSidebar = ({
   user,
@@ -19,7 +19,7 @@ const UserSidebar = ({
       case "profile":
         return UserIcon;
       case "bookings":
-        return CalendarIcon;
+        return FolderIcon;
       default:
         return BarChart3Icon;
     }
