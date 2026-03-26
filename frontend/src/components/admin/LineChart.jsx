@@ -231,7 +231,7 @@ const LineChart = ({ data = [], bookings = [] }) => {
       style={{ background: "#ffffff", color: "#1f2937" }}
       className="rounded-lg sm:rounded-2xl lg:rounded-3xl p-3 sm:p-4 md:p-6 lg:p-8 w-full"
     >
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
+      <div className="flex flex-row items-center justify-between gap-4 mb-6">
         <div>
           <h3
             className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold"
