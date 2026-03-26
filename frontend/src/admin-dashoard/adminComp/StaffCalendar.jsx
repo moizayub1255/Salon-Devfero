@@ -25,7 +25,8 @@ function StaffCalendar(props) {
   const EventComponent = ({ event }) => {
     const svc = event.resource?.serviceName || "";
     const staff = event.resource?.staffName || "";
-    const customer = event.resource?.customerName || "";
+    const customer =
+      event.resource?.customerName || event.resource?.userName || "";
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
         <span style={{ fontWeight: 600 }}>{svc}</span>
@@ -107,6 +108,7 @@ function StaffCalendar(props) {
       staffName,
       serviceName,
       customerName,
+      userName,
       start,
       end,
       timeSlot,
@@ -115,7 +117,7 @@ function StaffCalendar(props) {
     // Always pass start/end/timeSlot/date if present
     const enrichedBooking = {
       ...booking,
-      userName: customerName,
+      userName: customerName || userName || booking?.userName || "Guest",
       serviceName,
       staffName,
       start: booking?.start || start,
