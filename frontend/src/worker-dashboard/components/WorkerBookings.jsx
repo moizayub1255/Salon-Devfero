@@ -74,7 +74,7 @@ const WorkerBookings = ({
               color: "#1F2937",
             }}
           >
-            {booking.serviceId || "Service"}
+            {booking.serviceName || booking.serviceId || "Service"}
           </h4>
           <p
             style={{
@@ -83,7 +83,7 @@ const WorkerBookings = ({
               color: "#6B7280",
             }}
           >
-            Customer: {booking.name || "N/A"}
+            Customer: {booking.customerName || booking.name || "N/A"}
           </p>
         </div>
         <div style={{ textAlign: "right" }}>

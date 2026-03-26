@@ -83,10 +83,19 @@ const UserDropdown = ({ user }) => {
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
+          {/* Profile header with name and email */}
+          <div className="px-4 py-3 border-b border-gray-100">
+            <div className="font-semibold text-[#3D3D3D] text-sm mb-1 truncate">
+              {user?.name || "User"}
+            </div>
+            <div className="text-xs text-gray-500 truncate">
+              {user?.email || "email@example.com"}
+            </div>
+          </div>
           <button
             onClick={handleDashboard}
             style={{ color: THEME.PRIMARY }}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200"
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
           >
             {(user.role || "").toLowerCase() === "admin"
               ? "Admin Dashboard"
@@ -99,9 +108,9 @@ const UserDropdown = ({ user }) => {
           <button
             onClick={handleLogout}
             style={{ color: THEME.PRIMARY }}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200"
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
           >
-            Logout
+            Sign Out
           </button>
         </div>
       )}

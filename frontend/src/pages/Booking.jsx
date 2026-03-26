@@ -105,7 +105,7 @@ const Booking = () => {
           `The salon is closed on the selected date${
             reason ? ` (${reason})` : ""
           }. Please select another day.`,
-          "error"
+          "error",
         );
       }
     }
@@ -118,9 +118,9 @@ const Booking = () => {
       if (!dayHours || !dayHours.isOpen) {
         return toast.push(
           `The salon is closed on ${formatDayName(
-            dayOfWeek
+            dayOfWeek,
           )}. Please select another day.`,
-          "error"
+          "error",
         );
       }
     }
@@ -141,7 +141,7 @@ const Booking = () => {
           const { isWithinHours } = isWithinBusinessHours(
             settings.businessHours,
             form.date,
-            startTime
+            startTime,
           );
           return isWithinHours;
         });
@@ -149,7 +149,7 @@ const Booking = () => {
         if (slots.length === 0) {
           toast.push(
             "No available slots within business hours. Please select another date.",
-            "error"
+            "error",
           );
           return;
         }
@@ -173,7 +173,7 @@ const Booking = () => {
           `The salon is closed on the selected date${
             reason ? ` (${reason})` : ""
           }. Please choose another date.`,
-          "error"
+          "error",
         );
       }
     }
@@ -183,13 +183,13 @@ const Booking = () => {
       const { isOpen, isWithinHours } = isWithinBusinessHours(
         settings.businessHours,
         form.date,
-        form.timeSlot
+        form.timeSlot,
       );
 
       if (!isOpen) {
         return toast.push(
           "The salon is closed on the selected date. Please choose another date.",
-          "error"
+          "error",
         );
       }
 
@@ -198,9 +198,9 @@ const Booking = () => {
         const dayHours = settings.businessHours[dayOfWeek];
         return toast.push(
           `The selected time is outside business hours (${formatBusinessHours(
-            dayHours
+            dayHours,
           )}). Please choose a different time.`,
-          "error"
+          "error",
         );
       }
     }
@@ -217,7 +217,9 @@ const Booking = () => {
       timeSlot: form.timeSlot,
       notes: form.notes,
       ...(user
-        ? {}
+        ? {
+            name: user?.name || user?.email || undefined,
+          }
         : {
             guest: true,
             name: form.name,
@@ -315,7 +317,7 @@ const Booking = () => {
                   // Find selected service object so we can match by key or _id
                   const selectedService = services.find(
                     (sv) =>
-                      sv.key === form.serviceId || sv._id === form.serviceId
+                      sv.key === form.serviceId || sv._id === form.serviceId,
                   );
                   const matchValues = new Set();
                   if (form.serviceId) matchValues.add(String(form.serviceId));

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../../components/Toast";
 import ManagerSidebar from "./components/ManagerSidebar";
+import ManagerTopNav from "./components/ManagerTopNav";
 import { THEME } from "../../config/theme";
 import ManagerStaffManagement from "./components/ManagerStaffManagement";
 import ManagerLeaveRequests from "./components/ManagerLeaveRequests";
@@ -283,10 +284,17 @@ const ManagerDashboard = () => {
         onEditProfile={() => setShowEditProfile(true)}
       />
 
+      <ManagerTopNav
+        managerUser={managerUser}
+        sidebarOpen={sidebarOpen}
+        sidebarToggle={() => setSidebarOpen(!sidebarOpen)}
+        onLogout={handleLogout}
+      />
+
       <div
         className={`manager-content flex-1 transition-all duration-300 ${
           sidebarOpen ? "lg:ml-64" : "lg:ml-16"
-        }`}
+        } pt-20 lg:pt-24`}
       >
         {renderContent()}
       </div>
