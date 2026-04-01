@@ -16,11 +16,11 @@
 .admin-payments-header h2 {
   font-size: 2rem;
   font-weight: 700;
-  color: #111;
+  color: #111111;
 }
 
 .admin-payments-desc {
-  color: #222;
+  color: #111111;
   font-size: 1rem;
 }
 
@@ -49,7 +49,7 @@
     var(--admin-secondary-light) 0%,
     var(--admin-btn) 100%
   );
-  color: #111;
+  color: #111111;
   font-weight: 600;
   border-bottom: 2px solid var(--admin-secondary-light);
   font-size: 0.95rem;
@@ -71,7 +71,7 @@
 }
 
 .admin-payments-table td {
-  color: #222;
+  color: #111111;
   font-size: 1rem;
 }
 
@@ -185,6 +185,15 @@
   border: 1px solid #f0f0f5;
 }
 
+/* For PDF export - show full content */
+@media print {
+  .invoice-modal {
+    max-height: none;
+    overflow: visible;
+    page-break-after: avoid;
+  }
+}
+
 @keyframes slideUp {
   from {
     opacity: 0;
@@ -199,7 +208,7 @@
 .invoice-header {
   background: linear-gradient(135deg, #fff 0%, #fff9fb 100%);
   padding: 2.5rem 2.5rem 1.5rem;
-  border-bottom: 2px solid #f3c2d3;
+  border-bottom: 2px solid var(--admin-secondary-light);
   position: relative;
 }
 
@@ -211,7 +220,11 @@
 }
 
 .invoice-logo {
-  background: linear-gradient(135deg, #d94c78 0%, #c2185b 100%);
+  background: linear-gradient(
+    135deg,
+    var(--admin-secondary) 0%,
+    var(--admin-primary-dark) 100%
+  );
   width: 60px;
   height: 60px;
   border-radius: 12px;
@@ -223,7 +236,7 @@
 }
 
 .invoice-brand-info h2 {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 1.8rem;
   margin: 0;
   font-weight: 700;
@@ -242,7 +255,7 @@
 }
 
 .invoice-title-section h1 {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 2.5rem;
   font-weight: 800;
   margin: 0;
@@ -282,7 +295,7 @@
 }
 
 .invoice-info-box h3 {
-  color: #d94c78;
+  color: var(--admin-secondary);
   font-size: 1.1rem;
   margin: 0 0 1rem;
   font-weight: 600;
@@ -306,7 +319,7 @@
 }
 
 .invoice-detail-row strong {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -318,7 +331,7 @@
 }
 
 .invoice-client-info strong {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 1.2rem;
   font-weight: 600;
 }
@@ -333,7 +346,7 @@
 }
 
 .invoice-items-section h3 {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 1.3rem;
   margin: 0 0 1.5rem;
   font-weight: 600;
@@ -349,7 +362,7 @@
 
 .invoice-items-table th {
   background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
-  color: #d94c78;
+  color: var(--admin-secondary);
   padding: 1rem 1.5rem;
   font-weight: 600;
   text-align: left;
@@ -371,7 +384,7 @@
 }
 
 .invoice-item-desc strong {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-size: 1.1rem;
 }
 
@@ -411,7 +424,7 @@
 
 .payment-method h3,
 .invoice-notes h3 {
-  color: #d94c78;
+  color: var(--admin-secondary);
   font-size: 1.1rem;
   margin: 0 0 1rem;
   font-weight: 600;
@@ -443,7 +456,7 @@
   background: #fff9fb;
   padding: 1.5rem;
   border-radius: 12px;
-  border-left: 4px solid #d94c78;
+  border-left: 4px solid var(--admin-secondary);
 }
 
 .invoice-notes p {
@@ -478,24 +491,24 @@
 }
 
 .total-row span:last-child {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-weight: 500;
 }
 
 .grand-total {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 2px solid #f3c2d3;
+  border-top: 2px solid var(--admin-secondary-light);
 }
 
 .grand-total span:first-child {
-  color: #22223b;
+  color: var(--admin-primary-dark);
   font-weight: 600;
   font-size: 1.2rem;
 }
 
 .total-amount {
-  color: #d94c78 !important;
+  color: var(--admin-secondary) !important;
   font-size: 1.8rem !important;
   font-weight: 700 !important;
 }
@@ -528,22 +541,16 @@
 }
 
 .invoice-action-btn.download {
-  background: linear-gradient(135deg, #d94c78 0%, #c2185b 100%);
-  color: white;
-}
-
-.invoice-action-btn.print {
-  background: #42426d;
+  background: linear-gradient(
+    135deg,
+    var(--admin-secondary) 0%,
+    var(--admin-primary-dark) 100%
+  );
   color: white;
 }
 
 .invoice-action-btn.share {
   background: #5d5d8d;
-  color: white;
-}
-
-.invoice-action-btn.copy {
-  background: #6c6c9c;
   color: white;
 }
 
@@ -591,9 +598,9 @@
 }
 
 .invoice-close-btn:hover {
-  background: #d94c78;
+  background: var(--admin-secondary);
   color: white;
-  border-color: #d94c78;
+  border-color: var(--admin-secondary);
   transform: rotate(90deg);
 }
 
@@ -615,4 +622,59 @@
   .invoice-close-btn {
     display: none;
   }
+}
+
+/* Pagination Styles */
+.admin-payments-pagination {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--admin-bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.pagination-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--admin-secondary-light);
+  background: white;
+  color: #111111;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    var(--admin-secondary-light) 0%,
+    var(--admin-btn) 100%
+  );
+  color: white;
+  border-color: var(--admin-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px var(--admin-secondary-light);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--admin-bg-light);
+  color: #aaa;
+  border-color: #ddd;
+}
+
+.pagination-info {
+  font-size: 0.95rem;
+  color: #111111;
+  font-weight: 500;
 }

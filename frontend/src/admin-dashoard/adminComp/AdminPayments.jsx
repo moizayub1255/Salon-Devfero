@@ -1,92 +1,96 @@
 import React from "react";
 import "./AdminPayments.css";
-import { useEffect } from "react";
-import { COLORS } from "../../config/theme";
-import {
-  FaFileInvoiceDollar,
-  FaDownload,
-  FaPrint,
-  FaShareAlt,
-  FaCopy,
-} from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { THEME } from "../../config/theme";
+import { FaFileInvoiceDollar, FaDownload, FaShareAlt } from "react-icons/fa";
 import { MdPayment } from "react-icons/md";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
-const dummyPayments = [
-  {
-    user: "John Doe",
-    amount: 120.5,
-    date: "2026-02-01",
-    type: "Booking",
-    id: 1,
-    details: "Haircut & Styling",
-    email: "john.doe@example.com",
-    status: "Paid",
-    paymentMethod: "Credit Card",
-    // Added subtotal and tax for new structure
-    subtotal: 110,
-    tax: 10.5,
-  },
-  {
-    user: "Jane Smith",
-    amount: 75.0,
-    date: "2026-01-28",
-    type: "Inventory",
-    id: 2,
-    details: "Shampoo Purchase",
-    email: "jane.smith@example.com",
-    status: "Paid",
-    paymentMethod: "PayPal",
-    // Added subtotal and tax for new structure
-    subtotal: 68.18,
-    tax: 6.82,
-  },
-  {
-    user: "Alex Johnson",
-    amount: 200.0,
-    date: "2026-01-25",
-    type: "Booking",
-    id: 3,
-    details: "Bridal Makeup Package",
-    email: "alex.j@example.com",
-    status: "Paid",
-    paymentMethod: "Bank Transfer",
-    // Added subtotal and tax for new structure
-    subtotal: 181.82,
-    tax: 18.18,
-  },
-  {
-    user: "Emily Brown",
-    amount: 50.0,
-    date: "2026-01-20",
-    type: "Inventory",
-    id: 4,
-    details: "Conditioner Purchase",
-    email: "emily.b@example.com",
-    status: "Paid",
-    paymentMethod: "Cash",
-    // Added subtotal and tax for new structure
-    subtotal: 45.45,
-    tax: 4.55,
-  },
-];
+// Generate 25 dummy payment records
+const generateDummyPayments = () => {
+  const paymentTypes = ["Booking", "Inventory"];
+  const paymentMethods = ["Credit Card", "PayPal", "Bank Transfer", "Cash"];
+  const services = [
+    "Haircut & Styling",
+    "Bridal Makeup Package",
+    "Shampoo Purchase",
+    "Conditioner Purchase",
+    "Hair Coloring",
+    "Facial Treatment",
+    "Massage Service",
+    "Manicure & Pedicure",
+    "Extensions Installation",
+    "Threading Service",
+  ];
+  const names = [
+    "John Doe",
+    "Jane Smith",
+    "Alex Johnson",
+    "Emily Brown",
+    "Michael Chen",
+    "Sarah Williams",
+    "David Martinez",
+    "Lisa Anderson",
+    "Robert Taylor",
+    "Jennifer Lee",
+  ];
+
+  const payments = [];
+  for (let i = 1; i <= 25; i++) {
+    const amount = Math.random() * 250 + 50;
+    const subtotal = amount / 1.095;
+    const tax = amount - subtotal;
+    payments.push({
+      user:
+        names[i % names.length] +
+        (i > names.length ? ` ${Math.floor(i / names.length)}` : ""),
+      amount: parseFloat(amount.toFixed(2)),
+      date: new Date(2026, 0, Math.max(1, 28 - Math.floor(i / 2)))
+        .toISOString()
+        .split("T")[0],
+      type: paymentTypes[i % 2],
+      id: i,
+      details: services[i % services.length],
+      email: `user${i}@example.com`,
+      status: "Paid",
+      paymentMethod: paymentMethods[i % 4],
+      subtotal: parseFloat(subtotal.toFixed(2)),
+      tax: parseFloat(tax.toFixed(2)),
+    });
+  }
+  return payments.sort((a, b) => new Date(b.date) - new Date(a.date));
+};
+
+const dummyPayments = generateDummyPayments();
 
 const AdminPayments = () => {
   // Set CSS variables for theme colors on mount
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--admin-bg", COLORS.ADMIN_TAB_BG);
-    root.style.setProperty("--admin-primary", COLORS.PRIMARY);
-    root.style.setProperty("--admin-primary-dark", COLORS.PRIMARY_DARK);
-    root.style.setProperty("--admin-primary-light", COLORS.PRIMARY_LIGHT);
-    root.style.setProperty("--admin-secondary", COLORS.SECONDARY);
-    root.style.setProperty("--admin-secondary-light", COLORS.SECONDARY_LIGHT);
-    root.style.setProperty("--admin-btn", COLORS.ADMIN_BUTTON_COLOR);
-    root.style.setProperty("--admin-bg-light", COLORS.BG_LIGHT);
-    root.style.setProperty("--admin-bg-primary", COLORS.BG_PRIMARY);
+    root.style.setProperty("--admin-bg", THEME.ADMIN_TAB_BG);
+    root.style.setProperty("--admin-primary", THEME.PRIMARY);
+    root.style.setProperty("--admin-primary-dark", THEME.PRIMARY_DARK);
+    root.style.setProperty("--admin-primary-light", THEME.PRIMARY_LIGHT);
+    root.style.setProperty("--admin-secondary", THEME.SECONDARY);
+    root.style.setProperty("--admin-secondary-light", THEME.SECONDARY_LIGHT);
+    root.style.setProperty("--admin-btn", THEME.ADMIN_BUTTON_COLOR);
+    root.style.setProperty("--admin-bg-light", THEME.BG_LIGHT);
+    root.style.setProperty("--admin-bg-primary", THEME.BG_PRIMARY);
   }, []);
+
   const [payments] = React.useState(dummyPayments);
   const [showInvoice, setShowInvoice] = React.useState(false);
   const [selectedPayment, setSelectedPayment] = React.useState(null);
+  const [currentPage, setCurrentPage] = React.useState(0);
+  const PAGE_SIZE = 10;
+
+  // Calculate pagination
+  const totalPages = Math.ceil(payments.length / PAGE_SIZE);
+  const pageItems = payments.slice(
+    currentPage * PAGE_SIZE,
+    (currentPage + 1) * PAGE_SIZE,
+  );
 
   const handleInvoice = (payment) => {
     setSelectedPayment(payment);
@@ -116,8 +120,98 @@ const AdminPayments = () => {
     return calculateSubtotal(payment) * 0.1;
   };
 
-  const handleDownloadInvoice = () => {
-    alert("Invoice downloaded successfully!");
+  const handleDownloadInvoice = async () => {
+    if (!selectedPayment) return;
+
+    try {
+      // Get the invoice modal element
+      const invoiceElement = document.querySelector(".invoice-modal");
+      if (!invoiceElement) return;
+
+      // Hide close button during capture
+      const closeBtn = invoiceElement.querySelector(".invoice-close-btn");
+      const closeDisplay = closeBtn ? closeBtn.style.display : null;
+      if (closeBtn) closeBtn.style.display = "none";
+
+      // Store original styles
+      const originalMaxHeight = invoiceElement.style.maxHeight;
+      const originalOverflow = invoiceElement.style.overflow;
+      const originalHeight = invoiceElement.style.height;
+
+      // Temporarily remove height restrictions to capture full content
+      invoiceElement.style.maxHeight = "none";
+      invoiceElement.style.overflow = "visible";
+      invoiceElement.style.height = "auto";
+
+      // Get the complete scrollable height
+      const fullHeight = invoiceElement.scrollHeight;
+      const fullWidth = invoiceElement.offsetWidth;
+
+      // Convert the invoice HTML to canvas with full height
+      const canvas = await html2canvas(invoiceElement, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        allowTaint: true,
+        imageTimeout: 0,
+        width: fullWidth,
+        height: fullHeight,
+      });
+
+      // Restore original styles
+      invoiceElement.style.maxHeight = originalMaxHeight;
+      invoiceElement.style.overflow = originalOverflow;
+      invoiceElement.style.height = originalHeight;
+
+      // Restore close button
+      if (closeBtn) closeBtn.style.display = closeDisplay || "flex";
+
+      // Create PDF from canvas with exact dimensions
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      // Add first page
+      pdf.addImage(
+        imgData,
+        "PNG",
+        0,
+        0,
+        imgWidth,
+        Math.min(imgHeight, pageHeight),
+      );
+      heightLeft -= pageHeight;
+
+      // Add additional pages for multi-page invoices
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      // Download the PDF
+      const invoiceNumber = `INV-${(selectedPayment.id || "0000")
+        .toString()
+        .padStart(4, "0")}`;
+      pdf.save(`${invoiceNumber}.pdf`);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      alert("Failed to download invoice. Please try again.");
+    }
   };
 
   const handlePrintInvoice = () => {
@@ -125,7 +219,49 @@ const AdminPayments = () => {
   };
 
   const handleShareInvoice = () => {
-    alert("Invoice sharing options would appear here!");
+    if (!selectedPayment) return;
+
+    // Create a formatted invoice message for WhatsApp
+    const invoiceNumber = `INV-${selectedPayment.id
+      .toString()
+      .padStart(4, "0")}`;
+    const message = `
+*Invoice Details*
+
+Invoice #: ${invoiceNumber}
+Name: ${selectedPayment.user}
+Service: ${selectedPayment.details}
+
+Amount: $${selectedPayment.amount?.toFixed(2) || "0.00"}
+Subtotal: $${selectedPayment.subtotal?.toFixed(2) || "0.00"}
+Tax: $${selectedPayment.tax?.toFixed(2) || "0.00"}
+
+Date: ${selectedPayment.date}
+Status: ${selectedPayment.status}
+Payment Method: ${selectedPayment.paymentMethod}
+
+Thank you for choosing Saloon Devfero!
+
+🙏 Please check your email for the complete invoice.
+    `.trim();
+
+    // Encode the message for URL
+    const encodedMessage = encodeURIComponent(message);
+
+    // WhatsApp Web URL
+    const whatsappUrl = `https://web.whatsapp.com/send?text=${encodedMessage}`;
+
+    // For mobile, use the standard WhatsApp URL
+    const isMobile =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent,
+      );
+    const finalUrl = isMobile
+      ? `whatsapp://send?text=${encodedMessage}`
+      : whatsappUrl;
+
+    // Open WhatsApp
+    window.open(finalUrl, "_blank");
   };
 
   const handleCopyInvoice = () => {
@@ -162,7 +298,7 @@ const AdminPayments = () => {
               </tr>
             </thead>
             <tbody>
-              {payments.map((payment) => (
+              {pageItems.map((payment) => (
                 <tr key={payment.id}>
                   <td>{payment.user}</td>
                   <td>${payment.amount?.toFixed(2) || "0.00"}</td>
@@ -194,6 +330,36 @@ const AdminPayments = () => {
           </table>
         )}
       </div>
+
+      {/* Pagination Controls */}
+      {payments.length > PAGE_SIZE && (
+        <div className="admin-payments-pagination">
+          <div className="pagination-controls">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
+              disabled={currentPage <= 0}
+              className="pagination-btn"
+            >
+              Previous
+            </button>
+            <button
+              onClick={() =>
+                setCurrentPage((p) => Math.min(totalPages - 1, p + 1))
+              }
+              disabled={currentPage >= totalPages - 1}
+              className="pagination-btn"
+            >
+              Next
+            </button>
+          </div>
+          <div className="pagination-info">
+            Page {currentPage + 1} of {totalPages} | Showing{" "}
+            {currentPage * PAGE_SIZE + 1} -{" "}
+            {Math.min((currentPage + 1) * PAGE_SIZE, payments.length)} of{" "}
+            {payments.length} payments
+          </div>
+        </div>
+      )}
 
       {/* Professional Invoice Modal */}
       {showInvoice && selectedPayment && (
@@ -364,22 +530,10 @@ const AdminPayments = () => {
                   <FaDownload /> Download
                 </button>
                 <button
-                  className="invoice-action-btn print"
-                  onClick={handlePrintInvoice}
-                >
-                  <FaPrint /> Print
-                </button>
-                <button
                   className="invoice-action-btn share"
                   onClick={handleShareInvoice}
                 >
                   <FaShareAlt /> Share
-                </button>
-                <button
-                  className="invoice-action-btn copy"
-                  onClick={handleCopyInvoice}
-                >
-                  <FaCopy /> Copy #
                 </button>
               </div>
               <div className="invoice-footer-info">
