@@ -320,24 +320,24 @@ const AdminBookingsPage = () => {
   }, []);
 
   useEffect(() => {
-    console.log("[AdminBookingsPage] CALENDAR DATA:");
-    console.log("  Bookings:", bookings.length, bookings);
-    console.log("  Services:", services.length, services);
-    console.log("  Staff Users:", staffUsers.length, staffUsers);
-    console.log("  Users By ID:", Object.keys(usersById).length, "users");
+    // console.log("[AdminBookingsPage] CALENDAR DATA:");
+    // console.log("  Bookings:", bookings.length, bookings);
+    // console.log("  Services:", services.length, services);
+    // console.log("  Staff Users:", staffUsers.length, staffUsers);
+    // console.log("  Users By ID:", Object.keys(usersById).length, "users");
 
     // Check if bookings have required fields
     if (bookings.length > 0) {
       const firstBooking = bookings[0];
-      console.log("  First Booking Structure:", {
-        id: firstBooking.id || firstBooking._id,
-        date: firstBooking.date,
-        timeSlot: firstBooking.timeSlot,
-        serviceName: firstBooking.serviceName,
-        staffName: firstBooking.staffName,
-        userName: firstBooking.userName,
-        status: firstBooking.status,
-      });
+      // console.log("  First Booking Structure:", {
+      //   id: firstBooking.id || firstBooking._id,
+      //   date: firstBooking.date,
+      //   timeSlot: firstBooking.timeSlot,
+      //   serviceName: firstBooking.serviceName,
+      //   staffName: firstBooking.staffName,
+      //   userName: firstBooking.userName,
+      //   status: firstBooking.status,
+      // });
     }
   }, [bookings, services, staffUsers, usersById]);
 
@@ -371,7 +371,7 @@ const AdminBookingsPage = () => {
         <main className="pt-4 p-2 md:p-4 md:ml-64">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Calendar Section */}
-            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4">
+            <div className="card rounded-xl shadow-sm border border-gray-100 p-4 md:p-4 flex-1 min-h-[70vh]">
               <StaffCalendar
                 bookings={allBookings}
                 staffList={staffUsers}

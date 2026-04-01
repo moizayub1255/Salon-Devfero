@@ -353,7 +353,7 @@ const AdminCustomers = ({
               onClick={() => setShowAddModal(true)}
               className="px-6 py-2 text-white rounded-lg font-semibold transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
               style={{
-                background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                background: THEME.SECONDARY,
               }}
             >
               <svg
@@ -393,7 +393,7 @@ const AdminCustomers = ({
               <tr
                 className="border-b border-gray-200"
                 style={{
-                  background: `linear-gradient(135deg, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                  background: THEME.SECONDARY,
                 }}
               >
                 <th className="px-6 py-4 text-left">

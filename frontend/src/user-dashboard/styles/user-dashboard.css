@@ -4,9 +4,9 @@
 :root {
   /* Theme variables - values are injected from src/main.jsx using THEME as the single source of truth.
      These provide sensible fallbacks so the dashboard remains styled if injection hasn't run yet. */
-  --primary: var(--theme-primary, #d43365);
-  --primary-dark: var(--theme-primary-dark, #b22b53);
-  --primary-light: var(--theme-primary-light, #e993ae);
+  --primary: var(--theme-primary, #008000);
+  --primary-dark: var(--theme-primary-dark, #008000);
+  --primary-light: var(--theme-primary-light, #008000);
   --bg-primary: var(--theme-bg-primary, #ffffff);
   --bg-light: var(--theme-bg-light, #f7e9e3);
   --text-primary: var(--theme-text-primary, #1f2937);
@@ -239,24 +239,28 @@
 }
 
 .user-btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  background: linear-gradient(
+    135deg,
+    var(--gradient-start),
+    var(--gradient-end)
+  );
   color: white;
-  box-shadow: 0 4px 14px rgba(212, 51, 101, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 128, 0, 0.4);
 }
 
 .user-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 25px rgba(212, 51, 101, 0.5);
+  box-shadow: 0 8px 25px rgba(0, 128, 0, 0.5);
 }
 
 .user-btn-secondary {
   background: transparent;
-  color: var(--primary);
-  border: 2px solid var(--primary-light);
+  color: var(--secondary);
+  border: 2px solid var(--secondary);
 }
 
 .user-btn-secondary:hover {
-  background: var(--primary-light);
+  background: rgba(0, 128, 0, 0.1);
 }
 
 /* Edit button - matches current but enhanced */

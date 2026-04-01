@@ -263,13 +263,13 @@ const AdminBookings = ({
                     Status
                   </span>
                 </th>
-                {!limit && (
+                {/* {!limit && (
                   <th className="px-6 py-4 text-center">
                     <span className="text-sm font-semibold text-white">
                       Action
                     </span>
                   </th>
-                )}
+                )} */}
               </tr>
             </thead>
             <tbody>
@@ -382,7 +382,7 @@ const AdminBookings = ({
                         </select>
                       )}
                     </td>
-                    {!limit && (
+                    {/* {!limit && (
                       <td className="px-6 py-4 text-center">
                         <button
                           onClick={() =>
@@ -394,7 +394,7 @@ const AdminBookings = ({
                           Delete
                         </button>
                       </td>
-                    )}
+                    )} */}
                   </tr>
                 );
               })}

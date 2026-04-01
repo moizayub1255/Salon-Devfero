@@ -10,11 +10,17 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
 
   useEffect(() => {
     if (settings && settings.paymentSettings) {
-      setPaymentSettings(settings.paymentSettings);
+      setPaymentSettings({
+        cashPaymentEnabled: settings.paymentSettings.cashPaymentEnabled ?? true,
+        onlinePaymentEnabled: false, // Permanently disabled
+        advancePaymentPercentage:
+          settings.paymentSettings.advancePaymentPercentage || 30,
+      });
     }
   }, [settings]);
 
   const handleToggle = (key) => {
+    if (key === "onlinePaymentEnabled") return; // Permanently disable toggle for online
     setPaymentSettings((prev) => ({
       ...prev,
       [key]: !prev[key],
@@ -31,8 +37,13 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Force online disabled before save
+    const finalSettings = {
+      ...paymentSettings,
+      onlinePaymentEnabled: false,
+    };
     await onSave({
-      paymentSettings,
+      paymentSettings: finalSettings,
     });
   };
 
@@ -56,12 +67,14 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           />
         </svg>
       ),
+      enabled: true,
+      toggleable: true,
     },
     {
       key: "onlinePaymentEnabled",
       label: "Online Payment",
       description:
-        "Allow customers to pay online (credit card, digital wallets, etc.)",
+        "Coming Soon - Credit card, digital wallets (permanently disabled)",
       icon: (
         <svg
           className="w-6 h-6"
@@ -77,6 +90,8 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           />
         </svg>
       ),
+      enabled: false,
+      toggleable: false,
     },
   ];
 
@@ -88,7 +103,8 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
             Payment Methods
           </h3>
           <p className="text-sm text-gray-600 mt-1">
-            Configure available payment methods for customers
+            Configure available payment methods. Online payments coming soon
+            (currently disabled).
           </p>
         </div>
 
@@ -96,11 +112,17 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
           {paymentMethods.map((method) => (
             <div
               key={method.key}
-              className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-white hover:shadow-sm transition-shadow"
+              className={`flex items-start gap-4 p-4 rounded-lg border transition-all ${
+                method.enabled
+                  ? "border-green-200 bg-green-50 shadow-md"
+                  : "border-gray-200 bg-gray-50 opacity-75"
+              }`}
             >
               <div
                 className="flex-shrink-0 mt-1"
-                style={{ color: THEME.SECONDARY }}
+                style={{
+                  color: method.enabled ? THEME.SECONDARY : "#9CA3AF",
+                }}
               >
                 {method.icon}
               </div>
@@ -111,30 +133,38 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
                 <p className="text-sm text-gray-600 mt-1">
                   {method.description}
                 </p>
+                {!method.toggleable && (
+                  <p className="text-xs text-gray-500 mt-1 bg-yellow-50 px-2 py-1 rounded inline-block">
+                    Coming Soon - Disabled
+                  </p>
+                )}
               </div>
               <div className="flex-shrink-0 ml-4">
-                <button
-                  type="button"
-                  onClick={() => handleToggle(method.key)}
-                  className={`relative inline-flex items-center h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors ${
-                    paymentSettings[method.key] ? "" : "bg-gray-300"
-                  }`}
-                  style={
-                    paymentSettings[method.key]
-                      ? {
-                          background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-                        }
-                      : {}
-                  }
+                {method.toggleable ? (
+                  <button
+                    type="button"
+                    onClick={() => handleToggle(method.key)}
+                    className={`relative inline-flex items-center h-6 w-11 flex-shrink-0 cursor-pointer rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${paymentSettings[method.key] ? "bg-green-600" : "bg-gray-200"}`}
+                    style={{
+                      background: paymentSettings[method.key]
+                        ? `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`
+                        : "#e5e7eb",
+                    }}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${paymentSettings[method.key] ? "translate-x-5" : "translate-x-0"}`}
+                    />
+                  </button>
+                ) : (
+                  <div className="w-11 h-6 bg-gray-300 rounded-full flex items-center pl-1">
+                    <div className="w-4 h-4 bg-gray-400 rounded-full shadow" />
+                  </div>
+                )}
+                <div
+                  className={`ml-2 text-xs font-bold mt-1 ${method.enabled ? "text-green-700" : "text-gray-500"}`}
                 >
-                  <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      paymentSettings[method.key]
-                        ? "translate-x-5"
-                        : "translate-x-0"
-                    }`}
-                  />
-                </button>
+                  {method.enabled ? "ACTIVE" : "DISABLED"}
+                </div>
               </div>
             </div>
           ))}
@@ -147,91 +177,62 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
               Advance Payment Policy
             </h4>
             <p className="text-sm text-gray-600">
-              Set the percentage of service cost that customers must pay in
-              advance when booking
+              Percentage for cash pre-bookings (online unavailable)
             </p>
           </div>
 
           <div className="bg-gray-50 rounded-lg p-4">
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="block text-sm font-medium text-gray-700">
-                    Advance Payment Percentage
-                  </label>
-                  <span
-                    className="text-lg font-bold"
-                    style={{ color: THEME.SECONDARY }}
-                  >
-                    {paymentSettings.advancePaymentPercentage}%
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value={paymentSettings.advancePaymentPercentage}
-                  onChange={handlePercentageChange}
-                  className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer"
-                  style={{
-                    "--color": `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-                  }}
-                />
-                <div className="flex justify-between text-xs text-gray-600 mt-2">
-                  <span>No advance</span>
-                  <span>Full advance</span>
-                </div>
-              </div>
-
-              <div
-                className="p-3 rounded-lg border"
-                style={{
-                  backgroundColor: "rgba(233, 147, 174, 0.1)",
-                  borderColor: "rgba(212, 51, 101, 0.2)",
-                }}
+            <div className="flex items-center justify-between mb-3">
+              <label className="block text-sm font-medium text-gray-700">
+                Advance Payment %
+              </label>
+              <span
+                className="text-lg font-bold"
+                style={{ color: THEME.SECONDARY }}
               >
-                <p
-                  className="text-sm"
-                  style={{ color: "rgba(100, 50, 80, 0.8)" }}
-                >
-                  Example: If a service costs $100 and advance payment is set to
-                  30%, customers must pay $30 upfront when booking.
-                </p>
-              </div>
+                {paymentSettings.advancePaymentPercentage}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={paymentSettings.advancePaymentPercentage}
+              onChange={handlePercentageChange}
+              className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-green-500"
+            />
+            <div className="flex justify-between text-xs text-gray-600 mt-2">
+              <span>No advance</span>
+              <span>Full prepay</span>
             </div>
           </div>
         </div>
 
-        {/* Future Features Box */}
-        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h4 className="text-sm font-semibold text-blue-900 mb-2">
-            Coming Soon Features:
-          </h4>
-          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
-            <li>Credit card and debit card payment processing</li>
-            <li>Digital wallet integration (Apple Pay, Google Pay)</li>
-            <li>Bank transfer options</li>
-            <li>Installment payment plans</li>
-            <li>Refund and cancellation policies</li>
-            <li>Receipt generation and email delivery</li>
-            <li>Payment history and invoicing</li>
-          </ul>
+        {/* Status Summary */}
+        <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 border rounded-lg">
+          <h4 className="text-sm font-semibold mb-2">Current Status:</h4>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="bg-green-100 p-2 rounded text-green-800">
+              <strong>Cash:</strong> ✅ Active & Available
+            </div>
+            <div className="bg-gray-100 p-2 rounded text-gray-700">
+              <strong>Online:</strong> 🚫 Coming Soon (Disabled)
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Submit Button */}
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end">
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-2.5 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-            boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >
-          {saving ? "Saving..." : "Save Changes"}
+          {saving ? "Saving..." : "Save Payment Settings"}
         </button>
       </div>
     </form>

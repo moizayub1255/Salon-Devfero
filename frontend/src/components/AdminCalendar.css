@@ -5,85 +5,208 @@
   background-color: #ffffff !important;
 }
 
-.admin-calendar .fc-event-title {
-  font-weight: 600;
-  color: white;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
+/* ===== REACT BIG CALENDAR STYLES ===== */
 
-/* Ensure proper text contrast on colored backgrounds */
-.admin-calendar .fc-event-main {
-  padding: 3px 4px;
-}
-
-/* Calendar header styling */
-.admin-calendar .fc-col-header-cell {
-  background: linear-gradient(
-    135deg,
-    var(--gradient-start),
-    var(--gradient-end)
-  );
-  color: white;
-  font-weight: 600;
-  border-color: var(--gradient-end);
-}
-
-/* Month view optimization (do not change) */
-.admin-calendar .fc-daygrid-day {
+/* Month view day cells - better height and overflow */
+.admin-calendar .rbc-month-view {
   border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-calendar .rbc-month-row {
+  min-height: 220px;
+  overflow: visible;
+  display: flex;
+  flex: 1;
+}
+
+.admin-calendar .rbc-month-row + .rbc-month-row {
+  border-top: 1px solid #e5e7eb;
+}
+
+.admin-calendar .rbc-date-cell {
+  padding: 6px 4px;
+  min-height: 220px;
+  overflow-y: auto;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
   background-color: #ffffff;
+  border-right: 1px solid #e5e7eb;
+  position: relative;
+  flex: 1;
 }
 
-.admin-calendar .fc-daygrid-day-frame {
-  min-height: 100px;
+.admin-calendar .rbc-date-cell:last-child {
+  border-right: none;
+}
+
+.admin-calendar .rbc-date-cell::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-calendar .rbc-date-cell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-calendar .rbc-date-cell::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 2px;
+}
+
+.admin-calendar .rbc-date-cell::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.admin-calendar .rbc-off-range-bg {
+  background-color: #f9fafb;
+}
+
+.admin-calendar .rbc-today {
+  background-color: #fef3c7;
+}
+
+.admin-calendar .rbc-off-range {
+  color: #9ca3af;
+}
+
+/* Event list container */
+.admin-calendar .rbc-day-bg {
   background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
-/* Today indicator styling */
-.admin-calendar .fc-now-indicator {
-  background-color: var(--gradient-start);
-  opacity: 0.7;
+/* Event styling in both month and week/day views */
+.admin-calendar .rbc-event {
+  font-size: 11px;
+  padding: 2px 4px;
+  margin: 1px 0;
+  border-radius: 3px;
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* Button styling */
-.admin-calendar .fc-button-primary {
-  background-color: var(--gradient-start) !important;
-  border-color: var(--gradient-start) !important;
+.admin-calendar .rbc-event:hover {
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.admin-calendar .rbc-event-label {
+  font-size: 11px;
   font-weight: 600;
-  color: white !important;
 }
 
-.admin-calendar .fc-button-primary:not(:disabled).fc-button-active {
-  background-color: var(--gradient-end) !important;
-  border-color: var(--gradient-end) !important;
+.admin-calendar .rbc-event-content {
+  padding: 2px 0;
+  font-weight: 500;
+  word-break: break-word;
+  color: white;
 }
 
-.admin-calendar .fc-button-primary:hover:not(:disabled) {
-  background-color: var(--gradient-end) !important;
-  border-color: var(--gradient-end) !important;
+/* Date cell header */
+.admin-calendar .rbc-date-cell > a {
+  color: #1f2937;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  display: block;
 }
 
-/* Timegrid and scrollgrid dark styling */
-.admin-calendar .fc-scrollgrid {
+/* Current time indicator line styling */
+.admin-calendar .rbc-current-time-indicator {
+  height: 2px;
+  background-color: #ef4444;
+  box-shadow: 0 0 3px rgba(239, 68, 68, 0.5);
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+
+/* Week and Day view improvements */
+.admin-calendar .rbc-timeslot-group {
+  min-height: 60px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-calendar .rbc-time-slot {
+  height: 40px;
+}
+
+.admin-calendar .rbc-time-content {
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Toolbar styling */
+.admin-calendar .rbc-toolbar {
+  padding: 12px 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-calendar .rbc-toolbar button {
   background-color: #ffffff;
-  border-color: #e5e7eb;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.admin-calendar .fc-scrollgrid-sync-inner {
-  background-color: #ffffff;
+.admin-calendar .rbc-toolbar button:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
 }
 
-.admin-calendar .fc-col-time-cell {
-  background-color: #ffffff;
-  color: #6b7280;
-  border-color: #e5e7eb;
+.admin-calendar .rbc-toolbar button.rbc-active {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
 }
 
-.admin-calendar .fc-daygrid-day-number {
+.admin-calendar .rbc-toolbar-label {
+  font-size: 14px;
+  font-weight: 600;
   color: #1f2937;
 }
 
-/* Dark text for better contrast */
-.admin-calendar .fc-daygrid-day.fc-day-other {
-  background-color: #f8f9fa;
+/* ===== MODAL ANIMATIONS ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

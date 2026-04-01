@@ -6,8 +6,8 @@ const darkColors = [
   "#ef4444", // Red
   "#06b6d4", // Cyan
   "#eab308", // Yellow
-  "#ec4899", // Pink
-  "#10b981", // Emerald
+  "#ffd6e0", // Pink
+  // "#10b981", // Emerald
   "#6366f1", // Indigo
   "#f43f5e", // Rose
   "#0ea5e9", // Sky blue
@@ -16,7 +16,7 @@ const darkColors = [
   "#14b8a6", // Teal
   "#fb923c", // Light orange
   "#4f46e5", // Deep indigo
-  "#65a30d", // Olive green
+  // "#65a30d", // Olive green
   "#c026d3", // Strong purple
   "#0284c7", // Ocean blue
 ];

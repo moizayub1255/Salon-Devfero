@@ -25,33 +25,19 @@
   border-radius: 0 10px 10px 0; /* right rounded only when flush */
   padding: 10px 0 0 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  min-height: 400px;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   width: 100%;
   max-width: 100%;
+  height: 100%;
   box-sizing: border-box;
   margin: 0 !important;
-  overflow: visible;
+  overflow: hidden;
 }
 
-and
-  remove
-  any
-  automatic
-  centering
-  that
-  can
-  make
-  the
-  calendar
-  appear
-  narrow.
-  */
-  .staff-calendar-main
-  .fc
-  .fc-scrollgrid,
+/* Remove automatic centering that makes calendar appear narrow */
+.staff-calendar-main .fc .fc-scrollgrid,
 .staff-calendar-main .fc .fc-view,
 .staff-calendar-main .fc .fc-scroller,
 .staff-calendar-main .fc .fc-timegrid,
@@ -77,20 +63,8 @@ and
   min-width: 0 !important;
 }
 
-preventing
-  internal
-  centering
-  or
-  max-width
-  constraints
-  that
-  make
-  it
-  look
-  narrow.
-  */
-  .staff-calendar-main
-  > .fc,
+/* Preventing internal centering/max-width constraints */
+.staff-calendar-main > .fc,
 .staff-calendar-main .fc,
 .staff-calendar-main .fc * {
   box-sizing: border-box !important;
@@ -419,7 +393,7 @@ preventing
        from the sidebar (mini calendar / staff list) */
     border-left: 1px solid #e5e7eb;
     padding-left: 20px !important;
-    height: 640px; /* provide sufficient height so calendar fills space */
+    height: 100%;
     box-sizing: border-box;
     overflow: hidden;
     border-radius: 10px;
@@ -1259,7 +1233,7 @@ preventing
 
   .staff-calendar-main {
     padding: 0 !important;
-    height: 640px !important;
+    height: 100% !important;
   }
 
   .staff-calendar-main > .fc,
@@ -1283,7 +1257,7 @@ preventing
 
   .staff-calendar-main {
     padding: 0 !important;
-    height: 820px !important;
+    height: 100% !important;
   }
 
   .staff-calendar-main > .fc,
@@ -1360,8 +1334,6 @@ preventing
 
   .staff-calendar-sidebar {
     padding: 18px;
-    /* make calendar taller on desktop so it appears full and balanced */
-    min-height: 760px;
   }
 
   .staff-list {
@@ -1451,8 +1423,6 @@ preventing
 
   .staff-item {
     padding: 10px;
-    /* extra height for very large screens */
-    min-height: 920px;
     font-size: 14px;
   }
 }
@@ -1464,7 +1434,8 @@ preventing
   }
 }
 
-has room to render when height is "auto" */ @media (min-width: 1024px) {
+/* Ensure room to render when height is auto */
+@media (min-width: 1024px) {
   .staff-calendar-main {
     min-height: 760px;
   }
@@ -1505,4 +1476,68 @@ has room to render when height is "auto" */ @media (min-width: 1024px) {
   .fc-event-custom {
     font-size: 13px;
   }
+}
+
+/* ===== MONTH VIEW IMPROVEMENTS ===== */
+/* Make month view day cells more spacious for better readability */
+.staff-calendar-main .fc-daygrid-day {
+  position: relative;
+  overflow: visible !important;
+}
+
+.staff-calendar-main .fc-daygrid-day-frame {
+  overflow: visible !important;
+  min-height: 100px;
+}
+
+/* Style for multiple bookings badge - shown on date cells */
+.staff-calendar-main .fc-daygrid-day-number {
+  position: relative;
+  z-index: 1;
+}
+
+/* Improve event display in month view */
+.staff-calendar-main .fc-daygrid-day-events {
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 0 2px !important;
+}
+
+.staff-calendar-main .fc-daygrid-event {
+  margin: 1px 0 !important;
+  padding: 2px 3px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* When there are multiple events, show +N badge more prominently */
+.staff-calendar-main .fc-daygrid-day.fc-daygrid-day-other {
+  opacity: 0.6;
+}
+
+/* Hover effect on dates with multiple bookings */
+.staff-calendar-main .fc-daygrid-day:hover {
+  background-color: #f0f0f0;
+}
+
+/* Make date cell content scrollable if many events */
+.staff-calendar-main .fc-daygrid-day-frame .fc-scrollgrid-sync-inner {
+  overflow-y: auto !important;
+  max-height: 100%;
+}
+
+/* Show indicator that there are more bookings */
+.staff-calendar-main .fc-daygrid-more-link {
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 11px;
+  background-color: #fff3cd;
+  color: #856404;
+  border-radius: 4px;
+  border: 1px solid #ffeaa7;
 }

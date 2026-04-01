@@ -24,9 +24,20 @@ export const SettingsProvider = ({ children }) => {
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.data) {
-          setSettings(data.data);
+          // Force online payments disabled
+          const updatedSettings = {
+            ...data.data,
+            paymentSettings: {
+              ...data.data.paymentSettings,
+              onlinePaymentEnabled: false, // Permanently disabled
+            },
+          };
+          setSettings(updatedSettings);
           // Store in localStorage for quick access
-          localStorage.setItem("salonSettings", JSON.stringify(data.data));
+          localStorage.setItem(
+            "salonSettings",
+            JSON.stringify(updatedSettings),
+          );
         }
       }
     } catch (error) {
@@ -34,7 +45,16 @@ export const SettingsProvider = ({ children }) => {
       // Try to load from localStorage
       const cached = localStorage.getItem("salonSettings");
       if (cached) {
-        setSettings(JSON.parse(cached));
+        const parsed = JSON.parse(cached);
+        const updatedSettings = {
+          ...parsed,
+          paymentSettings: {
+            ...parsed.paymentSettings,
+            onlinePaymentEnabled: false, // Force disabled
+          },
+        };
+        setSettings(updatedSettings);
+        localStorage.setItem("salonSettings", JSON.stringify(updatedSettings));
       }
     } finally {
       setLoading(false);
@@ -129,7 +149,7 @@ export const SettingsProvider = ({ children }) => {
     isSmsNotificationsEnabled: () =>
       settings?.notificationSettings?.smsNotifications ?? false,
 
-    // Payment settings helpers
+    // Payment settings helpers - ONLINE PERMANENTLY DISABLED
     getPaymentSettings: () =>
       settings?.paymentSettings || {
         cashPaymentEnabled: true,
@@ -138,8 +158,7 @@ export const SettingsProvider = ({ children }) => {
       },
     isCashPaymentEnabled: () =>
       settings?.paymentSettings?.cashPaymentEnabled ?? true,
-    isOnlinePaymentEnabled: () =>
-      settings?.paymentSettings?.onlinePaymentEnabled ?? false,
+    isOnlinePaymentEnabled: () => false, // PERMANENTLY DISABLED
     getAdvancePaymentPercentage: () =>
       settings?.paymentSettings?.advancePaymentPercentage ?? 30,
 

@@ -384,7 +384,7 @@ const AdminStaff = ({
             <button
               onClick={() => setShowAddModal(true)}
               style={{
-                background: `linear-gradient(135deg, ${THEME.SECONDARY}, ${THEME.SECONDARY}dd)`,
+                background: THEME.SECONDARY,
               }}
               className="flex items-center gap-2 px-6 py-3 text-white rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl cursor-pointer hover:opacity-90"
               title="Add new staff member"
@@ -543,7 +543,7 @@ const AdminStaff = ({
                     ) : (
                       <div
                         style={{
-                          background: `linear-gradient(to bottom right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+                          background: THEME.SECONDARY,
                           borderColor: THEME.SECONDARY,
                         }}
                         className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 flex-shrink-0"

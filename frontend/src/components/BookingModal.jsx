@@ -33,17 +33,30 @@ const BookingModal = ({ open, booking, onClose }) => {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ minHeight: "100vh", minWidth: "100vw" }}
+      style={{
+        minHeight: "100vh",
+        minWidth: "100vw",
+      }}
     >
-      {/* Fullscreen dark overlay */}
+      {/* Fullscreen dark overlay - dull background */}
       <div
         className="fixed inset-0"
-        style={{ background: "rgba(0,0,0,0.65)", zIndex: 49 }}
+        style={{
+          background: "rgba(0,0,0,0.7)",
+          backdropFilter: "blur(2px)",
+          zIndex: 49,
+        }}
         onClick={onClose}
       />
+      {/* Modal content - perfectly centered */}
       <div
-        className="relative max-w-lg w-full bg-white rounded-lg shadow-2xl p-6 z-50"
-        style={{ margin: "auto" }}
+        className="relative max-w-lg w-full bg-white rounded-xl shadow-2xl p-6 z-50"
+        style={{
+          margin: "auto",
+          maxHeight: "85vh",
+          overflowY: "auto",
+          animation: "slideUp 0.3s ease-out",
+        }}
       >
         <div className="flex items-start justify-between mb-6">
           <div>

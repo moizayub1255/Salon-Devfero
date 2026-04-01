@@ -12,20 +12,31 @@ import { THEME } from "./config/theme";
 const injectThemeVariables = () => {
   const root = document.documentElement;
 
-  // Inject all colors from theme.js to CSS variables
-  // Admin backgrounds - both --bg and --card use ADMIN_TAB_BG
+  // Inject all colors from theme.js to CSS variables for user/admin consistency
+  // Admin backgrounds
   root.style.setProperty("--bg", THEME.ADMIN_TAB_BG, "important");
   root.style.setProperty("--card", THEME.ADMIN_TAB_BG, "important");
 
-  // Colors for buttons and highlights
+  // Theme primary colors for user dashboard CSS vars
+  root.style.setProperty("--theme-primary", THEME.PRIMARY, "important");
+  root.style.setProperty(
+    "--theme-primary-dark",
+    THEME.PRIMARY_DARK,
+    "important",
+  );
+  root.style.setProperty(
+    "--theme-primary-light",
+    THEME.PRIMARY_LIGHT || THEME.PRIMARY_LIGHT,
+    "important",
+  );
+
+  // Other colors
   root.style.setProperty("--secondary", THEME.SECONDARY, "important");
   root.style.setProperty(
     "--button-color",
     THEME.ADMIN_BUTTON_COLOR,
     "important",
   );
-
-  // Gradient variables for buttons
   root.style.setProperty("--gradient-start", THEME.PRIMARY, "important");
   root.style.setProperty("--gradient-end", THEME.PRIMARY_DARK, "important");
 };

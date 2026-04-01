@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Calendar, Views, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import BookingModal from "./BookingModal";
+import MultipleBookingsModal from "./MultipleBookingsModal";
 import { getStaffColor } from "../admin-dashoard/adminComp/staffColors";
 import "./AdminCalendar.css";
 
@@ -23,14 +24,14 @@ const localizer = dateFnsLocalizer({
 function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
   let dateStr = booking.date;
   if (!dateStr || typeof dateStr !== "string") {
-    console.warn("Booking missing valid date:", booking);
+    // console.warn("Booking missing valid date:", booking);
     dateStr = new Date().toISOString().split("T")[0];
   }
   if (dateStr.includes("T")) {
     dateStr = dateStr.split("T")[0];
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    console.warn("Booking date not in YYYY-MM-DD format:", booking);
+    // console.warn("Booking date not in YYYY-MM-DD format:", booking);
     dateStr = new Date().toISOString().split("T")[0];
   }
   const timeSlot = (booking.timeSlot || "").trim();
@@ -41,15 +42,15 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
     if (/^\d{1,2}:\d{2}/.test(parts[0])) {
       startTime = parts[0];
     } else {
-      console.warn("Booking timeSlot start invalid:", booking);
+      // console.warn("Booking timeSlot start invalid:", booking);
     }
     if (parts[1] && /^\d{1,2}:\d{2}/.test(parts[1])) {
       endTime = parts[1];
     } else if (parts[1]) {
-      console.warn("Booking timeSlot end invalid:", booking);
+      // console.warn("Booking timeSlot end invalid:", booking);
     }
   } else {
-    console.warn("Booking missing timeSlot, defaulting to 09:00:", booking);
+    // console.warn("Booking missing timeSlot, defaulting to 09:00:", booking);
   }
   let startDateTime = new Date(`${dateStr}T${startTime}:00`);
   let endDateTime;
@@ -61,7 +62,7 @@ function parseBookingToEventTimes(booking, serviceDurationMinutes = 60) {
     );
   }
   if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
-    console.warn("Booking produced invalid start/end datetime:", booking);
+    // console.warn("Booking produced invalid start/end datetime:", booking);
     startDateTime = new Date();
     startDateTime.setHours(9, 0, 0, 0);
     endDateTime = new Date(
@@ -80,6 +81,12 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
   const [services, setServices] = useState([]);
   const [selected, setSelected] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedDateBookings, setSelectedDateBookings] = useState([]);
+  const [showMultipleBookingsModal, setShowMultipleBookingsModal] =
+    useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const calendarRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -103,18 +110,18 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
         const res = await fetch(`${API_BASE}/services`);
         if (!res.ok) {
           const txt = await res.text().catch(() => "");
-          console.warn(
-            "Failed to load services for calendar:",
-            res.status,
-            txt,
-          );
+          // console.warn(
+          //   "Failed to load services for calendar:",
+          //   res.status,
+          //   txt,
+          // );
           return;
         }
         let data;
         try {
           data = await res.json();
         } catch (err) {
-          console.warn("Services response for calendar not JSON", err);
+          // console.warn("Services response for calendar not JSON", err);
           return;
         }
         if (data.success && data.data && Array.isArray(data.data.services)) {
@@ -129,6 +136,15 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
 
     load();
     loadServices();
+  }, []);
+
+  // Update current time every minute for the indicator line
+  useEffect(() => {
+    setCurrentTime(new Date());
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // Update every minute
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -207,6 +223,139 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
     );
   };
 
+  // Custom DateCellWrapper to show ALL events in month view
+  const DateCellWrapper = ({ children, value, drilldownView, onDrillDown }) => {
+    // Get all events for this day
+    const dayEvents = events.filter((event) => {
+      const eventDate = new Date(event.start);
+      const cellDate = new Date(value);
+      return eventDate.toDateString() === cellDate.toDateString();
+    });
+
+    const handleDateClick = () => {
+      if (dayEvents.length > 1) {
+        // Multiple bookings - show modal
+        setSelectedDateBookings(dayEvents);
+        setSelectedDate(value);
+        setShowMultipleBookingsModal(true);
+      } else if (dayEvents.length === 1) {
+        // Single booking - show individual modal
+        handleEventClick({ event: dayEvents[0] });
+      }
+    };
+
+    return (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          gap: "2px",
+          padding: "4px 2px",
+          position: "relative",
+        }}
+        onClick={handleDateClick}
+      >
+        {children}
+        {/* Render all events for this day */}
+        {dayEvents.map((event) => {
+          const color = event.resource?.staffColor || "#888";
+          const svc = event.resource?.serviceName || "";
+          const uname = event.title.split("—")[0];
+          return (
+            <div
+              key={event.id}
+              style={{
+                backgroundColor: color,
+                color: "#fff",
+                borderRadius: "3px",
+                padding: "2px 4px",
+                fontSize: "11px",
+                fontWeight: "600",
+                whiteSpace: "normal",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                cursor: "pointer",
+                flex: 0,
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (dayEvents.length > 1) {
+                  setSelectedDateBookings(dayEvents);
+                  setSelectedDate(value);
+                  setShowMultipleBookingsModal(true);
+                } else {
+                  handleEventClick({ event });
+                }
+              }}
+              title={`${uname} - ${svc}`}
+            >
+              {uname}
+            </div>
+          );
+        })}
+
+        {/* Badge showing number of bookings if multiple */}
+        {dayEvents.length > 1 && (
+          <div
+            style={{
+              position: "absolute",
+              top: "2px",
+              right: "2px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minWidth: "20px",
+              height: "20px",
+              borderRadius: "50%",
+              backgroundColor: "#f43f5e",
+              color: "white",
+              fontWeight: "bold",
+              fontSize: "10px",
+              zIndex: 10,
+              boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+            }}
+          >
+            +{dayEvents.length - 1}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Custom SlotWrapper to show current time indicator line
+  const SlotWrapper = ({ children, value }) => {
+    const now = new Date();
+    const slotStart = new Date(value);
+    const slotEnd = new Date(value);
+    slotEnd.setHours(slotEnd.getHours() + 1);
+
+    // Only show the line if we're in a time view (not month view) and current time is within this slot
+    const isCurrentSlot = now >= slotStart && now < slotEnd;
+    const timePercentage = ((now - slotStart) / (slotEnd - slotStart)) * 100;
+
+    return (
+      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        {children}
+        {isCurrentSlot && (
+          <div
+            style={{
+              position: "absolute",
+              top: `${timePercentage}%`,
+              left: 0,
+              right: 0,
+              height: "2px",
+              backgroundColor: "#ef4444",
+              zIndex: 10,
+              boxShadow: "0 0 3px rgba(239, 68, 68, 0.5)",
+            }}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className={className}>
       <div
@@ -218,7 +367,7 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           events={events}
           startAccessor="start"
           endAccessor="end"
-          style={{ height: 600, minHeight: 400, width: "100%" }}
+          style={{ height: 1000, minHeight: 700, width: "100%" }}
           views={{
             month: true,
             week: true,
@@ -228,6 +377,8 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
           defaultView={Views.WEEK}
           components={{
             event: EventComponent,
+            timeSlotWrapper: SlotWrapper,
+            dateCellWrapper: DateCellWrapper,
           }}
           eventPropGetter={eventPropGetter}
           onSelectEvent={handleEventClick}
@@ -240,6 +391,22 @@ const AdminCalendar = ({ className = "", initialView = "timeGridWeek" }) => {
         open={modalOpen}
         booking={selected}
         onClose={() => setModalOpen(false)}
+      />
+      <MultipleBookingsModal
+        open={showMultipleBookingsModal}
+        bookings={selectedDateBookings}
+        selectedDate={selectedDate}
+        onClose={() => setShowMultipleBookingsModal(false)}
+        onSelectBooking={(event) => {
+          const { booking, staffName, serviceName } = event.resource || {};
+          const enrichedBooking = {
+            ...booking,
+            serviceName,
+            staffName,
+          };
+          setSelected(enrichedBooking);
+          setModalOpen(true);
+        }}
       />
     </div>
   );

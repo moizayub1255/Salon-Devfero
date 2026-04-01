@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import Avatar from "../Avatar";
 import { THEME } from "../../config/theme";
 
@@ -7,10 +7,20 @@ const UpcomingList = ({ bookings = [] }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [rangeOption, setRangeOption] = useState("today");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
   const dropdownRef = useRef(null);
 
   // Always use 3-letter day names on ALL screen sizes for consistency
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  // Update current time every update
+  useEffect(() => {
+    setCurrentTime(new Date());
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // Update every minute
+    return () => clearInterval(timer);
+  }, []);
 
   // compute start-of-week (Monday) and the week's dates
   const weekDates = useMemo(() => {
@@ -90,6 +100,7 @@ const UpcomingList = ({ bookings = [] }) => {
         }
       });
   }, [bookings, weekDates]);
+  
   const displayedAppointments = useMemo(() => {
     const exclude = new Set(["cancelled", "completed", "no-show"]);
 
@@ -119,41 +130,60 @@ const UpcomingList = ({ bookings = [] }) => {
       return { sd, ed };
     };
 
+    let appointments = [];
     if (rangeOption === "today") {
       const { sd, ed } = dayRange(new Date());
-      return resolveCollection(bookings).filter((b) => {
+      appointments = resolveCollection(bookings).filter((b) => {
         const st = resolveStart(b);
         return st >= sd && st <= ed;
       });
-    }
-
-    if (rangeOption === "tomorrow") {
+    } else if (rangeOption === "tomorrow") {
       const t = new Date();
       t.setDate(t.getDate() + 1);
       const { sd, ed } = dayRange(t);
-      return resolveCollection(bookings).filter((b) => {
+      appointments = resolveCollection(bookings).filter((b) => {
         const st = resolveStart(b);
         return st >= sd && st <= ed;
       });
-    }
-
-    if (rangeOption === "month") {
+    } else if (rangeOption === "month") {
       const now = new Date(currentDate || new Date());
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
       const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      return resolveCollection(bookings).filter((b) => {
+      appointments = resolveCollection(bookings).filter((b) => {
         const st = resolveStart(b);
         return st >= monthStart && st < monthEnd;
       });
+    } else {
+      // default: week view
+      let base = weekAppointments || [];
+      if (!selectedDate) {
+        appointments = resolveCollection(base);
+      } else {
+        const { sd, ed } = dayRange(selectedDate);
+        appointments = (base || []).filter((b) => {
+          const st = resolveStart(b);
+          return st >= sd && st <= ed;
+        });
+      }
     }
 
-    // default: week view
-    let base = weekAppointments || [];
-    if (!selectedDate) return resolveCollection(base);
-    const { sd, ed } = dayRange(selectedDate);
-    return (base || []).filter((b) => {
-      const st = resolveStart(b);
-      return st >= sd && st <= ed;
+    // NEW SORTING LOGIC: Sort by time proximity to current time
+    const now = new Date();
+    return appointments.sort((a, b) => {
+      const timeA = resolveStart(a);
+      const timeB = resolveStart(b);
+      const diffA = Math.abs(timeA - now);
+      const diffB = Math.abs(timeB - now);
+      
+      // If one is in the future and one is in the past, prioritize future
+      const aInFuture = timeA >= now;
+      const bInFuture = timeB >= now;
+      
+      if (aInFuture && !bInFuture) return -1;
+      if (!aInFuture && bInFuture) return 1;
+      
+      // If both future or both past, sort by time proximity
+      return diffA - diffB;
     });
   }, [selectedDate, weekAppointments, bookings, rangeOption, currentDate]);
 
@@ -175,6 +205,32 @@ const UpcomingList = ({ bookings = [] }) => {
       return null;
     }
   }, [displayedAppointments]);
+
+  // Function to check if appointment is upcoming (next upcoming)
+  const isNextUpcoming = (booking) => {
+    const now = new Date();
+    const bookingTime = resolveStart(booking);
+    const timeDiff = bookingTime - now;
+    
+    // Check if this is the next upcoming appointment (within next 30 minutes and positive)
+    if (timeDiff > 0 && timeDiff <= 30 * 60 * 1000) {
+      // Find if there's any other appointment closer to now
+      const closerAppointment = displayedAppointments.find(b => {
+        const otherTime = resolveStart(b);
+        const otherDiff = otherTime - now;
+        return otherDiff > 0 && otherDiff < timeDiff;
+      });
+      return !closerAppointment;
+    }
+    return false;
+  };
+
+  // Function to check if appointment time has passed
+  const isPastAppointment = (booking) => {
+    const now = new Date();
+    const bookingTime = resolveStart(booking);
+    return bookingTime < now;
+  };
 
   // Close dropdown when clicking outside
   React.useEffect(() => {
@@ -258,34 +314,48 @@ const UpcomingList = ({ bookings = [] }) => {
   return (
     <div className="mb-8 mt-4 appointments-panel bg-white rounded-xl p-4 sm:p-5 md:p-6 lg:p-7 w-full min-h-[360px] elev-3 shadow-lg">
       {/* Header Section with Appointments Title and Date Range Dropdown */}
-      <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-3 xs:gap-4 sm:gap-5 md:gap-6 mb-5 xs:mb-6 sm:mb-7 md:mb-8 lg:mb-10 pb-3 xs:pb-4 sm:pb-5 md:pb-6 border-b border-gray-100">
-        <div className="flex items-center flex-shrink-0">
-          <h3 className="text-lg xs:text-xl sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 leading-tight">
+      <div className="flex flex-col gap-3 xs:gap-3 sm:gap-4 md:gap-5 mb-5 xs:mb-6 sm:mb-7 md:mb-8 lg:mb-10 pb-3 xs:pb-4 sm:pb-5 md:pb-6 border-b border-gray-100">
+        {/* Title and Current Time Row - NOW ALIGNED HORIZONTALLY */}
+        <div className="flex items-center justify-between gap-2 xs:gap-3 sm:gap-4">
+          <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 leading-tight">
             Appointments
           </h3>
+          {/* Current Time Display - Now aligned to the right side */}
+          <div className="flex items-center gap-1.5 xs:gap-2 px-2.5 xs:px-3 sm:px-4 py-1.5 xs:py-2 rounded-lg bg-gradient-to-r from-pink-50 to-pink-100 border border-pink-200">
+            <span className="text-xs xs:text-xs sm:text-sm font-semibold text-gray-600 whitespace-nowrap">
+              Current:
+            </span>
+            <span className="text-xs xs:text-sm sm:text-base font-bold text-pink-600 tabular-nums">
+              {currentTime.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+              })}
+            </span>
+          </div>
         </div>
 
-        {/* Custom Date Range Dropdown */}
+        {/* Date Range Dropdown - Full width on mobile, auto on larger screens */}
         <div
-          className="relative flex-shrink-0 w-full xs:w-auto"
+          className="relative w-full xs:w-auto xs:self-end"
           ref={dropdownRef}
         >
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center justify-between xs:justify-start gap-2 px-3 xs:px-4 sm:px-5 py-2 xs:py-2.5 sm:py-3 w-full xs:w-auto min-w-[130px] xs:min-w-[150px] sm:min-w-[160px] md:min-w-[140px] rounded-lg border-2 border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 font-medium text-sm xs:text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 focus:border-pink-500"
+            className="flex items-center justify-between xs:justify-start gap-2 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 w-full xs:w-auto min-w-[120px] xs:min-w-[140px] sm:min-w-[160px] rounded-lg border-2 border-gray-200 bg-white text-gray-800 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 font-medium text-xs xs:text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 focus:border-pink-500"
             title="Filter appointments by date range"
             aria-label="Filter appointments by date range"
             aria-haspopup="listbox"
             aria-expanded={isDropdownOpen}
           >
-            <span className="flex-1 text-left truncate">
+            <span className="flex-1 text-left truncate text-xs xs:text-sm sm:text-base">
               {rangeOption === "today" && "Today"}
               {rangeOption === "tomorrow" && "Tomorrow"}
               {rangeOption === "week" && "Weekly"}
               {rangeOption === "month" && "Monthly"}
             </span>
             <svg
-              className={`w-4 h-4 xs:w-4 xs:h-4 sm:w-5 sm:h-5 text-gray-600 transition-transform duration-200 flex-shrink-0 ml-1`}
+              className={`w-3 h-3 xs:w-4 xs:h-4 sm:w-5 sm:h-5 text-gray-600 transition-transform duration-200 flex-shrink-0 ml-1`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -393,8 +463,9 @@ const UpcomingList = ({ bookings = [] }) => {
         </button>
       </div>
 
+      {/* Week Days Section - REMOVED EXCESS SPACES */}
       <div
-        className="flex gap-0.5 xs:gap-1 sm:gap-1.5 mb-4 xs:mb-5 sm:mb-6 md:mb-7 overflow-x-auto overflow-y-hidden flex-nowrap"
+        className="flex gap-0.5 xs:gap-1 sm:gap-1.5 mb-4 xs:mb-5 sm:mb-6 overflow-x-auto overflow-y-hidden flex-nowrap"
         onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const endX = e.changedTouches[0].clientX;
@@ -434,7 +505,7 @@ const UpcomingList = ({ bookings = [] }) => {
                   setCurrentDate(date);
                 }
               }}
-              className={`flex-shrink-0 text-center p-1.5 xs:p-2 sm:p-2.5 md:p-3 rounded-lg transition-all min-w-[48px] xs:min-w-[54px] sm:min-w-[62px] md:min-w-[68px] font-medium text-xs xs:text-xs sm:text-sm md:text-base ${
+              className={`flex-shrink-0 text-center p-1.5 xs:p-2 rounded-lg transition-all min-w-[48px] xs:min-w-[54px] sm:min-w-[62px] md:min-w-[68px] font-medium text-xs xs:text-xs sm:text-sm md:text-base ${
                 isSelected
                   ? "text-white shadow-md z-10"
                   : "bg-transparent text-gray-800 hover:bg-gray-50"
@@ -461,6 +532,7 @@ const UpcomingList = ({ bookings = [] }) => {
         })}
       </div>
 
+      {/* Appointments List */}
       <div className="space-y-0 xs:space-y-1 sm:space-y-1.5 md:space-y-2 max-h-96 overflow-y-auto scroll-custom hide-scrollbar">
         {displayedAppointments && displayedAppointments.length > 0 ? (
           displayedAppointments.map((booking, idx) => {
@@ -482,16 +554,23 @@ const UpcomingList = ({ bookings = [] }) => {
             }
 
             // Get service name from backend enrichment
-            // serviceName is set by booking controller from Service model
             const svcLabel =
               booking.serviceName || booking.service || booking.title || "";
+
+            // Check if this is the next upcoming appointment
+            const isUpcoming = isNextUpcoming(booking);
+            const isPast = isPastAppointment(booking);
 
             return (
               <div
                 key={booking._id || booking.id || idx}
-                className={`flex items-center gap-2 xs:gap-3 sm:gap-3.5 md:gap-4 py-2 xs:py-2.5 sm:py-3 md:py-3.5 ${
-                  (booking._id || booking.id) === newestBookingId
+                className={`flex items-center gap-2 xs:gap-3 sm:gap-3.5 md:gap-4 py-2 xs:py-2.5 sm:py-3 md:py-3.5 transition-all duration-300 ${
+                  isUpcoming
+                    ? "card rounded-lg border-2 border-pink-400 shadow-lg shadow-pink-200 bg-gradient-to-r from-pink-50 to-white"
+                    : (booking._id || booking.id) === newestBookingId
                     ? "card rounded-md elev-3 shadow-lg"
+                    : isPast
+                    ? "opacity-70"
                     : ""
                 }`}
               >
@@ -514,6 +593,11 @@ const UpcomingList = ({ bookings = [] }) => {
                         Guest
                       </span>
                     )}
+                    {isUpcoming && (
+                      <span className="ml-2 text-xs inline-flex items-center px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-semibold animate-pulse">
+                        Next Up
+                      </span>
+                    )}
                   </div>
                   <div
                     className="text-xs sm:text-xs md:text-sm font-semibold truncate mt-0.5"
@@ -531,12 +615,14 @@ const UpcomingList = ({ bookings = [] }) => {
 
                 <div className="flex flex-col items-end gap-0.5 xs:gap-1 sm:gap-1 flex-shrink-0 text-right">
                   <div
-                    className="text-xs xs:text-sm sm:text-base md:text-base font-bold whitespace-nowrap"
-                    style={{ color: "var(--brand)" }}
+                    className={`text-xs xs:text-sm sm:text-base md:text-base font-bold whitespace-nowrap ${
+                      isUpcoming ? "text-pink-600" : ""
+                    }`}
+                    style={!isUpcoming ? { color: "var(--brand)" } : {}}
                   >
                     {getPrice(booking)}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className={`text-xs ${isUpcoming ? "text-pink-500 font-semibold" : "text-gray-500"}`}>
                     {getTime(booking)}
                   </div>
                 </div>
