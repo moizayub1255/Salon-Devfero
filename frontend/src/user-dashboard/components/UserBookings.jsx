@@ -188,14 +188,12 @@ const UserBookings = () => {
               >
                 <div className="p-4">
                   {/* Top Row - Service & Status */}
-                  <div className="flex items-start justify-between mb-3">
+                  <div
+                    className="flex items-start justify-between mb-3 p-3 rounded-lg"
+                    style={{ backgroundColor: THEME.PRIMARY_DARK }}
+                  >
                     <div className="flex items-center space-x-3 flex-1 min-w-0">
-                      <div
-                        className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{
-                          backgroundColor: `${THEME.PRIMARY}15`,
-                        }}
-                      >
+                      <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-white">
                         <span
                           className="text-lg font-semibold"
                           style={{ color: THEME.PRIMARY }}
@@ -204,10 +202,13 @@ const UserBookings = () => {
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-gray-900 truncate">
+                        <h4
+                          className="font-semibold text-white truncate"
+                          style={{ color: "#ffffff" }}
+                        >
                           {serviceName}
                         </h4>
-                        <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+                        <div className="flex items-center gap-2 text-xs text-gray-200 mt-0.5">
                           <span>
                             {new Date(booking.date).toLocaleDateString(
                               "en-US",
@@ -225,7 +226,11 @@ const UserBookings = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusClass(booking.status)}`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium`}
+                        style={{
+                          backgroundColor: "rgba(255,255,255,0.2)",
+                          color: "white",
+                        }}
                       >
                         <span>{getStatusIcon(booking.status)}</span>
                         <span>{booking.status}</span>
@@ -234,7 +239,7 @@ const UserBookings = () => {
                         <button
                           onClick={() => handleCancelClick(booking)}
                           disabled={cancelling[booking._id]}
-                          className="px-3 py-1 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-3 py-1 text-xs font-medium text-white hover:text-red-300 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {cancelling[booking._id] ? "..." : "Cancel"}
                         </button>
