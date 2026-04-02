@@ -2,6 +2,8 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { THEME } from "../../config/theme";
 import { BarChart3Icon, UserIcon, FolderIcon, LogOutIcon } from "./Icons";
+import Avatar from "../../components/Avatar";
+import { useSettings } from "../../context/SettingsContext";
 
 const UserSidebar = ({
   user,
@@ -11,6 +13,8 @@ const UserSidebar = ({
   onToggle,
   isMobile,
 }) => {
+  const { getSalonName } = useSettings();
+  const salonName = getSalonName();
   const location = useLocation();
   const getIcon = (iconKey) => {
     switch (iconKey) {
@@ -38,24 +42,19 @@ const UserSidebar = ({
     >
       {/* Logo/Header */}
       <div className="p-4 sm:p-6 border-b border-gray-100">
-        {/* User Info */}
         {user && (
-          <div className="flex items-center gap-3 p-3 sm:p-4 bg-gray-50 rounded-xl">
-            <div
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shadow-md text-white font-semibold flex-shrink-0"
-              style={{
-                backgroundImage: `linear-gradient(to bottom right, ${THEME.PRIMARY}, ${THEME.PRIMARY_DARK})`,
-              }}
-            >
-              {user.name?.charAt(0)?.toUpperCase() || "U"}
-            </div>
-            <div className="min-w-0 flex-1 hidden sm:block">
-              <p className="font-medium text-gray-900 truncate text-sm">
+          <div className="flex items-center gap-3">
+            <Avatar user={user} size="md" />
+            <div>
+              <div
+                className="text-xs font-medium"
+                style={{ color: THEME.SECONDARY }}
+              >
+                {salonName || "Salon Name"}
+              </div>
+              <div className="text-sm font-bold text-gray-900">
                 {user.name || "Customer"}
-              </p>
-              <p className="text-xs text-gray-500 truncate">
-                {user.email || user.phone || "user@example.com"}
-              </p>
+              </div>
             </div>
           </div>
         )}

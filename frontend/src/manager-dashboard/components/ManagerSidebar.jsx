@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { THEME } from "../../config/theme";
 import { useNavigate, useLocation } from "react-router-dom";
 import Avatar from "../../components/Avatar";
+import { useSettings } from "../../context/SettingsContext";
 
 const ManagerSidebar = ({
   currentView,
@@ -13,6 +14,8 @@ const ManagerSidebar = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { getSalonName } = useSettings();
+  const salonName = getSalonName();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -233,13 +236,18 @@ const ManagerSidebar = ({
           className="p-6 border-b"
           style={{ borderColor: THEME.PRIMARY_DARK }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 mb-4">
             <Avatar user={managerUser} size="md" />
             <div>
-              <h1 className="text-lg font-bold">Manager</h1>
-              <p className="text-xs text-black">
+              <div
+                className="text-xs font-medium"
+                style={{ color: THEME.SECONDARY }}
+              >
+                {salonName || "Salon Name"}
+              </div>
+              <div className="text-sm font-bold text-gray-900">
                 {managerUser?.name || "Manager"}
-              </p>
+              </div>
             </div>
           </div>
         </div>

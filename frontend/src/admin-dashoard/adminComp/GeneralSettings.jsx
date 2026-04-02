@@ -419,7 +419,7 @@ const GeneralSettings = ({ settings, onSave, saving }) => {
           disabled={saving || uploading}
           className="px-6 py-2 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+            background: THEME.SECONDARY,
             boxShadow: "0 4px 6px rgba(212, 51, 101, 0.15)",
           }}
         >

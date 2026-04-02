@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
 import { THEME } from "../config/theme";
+import { useSettings } from "../context/SettingsContext";
 
 const items = [
   {
@@ -121,6 +122,8 @@ const items = [
 const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { getSalonName } = useSettings();
+  const salonName = getSalonName();
   const [isClosing, setIsClosing] = React.useState(false);
   const [expandedDropdown, setExpandedDropdown] = React.useState(null);
 
@@ -184,7 +187,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
             className="text-xs font-medium"
             style={{ color: THEME.SECONDARY }}
           >
-            glowFlow
+            {salonName || "Salon Name"}
           </div>
           <div className="text-sm font-bold text-gray-900">
             {adminUser?.name || "Admin"}
@@ -300,7 +303,9 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
       </nav>
 
       <div className="mt-auto pt-8 border-t border-gray-200">
-        <div className="text-xs text-gray-400 font-medium">© glowFlow</div>
+        <div className="text-xs text-gray-400 font-medium">
+          © {salonName || "Salon Name"}
+        </div>
       </div>
     </>
   );
@@ -335,7 +340,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
                     className="text-xs font-medium"
                     style={{ color: THEME.SECONDARY }}
                   >
-                    glowFlow
+                    {salonName || "Salon Name"}
                   </div>
                   <div className="text-sm font-bold text-gray-900">
                     {adminUser?.name || "Admin"}
@@ -475,7 +480,7 @@ const Sidebar = ({ mobileOpen = false, onClose, adminUser = null }) => {
 
               <div className="mt-auto pt-8 border-t border-gray-200">
                 <div className="text-xs text-gray-400 font-medium">
-                  © glowFlow
+                  © {salonName || "Salon Name"}
                 </div>
               </div>
             </div>

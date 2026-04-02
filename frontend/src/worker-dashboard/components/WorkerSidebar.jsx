@@ -1,6 +1,7 @@
 import React from "react";
 import { THEME } from "../../config/theme";
 import Avatar from "../../components/Avatar";
+import { useSettings } from "../../context/SettingsContext";
 
 const WorkerSidebar = ({
   currentView,
@@ -13,6 +14,8 @@ const WorkerSidebar = ({
   isMobile,
   className = "",
 }) => {
+  const { getSalonName } = useSettings();
+  const salonName = getSalonName();
   const navItems = [
     {
       id: "dashboard",
@@ -194,6 +197,20 @@ const WorkerSidebar = ({
                 <div
                   style={{
                     fontWeight: 600,
+                    fontSize: "13px",
+                    color: THEME.SECONDARY,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    marginBottom: "2px",
+                    
+                  }}
+                >
+                  {salonName || "Salon Name"}
+                </div>
+                <div
+                  style={{
+                    fontWeight: 600,
                     fontSize: "14px",
                     color: "#1f2937",
                     overflow: "hidden",
@@ -202,9 +219,6 @@ const WorkerSidebar = ({
                   }}
                 >
                   {staffUser.name || "Staff Member"}
-                </div>
-                <div style={{ fontSize: "12px", color: "#9ca3af" }}>
-                  {staffUser.role || "Staff"}
                 </div>
               </div>
             </div>
@@ -315,6 +329,19 @@ const WorkerSidebar = ({
             <div
               style={{
                 fontWeight: 600,
+                fontSize: "13px",
+                color: THEME.SECONDARY,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                marginBottom: "2px",
+              }}
+            >
+              {salonName || "Salon Name"}
+            </div>
+            <div
+              style={{
+                fontWeight: 600,
                 fontSize: "14px",
                 color: "#1f2937",
                 overflow: "hidden",
@@ -323,9 +350,6 @@ const WorkerSidebar = ({
               }}
             >
               {staffUser.name || "Staff Member"}
-            </div>
-            <div style={{ fontSize: "12px", color: "#9ca3af" }}>
-              {staffUser.role || "Staff"}
             </div>
           </div>
         </div>
