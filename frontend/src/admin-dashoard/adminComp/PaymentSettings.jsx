@@ -227,12 +227,12 @@ const PaymentSettings = ({ settings, onSave, saving }) => {
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-2.5 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-2.5  text-white rounded-xl font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
-            background: `linear-gradient(to right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
+            background: THEME.SECONDARY,
           }}
         >
-          {saving ? "Saving..." : "Save Payment Settings"}
+          {saving ? "Saving..." : "Save "}
         </button>
       </div>
     </form>
