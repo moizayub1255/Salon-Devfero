@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { jsPDF } from "jspdf";
 import { THEME } from "../../config/theme";
 import { useUserDashboard } from "../context/UserDashboardContext";
 import { CalendarIcon } from "./Icons";
@@ -38,6 +39,238 @@ const UserBookings = () => {
       Completed: "✔",
     };
     return icons[status] || "•";
+  };
+
+  const handleDownloadInvoice = (booking) => {
+    try {
+      const doc = new jsPDF({ unit: "pt", format: "letter" });
+      const invoiceNumber = `INV-${(booking._id || "").slice(-8).toUpperCase()}`;
+      const bookingDate = new Date(booking.date).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+      const printedOn = new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+      const printedTime = new Date().toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 40;
+      let y = 40;
+
+      // Helper function to add line
+      const addLine = (startX, startY, endX, endY) => {
+        doc.line(startX, startY, endX, endY);
+      };
+
+      // Header with border
+      doc.setDrawColor(220, 38, 38);
+      doc.setLineWidth(2);
+      addLine(margin, y, pageWidth - margin, y);
+      
+      // Company Logo/Name
+      doc.setFontSize(28);
+      doc.setTextColor(220, 38, 38);
+      doc.setFont("helvetica", "bold");
+      doc.text("SALON DEVFERO", pageWidth / 2, y + 40, { align: "center" });
+      
+      doc.setFontSize(11);
+      doc.setTextColor(100, 100, 100);
+      doc.setFont("helvetica", "normal");
+      doc.text("Premium Beauty & Wellness Salon", pageWidth / 2, y + 60, { align: "center" });
+      doc.text("123 Luxury Avenue, Beverly Hills, CA 90210", pageWidth / 2, y + 75, { align: "center" });
+      doc.text("Phone: (555) 123-4567 | Email: info@salondevfero.com", pageWidth / 2, y + 90, { align: "center" });
+      
+      doc.setDrawColor(220, 38, 38);
+      doc.setLineWidth(1);
+      addLine(margin, y + 100, pageWidth - margin, y + 100);
+      
+      y += 120;
+
+      // Invoice Title Section
+      doc.setFontSize(24);
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "bold");
+      doc.text("INVOICE", margin, y);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(100, 100, 100);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Date: ${printedOn}`, pageWidth - margin - 100, y - 10);
+      doc.text(`Time: ${printedTime}`, pageWidth - margin - 100, y);
+      
+      y += 30;
+
+      // Invoice Info Box
+      doc.setFillColor(245, 245, 245);
+      doc.rect(margin, y, pageWidth - (margin * 2), 80, "F");
+      doc.setDrawColor(200, 200, 200);
+      doc.rect(margin, y, pageWidth - (margin * 2), 80);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      doc.setFont("helvetica", "bold");
+      doc.text("INVOICE NUMBER:", margin + 15, y + 20);
+      doc.text("BOOKING ID:", margin + 15, y + 40);
+      doc.text("STATUS:", margin + 15, y + 60);
+      
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "normal");
+      doc.text(invoiceNumber, margin + 150, y + 20);
+      doc.text(booking._id || "N/A", margin + 150, y + 40);
+      
+      // Status with color
+      const status = booking.status || "N/A";
+      const statusColors = {
+        Confirmed: [34, 197, 94],
+        Pending: [234, 179, 8],
+        Completed: [59, 130, 246],
+        Cancelled: [239, 68, 68]
+      };
+      const statusColor = statusColors[status] || [100, 100, 100];
+      doc.setTextColor(statusColor[0], statusColor[1], statusColor[2]);
+      doc.setFont("helvetica", "bold");
+      doc.text(status, margin + 150, y + 60);
+      
+      y += 100;
+
+      // Appointment Details Header
+      doc.setFillColor(220, 38, 38);
+      doc.rect(margin, y, pageWidth - (margin * 2), 35, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("APPOINTMENT DETAILS", margin + 15, y + 23);
+      
+      y += 35;
+
+      // Appointment Details Box
+      doc.setFillColor(250, 250, 250);
+      doc.rect(margin, y, pageWidth - (margin * 2), 120, "F");
+      doc.setDrawColor(220, 220, 220);
+      doc.rect(margin, y, pageWidth - (margin * 2), 120);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      doc.setFont("helvetica", "bold");
+      
+      const leftCol = margin + 20;
+      const rightCol = margin + 250;
+      let rowY = y + 25;
+      
+      doc.text("Service:", leftCol, rowY);
+      doc.text("Date:", leftCol, rowY + 25);
+      doc.text("Time:", leftCol, rowY + 50);
+      doc.text("Staff:", leftCol, rowY + 75);
+      doc.text("Duration:", leftCol, rowY + 100);
+      
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "normal");
+      doc.text(getServiceName(booking.serviceId), rightCol, rowY);
+      doc.text(bookingDate, rightCol, rowY + 25);
+      doc.text(booking.timeSlot || "N/A", rightCol, rowY + 50);
+      doc.text(booking.staffName || "Not assigned", rightCol, rowY + 75);
+      doc.text(`${booking.duration || 60} minutes`, rightCol, rowY + 100);
+      
+      y += 140;
+
+      // Payment Summary Header
+      doc.setFillColor(220, 38, 38);
+      doc.rect(margin, y, pageWidth - (margin * 2), 35, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("PAYMENT SUMMARY", margin + 15, y + 23);
+      
+      y += 35;
+
+      // Payment Details Box
+      doc.setFillColor(250, 250, 250);
+      doc.rect(margin, y, pageWidth - (margin * 2), 100, "F");
+      doc.setDrawColor(220, 220, 220);
+      doc.rect(margin, y, pageWidth - (margin * 2), 100);
+      
+      const amount = booking.price != null ? Number(booking.price).toFixed(2) : "0.00";
+      const tax = (amount * 0.1).toFixed(2);
+      const total = (parseFloat(amount) + parseFloat(tax)).toFixed(2);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      doc.setFont("helvetica", "bold");
+      
+      let paymentY = y + 25;
+      doc.text("Subtotal:", leftCol, paymentY);
+      doc.text("Tax (10%):", leftCol, paymentY + 25);
+      doc.text("Total:", leftCol, paymentY + 50);
+      
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "normal");
+      doc.text(`$${amount}`, rightCol, paymentY);
+      doc.text(`$${tax}`, rightCol, paymentY + 25);
+      
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(220, 38, 38);
+      doc.setFontSize(12);
+      doc.text(`$${total}`, rightCol, paymentY + 50);
+      
+      y += 120;
+
+      // Notes Section (if any)
+      if (booking.notes) {
+        doc.setFillColor(255, 248, 225);
+        doc.rect(margin, y, pageWidth - (margin * 2), 60, "F");
+        doc.setDrawColor(255, 193, 7);
+        doc.rect(margin, y, pageWidth - (margin * 2), 60);
+        
+        doc.setTextColor(80, 80, 80);
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("ADDITIONAL NOTES:", margin + 15, y + 20);
+        
+        doc.setTextColor(100, 100, 100);
+        doc.setFont("helvetica", "normal");
+        const notes = booking.notes;
+        const splitNotes = doc.splitTextToSize(notes, pageWidth - (margin * 2) - 30);
+        doc.text(splitNotes, margin + 15, y + 40);
+        
+        y += 80;
+      }
+
+      // Footer
+      doc.setDrawColor(220, 38, 38);
+      doc.setLineWidth(1);
+      addLine(margin, y, pageWidth - margin, y);
+      
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      doc.setFont("helvetica", "italic");
+      doc.text("Thank you for choosing Salon Devfero!", pageWidth / 2, y + 25, { align: "center" });
+      doc.text("We look forward to serving you again.", pageWidth / 2, y + 40, { align: "center" });
+      
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text("This is a computer-generated invoice and does not require a signature.", pageWidth / 2, y + 65, { align: "center" });
+      
+      // Barcode-like line
+      doc.setDrawColor(200, 200, 200);
+      for (let i = 0; i < 20; i++) {
+        const x = pageWidth / 2 - 100 + (i * 10);
+        doc.setLineWidth(i % 2 === 0 ? 2 : 1);
+        addLine(x, y + 85, x + 5, y + 85);
+      }
+
+      // Save PDF
+      doc.save(`${invoiceNumber}.pdf`);
+    } catch (error) {
+      console.error("Invoice PDF error:", error);
+      alert("Unable to download invoice. Please try again.");
+    }
   };
 
   const handleCancelClick = (booking) => {
@@ -235,6 +468,12 @@ const UserBookings = () => {
                         <span>{getStatusIcon(booking.status)}</span>
                         <span>{booking.status}</span>
                       </span>
+                      <button
+                        onClick={() => handleDownloadInvoice(booking)}
+                        className="px-3 py-1 text-xs font-medium text-white hover:text-yellow-200 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors"
+                      >
+                        Download Invoice
+                      </button>
                       {showCancel && (
                         <button
                           onClick={() => handleCancelClick(booking)}
