@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { THEME } from "../../config/theme";
+import Avatar from "../../components/Avatar";
 
 const UserTopNav = ({
   title = "Dashboard",
@@ -8,6 +9,7 @@ const UserTopNav = ({
   isMobileOpen,
   isMobile,
   onLogout,
+  onEditProfile,
 }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef();
@@ -21,6 +23,11 @@ const UserTopNav = ({
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
+
+  const handleEditProfile = () => {
+    onEditProfile?.();
+    setProfileOpen(false);
+  };
 
   const handleLogout = () => {
     if (onLogout) {
@@ -78,15 +85,7 @@ const UserTopNav = ({
           className="flex items-center gap-2 p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
           title={user?.name || "Profile"}
         >
-          <div
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--primary-dark)] flex items-center justify-center text-white font-semibold text-xs sm:text-sm shadow-md flex-shrink-0"
-            style={{
-              "--primary": THEME.PRIMARY,
-              "--primary-dark": THEME.PRIMARY_DARK,
-            }}
-          >
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
+          <Avatar user={user} size="md" />
           <span className="hidden sm:inline text-sm font-medium text-gray-900 truncate max-w-[140px] sm:max-w-[200px]">
             {user?.name || "User"}
           </span>
@@ -101,6 +100,25 @@ const UserTopNav = ({
                 {user?.email || "customer@example.com"}
               </div>
             </div>
+            <button
+              onClick={handleEditProfile}
+              className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-3 border-b border-gray-100"
+            >
+              <svg
+                className="w-4 h-4 flex-shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+              Edit Profile
+            </button>
             <button
               onClick={handleLogout}
               className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 rounded-b-xl transition-colors flex items-center gap-3"

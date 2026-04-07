@@ -50,7 +50,7 @@ class BookingService {
           }).lean();
           if (!staffDoc) {
             console.warn(
-              `Staff with ID ${resolvedStaffId} not found, proceeding anyway`
+              `Staff with ID ${resolvedStaffId} not found, proceeding anyway`,
             );
             // Don't throw error - allow booking without valid staff
           }
@@ -85,15 +85,42 @@ class BookingService {
       // Calculate price if service exists
       const price = (serviceDoc && serviceDoc.price) || 0;
 
+      // Get staff name if staffId is provided
+      let staffName = null;
+      if (resolvedStaffId && resolvedStaffId !== "unassigned") {
+        try {
+          // Try to get staff name from database
+          const staffDoc = await StaffModel.findOne({
+            staffId: resolvedStaffId,
+          }).lean();
+
+          if (staffDoc) {
+            staffName = staffDoc.name;
+          } else {
+            // Fallback to static catalog
+            const staticStaff =
+              AvailabilityService.staffMembers[resolvedStaffId];
+            if (staticStaff) {
+              staffName = staticStaff.name;
+            }
+          }
+        } catch (e) {
+          console.warn("Failed to fetch staff name:", e.message);
+        }
+      }
+
       // Create booking
       const booking = new Booking({
         userId: userId || null,
         guest: !!guest,
-        name: guest ? name : undefined,
+        name: guest ? name : name || undefined,
         email: guest ? email : undefined,
         phone: guest ? phone : undefined,
         staffId: resolvedStaffId || "unassigned",
+        staffName: staffName,
         serviceId,
+        serviceName: (serviceDoc && serviceDoc.name) || null,
+        customerName: name || null,
         date: new Date(date),
         timeSlot,
         price,
@@ -255,7 +282,7 @@ class BookingService {
           booking.staffId,
           newDate,
           newTimeSlot,
-          booking._id
+          booking._id,
         );
 
         if (!isAvailable) {
@@ -271,7 +298,7 @@ class BookingService {
         });
         if (clash) {
           throw new Error(
-            "This staff already has a booking at the selected time"
+            "This staff already has a booking at the selected time",
           );
         }
 
@@ -294,7 +321,7 @@ class BookingService {
 
         if (!validTransitions[booking.status].includes(updateData.status)) {
           throw new Error(
-            `Invalid status transition from ${booking.status} to ${updateData.status}`
+            `Invalid status transition from ${booking.status} to ${updateData.status}`,
           );
         }
 
@@ -334,7 +361,7 @@ class BookingService {
       const updatedBooking = await Booking.findByIdAndUpdate(
         bookingId,
         { $set: changes },
-        { new: true, runValidators: true }
+        { new: true, runValidators: true },
       );
 
       // Send update notification
@@ -369,14 +396,14 @@ class BookingService {
       // Enforce 3-hour cancellation policy
       const baseDate = new Date(booking.date);
       const appointment = new Date(
-        `${baseDate.toDateString()} ${booking.timeSlot}`
+        `${baseDate.toDateString()} ${booking.timeSlot}`,
       );
       const now = new Date();
       const hoursDiff =
         (appointment.getTime() - now.getTime()) / (1000 * 60 * 60);
       if (hoursDiff < 3) {
         throw new Error(
-          "Bookings can only be cancelled at least 3 hours before the appointment time"
+          "Bookings can only be cancelled at least 3 hours before the appointment time",
         );
       }
 
@@ -385,10 +412,10 @@ class BookingService {
         {
           $set: {
             status: "Cancelled",
-            notes: booking.notes + `\nCancellation reason: ${reason}`,
+            cancellationReason: reason,
           },
         },
-        { new: true }
+        { new: true },
       );
 
       // Mock refund process
@@ -399,7 +426,7 @@ class BookingService {
       // Send cancellation notification
       await NotificationService.sendCancellationNotification(
         updatedBooking,
-        reason
+        reason,
       );
 
       return {
@@ -472,7 +499,7 @@ class BookingService {
       const totalBookings = await Booking.countDocuments(matchStage);
       const totalRevenue = stats.reduce(
         (sum, stat) => sum + stat.totalRevenue,
-        0
+        0,
       );
 
       return {

@@ -195,11 +195,34 @@ export const getBookings = async (req, res) => {
           return acc;
         }, {});
 
-        // Attach names
+        // Attach names if not already in database
         bookings.forEach((b) => {
+          // Attach service name
           b.serviceName =
             b.serviceName || serviceMap[String(b.serviceId)] || null;
-          b.staffName = b.staffName || staffMap[String(b.staffId)] || null;
+
+          // If staffName is not set in database, try to resolve it
+          if (!b.staffName && b.staffId && b.staffId !== "unassigned") {
+            const staffIdStr = String(b.staffId).trim();
+
+            // First check database records
+            if (staffMap[staffIdStr]) {
+              b.staffName = staffMap[staffIdStr];
+            }
+            // Then check static catalog
+            else if (
+              AvailabilityService.staffMembers &&
+              AvailabilityService.staffMembers[staffIdStr]
+            ) {
+              const staticStaff = AvailabilityService.staffMembers[staffIdStr];
+              b.staffName = staticStaff.name || staffIdStr;
+            }
+          }
+
+          // Use stored customerName or fall back to name field
+          if (!b.customerName && b.name) {
+            b.customerName = b.name;
+          }
         });
 
         result.data.bookings = bookings;
@@ -363,11 +386,26 @@ export const getAvailability = async (req, res) => {
 
 export const getServiceCatalog = async (req, res) => {
   try {
+    console.log("📡 [getServiceCatalog] API called");
+
     // Try to read persisted services and staff from DB; fall back to static catalog
     const servicesFromDb = await ServiceModel.find({}).lean();
     const staffFromDb = await StaffModel.find({}).lean();
 
+    console.log("📊 [getServiceCatalog] DB Query Results:");
+    console.log("  - Services found:", servicesFromDb.length);
+    console.log("  - Staff found:", staffFromDb.length);
+    console.log(
+      "  - Services data:",
+      JSON.stringify(servicesFromDb, null, 2).substring(0, 200),
+    );
+    console.log(
+      "  - Staff data:",
+      JSON.stringify(staffFromDb, null, 2).substring(0, 200),
+    );
+
     if (servicesFromDb.length || staffFromDb.length) {
+      console.log("✅ [getServiceCatalog] Returning DB data");
       res.status(200).json({
         success: true,
         data: {
@@ -378,6 +416,16 @@ export const getServiceCatalog = async (req, res) => {
       return;
     }
 
+    console.log("ℹ️ [getServiceCatalog] No DB data, returning static catalog");
+    console.log(
+      "  - Static services count:",
+      AvailabilityService.serviceCatalog.length,
+    );
+    console.log(
+      "  - Static staff count:",
+      AvailabilityService.staffMembers.length,
+    );
+
     res.status(200).json({
       success: true,
       data: {
@@ -386,6 +434,7 @@ export const getServiceCatalog = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("❌ [getServiceCatalog] Error:", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",

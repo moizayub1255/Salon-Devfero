@@ -63,7 +63,13 @@ class UserService {
     }
 
     // Allowed updates for non-admins
-    const allowedUpdates = ["name", "email", "phone", "password"];
+    const allowedUpdates = [
+      "name",
+      "email",
+      "phone",
+      "password",
+      "profileImage",
+    ];
 
     // Admins can also update role, staffId, status, membership
     if (isAdminContext) {
@@ -132,7 +138,7 @@ class UserService {
     if (oldMembership !== user.membership) {
       await NotificationService.sendMembershipUpgradeEmail(
         user,
-        user.membership
+        user.membership,
       );
     }
 
@@ -143,7 +149,7 @@ class UserService {
     const user = await User.findByIdAndUpdate(
       userId,
       { membership },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).select("-password");
 
     if (!user) {
@@ -157,7 +163,7 @@ class UserService {
   static async getUserBookings(userId) {
     console.log(`🔗 Fetching mock bookings for user: ${userId}`);
     console.log(
-      `📞 Mock call to: ${process.env.BOOKING_SERVICE_URL}/api/bookings/user/${userId}`
+      `📞 Mock call to: ${process.env.BOOKING_SERVICE_URL}/api/bookings/user/${userId}`,
     );
 
     // Mock response
@@ -182,7 +188,7 @@ class UserService {
   static async getUserPayments(userId) {
     console.log(`🔗 Fetching mock payment history for user: ${userId}`);
     console.log(
-      `📞 Mock call to: ${process.env.PAYMENT_SERVICE_URL}/api/payments/user/${userId}`
+      `📞 Mock call to: ${process.env.PAYMENT_SERVICE_URL}/api/payments/user/${userId}`,
     );
 
     // Mock response
@@ -197,7 +203,7 @@ class UserService {
   static async getUserReviews(userId) {
     console.log(`🔗 Fetching mock reviews for user: ${userId}`);
     console.log(
-      `📞 Mock call to: ${process.env.REVIEW_SERVICE_URL}/api/reviews/user/${userId}`
+      `📞 Mock call to: ${process.env.REVIEW_SERVICE_URL}/api/reviews/user/${userId}`,
     );
 
     // Mock response

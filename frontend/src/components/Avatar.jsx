@@ -49,11 +49,25 @@ const Avatar = ({
 
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
+  // Reset image states when src or user profile changes
   useEffect(() => {
     setImgLoaded(false);
     setImgError(false);
   }, [src, user && user.profileImage]);
+
+  // Listen for user change events to refresh avatar
+  useEffect(() => {
+    const handleUserChanged = () => {
+      setImgLoaded(false);
+      setImgError(false);
+      setRefreshKey((prev) => prev + 1);
+    };
+
+    window.addEventListener("userChanged", handleUserChanged);
+    return () => window.removeEventListener("userChanged", handleUserChanged);
+  }, []);
 
   const handleLoad = () => setImgLoaded(true);
   const handleError = () => setImgError(true);
@@ -62,7 +76,9 @@ const Avatar = ({
     const p = src || (user && user.profileImage) || "";
     if (!p) return null;
     const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
-    return isAbsolute ? p : `/${p}`;
+    const baseUrl = isAbsolute ? p : `/${p}`;
+    // Add cache-busting parameter to force image reload
+    return `${baseUrl}?v=${refreshKey}`;
   })();
 
   const showImage = Boolean(resolvedImage) && !imgError;

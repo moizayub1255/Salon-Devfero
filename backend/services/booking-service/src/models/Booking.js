@@ -36,6 +36,24 @@ const BookingSchema = new mongoose.Schema(
       trim: true,
       default: "unassigned",
     },
+    staffName: {
+      type: String,
+      required: false,
+      trim: true,
+      default: null,
+    },
+    serviceName: {
+      type: String,
+      required: false,
+      trim: true,
+      default: null,
+    },
+    customerName: {
+      type: String,
+      required: false,
+      trim: true,
+      default: null,
+    },
     serviceId: {
       type: String,
       required: true,
@@ -68,6 +86,11 @@ const BookingSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    cancellationReason: {
+      type: String,
+      trim: true,
+      default: null,
+    },
     paymentStatus: {
       type: String,
       enum: ["Unpaid", "Paid"],
@@ -91,7 +114,7 @@ const BookingSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Index for efficient queries

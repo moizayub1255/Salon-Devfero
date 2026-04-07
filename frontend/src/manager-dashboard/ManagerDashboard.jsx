@@ -8,7 +8,7 @@ import ManagerStaffManagement from "./components/ManagerStaffManagement";
 import ManagerLeaveRequests from "./components/ManagerLeaveRequests";
 import ManagerInventory from "./components/ManagerInventory";
 import ManagerDashboardHome from "./components/ManagerDashboardHome";
-import EditProfile from "../../components/EditProfile";
+import EditProfileModal from "./components/EditProfileModal";
 
 import "../manager-dashboard/styles/manager-dashboard.css";
 
@@ -233,10 +233,6 @@ const ManagerDashboard = () => {
     navigate("/signin");
   };
 
-  const handleCloseProfile = () => {
-    setShowEditProfile(false);
-  };
-
   const renderContent = () => {
     // Ensure setCurrentView wrapper is always available
     const handleViewChange = (view) => {
@@ -300,72 +296,12 @@ const ManagerDashboard = () => {
       </div>
 
       {/* Professional Edit Profile Modal */}
-      {showEditProfile && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in zoom-in duration-200"
-            onClick={handleCloseProfile}
-          />
-
-          {/* Modal */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in zoom-in duration-200">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-gray-100 animate-in slide-in-from-bottom-4 duration-200">
-              {/* Header */}
-              <div
-                className="p-6 pb-4 border-b border-gray-100"
-                style={{ background: THEME.PRIMARY }}
-              >
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                    <svg
-                      className="w-7 h-7"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                      />
-                    </svg>
-                    Edit Profile
-                  </h2>
-                  <button
-                    onClick={handleCloseProfile}
-                    className="p-2 hover:bg-white/20 rounded-xl transition-all duration-200"
-                    aria-label="Close"
-                  >
-                    <svg
-                      className="w-6 h-6 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 pb-8">
-                <EditProfile
-                  initialUser={managerUser}
-                  onClose={handleCloseProfile}
-                />
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={managerUser}
+      />
     </div>
   );
 };

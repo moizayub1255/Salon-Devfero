@@ -81,11 +81,17 @@ const createLeaveRequest = async (req, res) => {
 // Get all leave requests (for admin/manager)
 const getAllLeaveRequests = async (req, res) => {
   try {
+    console.log("📡 [getAllLeaveRequests] API called");
+    console.log("  - User ID:", req.user?._id);
+    console.log("  - User Role:", req.user?.role);
+
     const { status, staffId, page = 1, limit = 20 } = req.query;
     const filters = {};
 
     if (status) filters.status = status;
     if (staffId) filters.staffId = staffId;
+
+    console.log("  - Filters:", filters);
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
@@ -98,6 +104,14 @@ const getAllLeaveRequests = async (req, res) => {
       .limit(parseInt(limit));
 
     const total = await LeaveRequest.countDocuments(filters);
+
+    console.log("📊 [getAllLeaveRequests] DB Query Results:");
+    console.log("  - Total requests in DB:", total);
+    console.log("  - Requests with filters:", requests.length);
+    console.log(
+      "  - First request sample:",
+      JSON.stringify(requests[0], null, 2)?.substring(0, 200),
+    );
 
     res.status(200).json({
       success: true,
@@ -112,6 +126,7 @@ const getAllLeaveRequests = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("❌ [getAllLeaveRequests] Error:", error);
     res.status(500).json({
       success: false,
       message: error.message,

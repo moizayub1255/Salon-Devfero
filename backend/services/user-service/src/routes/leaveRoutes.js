@@ -69,9 +69,30 @@ router.get("/my-requests", getMyLeaveRequests);
 // Get leave statistics
 router.get("/statistics", getLeaveStatistics);
 
-// Admin/Manager routes
-// Get all leave requests
-router.get("/", authorize("admin", "manager"), getAllLeaveRequests);
+// Admin/Manager routes - MUST come after other routes
+// Get all leave requests (accessible by admin and manager)
+router.get(
+  "/",
+  (req, res, next) => {
+    // Custom auth check for manager/admin
+    const userRole = (req.user?.role || "").toLowerCase();
+    console.log(
+      `[Leave Routes] User role: ${req.user?.role} (normalized: ${userRole})`,
+    );
+
+    if (userRole !== "admin" && userRole !== "manager") {
+      console.log(
+        `[Leave Routes] Access denied - role ${req.user?.role} not in ['admin', 'manager']`,
+      );
+      return res.status(403).json({
+        success: false,
+        message: `User role "${req.user?.role}" is not authorized. Only admin and manager can access leave requests.`,
+      });
+    }
+    next();
+  },
+  getAllLeaveRequests,
+);
 
 // Get specific leave request
 router.get("/:id", getLeaveRequestById);

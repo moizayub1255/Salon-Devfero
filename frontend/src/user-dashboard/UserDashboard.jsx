@@ -85,6 +85,42 @@ const UserDashboard = () => {
     init();
   }, [navigate, toast]);
 
+  // Listen for user changes (logout, etc.)
+  useEffect(() => {
+    const handleUserChanged = () => {
+      const stored = localStorage.getItem("user");
+      if (!stored) {
+        toast.push("Please sign in to access your dashboard", "error");
+        // Force redirect to signin page
+        setTimeout(() => {
+          window.location.replace("/signin");
+        }, 100);
+      } else {
+        // Update user state with latest data from localStorage
+        const updatedUser = JSON.parse(stored);
+        setUser(updatedUser);
+      }
+    };
+
+    window.addEventListener("userChanged", handleUserChanged);
+    return () => window.removeEventListener("userChanged", handleUserChanged);
+  }, [toast]);
+
+  // Additional check: redirect if user becomes unauthenticated
+  useEffect(() => {
+    const checkAuth = () => {
+      const stored = localStorage.getItem("user");
+      if (!stored && !loading) {
+        window.location.replace("/signin");
+      }
+    };
+
+    // Check immediately and on window focus
+    checkAuth();
+    window.addEventListener("focus", checkAuth);
+    return () => window.removeEventListener("focus", checkAuth);
+  }, [loading]);
+
   // Responsive sidebar
   useEffect(() => {
     const checkMobile = () => {
@@ -119,7 +155,7 @@ const UserDashboard = () => {
         } else {
           toast.push(data.message || "Failed to cancel", "error");
         }
-      } catch (e) {
+      } catch {
         toast.push("Failed to cancel booking", "error");
       } finally {
         setCancellingBooking(null);
@@ -130,7 +166,16 @@ const UserDashboard = () => {
 
   // Logout
   const handleLogout = () => {
-    window.location.replace("/signin");
+    try {
+      localStorage.removeItem("user");
+      window.dispatchEvent(new Event("userChanged"));
+      toast.push("Logged out successfully", "success");
+      // Use window.location.replace for guaranteed redirect
+      window.location.replace("/signin");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.push("Error logging out", "error");
+    }
   };
 
   if (loading && !user) {
@@ -180,6 +225,7 @@ const UserDashboard = () => {
         isMobileOpen={sidebarOpen}
         isMobile={isMobile}
         onLogout={handleLogout}
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       {/* Main Content */}

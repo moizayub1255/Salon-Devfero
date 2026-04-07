@@ -15,7 +15,7 @@ const getAllUsers = async (req, res) => {
     const result = await UserService.getAllUsers(
       filters,
       parseInt(page),
-      parseInt(limit)
+      parseInt(limit),
     );
 
     res.status(200).json({
@@ -48,11 +48,16 @@ const getUserById = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
+    const updateData = { ...req.body };
+    // Handle profile image upload if file was provided
+    if (req.file) {
+      updateData.profileImage = req.file.path; // Cloudinary URL from multer
+    }
     // Pass the requester (req.user) so service can enforce ownership/admin rules
     const user = await UserService.updateUser(
       req.params.id,
-      req.body,
-      req.user
+      updateData,
+      req.user,
     );
 
     res.status(200).json({
@@ -91,7 +96,7 @@ const updateLoyaltyPoints = async (req, res) => {
     const user = await UserService.updateLoyaltyPoints(
       req.params.id,
       points,
-      action
+      action,
     );
 
     res.status(200).json({

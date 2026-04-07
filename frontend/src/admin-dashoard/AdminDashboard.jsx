@@ -7,6 +7,7 @@ import AdminServices from "./adminComp/AdminServices";
 import AdminCustomers from "./adminComp/AdminCustomers";
 import Sidebar from "./Sidebar";
 import HeaderCard from "./adminComp/HeaderCard";
+import EditProfileModal from "./components/EditProfileModal";
 
 // New modern dashboard components
 import TopNav from "../components/admin/TopNav";
@@ -29,6 +30,7 @@ const AdminDashboard = () => {
   const [staffUsers, setStaffUsers] = useState([]);
   const [walkInCustomers, setWalkInCustomers] = useState([]);
   const [adminUser, setAdminUser] = useState(null);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [svcForm, setSvcForm] = useState({
     key: "",
     name: "",
@@ -1016,6 +1018,7 @@ const AdminDashboard = () => {
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
           adminUser={adminUser}
+          onEditProfile={() => setShowEditProfile(true)}
         />
 
         {/* TopNav - Desktop & Mobile View (Fixed at top) */}
@@ -1322,6 +1325,13 @@ const AdminDashboard = () => {
           </div>
         </div>
       )}
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={adminUser}
+      />
     </div>
   );
 };
