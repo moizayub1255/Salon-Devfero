@@ -5,6 +5,7 @@ import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
 import ManagerStaffManagement from "../manager-dashboard/components/ManagerStaffManagement";
 import { THEME } from "../config/theme";
 import "../manager-dashboard/styles/manager-dashboard.css";
+import ManagerTopNav from "../manager-dashboard/components/ManagerTopNav";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -182,7 +183,7 @@ const ManagerStaffPage = () => {
   };
 
   return (
-    <div className="manager-dashboard-container">
+    <div className="manager-dashboard-container bg-white min-h-screen">
       <ManagerSidebar
         currentView="staff"
         isOpen={sidebarOpen}
@@ -192,44 +193,18 @@ const ManagerStaffPage = () => {
         onEditProfile={() => setShowEditProfile(true)}
       />
 
-      {/* Top Navigation Bar */}
-      <div className="manager-topnav">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                ></path>
-              </svg>
-            </button>
-            <h1>Staff Management</h1>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
+      <ManagerTopNav
+        managerUser={managerUser}
+        sidebarOpen={sidebarOpen}
+        sidebarToggle={() => setSidebarOpen(!sidebarOpen)}
+        onLogout={handleLogout}
+        pageTitle="Staff Management"
+      />
 
       <div
-        className={`manager-content ${
-          sidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
-        style={{ marginTop: "64px" }}
+        className={`manager-content flex-1 transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-16"
+        } pt-20 lg:pt-24`}
       >
         <ManagerStaffManagement
           staffMembers={staffMembers}

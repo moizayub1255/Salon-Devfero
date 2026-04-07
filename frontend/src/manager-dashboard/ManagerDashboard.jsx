@@ -285,6 +285,7 @@ const ManagerDashboard = () => {
         sidebarOpen={sidebarOpen}
         sidebarToggle={() => setSidebarOpen(!sidebarOpen)}
         onLogout={handleLogout}
+        pageTitle="Manager Dashboard"
       />
 
       <div

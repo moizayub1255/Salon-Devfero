@@ -382,10 +382,9 @@ const ManagerDashboardPage = () => {
       </div>
 
       <div
-        className={`manager-content ${
-          sidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
-        style={{ marginTop: "64px" }}
+        className={`manager-content flex-1 transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-16"
+        } pt-20 lg:pt-24`}
       >
         <ManagerDashboardHome
           managerUser={managerUser}

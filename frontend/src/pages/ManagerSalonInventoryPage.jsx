@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
+import ManagerTopNav from "../manager-dashboard/components/ManagerTopNav";
 import SalonInventoryGrid from "../admin-dashoard/adminComp/SalonInventoryGrid";
 import AddSalonInventoryModal from "../admin-dashoard/adminComp/AddSalonInventoryModal";
 import "../admin-dashoard/adminComp/SalonInventory.css";
@@ -202,10 +203,7 @@ const ManagerSalonInventoryPage = () => {
   };
 
   return (
-    <div
-      className="admin-main-container min-h-screen flex flex-col"
-      style={{ background: "var(--bg)", color: "var(--ink)" }}
-    >
+    <div className="manager-dashboard-container bg-white min-h-screen">
       {/* Sidebar */}
       <ManagerSidebar
         currentView="inventory-salon"
@@ -217,111 +215,82 @@ const ManagerSalonInventoryPage = () => {
         onEditProfile={() => setShowEditProfile(true)}
       />
 
-      {/* Top Navigation Bar */}
-      <div className="manager-topnav">
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                ></path>
-              </svg>
-            </button>
-            <h1>Salon Inventory</h1>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
+      <ManagerTopNav
+        managerUser={managerUser}
+        sidebarOpen={sidebarOpen}
+        sidebarToggle={() => setSidebarOpen(!sidebarOpen)}
+        onLogout={handleLogout}
+        pageTitle="Salon Inventory"
+      />
 
       {/* Main Content Area */}
       <div
-        className="flex-1 min-w-0 overflow-x-hidden"
-        style={{ marginTop: "70px" }}
+        className={`manager-content flex-1 transition-all duration-300 ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-16"
+        } pt-20 lg:pt-24`}
       >
-        <main className="pt-1 p-1 md:pt-2 md:p-2 md:ml-64">
-          <div className="max-w-7xl mx-auto">
-            <div className="salon-inventory-page-container">
-              {/* Page Header */}
-              <div className="inventory-header">
-                <div className="inventory-header-left">
-                  <h1 className="inventory-title">
-                    Salon Inventory ({items.length})
-                  </h1>
-                  <p className="inventory-title-sub">
-                    Manage internal salon supplies and inventory
-                  </p>
-                </div>
-                <div className="inventory-header-right">
-                  {/* View Toggle */}
-                  <div className="view-toggle">
-                    <button
-                      className={`toggle-btn ${
-                        viewMode === "grid" ? "active" : ""
-                      }`}
-                      onClick={() => setViewMode("grid")}
-                      title="Grid view"
-                    >
-                      ⊞
-                    </button>
-                    <button
-                      className={`toggle-btn ${
-                        viewMode === "list" ? "active" : ""
-                      }`}
-                      onClick={() => setViewMode("list")}
-                      title="List view"
-                    >
-                      ≡
-                    </button>
-                  </div>
-
-                  {/* Add New Item Button */}
+        <div className="max-w-7xl mx-auto">
+          <div className="salon-inventory-page-container">
+            {/* Page Header */}
+            <div className="inventory-header">
+              <div className="inventory-header-left">
+                <h1 className="inventory-title">
+                  Salon Inventory ({items.length})
+                </h1>
+                <p className="inventory-title-sub">
+                  Manage internal salon supplies and inventory
+                </p>
+              </div>
+              <div className="inventory-header-right">
+                {/* View Toggle */}
+                <div className="view-toggle">
                   <button
-                    className="add-product-btn"
-                    onClick={handleAddNewItem}
+                    className={`toggle-btn ${
+                      viewMode === "grid" ? "active" : ""
+                    }`}
+                    onClick={() => setViewMode("grid")}
+                    title="Grid view"
                   >
-                    <span>+</span> Add Item
+                    ⊞
+                  </button>
+                  <button
+                    className={`toggle-btn ${
+                      viewMode === "list" ? "active" : ""
+                    }`}
+                    onClick={() => setViewMode("list")}
+                    title="List view"
+                  >
+                    ≡
                   </button>
                 </div>
+
+                {/* Add New Item Button */}
+                <button className="add-product-btn" onClick={handleAddNewItem}>
+                  <span>+</span> Add Item
+                </button>
               </div>
-
-              {/* Error State */}
-              {error && (
-                <div className="inventory-error">
-                  <h3>Error Loading Inventory</h3>
-                  <p>{error}</p>
-                </div>
-              )}
-
-              {/* Items Grid/List */}
-              <SalonInventoryGrid
-                items={items}
-                isLoading={loading}
-                viewMode={viewMode}
-                onAddNew={handleAddNewItem}
-                onEdit={handleEditItem}
-                onDelete={handleDeleteItem}
-                onCardClick={handleCardClick}
-              />
             </div>
+
+            {/* Error State */}
+            {error && (
+              <div className="inventory-error">
+                <h3>Error Loading Inventory</h3>
+                <p>{error}</p>
+              </div>
+            )}
+
+            {/* Items Grid/List */}
+            <SalonInventoryGrid
+              items={items}
+              isLoading={loading}
+              viewMode={viewMode}
+              onAddNew={handleAddNewItem}
+              onEdit={handleEditItem}
+              onDelete={handleDeleteItem}
+              onCardClick={handleCardClick}
+            />
           </div>
-        </main>
+        </div>
       </div>
 
       {/* Add/Edit Item Modal */}
