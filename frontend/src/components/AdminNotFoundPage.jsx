@@ -10,7 +10,14 @@ const AdminNotFoundPage = () => {
       className="admin-main-container min-h-screen flex flex-col"
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
-      <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <Sidebar
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
 
       <TopNav
         title="Admin"

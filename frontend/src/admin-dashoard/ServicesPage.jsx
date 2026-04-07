@@ -436,7 +436,11 @@ const ServicesPage = () => {
       style={{ background: "var(--bg)", color: "var(--ink)" }}
     >
       <div className="relative min-h-screen">
-        <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+        <Sidebar
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          adminUser={adminUser}
+        />
         <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
           <TopNav
             title="Services"

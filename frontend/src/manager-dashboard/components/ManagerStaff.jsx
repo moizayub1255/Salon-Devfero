@@ -437,7 +437,10 @@ const ManagerStaff = ({
               staff.email || usersMap[staff.staffId]?.email || "N/A";
             const staffRole =
               staff.role || usersMap[staff.staffId]?.role || "Staff";
-            const firstLetter = staffName.charAt(0).toUpperCase();
+            const avatarSrc =
+              staff.profileImage ||
+              usersMap[staff.staffId]?.profileImage ||
+              null;
 
             return (
               <div
@@ -507,27 +510,14 @@ const ManagerStaff = ({
                 {/* Avatar and Name Section */}
                 <div className={`flex items-start gap-4 mb-4`}>
                   {/* Circular Avatar */}
-                  <div className="flex-shrink-0">
-                    {staff.profileImage ? (
-                      <img
-                        src={staff.profileImage}
-                        alt={staffName}
-                        style={{
-                          borderColor: THEME.SECONDARY,
-                        }}
-                        className="w-14 h-14 rounded-full object-cover border-2"
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          background: `linear-gradient(to bottom right, ${THEME.SECONDARY_LIGHT}, ${THEME.SECONDARY})`,
-                          borderColor: THEME.SECONDARY,
-                        }}
-                        className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 flex-shrink-0"
-                      >
-                        {firstLetter}
-                      </div>
-                    )}
+                  <div className="shrink-0">
+                    <Avatar
+                      user={{ name: staffName, profileImage: avatarSrc }}
+                      src={avatarSrc}
+                      alt={staffName}
+                      size={56}
+                      className="border-2"
+                    />
                   </div>
 
                   {/* Name and Details */}

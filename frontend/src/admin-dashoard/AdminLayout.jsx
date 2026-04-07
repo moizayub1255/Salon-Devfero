@@ -19,6 +19,18 @@ const AdminLayout = ({
   onRejectLeave = undefined,
   onRequestRejectWithReason = undefined,
 }) => {
+  const resolvedAdminUser = React.useMemo(() => {
+    if (adminUser) return adminUser;
+    try {
+      const stored = localStorage.getItem("user");
+      if (!stored) return null;
+      const parsed = JSON.parse(stored);
+      return parsed?.user || parsed || null;
+    } catch (e) {
+      return null;
+    }
+  }, [adminUser]);
+
   const handleLogout = () => {
     try {
       localStorage.removeItem("user");
@@ -35,7 +47,7 @@ const AdminLayout = ({
       <Sidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        adminUser={adminUser}
+        adminUser={resolvedAdminUser}
       />
 
       {/* Top Navigation Bar */}
@@ -43,7 +55,7 @@ const AdminLayout = ({
         title={title}
         mobileMenuOpen={mobileOpen}
         setMobileMenuOpen={setMobileOpen}
-        adminUser={adminUser}
+        adminUser={resolvedAdminUser}
         onLogout={onLogout || handleLogout}
         leaveRequests={leaveRequests}
         onViewAllLeave={onViewAllLeave}

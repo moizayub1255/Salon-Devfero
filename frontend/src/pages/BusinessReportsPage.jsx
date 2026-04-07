@@ -175,10 +175,21 @@ const BusinessReportsPage = () => {
 
   return (
     <div className="admin-main-container">
-      <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+      <Sidebar
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        adminUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
       <main className="admin-main">
         <TopNav
           title="Business Reports"
+          adminUser={
+            (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+            JSON.parse(localStorage.getItem("user") || "null")
+          }
           setMobileOpen={setMobileOpen}
           mobileOpen={mobileOpen}
         />

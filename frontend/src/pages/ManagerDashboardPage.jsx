@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import UserDropdown from "../components/UserDropdown";
 import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
 import ManagerDashboardHome from "../manager-dashboard/components/ManagerDashboardHome";
 import { THEME } from "../config/theme";
@@ -19,6 +20,10 @@ const ManagerDashboardPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({});
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef(null);
   const [currentView, setCurrentView] = useState("dashboard");
   const toast = useToast();
 
@@ -56,6 +61,14 @@ const ManagerDashboardPage = () => {
                 email: user.email || "",
                 phone: user.phone || "",
               });
+              setPhotoPreview(
+                user.profileImage
+                  ? /^https?:\/\//i.test(user.profileImage) ||
+                    user.profileImage.startsWith("/")
+                    ? user.profileImage
+                    : `/${user.profileImage}`
+                  : null,
+              );
               loadStaffMembers();
               loadLeaveRequests();
             } else {
@@ -75,6 +88,14 @@ const ManagerDashboardPage = () => {
               email: user.email || "",
               phone: user.phone || "",
             });
+            setPhotoPreview(
+              user.profileImage
+                ? /^https?:\/\//i.test(user.profileImage) ||
+                  user.profileImage.startsWith("/")
+                  ? user.profileImage
+                  : `/${user.profileImage}`
+                : null,
+            );
             loadStaffMembers();
             loadLeaveRequests();
           } else {
@@ -207,6 +228,36 @@ const ManagerDashboardPage = () => {
     }
   };
 
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.push("Please select a valid image file", "error");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.push("Image size must be less than 5MB", "error");
+      return;
+    }
+
+    setProfilePhoto(file);
+    const reader = new FileReader();
+    reader.onload = (loadEvent) => {
+      setPhotoPreview(loadEvent.target?.result || null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePhotoRemove = () => {
+    setProfilePhoto(null);
+    setPhotoPreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
     if (!managerUser?._id) {
@@ -223,15 +274,29 @@ const ManagerDashboardPage = () => {
         return;
       }
 
+      if (profilePhoto && profilePhoto.size > 5 * 1024 * 1024) {
+        toast.push("Profile photo must be under 5MB", "error");
+        return;
+      }
+
+      setUploadingPhoto(true);
+
+      const formData = new FormData();
+      formData.append("name", profileForm.name || "");
+      formData.append("email", profileForm.email || "");
+      formData.append("phone", profileForm.phone || "");
+      if (profilePhoto) {
+        formData.append("profileImage", profilePhoto);
+      }
+
       const response = await fetch(
         `${USER_API_BASE}/users/${managerUser._id}`,
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(profileForm),
+          body: formData,
         },
       );
 
@@ -242,6 +307,14 @@ const ManagerDashboardPage = () => {
       const updatedUser = await response.json();
       const userToStore = updatedUser.data || updatedUser;
       setManagerUser(userToStore);
+      if (userToStore.profileImage) {
+        setPhotoPreview(
+          /^https?:\/\//i.test(userToStore.profileImage) ||
+            userToStore.profileImage.startsWith("/")
+            ? userToStore.profileImage
+            : `/${userToStore.profileImage}`,
+        );
+      }
 
       // Update localStorage user
       const existingUser = JSON.parse(localStorage.getItem("user"));
@@ -251,10 +324,13 @@ const ManagerDashboardPage = () => {
       );
 
       setShowEditProfile(false);
+      setProfilePhoto(null);
       toast.push("Profile updated successfully", "success");
     } catch (error) {
       console.error("Error updating profile:", error);
       toast.push("Error updating profile", "error");
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -291,14 +367,17 @@ const ManagerDashboardPage = () => {
                 ></path>
               </svg>
             </button>
-            <h1>Manager Dashboard</h1>
+            <div>
+              <h1 className="text-lg font-semibold text-[#1F2937]">
+                Manager Dashboard
+              </h1>
+              <p className="text-sm text-gray-500">Welcome back</p>
+            </div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg"
-          >
-            Logout
-          </button>
+
+          <div className="flex items-center gap-4">
+            <UserDropdown user={managerUser} onLogout={handleLogout} />
+          </div>
         </div>
       </div>
 
@@ -338,6 +417,69 @@ const ManagerDashboardPage = () => {
               <h2 className="text-xl font-bold">Edit Profile</h2>
             </div>
             <form onSubmit={handleProfileUpdate} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Profile Photo (optional)
+                </label>
+                <div className="flex items-center gap-4">
+                  <div className="relative">
+                    {photoPreview ? (
+                      <img
+                        src={photoPreview}
+                        alt="Profile preview"
+                        className="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center border-2 border-gray-200">
+                        <svg
+                          className="w-10 h-10 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoChange}
+                      className="hidden"
+                      disabled={uploadingPhoto}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploadingPhoto}
+                      className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition"
+                    >
+                      {uploadingPhoto ? "Uploading..." : "Choose Photo"}
+                    </button>
+                    {photoPreview && (
+                      <button
+                        type="button"
+                        onClick={handlePhotoRemove}
+                        disabled={uploadingPhoto}
+                        className="px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition"
+                      >
+                        Remove
+                      </button>
+                    )}
+                    <p className="text-xs text-gray-500">
+                      Max 5MB. JPG, PNG, GIF
+                    </p>
+                  </div>
+                </div>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Name
