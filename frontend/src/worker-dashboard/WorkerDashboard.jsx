@@ -537,6 +537,7 @@ const WorkerDashboard = () => {
           onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
           isMobileOpen={sidebarOpen}
           isMobile={isMobile}
+          onLogout={handleLogout}
         />
       </nav>
 

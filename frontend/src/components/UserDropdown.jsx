@@ -4,13 +4,19 @@ import { useToast } from "./Toast";
 import Avatar from "./Avatar";
 import { THEME } from "../config/theme";
 
-const UserDropdown = ({ user }) => {
+const UserDropdown = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const toast = useToast();
 
   const handleLogout = () => {
+    if (typeof onLogout === "function") {
+      onLogout();
+      setIsOpen(false);
+      return;
+    }
+
     localStorage.removeItem("user");
     // Notify app that the user changed (logged out)
     try {
@@ -55,6 +61,9 @@ const UserDropdown = ({ user }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const displayName = user?.name || "User";
+  const role = (user?.role || "").toLowerCase();
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
@@ -63,7 +72,7 @@ const UserDropdown = ({ user }) => {
         className="flex items-center space-x-2 text-[#3D3D3D] transition-colors duration-300"
       >
         <Avatar user={user} size="md" className="hover:opacity-80" />
-        <span className="font-medium hidden sm:inline">{user.name}</span>
+        <span className="font-medium hidden sm:inline">{displayName}</span>
         <svg
           className={`w-4 h-4 transition-transform duration-300 hidden sm:block ${
             isOpen ? "rotate-180" : ""
@@ -97,11 +106,11 @@ const UserDropdown = ({ user }) => {
             style={{ color: THEME.PRIMARY }}
             className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
           >
-            {(user.role || "").toLowerCase() === "admin"
+            {role === "admin"
               ? "Admin Dashboard"
-              : (user.role || "").toLowerCase() === "staff"
+              : role === "staff"
                 ? "Worker Dashboard"
-                : (user.role || "").toLowerCase() === "manager"
+                : role === "manager"
                   ? "Manager Dashboard"
                   : "Dashboard"}
           </button>

@@ -428,10 +428,13 @@ const TopNav = ({
           <div className="relative cursor-pointer" ref={profileRef}>
             <button
               onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-2 p-1 rounded-md  transition-colors"
+              className="flex items-center gap-2 p-1 rounded-md transition-colors"
               title={adminUser?.name || "Admin Menu"}
             >
               <Avatar user={adminUser} size={32} />
+              <span className="hidden sm:inline text-sm font-medium text-gray-900 truncate">
+                {adminUser?.name || "Admin"}
+              </span>
             </button>
             {profileOpen &&
               ReactDOM.createPortal(

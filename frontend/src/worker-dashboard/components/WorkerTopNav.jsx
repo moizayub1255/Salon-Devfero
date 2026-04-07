@@ -1,8 +1,14 @@
 import React from "react";
 import { THEME } from "../../config/theme";
-import Avatar from "../../components/Avatar";
+import UserDropdown from "../../components/UserDropdown";
 
-const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
+const WorkerTopNav = ({
+  staffUser,
+  onMenuToggle,
+  isMobileOpen,
+  isMobile,
+  onLogout,
+}) => {
   return (
     <div
       style={{
@@ -88,7 +94,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
         </h2>
       </div>
 
-      {/* User Info */}
+      {/* User Info + Dropdown */}
       <div
         style={{
           display: "flex",
@@ -111,7 +117,7 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
             }}
             className="worker-user-info"
           >
-            <div
+            {/* <div
               style={{
                 fontWeight: 600,
                 fontSize: "14px",
@@ -119,23 +125,18 @@ const WorkerTopNav = ({ staffUser, onMenuToggle, isMobileOpen, isMobile }) => {
               }}
             >
               {staffUser?.name || "Staff Member"}
-            </div>
-            <div
+            </div> */}
+            {/* <div
               style={{
                 fontSize: "12px",
                 color: "#6B7280",
               }}
             >
               {staffUser?.role || "Staff"}
-            </div>
+            </div> */}
           </div>
-          <Avatar
-            user={staffUser}
-            name={staffUser?.name || "Staff"}
-            size={36}
-            accent={THEME.SECONDARY}
-          />
         </div>
+        <UserDropdown user={staffUser} onLogout={onLogout} />
       </div>
     </div>
   );
