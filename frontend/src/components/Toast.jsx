@@ -23,11 +23,12 @@ export const ToastProvider = ({ children }) => {
       case "error":
         return {
           bg: "bg-red-50",
-          border: "border-red-200",
+          border: "border-red-300",
           icon: "text-red-600",
           title: "text-red-900",
-          message: "text-red-700",
+          message: "text-red-800",
           button: "hover:bg-red-100",
+          shadow: "shadow-lg",
         };
       case "success":
         return {
@@ -37,6 +38,7 @@ export const ToastProvider = ({ children }) => {
           title: "text-green-900",
           message: "text-green-700",
           button: "hover:bg-green-100",
+          shadow: "shadow-md",
         };
       case "info":
         return {
@@ -46,6 +48,7 @@ export const ToastProvider = ({ children }) => {
           title: "text-blue-900",
           message: "text-blue-700",
           button: "hover:bg-blue-100",
+          shadow: "shadow-md",
         };
       default:
         return {
@@ -55,6 +58,7 @@ export const ToastProvider = ({ children }) => {
           title: "text-gray-900",
           message: "text-gray-700",
           button: "hover:bg-gray-100",
+          shadow: "shadow-md",
         };
     }
   };
@@ -94,7 +98,7 @@ export const ToastProvider = ({ children }) => {
           return (
             <div
               key={t.id}
-              className={`${styles.bg} ${styles.border} border rounded-lg shadow-md p-4 animate-slide-in transition-all duration-300`}
+              className={`${styles.bg} ${styles.border} border rounded-lg ${styles.shadow || "shadow-md"} p-4 animate-slide-in transition-all duration-300`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 flex-1">

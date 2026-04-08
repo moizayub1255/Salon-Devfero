@@ -43,6 +43,7 @@ import ExternalEvents from "./pages/Group&Events/ExternalEvents";
 import DashboardHome from "./user-dashboard/components/DashboardHome";
 import UserProfile from "./user-dashboard/components/UserProfile";
 import UserBookings from "./user-dashboard/components/UserBookings";
+import ClerkDebug from "./pages/ClerkDebug";
 
 function App() {
   const API_USER = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -146,8 +147,8 @@ function App() {
         <Route path="/booking" element={<Booking />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/debug-clerk" element={<ClerkDebug />} />
 
-        
         <Route
           path="/admin"
           element={

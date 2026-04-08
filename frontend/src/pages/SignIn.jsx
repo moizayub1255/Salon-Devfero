@@ -1,175 +1,179 @@
-import React, { useState } from "react";
-import Layout from "../components/Layout";
+import React, { useEffect, useState } from "react";
+import { SignIn as ClerkSignIn } from "@clerk/react";
+import { useUser } from "@clerk/react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
-import { THEME } from "../config/theme";
+import Layout from "../components/Layout";
 
 const API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const SignIn = () => {
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [loading, setLoading] = useState(false);
+  const { user, isLoaded, isSignedIn } = useUser();
   const navigate = useNavigate();
   const toast = useToast();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [shouldRender, setShouldRender] = useState(false);
+  const [lastErrorTime, setLastErrorTime] = useState(0); // Track error timing to prevent duplicates
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  // First effect: Check if user is already signed in and redirect
+  useEffect(() => {
+    if (isLoaded) {
+      if (isSignedIn && user) {
+        // User is already signed in, sync and redirect
+        if (!isSyncing) {
+          setIsSyncing(true);
+          syncUserToDatabase(user);
+        }
+      } else {
+        // User not signed in, allow rendering the form
+        setShouldRender(true);
+      }
+    }
+  }, [isLoaded, isSignedIn, user, isSyncing]);
+
+  const syncUserToDatabase = async (clerkUser) => {
     try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
+      console.log("Syncing user to database:", clerkUser);
+
+      const response = await fetch(`${API_BASE}/auth/clerk-signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          clerkId: clerkUser.id,
+          email:
+            clerkUser.primaryEmailAddress?.emailAddress ||
+            clerkUser.emailAddresses?.[0]?.emailAddress,
+          name:
+            `${clerkUser.firstName || ""} ${clerkUser.lastName || ""}`.trim() ||
+            clerkUser.username ||
+            "User",
+          profileImage: clerkUser.imageUrl,
+        }),
       });
-      const data = await res.json();
-      if (data.success && data.user) {
-        const user = data.user;
-        // store user and token
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            _id: user._id,
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            profileImage: user.profileImage || null,
-            staffId: user.staffId || null,
-            role: user.role,
-            token: data.token,
-          }),
-        );
 
-        toast.push("Signed in successfully", "success");
-        // Notify the rest of the app that the user object changed so
-        // protected-route state in `App.jsx` can update immediately.
+      const data = await response.json();
+      console.log("Sync response:", data);
+
+      if (data.success && data.user) {
+        const userInfo = data.user;
+        const userObj = {
+          _id: userInfo._id,
+          id: userInfo._id,
+          clerkId: userInfo.clerkId,
+          name: userInfo.name,
+          email: userInfo.email,
+          profileImage: userInfo.profileImage,
+          staffId: userInfo.staffId || null,
+          role: userInfo.role,
+          token: data.token,
+        };
+
+        console.log("Storing user:", userObj);
+        localStorage.setItem("user", JSON.stringify(userObj));
+
         try {
           window.dispatchEvent(new Event("userChanged"));
         } catch (e) {
           console.warn("Could not dispatch userChanged event", e);
         }
 
-        if (user.role && user.role.toLowerCase() === "admin") {
-          navigate("/admin");
-        } else if (user.role && user.role.toLowerCase() === "staff") {
-          navigate("/worker-dashboard");
-        } else if (user.role && user.role.toLowerCase() === "manager") {
-          navigate("/manager-dashboard");
-        } else {
-          navigate("/");
-        }
+        toast.push("Signed in successfully!", "success");
+
+        // Small delay to ensure localStorage is updated
+        setTimeout(() => {
+          if (userInfo.role && userInfo.role.toLowerCase() === "admin") {
+            navigate("/admin");
+          } else if (userInfo.role && userInfo.role.toLowerCase() === "staff") {
+            navigate("/worker-dashboard");
+          } else if (
+            userInfo.role &&
+            userInfo.role.toLowerCase() === "manager"
+          ) {
+            navigate("/manager-dashboard");
+          } else {
+            navigate("/");
+          }
+        }, 500);
       } else {
-        toast.push(data.message || "Invalid credentials", "error");
+        console.error("Sync failed:", data);
+        // Prevent duplicate error toasts
+        const now = Date.now();
+        if (now - lastErrorTime > 1000) {
+          let errorMsg = data.message || "Failed to sign in";
+
+          // Format error message for user
+          if (data.message?.includes("E11000")) {
+            if (data.message.includes("email")) {
+              errorMsg = "This email is already registered. Please try again.";
+            } else {
+              errorMsg = "An account error occurred. Please try again.";
+            }
+          }
+
+          toast.push(errorMsg, "error");
+          setLastErrorTime(now);
+        }
+        setIsSyncing(false);
       }
-    } catch (err) {
-      console.error(err);
-      toast.push("Sign in failed", "error");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      console.error("Error syncing user:", error);
+      // Prevent duplicate error toasts
+      const now = Date.now();
+      if (now - lastErrorTime > 1000) {
+        toast.push("Error: " + error.message, "error");
+        setLastErrorTime(now);
+      }
+      setIsSyncing(false);
     }
   };
 
-  return (
-    <Layout>
-      <div className="flex min-h-screen bg-white">
-        <div className="w-full md:w-1/2 flex items-center justify-center p-8 ">
-          <div className="max-w-md w-full">
-            <h2
-              className="text-3xl font-semibold mb-6"
-              style={{ color: THEME.TEXT_SECONDARY }}
-            >
-              Welcome Back
-            </h2>
-            <p className="mb-8" style={{ color: THEME.TEXT_SECONDARY }}>
-              Sign in to continue your journey with us.
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label
-                  className="block font-medium mb-2"
-                  style={{ color: THEME.TEXT_SECONDARY }}
-                >
-                  Email
-                </label>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, email: e.target.value }))
-                  }
-                  className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2"
-                  style={{
-                    borderColor: THEME.BG_LIGHT,
-                    "--tw-ring-color": THEME.PRIMARY,
-                  }}
-                  required
-                />
-              </div>
-
-              <div>
-                <label
-                  className="block font-medium mb-2"
-                  style={{ color: THEME.TEXT_SECONDARY }}
-                >
-                  Password
-                </label>
-                <input
-                  type="password"
-                  placeholder="Enter your password"
-                  value={form.password}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, password: e.target.value }))
-                  }
-                  className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2"
-                  style={{
-                    borderColor: THEME.BG_LIGHT,
-                    "--tw-ring-color": THEME.PRIMARY,
-                  }}
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-2 text-white font-medium rounded-md transition-all"
-                style={{
-                  backgroundColor: THEME.PRIMARY,
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.backgroundColor = THEME.PRIMARY_DARK)
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
-                }
-                disabled={loading}
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </button>
-            </form>
-
-            <p
-              className="text-sm mt-6 text-center"
-              style={{ color: THEME.TEXT_SECONDARY }}
-            >
-              Don’t have an account?{" "}
-              <a
-                href="/signup"
-                style={{ color: THEME.PRIMARY }}
-                className="hover:underline cursor-pointer"
-              >
-                Create one
-              </a>
-            </p>
+  // Show loading state while checking auth
+  if (!isLoaded) {
+    return (
+      <Layout>
+        <div className="min-h-screen bg-white flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-600"></div>
+            <p className="mt-4 text-gray-600">Loading...</p>
           </div>
         </div>
+      </Layout>
+    );
+  }
 
-        <div className="hidden md:block md:w-1/2">
-          <img
-            src="/founder.jpg"
-            alt="Founder"
-            className="w-full h-full object-cover"
+  // If already signed in, show loading while syncing
+  if (!shouldRender) {
+    return (
+      <Layout>
+        <div className="min-h-screen bg-white flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-600"></div>
+            <p className="mt-4 text-gray-600">Setting up your account...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
+            <p className="mt-2 text-gray-600">Sign in to your salon account</p>
+          </div>
+
+          <ClerkSignIn
+            appearance={{
+              baseTheme: "light",
+              elements: {
+                formButtonPrimary:
+                  "bg-amber-600 hover:bg-amber-700 text-sm normal-case",
+                card: "shadow-lg",
+              },
+            }}
+            redirectUrl="/"
           />
         </div>
       </div>

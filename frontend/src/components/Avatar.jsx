@@ -47,15 +47,27 @@ const Avatar = ({
     (user && (user.name || user.firstName)) || alt || "",
   );
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [currentSrc, setCurrentSrc] = useState(() => {
+    const p = src || (user && user.profileImage) || "/default-avatar.svg";
+    if (!p) return "/default-avatar.svg";
+    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
+    const baseUrl = isAbsolute ? p : `/${p}`;
+    return `${baseUrl}?v=${refreshKey}`;
+  });
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // Reset image states when src or user profile changes
   useEffect(() => {
+    const p = src || (user && user.profileImage) || "/default-avatar.svg";
+    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
+    const baseUrl = isAbsolute ? p : `/${p}`;
+    setCurrentSrc(`${baseUrl}?v=${refreshKey}`);
     setImgLoaded(false);
     setImgError(false);
-  }, [src, user && user.profileImage]);
+  }, [src, user && user.profileImage, refreshKey]);
 
   // Listen for user change events to refresh avatar
   useEffect(() => {
@@ -70,18 +82,14 @@ const Avatar = ({
   }, []);
 
   const handleLoad = () => setImgLoaded(true);
-  const handleError = () => setImgError(true);
+  const handleError = () => {
+    // On error, fall back to default avatar
+    setCurrentSrc(`/default-avatar.svg?v=${refreshKey}`);
+    setImgError(false); // Reset error since we're using default
+    setImgLoaded(false);
+  };
 
-  const resolvedImage = (() => {
-    const p = src || (user && user.profileImage) || "";
-    if (!p) return null;
-    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
-    const baseUrl = isAbsolute ? p : `/${p}`;
-    // Add cache-busting parameter to force image reload
-    return `${baseUrl}?v=${refreshKey}`;
-  })();
-
-  const showImage = Boolean(resolvedImage) && !imgError;
+  const showImage = Boolean(currentSrc);
 
   const commonClass = `${roundedClass} ${className}`.trim();
 
@@ -100,12 +108,13 @@ const Avatar = ({
             />
           )}
           <img
-            src={resolvedImage}
+            src={currentSrc}
             alt={alt || (user && (user.name || "User avatar"))}
             className={`${sizeClass} object-cover border-2 ${commonClass} elev-1`}
             onClick={onClick}
             onLoad={handleLoad}
             onError={handleError}
+            loading="eager"
             style={{
               cursor: onClick ? "pointer" : "default",
               display: imgLoaded ? "block" : "none",

@@ -7,6 +7,7 @@ import App from "./App.jsx";
 import { ToastProvider } from "./components/Toast";
 import { SettingsProvider } from "./context/SettingsContext";
 import { THEME } from "./config/theme";
+import { ClerkProvider } from "@clerk/react";
 
 // Inject theme colors into CSS variables - theme.js is now the single source of truth
 const injectThemeVariables = () => {
@@ -49,10 +50,12 @@ setTimeout(injectThemeVariables, 0);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <SettingsProvider>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
-    </SettingsProvider>
+    <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
+      <SettingsProvider>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </SettingsProvider>
+    </ClerkProvider>
   </StrictMode>,
 );

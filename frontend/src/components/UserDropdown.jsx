@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useClerk } from "@clerk/react";
 import { useToast } from "./Toast";
 import Avatar from "./Avatar";
 import { THEME } from "../config/theme";
@@ -9,24 +10,37 @@ const UserDropdown = ({ user, onLogout }) => {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const toast = useToast();
+  const { signOut } = useClerk();
 
-  const handleLogout = () => {
-    if (typeof onLogout === "function") {
-      onLogout();
-      setIsOpen(false);
-      return;
-    }
-
-    localStorage.removeItem("user");
-    // Notify app that the user changed (logged out)
+  const handleLogout = async () => {
     try {
-      window.dispatchEvent(new Event("userChanged"));
-    } catch (e) {
-      console.warn("Could not dispatch userChanged event", e);
+      // Clear local data first
+      localStorage.removeItem("user");
+
+      // Notify app that the user changed (logged out)
+      try {
+        window.dispatchEvent(new Event("userChanged"));
+      } catch (e) {
+        console.warn("Could not dispatch userChanged event", e);
+      }
+
+      toast.push("Signed out successfully!", "success");
+      setIsOpen(false);
+
+      // Small delay to let toast show, then sign out from Clerk
+      setTimeout(async () => {
+        try {
+          await signOut({ redirectUrl: "/" });
+        } catch (error) {
+          console.error("Error signing out from Clerk:", error);
+          // If Clerk fails, just navigate manually
+          navigate("/");
+        }
+      }, 500);
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.push("Error logging out", "error");
     }
-    toast.push("Logged out successfully", "success");
-    navigate("/");
-    setIsOpen(false);
   };
 
   const handleDashboard = () => {
