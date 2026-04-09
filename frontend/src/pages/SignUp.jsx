@@ -171,6 +171,7 @@ const SignUp = () => {
                 card: "shadow-lg",
               },
             }}
+            signInUrl="/signin"
             redirectUrl="/"
           />
         </div>
