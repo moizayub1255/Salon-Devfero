@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { THEME } from "../../config/theme";
 import Avatar from "../../components/Avatar";
+import { clearLocalUser } from "../../utils/auth";
 
 const UserTopNav = ({
   title = "Dashboard",
@@ -33,8 +34,7 @@ const UserTopNav = ({
     if (onLogout) {
       onLogout();
     } else {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
+      clearLocalUser();
       window.location.href = "/signin";
     }
     setProfileOpen(false);

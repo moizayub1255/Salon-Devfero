@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { THEME } from "../config/theme";
+import { clearLocalUser } from "../utils/auth";
 import AdminStats from "./adminComp/AdminStats";
 import AdminServices from "./adminComp/AdminServices";
 import AdminCustomers from "./adminComp/AdminCustomers";
@@ -84,8 +85,7 @@ const AdminDashboard = () => {
   // Logout function
   const handleLogout = () => {
     try {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
+      clearLocalUser();
       toast.push("Logged out successfully", "success");
       navigate("/signin");
     } catch (error) {

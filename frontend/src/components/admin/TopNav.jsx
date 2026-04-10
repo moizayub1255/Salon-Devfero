@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
 import Avatar from "../Avatar";
 import { useToast } from "../Toast";
+import { clearLocalUser } from "../../utils/auth";
 
 const TopNav = ({
   title = "Dashboard",
@@ -79,7 +80,7 @@ const TopNav = ({
 
   const defaultLogout = () => {
     try {
-      localStorage.removeItem("user");
+      clearLocalUser();
       window.location.href = "/signin";
     } catch (e) {
       console.error("default logout failed", e);

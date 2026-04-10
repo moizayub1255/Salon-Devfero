@@ -5,6 +5,7 @@ import TopNav from "../components/admin/TopNav";
 import SalonInventoryGrid from "../admin-dashoard/adminComp/SalonInventoryGrid";
 import AddSalonInventoryModal from "../admin-dashoard/adminComp/AddSalonInventoryModal";
 import "../admin-dashoard/adminComp/SalonInventory.css";
+import { clearLocalUser } from "../utils/auth";
 
 const SALON_INVENTORY_API_BASE =
   import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
@@ -150,9 +151,7 @@ const AdminSalonInventoryPage = () => {
   };
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("user");
-    } catch (e) {}
+    clearLocalUser();
     window.location.href = "/signin";
   };
 

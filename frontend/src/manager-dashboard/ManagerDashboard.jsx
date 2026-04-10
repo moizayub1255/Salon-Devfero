@@ -227,8 +227,7 @@ const ManagerDashboard = () => {
   }, [managerUser, USER_API_BASE]);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    window.dispatchEvent(new Event("userChanged"));
+    clearLocalUser();
     toast.push("Logged out successfully", "success");
     navigate("/signin");
   };

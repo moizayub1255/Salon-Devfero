@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { THEME } from "../config/theme";
+import { clearLocalUser } from "../utils/auth";
 import WorkerSidebar from "./components/WorkerSidebar";
 import WorkerTopNav from "./components/WorkerTopNav";
 import WorkerDashboardHome from "./components/WorkerDashboardHome";
@@ -479,8 +480,7 @@ const WorkerDashboard = () => {
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
+      clearLocalUser();
       toast.push("Logged out successfully", "success");
       navigate("/signin");
     } catch (error) {

@@ -4,6 +4,7 @@ import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminWalkIns from "../admin-dashoard/adminComp/AdminWalkIns";
 import TopNav from "../components/admin/TopNav";
+import { clearLocalUser } from "../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -91,9 +92,7 @@ const AdminWalkInsPage = () => {
           JSON.parse(localStorage.getItem("user") || "null")
         }
         onLogout={() => {
-          try {
-            localStorage.removeItem("user");
-          } catch (e) {}
+          clearLocalUser();
           window.location.href = "/signin";
         }}
       />

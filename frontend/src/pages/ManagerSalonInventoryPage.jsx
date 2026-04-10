@@ -4,6 +4,7 @@ import { useToast } from "../components/Toast";
 import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
 import ManagerTopNav from "../manager-dashboard/components/ManagerTopNav";
 import SalonInventoryGrid from "../admin-dashoard/adminComp/SalonInventoryGrid";
+import { clearLocalUser } from "../utils/auth";
 import AddSalonInventoryModal from "../admin-dashoard/adminComp/AddSalonInventoryModal";
 import "../admin-dashoard/adminComp/SalonInventory.css";
 
@@ -196,9 +197,7 @@ const ManagerSalonInventoryPage = () => {
   };
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("user");
-    } catch (e) {}
+    clearLocalUser();
     window.location.href = "/signin";
   };
 

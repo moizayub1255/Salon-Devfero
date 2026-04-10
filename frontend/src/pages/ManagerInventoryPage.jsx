@@ -6,6 +6,7 @@ import ManagerTopNav from "../manager-dashboard/components/ManagerTopNav";
 import ProductGrid from "../admin-dashoard/adminComp/ProductGrid";
 import AddProductModal from "../admin-dashoard/adminComp/AddProductModal";
 import "../admin-dashoard/adminComp/Inventory.css";
+import { clearLocalUser } from "../utils/auth";
 
 const INVENTORY_API_BASE =
   import.meta.env.VITE_INVENTORY_API || "http://localhost:4006/api";
@@ -191,9 +192,7 @@ const ManagerInventoryPage = () => {
   };
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("user");
-    } catch (e) {}
+    clearLocalUser();
     window.location.href = "/signin";
   };
 

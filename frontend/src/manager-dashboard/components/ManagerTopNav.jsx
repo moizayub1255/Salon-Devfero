@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../../components/Toast";
 import Avatar from "../../components/Avatar";
 import { THEME } from "../../config/theme";
+import { clearLocalUser } from "../../utils/auth";
 
 const ManagerTopNav = ({
   managerUser,
@@ -17,12 +18,7 @@ const ManagerTopNav = ({
   const toast = useToast();
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    try {
-      window.dispatchEvent(new Event("userChanged"));
-    } catch (e) {
-      console.warn("Could not dispatch userChanged event", e);
-    }
+    clearLocalUser();
     toast.push("Logged out successfully", "success");
     navigate("/");
     setIsOpen(false);

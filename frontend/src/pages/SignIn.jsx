@@ -1,181 +1,250 @@
 import React, { useEffect, useState } from "react";
-import { SignIn as ClerkSignIn } from "@clerk/react";
-import { useUser } from "@clerk/react";
+import { SignIn as SocialSignIn, useClerk, useUser } from "@clerk/react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import Layout from "../components/Layout";
+import { clearLogoutFlag, isLogoutFlagged } from "../utils/auth";
 
 const API_BASE = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
 const SignIn = () => {
   const { user, isLoaded, isSignedIn } = useUser();
+  const { signOut } = useClerk();
   const navigate = useNavigate();
   const toast = useToast();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [shouldRender, setShouldRender] = useState(false);
-  const [lastErrorTime, setLastErrorTime] = useState(0); // Track error timing to prevent duplicates
+  const [mode, setMode] = useState("db");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // First effect: Check if user is already signed in and redirect
-  useEffect(() => {
-    if (isLoaded) {
-      if (isSignedIn && user) {
-        // User is already signed in, sync and redirect
-        if (!isSyncing) {
-          setIsSyncing(true);
-          syncUserToDatabase(user);
-        }
-      } else {
-        // User not signed in, allow rendering the form
-        setShouldRender(true);
-      }
-    }
-  }, [isLoaded, isSignedIn, user, isSyncing]);
+  const getRedirectPath = (role) => {
+    if (!role) return "/user-dashboard";
+    const lower = role.toLowerCase();
+    if (lower === "admin") return "/admin";
+    if (lower === "staff") return "/worker-dashboard";
+    if (lower === "manager") return "/manager-dashboard";
+    return "/user-dashboard";
+  };
 
-  const syncUserToDatabase = async (clerkUser) => {
+  const saveLocalUser = (userInfo, token, successMessage) => {
+    clearLogoutFlag();
+
+    const userObj = {
+      _id: userInfo._id,
+      id: userInfo._id,
+      clerkId: userInfo.clerkId,
+      name: userInfo.name,
+      email: userInfo.email,
+      profileImage: userInfo.profileImage,
+      staffId: userInfo.staffId || null,
+      role: userInfo.role,
+      token,
+    };
+
+    localStorage.setItem("user", JSON.stringify(userObj));
     try {
-      console.log("Syncing user to database:", clerkUser);
+      window.dispatchEvent(new Event("userChanged"));
+    } catch (e) {
+      console.warn("Could not dispatch userChanged event", e);
+    }
 
+    toast.push(successMessage, "success");
+    setTimeout(() => {
+      navigate(getRedirectPath(userInfo.role));
+    }, 500);
+  };
+
+  const handleDbSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password.trim()) {
+      toast.push("Email and password are required", "error");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        toast.push(data.message || "Invalid email or password", "error");
+        setLoading(false);
+        return;
+      }
+
+      saveLocalUser(data.user, data.token, "Signed in successfully!");
+    } catch (error) {
+      toast.push(error.message || "Sign in failed", "error");
+      setLoading(false);
+    }
+  };
+
+  const syncSocialUserToDatabase = async (socialUser) => {
+    try {
       const response = await fetch(`${API_BASE}/auth/clerk-signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clerkId: clerkUser.id,
+          clerkId: socialUser.id,
           email:
-            clerkUser.primaryEmailAddress?.emailAddress ||
-            clerkUser.emailAddresses?.[0]?.emailAddress,
+            socialUser.primaryEmailAddress?.emailAddress ||
+            socialUser.emailAddresses?.[0]?.emailAddress,
           name:
-            `${clerkUser.firstName || ""} ${clerkUser.lastName || ""}`.trim() ||
-            clerkUser.username ||
+            `${socialUser.firstName || ""} ${socialUser.lastName || ""}`.trim() ||
+            socialUser.username ||
             "User",
-          profileImage: clerkUser.imageUrl,
+          profileImage: socialUser.imageUrl,
         }),
       });
 
       const data = await response.json();
-      console.log("Sync response:", data);
-
       if (data.success && data.user) {
-        const userInfo = data.user;
-        const userObj = {
-          _id: userInfo._id,
-          id: userInfo._id,
-          clerkId: userInfo.clerkId,
-          name: userInfo.name,
-          email: userInfo.email,
-          profileImage: userInfo.profileImage,
-          staffId: userInfo.staffId || null,
-          role: userInfo.role,
-          token: data.token,
-        };
-
-        console.log("Storing user:", userObj);
-        localStorage.setItem("user", JSON.stringify(userObj));
-
-        try {
-          window.dispatchEvent(new Event("userChanged"));
-        } catch (e) {
-          console.warn("Could not dispatch userChanged event", e);
-        }
-
-        toast.push("Signed in successfully!", "success");
-
-        // Small delay to ensure localStorage is updated
-        setTimeout(() => {
-          if (userInfo.role && userInfo.role.toLowerCase() === "admin") {
-            navigate("/admin");
-          } else if (userInfo.role && userInfo.role.toLowerCase() === "staff") {
-            navigate("/worker-dashboard");
-          } else if (
-            userInfo.role &&
-            userInfo.role.toLowerCase() === "manager"
-          ) {
-            navigate("/manager-dashboard");
-          } else {
-            navigate("/");
-          }
-        }, 500);
+        saveLocalUser(
+          data.user,
+          data.token,
+          "Signed in successfully via social login!",
+        );
       } else {
-        console.error("Sync failed:", data);
-        // Prevent duplicate error toasts
-        const now = Date.now();
-        if (now - lastErrorTime > 1000) {
-          let errorMsg = data.message || "Failed to sign in";
-
-          // Format error message for user
-          if (data.message?.includes("E11000")) {
-            if (data.message.includes("email")) {
-              errorMsg = "This email is already registered. Please try again.";
-            } else {
-              errorMsg = "An account error occurred. Please try again.";
-            }
-          }
-
-          toast.push(errorMsg, "error");
-          setLastErrorTime(now);
-        }
-        setIsSyncing(false);
+        toast.push(
+          data.message || "Failed to sign in via social login",
+          "error",
+        );
       }
     } catch (error) {
-      console.error("Error syncing user:", error);
-      // Prevent duplicate error toasts
-      const now = Date.now();
-      if (now - lastErrorTime > 1000) {
-        toast.push("Error: " + error.message, "error");
-        setLastErrorTime(now);
-      }
-      setIsSyncing(false);
+      toast.push(error.message || "Social login failed", "error");
     }
   };
 
-  // Show loading state while checking auth
-  if (!isLoaded) {
-    return (
-      <Layout>
-        <div className="min-h-screen bg-white flex items-center justify-center">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-600"></div>
-            <p className="mt-4 text-gray-600">Loading...</p>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
+  useEffect(() => {
+    const handleClerkSession = async () => {
+      if (!isLoaded) {
+        return;
+      }
 
-  // If already signed in, show loading while syncing
-  if (!shouldRender) {
-    return (
-      <Layout>
-        <div className="min-h-screen bg-white flex items-center justify-center">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-600"></div>
-            <p className="mt-4 text-gray-600">Setting up your account...</p>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
+      if (isLogoutFlagged()) {
+        if (isSignedIn && user) {
+          try {
+            await signOut({ redirectUrl: "/signin" });
+          } catch (error) {
+            console.error("Failed to sign out Clerk after logout flag", error);
+            window.location.href = "/signin";
+          }
+        }
+        clearLogoutFlag();
+        return;
+      }
+
+      if (isSignedIn && user) {
+        syncSocialUserToDatabase(user);
+      }
+    };
+
+    handleClerkSession();
+  }, [isLoaded, isSignedIn, user, signOut]);
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
-            <p className="mt-2 text-gray-600">Sign in to your salon account</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-3xl rounded-4xl bg-white p-8 shadow-2xl ring-1 ring-slate-200">
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl font-semibold text-slate-900">
+              Sign in to your salon account
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-slate-500">
+              Choose your preferred login method: email/password or social login
+              with Google, Apple, or Facebook.
+            </p>
           </div>
 
-          <ClerkSignIn
-            appearance={{
-              baseTheme: "light",
-              elements: {
-                formButtonPrimary:
-                  "bg-amber-600 hover:bg-amber-700 text-sm normal-case",
-                card: "shadow-lg",
-              },
-            }}
-            signUpUrl="/signup"
-            redirectUrl="/"
-          />
+          <div className="mb-8 flex items-center justify-center gap-3">
+            {[
+              { id: "db", label: "Email & Password" },
+              { id: "social", label: "Social Login" },
+            ].map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setMode(option.id)}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  mode === option.id
+                    ? "bg-amber-600 text-white shadow-lg"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          {mode === "db" ? (
+            <form onSubmit={handleDbSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
+                  placeholder="Enter your password"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-2xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Signing in..." : "Sign In"}
+              </button>
+            </form>
+          ) : (
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+              <SocialSignIn
+                appearance={{
+                  baseTheme: "light",
+                  elements: {
+                    formButtonPrimary:
+                      "bg-amber-600 hover:bg-amber-700 text-sm normal-case",
+                    card: "shadow-none border-0",
+                  },
+                }}
+                signUpUrl="/signup"
+                redirectUrl="/signin"
+              />
+            </div>
+          )}
+
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Don't have an account?{" "}
+            <a
+              href="/signup"
+              className="font-semibold text-amber-600 hover:text-amber-700"
+            >
+              Sign up
+            </a>
+          </p>
         </div>
       </div>
     </Layout>

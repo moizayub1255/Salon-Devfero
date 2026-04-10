@@ -4,6 +4,7 @@ import { useClerk } from "@clerk/react";
 import { useToast } from "./Toast";
 import Avatar from "./Avatar";
 import { THEME } from "../config/theme";
+import { safeLogout } from "../utils/auth";
 
 const UserDropdown = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,32 +15,13 @@ const UserDropdown = ({ user, onLogout }) => {
 
   const handleLogout = async () => {
     try {
-      // Clear local data first
-      localStorage.removeItem("user");
-
-      // Notify app that the user changed (logged out)
-      try {
-        window.dispatchEvent(new Event("userChanged"));
-      } catch (e) {
-        console.warn("Could not dispatch userChanged event", e);
-      }
-
       toast.push("Signed out successfully!", "success");
       setIsOpen(false);
-
-      // Small delay to let toast show, then sign out from Clerk
-      setTimeout(async () => {
-        try {
-          await signOut({ redirectUrl: "/" });
-        } catch (error) {
-          console.error("Error signing out from Clerk:", error);
-          // If Clerk fails, just navigate manually
-          navigate("/");
-        }
-      }, 500);
+      await safeLogout({ signOut, redirectTo: "/signin" });
     } catch (error) {
       console.error("Logout error:", error);
       toast.push("Error logging out", "error");
+      navigate("/signin");
     }
   };
 

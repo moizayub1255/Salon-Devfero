@@ -8,6 +8,7 @@ import UserDashboardContext from "./context/UserDashboardContext";
 
 import { useToast } from "../components/Toast";
 import { THEME } from "../config/theme";
+import { clearLocalUser } from "../utils/auth";
 import "./styles/user-dashboard.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
@@ -167,8 +168,7 @@ const UserDashboard = () => {
   // Logout
   const handleLogout = () => {
     try {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
+      clearLocalUser();
       toast.push("Logged out successfully", "success");
       // Use window.location.replace for guaranteed redirect
       window.location.replace("/signin");

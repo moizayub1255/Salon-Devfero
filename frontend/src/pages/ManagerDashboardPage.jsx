@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import UserDropdown from "../components/UserDropdown";
+import { clearLocalUser } from "../utils/auth";
 import ManagerSidebar from "../manager-dashboard/components/ManagerSidebar";
 import ManagerDashboardHome from "../manager-dashboard/components/ManagerDashboardHome";
 import { THEME } from "../config/theme";
@@ -218,8 +219,7 @@ const ManagerDashboardPage = () => {
 
   const handleLogout = () => {
     try {
-      localStorage.removeItem("user");
-      window.dispatchEvent(new Event("userChanged"));
+      clearLocalUser();
       toast.push("Logged out successfully", "success");
       navigate("/signin");
     } catch (error) {

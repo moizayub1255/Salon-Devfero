@@ -364,9 +364,7 @@ const AdminBookingsPage = () => {
           JSON.parse(localStorage.getItem("user") || "null")
         }
         onLogout={() => {
-          try {
-            localStorage.removeItem("user");
-          } catch (e) {}
+          clearLocalUser();
           window.location.href = "/signin";
         }}
       />

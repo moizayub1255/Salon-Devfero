@@ -1,6 +1,7 @@
 import React from "react";
 import Sidebar from "./Sidebar";
 import TopNav from "../components/admin/TopNav";
+import { clearLocalUser } from "../utils/auth";
 
 /**
  * AdminLayout: Unified layout wrapper for all admin pages
@@ -32,9 +33,7 @@ const AdminLayout = ({
   }, [adminUser]);
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("user");
-    } catch (e) {}
+    clearLocalUser();
     window.location.href = "/signin";
   };
 

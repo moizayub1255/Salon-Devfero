@@ -3,6 +3,7 @@ import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
 import AdminCustomers from "../admin-dashoard/adminComp/AdminCustomers";
 import { useToast } from "../components/Toast";
+import { clearLocalUser } from "../utils/auth";
 
 const USER_API_BASE =
   import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -221,9 +222,7 @@ const AdminCustomersPage = () => {
           JSON.parse(localStorage.getItem("user") || "null")
         }
         onLogout={() => {
-          try {
-            localStorage.removeItem("user");
-          } catch (e) {}
+          clearLocalUser();
           window.location.href = "/signin";
         }}
       />

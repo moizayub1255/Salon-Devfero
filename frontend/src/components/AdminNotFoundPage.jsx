@@ -1,6 +1,7 @@
 import React from "react";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
+import { clearLocalUser } from "../utils/auth";
 
 const AdminNotFoundPage = () => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -28,9 +29,7 @@ const AdminNotFoundPage = () => {
           JSON.parse(localStorage.getItem("user") || "null")
         }
         onLogout={() => {
-          try {
-            localStorage.removeItem("user");
-          } catch (e) {}
+          clearLocalUser();
           window.location.href = "/signin";
         }}
       />

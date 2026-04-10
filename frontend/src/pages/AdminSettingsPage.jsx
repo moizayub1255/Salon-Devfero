@@ -111,9 +111,7 @@ const SettingsPage = () => {
           setMobileMenuOpen={setMobileMenuOpen}
           adminUser={adminUser}
           onLogout={() => {
-            try {
-              localStorage.removeItem("user");
-            } catch (e) {}
+            clearLocalUser();
             window.location.href = "/signin";
           }}
         />
@@ -140,9 +138,7 @@ const SettingsPage = () => {
         setMobileMenuOpen={setMobileMenuOpen}
         adminUser={adminUser}
         onLogout={() => {
-          try {
-            localStorage.removeItem("user");
-          } catch (e) {}
+          clearLocalUser();
           window.location.href = "/signin";
         }}
       />
