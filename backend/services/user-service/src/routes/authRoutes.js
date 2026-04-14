@@ -3,6 +3,8 @@ const {
   register,
   login,
   getProfile,
+  clerkSignup,
+  clerkSignin,
 } = require("../controllers/authController");
 const {
   validateRegistration,
@@ -33,9 +35,11 @@ router.post(
     });
   },
   validateRegistration,
-  register
+  register,
 );
 router.post("/login", validateLogin, login);
+router.post("/clerk-signup", clerkSignup);
+router.post("/clerk-signin", clerkSignin);
 router.get("/profile", protect, getProfile);
 
 module.exports = router;

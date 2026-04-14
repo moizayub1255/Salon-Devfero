@@ -91,8 +91,80 @@ const getProfile = async (req, res) => {
   }
 };
 
+const clerkSignup = async (req, res) => {
+  try {
+    const { clerkId, email, name, profileImage } = req.body;
+
+    if (!clerkId || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "clerkId and email are required",
+      });
+    }
+
+    const result = await AuthService.clerkSignup({
+      clerkId,
+      email,
+      name,
+      profileImage,
+    });
+
+    const { user, token } = buildAuthResponse(result);
+
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully via Clerk",
+      user,
+      token,
+    });
+  } catch (error) {
+    console.error("Clerk signup error:", error);
+    res.status(400).json({
+      success: false,
+      message: error.message || "Clerk signup failed",
+    });
+  }
+};
+
+const clerkSignin = async (req, res) => {
+  try {
+    const { clerkId, email, name, profileImage } = req.body;
+
+    if (!clerkId || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "clerkId and email are required",
+      });
+    }
+
+    const result = await AuthService.clerkSignin({
+      clerkId,
+      email,
+      name,
+      profileImage,
+    });
+
+    const { user, token } = buildAuthResponse(result);
+
+    res.status(200).json({
+      success: true,
+      message: "Signed in successfully via Clerk",
+      user,
+      token,
+    });
+  } catch (error) {
+    console.error("Clerk signin error:", error);
+    res.status(401).json({
+      success: false,
+      message: error.message || "Clerk signin failed",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   getProfile,
+  clerkSignup,
+  clerkSignin,
 };

@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const UserSchema = new mongoose.Schema({
+  clerkId: {
+    type: String,
+    default: null,
+    index: true,
+  },
   name: {
     type: String,
     required: [true, "Name is required"],
@@ -21,13 +26,12 @@ const UserSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: [true, "Phone number is required"],
-    unique: true,
+    default: null,
     trim: true,
   },
   password: {
     type: String,
-    required: [true, "Password is required"],
+    default: null,
     minlength: [6, "Password must be at least 6 characters"],
   },
   profileImage: {
@@ -72,14 +76,15 @@ const UserSchema = new mongoose.Schema({
 
 // Indexes
 UserSchema.index({ email: 1 });
-UserSchema.index({ phone: 1 });
+UserSchema.index({ phone: 1, sparse: true }); // Sparse to allow null values
 UserSchema.index({ role: 1 });
 UserSchema.index({ status: 1 });
 UserSchema.index({ membership: 1 });
+UserSchema.index({ clerkId: 1 });
 
-// Pre-save middleware to hash password
+// Pre-save middleware to hash password (only for non-Clerk users)
 UserSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) {
+  if (!this.isModified("password") || !this.password) {
     return next();
   }
 

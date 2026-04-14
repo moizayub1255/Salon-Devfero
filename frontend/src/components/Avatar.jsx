@@ -48,25 +48,71 @@ const Avatar = ({
   );
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [hasTriedApiFallback, setHasTriedApiFallback] = useState(false);
+  const apiBase = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
 
-  const [currentSrc, setCurrentSrc] = useState(() => {
-    const p = src || (user && user.profileImage) || "/default-avatar.svg";
-    if (!p) return "/default-avatar.svg";
-    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
-    const baseUrl = isAbsolute ? p : `/${p}`;
-    return `${baseUrl}?v=${refreshKey}`;
-  });
+  const isAbsoluteUrl = (value) =>
+    typeof value === "string" &&
+    (/^https?:\/\//i.test(value) || value.startsWith("//"));
+
+  const isRelativeUrl = (value) =>
+    typeof value === "string" &&
+    !value.startsWith("data:") &&
+    !isAbsoluteUrl(value);
+
+  const buildImageSrc = (value, useApiBase = false) => {
+    if (!value || typeof value !== "string") {
+      return `/default-avatar.svg?v=${refreshKey}`;
+    }
+
+    if (value.startsWith("data:")) {
+      return value;
+    }
+
+    if (value.startsWith("//")) {
+      return `${window.location.protocol}${value}`;
+    }
+
+    if (/^https?:\/\//i.test(value)) {
+      try {
+        const url = new URL(value);
+        url.searchParams.set("v", refreshKey);
+        return url.toString();
+      } catch {
+        return `${value}?v=${refreshKey}`;
+      }
+    }
+
+    const normalizedPath = value.startsWith("/") ? value : `/${value}`;
+    if (apiBase) {
+      const trimmedApi = apiBase.replace(/\/$/, "");
+      return `${trimmedApi}${normalizedPath}?v=${refreshKey}`;
+    }
+
+    try {
+      const url = new URL(normalizedPath, window.location.origin);
+      url.searchParams.set("v", refreshKey);
+      return url.toString();
+    } catch {
+      return `${normalizedPath}?v=${refreshKey}`;
+    }
+  };
+
+  const [rawSrc, setRawSrc] = useState(
+    () => src || (user && user.profileImage) || "/default-avatar.svg",
+  );
+  const [currentSrc, setCurrentSrc] = useState(() => buildImageSrc(rawSrc));
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
 
   // Reset image states when src or user profile changes
   useEffect(() => {
     const p = src || (user && user.profileImage) || "/default-avatar.svg";
-    const isAbsolute = /^https?:\/\//i.test(p) || p.startsWith("/");
-    const baseUrl = isAbsolute ? p : `/${p}`;
-    setCurrentSrc(`${baseUrl}?v=${refreshKey}`);
+    setRawSrc(p);
+    setCurrentSrc(buildImageSrc(p));
     setImgLoaded(false);
     setImgError(false);
+    setHasTriedApiFallback(false);
   }, [src, user && user.profileImage, refreshKey]);
 
   // Listen for user change events to refresh avatar
@@ -83,6 +129,19 @@ const Avatar = ({
 
   const handleLoad = () => setImgLoaded(true);
   const handleError = () => {
+    if (
+      !hasTriedApiFallback &&
+      apiBase &&
+      isRelativeUrl(rawSrc) &&
+      rawSrc !== "/default-avatar.svg"
+    ) {
+      setHasTriedApiFallback(true);
+      setCurrentSrc(buildImageSrc(rawSrc, true));
+      setImgLoaded(false);
+      setImgError(true);
+      return;
+    }
+
     // On error, fall back to default avatar
     setCurrentSrc(`/default-avatar.svg?v=${refreshKey}`);
     setImgError(false); // Reset error since we're using default
@@ -114,7 +173,8 @@ const Avatar = ({
             onClick={onClick}
             onLoad={handleLoad}
             onError={handleError}
-            loading="eager"
+            loading="lazy"
+            decoding="async"
             style={{
               cursor: onClick ? "pointer" : "default",
               display: imgLoaded ? "block" : "none",
