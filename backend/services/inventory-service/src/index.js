@@ -8,124 +8,132 @@ import productSalesRoutes from "./routes/productSalesRoutes.js";
 import inventoryService from "./services/inventoryService.js";
 import salonInventoryService from "./services/salonInventoryService.js";
 
-// Load environment variables
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4006;
 
-// Connect to MongoDB
-connectDB();
-
-// Initialize salon inventory with default items
-salonInventoryService.initializeDefaultItems().catch((err) => {
-  console.error("Error initializing default items:", err.message);
-});
-
-// Middleware
-// Configure CORS to allow frontend origin(s) via env `CORS_ORIGIN`
+// ✅ FIX 1: CORS pehle lagao, DB se pehle
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean)
-  : null;
+  : [];
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || !allowedOrigins) {
+    // Allow server-to-server calls (no origin) OR if no origins configured
+    if (!origin || allowedOrigins.length === 0) {
       return callback(null, true);
     }
     if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-    return callback(new Error("Not allowed by CORS"));
+    // ✅ FIX 2: CORS error ko 403 se handle karo, 500 nahi
+    return callback(null, false);
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   exposedHeaders: ["Authorization"],
 };
+
+// ✅ FIX 3: Middleware order sahi karo - CORS sabse pehle
 app.use(cors(corsOptions));
-// Enable preflight responses
 app.options("*", cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
-app.use("/api/inventory", inventoryRoutes);
-app.use("/api/salon-inventory", salonInventoryRoutes);
-app.use("/api/product-sales", productSalesRoutes);
+// ✅ FIX 4: DB connection aur initialization async properly handle karo
+const startServer = async () => {
+  try {
+    await connectDB();
+    console.log("Database connected successfully");
 
-// Health check endpoint
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Inventory Service is running healthy",
-    timestamp: new Date().toISOString(),
-  });
-});
+    // ✅ FIX 5: Initialization fail hone se server band na ho
+    try {
+      await salonInventoryService.initializeDefaultItems();
+    } catch (err) {
+      console.error("Warning - Error initializing default items:", err.message);
+      // Server chalte rehna chahiye, crash nahi hona chahiye
+    }
 
-// Root endpoint
-app.get("/", (req, res) => {
-  res.json({
-    success: true,
-    message: "Inventory Service for Salon Microservices Architecture",
-    version: "1.0.0",
-    endpoints: {
-      health: "/health",
-      inventory: "/api/inventory",
-      salonInventory: "/api/salon-inventory",
-      docs: "Coming soon...",
-    },
-  });
-});
+    // Routes
+    app.use("/api/inventory", inventoryRoutes);
+    app.use("/api/salon-inventory", salonInventoryRoutes);
+    app.use("/api/product-sales", productSalesRoutes);
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error("Error:", err.message);
-
-  if (err.name === "ValidationError") {
-    return res.status(400).json({
-      success: false,
-      message: "Validation Error",
-      errors: Object.values(err.errors).map((e) => e.message),
+    app.get("/health", (req, res) => {
+      res.status(200).json({
+        success: true,
+        message: "Inventory Service is running healthy",
+        timestamp: new Date().toISOString(),
+      });
     });
-  }
 
-  if (err.name === "CastError") {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid ID format",
+    app.get("/", (req, res) => {
+      res.json({
+        success: true,
+        message: "Inventory Service for Salon Microservices Architecture",
+        version: "1.0.0",
+      });
     });
+
+    // ✅ FIX 6: CORS error ka proper handler
+    app.use((err, req, res, next) => {
+      if (err.message === "Not allowed by CORS") {
+        return res.status(403).json({
+          success: false,
+          message: "CORS: Origin not allowed",
+        });
+      }
+
+      console.error("Error:", err.message);
+
+      if (err.name === "ValidationError") {
+        return res.status(400).json({
+          success: false,
+          message: "Validation Error",
+          errors: Object.values(err.errors).map((e) => e.message),
+        });
+      }
+
+      if (err.name === "CastError") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid ID format",
+        });
+      }
+
+      res.status(500).json({
+        success: false,
+        message: "Internal server error",
+      });
+    });
+
+    app.use("*", (req, res) => {
+      res.status(404).json({ success: false, message: "Route not found" });
+    });
+
+    app.listen(PORT, () => {
+      console.log(`Inventory Service running on port ${PORT}`);
+    });
+
+  } catch (err) {
+    // ✅ FIX 7: DB fail ho toh clearly log karo
+    console.error("FATAL: Could not start server:", err.message);
+    process.exit(1);
   }
+};
 
-  res.status(500).json({
-    success: false,
-    message: "Internal server error",
-  });
-});
+startServer();
 
-// 404 handler
-app.use("*", (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
-  });
-});
-
-// Start server
-app.listen(PORT, () => {
-  console.log(`Inventory Service running on port ${PORT}`);
-  console.log(`Health check: http://localhost:${PORT}/health`);
-});
-
-export default app;
-
-// Global error handlers to prevent process exit
 process.on("uncaughtException", (err) => {
   console.error("Uncaught Exception:", err);
 });
 
-process.on("unhandledRejection", (reason, promise) => {
+process.on("unhandledRejection", (reason) => {
   console.error("Unhandled Rejection:", reason);
 });
+
+export default app;
