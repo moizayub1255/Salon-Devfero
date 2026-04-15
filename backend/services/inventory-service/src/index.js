@@ -58,6 +58,23 @@ const startServer = async () => {
       // Server chalte rehna chahiye, crash nahi hona chahiye
     }
 
+    // index.js - Sirf ye wala middleware add karo routes se pehle
+
+// ✅ Har request se pehle DB connection verify karo
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      await connectDB();
+    } catch (err) {
+      return res.status(503).json({
+        success: false,
+        message: "Database unavailable, try again",
+      });
+    }
+  }
+  next();
+});
+
     // Routes
     app.use("/api/inventory", inventoryRoutes);
     app.use("/api/salon-inventory", salonInventoryRoutes);
