@@ -113,7 +113,28 @@ const AdminInventoryPage = () => {
         body: formData,
       });
 
-      const data = await res.json();
+      let data;
+      // ✅ Handle different status codes with better error messages
+      if (res.status === 413) {
+        toast.push(
+          "Image too large! Please select a smaller image (max 50MB)",
+          "error",
+        );
+        setSaving(false);
+        return;
+      }
+
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        // ✅ If response can't be parsed, use status-based message
+        if (res.status === 413) {
+          throw new Error(
+            "Image too large! Please select a smaller image (max 50MB)",
+          );
+        }
+        throw new Error(`Server error: ${res.statusText}`);
+      }
 
       if (!res.ok) {
         const errorMsg =
@@ -134,7 +155,13 @@ const AdminInventoryPage = () => {
       }
     } catch (err) {
       console.error("Error saving product:", err);
-      toast.push(`Error: ${err.message}`, "error");
+      // ✅ Better error messages for specific scenarios
+      let errorMessage = err.message;
+      if (err instanceof TypeError && err.message.includes("fetch")) {
+        errorMessage =
+          "Network error! Please check your connection and try again";
+      }
+      toast.push(`Error: ${errorMessage}`, "error");
     } finally {
       setSaving(false);
     }

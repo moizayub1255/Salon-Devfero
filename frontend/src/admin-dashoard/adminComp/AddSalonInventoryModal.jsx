@@ -93,6 +93,22 @@ const AddSalonInventoryModal = ({
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      // ✅ Validate file size (50MB limit)
+      const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB in bytes
+      if (file.size > MAX_FILE_SIZE) {
+        setErrors((prev) => ({
+          ...prev,
+          image: `Image too large! Maximum size is 50MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)}MB`,
+        }));
+        return;
+      }
+
+      // ✅ Clear previous image errors
+      setErrors((prev) => ({
+        ...prev,
+        image: "",
+      }));
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setFormData((prev) => ({
@@ -107,6 +123,12 @@ const AddSalonInventoryModal = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // ✅ Check for image errors before validation
+    if (errors.image) {
+      return;
+    }
+
     if (!validateForm()) return;
 
     const formDataToSend = new FormData();
@@ -181,6 +203,7 @@ const AddSalonInventoryModal = ({
                 {formData.imagePreview ? "Change Image" : "Choose Image"}
               </label>
             </div>
+            {errors.image && <span className="error-text">{errors.image}</span>}
           </div>
 
           {/* Item Name */}
