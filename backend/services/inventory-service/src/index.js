@@ -45,104 +45,102 @@ app.options("*", cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ✅ FIX 4: DB connection aur initialization async properly handle karo
-const startServer = async () => {
+// ✅ DB connection verify middleware - VERCEL के लिए जरूरी
+app.use(async (req, res, next) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
+  } catch (err) {
+    console.error("DB connection error:", err.message);
+    // Routes अभी भी काम करेंगे, बस DB requests fail होंगे
+  }
+  next();
+});
+
+// ✅ Routes - सब routes immediately register करो (Vercel के लिए जरूरी)
+app.use("/api/inventory", inventoryRoutes);
+app.use("/api/salon-inventory", salonInventoryRoutes);
+app.use("/api/product-sales", productSalesRoutes);
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Inventory Service is running healthy",
+    timestamp: new Date().toISOString(),
+    dbStatus:
+      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
+});
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Inventory Service for Salon Microservices Architecture",
+    version: "1.0.0",
+  });
+});
+
+// ✅ Error handler
+app.use((err, req, res, next) => {
+  if (err.message === "Not allowed by CORS") {
+    return res.status(403).json({
+      success: false,
+      message: "CORS: Origin not allowed",
+    });
+  }
+
+  console.error("Error:", err.message);
+
+  if (err.name === "ValidationError") {
+    return res.status(400).json({
+      success: false,
+      message: "Validation Error",
+      errors: Object.values(err.errors).map((e) => e.message),
+    });
+  }
+
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid ID format",
+    });
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error",
+  });
+});
+
+// 404 handler
+app.use("*", (req, res) => {
+  res.status(404).json({ success: false, message: "Route not found" });
+});
+
+// ✅ Initialize DB in background (don't wait for it)
+(async () => {
   try {
     await connectDB();
     console.log("Database connected successfully");
 
-    // ✅ FIX 5: Initialization fail hone se server band na ho
+    // Initialize with error handling
     try {
       await salonInventoryService.initializeDefaultItems();
     } catch (err) {
       console.error("Warning - Error initializing default items:", err.message);
-      // Server chalte rehna chahiye, crash nahi hona chahiye
     }
-
-    // ✅ DB connection verify middleware
-    app.use(async (req, res, next) => {
-      if (mongoose.connection.readyState !== 1) {
-        try {
-          await connectDB();
-        } catch (err) {
-          return res.status(503).json({
-            success: false,
-            message: "Database unavailable, try again",
-          });
-        }
-      }
-      next();
-    });
-
-    // Routes
-    app.use("/api/inventory", inventoryRoutes);
-    app.use("/api/salon-inventory", salonInventoryRoutes);
-    app.use("/api/product-sales", productSalesRoutes);
-
-    app.get("/health", (req, res) => {
-      res.status(200).json({
-        success: true,
-        message: "Inventory Service is running healthy",
-        timestamp: new Date().toISOString(),
-      });
-    });
-
-    app.get("/", (req, res) => {
-      res.json({
-        success: true,
-        message: "Inventory Service for Salon Microservices Architecture",
-        version: "1.0.0",
-      });
-    });
-
-    // ✅ Error handler
-    app.use((err, req, res, next) => {
-      if (err.message === "Not allowed by CORS") {
-        return res.status(403).json({
-          success: false,
-          message: "CORS: Origin not allowed",
-        });
-      }
-
-      console.error("Error:", err.message);
-
-      if (err.name === "ValidationError") {
-        return res.status(400).json({
-          success: false,
-          message: "Validation Error",
-          errors: Object.values(err.errors).map((e) => e.message),
-        });
-      }
-
-      if (err.name === "CastError") {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid ID format",
-        });
-      }
-
-      res.status(500).json({
-        success: false,
-        message: "Internal server error",
-      });
-    });
-
-    // 404 handler
-    app.use("*", (req, res) => {
-      res.status(404).json({ success: false, message: "Route not found" });
-    });
-
-    app.listen(PORT, () => {
-      console.log(`Inventory Service running on port ${PORT}`);
-    });
   } catch (err) {
-    // ✅ FIX 7: DB fail ho toh clearly log karo
-    console.error("FATAL: Could not start server:", err.message);
-    process.exit(1);
+    console.error("Background DB connection failed:", err.message);
   }
-};
+})();
 
-startServer();
+// ✅ Local development के लिए ही listen करो
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`Inventory Service running on port ${PORT}`);
+  });
+}
 
 process.on("uncaughtException", (err) => {
   console.error("Uncaught Exception:", err);
