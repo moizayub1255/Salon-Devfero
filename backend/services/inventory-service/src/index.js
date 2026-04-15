@@ -14,24 +14,52 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4006;
 
-// ✅ FIX 1: CORS pehle lagao, DB se pehle
+// ✅ CORS Configuration for Vercel Deployment
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean)
   : [];
 
+// ✅ Production: Allow all Vercel domains, Dev: Allow localhost
+const isProduction = process.env.NODE_ENV === "production";
+const allowedDomains = [
+  "localhost",
+  "localhost:3000",
+  "localhost:5173",
+  "127.0.0.1",
+  "salon-devfero.vercel.app",
+  "*.vercel.app", // Allow all Vercel subdomains
+];
+
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow server-to-server calls (no origin) OR if no origins configured
-    if (!origin || allowedOrigins.length === 0) {
+    // Allow server-to-server calls (no origin)
+    if (!origin) {
       return callback(null, true);
     }
-    if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+
+    // Check if origin is in allowed list
+    if (
+      allowedOrigins.includes(origin) ||
+      allowedOrigins.includes("*") ||
+      allowedDomains.some(
+        (domain) =>
+          origin === domain ||
+          origin.includes(domain.replace("*.", "")) ||
+          domain.includes("*")
+      )
+    ) {
       return callback(null, true);
     }
-    // ✅ FIX 2: CORS error ko 403 se handle karo, 500 nahi
-    return callback(null, false);
+
+    // Allow if CORS_ORIGIN not specified (for development/testing)
+    if (allowedOrigins.length === 0) {
+      return callback(null, true);
+    }
+
+    console.warn(`CORS blocked origin: ${origin}`);
+    return callback(new Error("CORS not allowed"), false);
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
@@ -81,12 +109,14 @@ app.get("/", (req, res) => {
   });
 });
 
-// ✅ Error handler
+// ✅ Error handler with proper CORS error handling
 app.use((err, req, res, next) => {
-  if (err.message === "Not allowed by CORS") {
+  // Handle CORS errors
+  if (err.message === "CORS not allowed" || err.message.includes("CORS")) {
     return res.status(403).json({
       success: false,
       message: "CORS: Origin not allowed",
+      origin: req.get("origin"),
     });
   }
 

@@ -18,19 +18,41 @@ connectDB();
 
 // Security middleware
 app.use(helmet());
-// Configure CORS to allow frontend origin(s) via env `CORS_ORIGIN`
+
+// ✅ CORS Configuration for Vercel Deployment
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean)
-  : null;
+  : [];
+
+const allowedDomains = [
+  "localhost",
+  "localhost:3000",
+  "localhost:5173",
+  "127.0.0.1",
+  "salon-devfero.vercel.app",
+  "*.vercel.app",
+];
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || !allowedOrigins) {
+    if (!origin) {
       return callback(null, true);
     }
-    if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+    if (
+      allowedOrigins.includes(origin) ||
+      allowedOrigins.includes("*") ||
+      allowedDomains.some(
+        (domain) =>
+          origin === domain ||
+          origin.includes(domain.replace("*.", "")) ||
+          domain.includes("*")
+      )
+    ) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.length === 0) {
       return callback(null, true);
     }
     return callback(new Error("Not allowed by CORS"));
@@ -92,11 +114,13 @@ app.use((error, req, res, next) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🎯 Booking Service running on port ${PORT}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV}`);
-  console.log(`🔗 Health check: http://localhost:${PORT}/health`);
-});
+// ✅ Local development के लिए ही listen करो
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`🎯 Booking Service running on port ${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV}`);
+    console.log(`🔗 Health check: http://localhost:${PORT}/health`);
+  });
+}
 
 export default app;
