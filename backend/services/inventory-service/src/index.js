@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import salonInventoryRoutes from "./routes/salonInventoryRoutes.js";
@@ -58,22 +59,20 @@ const startServer = async () => {
       // Server chalte rehna chahiye, crash nahi hona chahiye
     }
 
-    // index.js - Sirf ye wala middleware add karo routes se pehle
-
-// ✅ Har request se pehle DB connection verify karo
-app.use(async (req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    try {
-      await connectDB();
-    } catch (err) {
-      return res.status(503).json({
-        success: false,
-        message: "Database unavailable, try again",
-      });
-    }
-  }
-  next();
-});
+    // ✅ DB connection verify middleware
+    app.use(async (req, res, next) => {
+      if (mongoose.connection.readyState !== 1) {
+        try {
+          await connectDB();
+        } catch (err) {
+          return res.status(503).json({
+            success: false,
+            message: "Database unavailable, try again",
+          });
+        }
+      }
+      next();
+    });
 
     // Routes
     app.use("/api/inventory", inventoryRoutes);
@@ -96,7 +95,7 @@ app.use(async (req, res, next) => {
       });
     });
 
-    // ✅ FIX 6: CORS error ka proper handler
+    // ✅ Error handler
     app.use((err, req, res, next) => {
       if (err.message === "Not allowed by CORS") {
         return res.status(403).json({
@@ -128,6 +127,7 @@ app.use(async (req, res, next) => {
       });
     });
 
+    // 404 handler
     app.use("*", (req, res) => {
       res.status(404).json({ success: false, message: "Route not found" });
     });
@@ -135,7 +135,6 @@ app.use(async (req, res, next) => {
     app.listen(PORT, () => {
       console.log(`Inventory Service running on port ${PORT}`);
     });
-
   } catch (err) {
     // ✅ FIX 7: DB fail ho toh clearly log karo
     console.error("FATAL: Could not start server:", err.message);
