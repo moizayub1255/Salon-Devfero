@@ -14,8 +14,9 @@ export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const envUserApi = import.meta.env.VITE_USER_API?.trim();
   const USER_API_BASE =
-    import.meta.env.VITE_USER_API || "http://localhost:4002/api";
+    envUserApi || (import.meta.env.PROD ? "/api" : "http://localhost:4002/api");
 
   const loadSettings = async () => {
     try {

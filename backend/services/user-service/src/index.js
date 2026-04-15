@@ -27,9 +27,23 @@ connectDB();
 
 // Middleware
 app.use(helmet());
-// Configure CORS to allow frontend origin (set via env `CORS_ORIGIN`)
+// Configure CORS to allow frontend origin(s) via env `CORS_ORIGIN`
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  : null;
+
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN || true,
+  origin: (origin, callback) => {
+    if (!origin || !allowedOrigins) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   // Allow PATCH for role updates and other partial updates from frontend
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

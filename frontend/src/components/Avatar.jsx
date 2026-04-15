@@ -1,6 +1,40 @@
 import React, { useEffect, useState } from "react";
 import { THEME } from "../config/theme";
 
+const avatarImageCache = new Map();
+
+const preloadAvatarImage = (src) => {
+  if (!src) {
+    return Promise.reject(new Error("Missing avatar src"));
+  }
+
+  const cached = avatarImageCache.get(src);
+  if (cached) {
+    return cached.promise;
+  }
+
+  let resolveFn;
+  let rejectFn;
+  const promise = new Promise((resolve, reject) => {
+    resolveFn = resolve;
+    rejectFn = reject;
+  });
+
+  const img = new Image();
+  img.onload = () => {
+    avatarImageCache.set(src, { status: "loaded", promise });
+    resolveFn(src);
+  };
+  img.onerror = () => {
+    avatarImageCache.set(src, { status: "error", promise });
+    rejectFn(new Error(`Failed to load avatar image: ${src}`));
+  };
+  img.src = src;
+
+  avatarImageCache.set(src, { status: "pending", promise });
+  return promise;
+};
+
 const Avatar = ({
   user,
   src,
@@ -109,10 +143,21 @@ const Avatar = ({
   useEffect(() => {
     const p = src || (user && user.profileImage) || "/default-avatar.svg";
     setRawSrc(p);
-    setCurrentSrc(buildImageSrc(p));
-    setImgLoaded(false);
-    setImgError(false);
+    const nextSrc = buildImageSrc(p);
+    setCurrentSrc(nextSrc);
     setHasTriedApiFallback(false);
+
+    const cacheEntry = avatarImageCache.get(nextSrc);
+    if (cacheEntry?.status === "loaded") {
+      setImgLoaded(true);
+      setImgError(false);
+    } else {
+      setImgLoaded(false);
+      setImgError(false);
+      preloadAvatarImage(nextSrc).catch(() => {
+        setImgError(true);
+      });
+    }
   }, [src, user && user.profileImage, refreshKey]);
 
   // Listen for user change events to refresh avatar
