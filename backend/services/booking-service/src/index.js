@@ -19,6 +19,22 @@ connectDB();
 // Security middleware
 app.use(helmet());
 
+// ✅ Helper function to check wildcard domains
+const isOriginAllowed = (origin, allowedOrigins, allowedDomains) => {
+  if (allowedOrigins.includes(origin)) return true;
+  if (allowedOrigins.includes("*")) return true;
+
+  return allowedDomains.some((domain) => {
+    if (domain === "*") return true;
+    if (domain === origin) return true;
+    if (domain.startsWith("*.")) {
+      const suffix = domain.substring(1);
+      return origin.endsWith(suffix);
+    }
+    return origin.includes(domain.replace("*.", ""));
+  });
+};
+
 // ✅ CORS Configuration for Vercel Deployment
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",")
@@ -40,27 +56,20 @@ const corsOptions = {
     if (!origin) {
       return callback(null, true);
     }
-    if (
-      allowedOrigins.includes(origin) ||
-      allowedOrigins.includes("*") ||
-      allowedDomains.some(
-        (domain) =>
-          origin === domain ||
-          origin.includes(domain.replace("*.", "")) ||
-          domain.includes("*")
-      )
-    ) {
+    if (isOriginAllowed(origin, allowedOrigins, allowedDomains)) {
       return callback(null, true);
     }
     if (allowedOrigins.length === 0) {
       return callback(null, true);
     }
+    console.warn(`CORS blocked origin: ${origin}`);
     return callback(new Error("Not allowed by CORS"));
   },
   credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   exposedHeaders: ["Authorization"],
+  maxAge: 86400,
 };
 app.use(cors(corsOptions));
 // Enable preflight across the board
@@ -73,9 +82,9 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-// Body parsing middleware
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
+// Body parsing middleware - increase limits for file uploads
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 // Routes
 app.use("/api", bookingRoutes);

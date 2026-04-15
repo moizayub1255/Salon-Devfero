@@ -28,6 +28,22 @@ connectDB();
 // Middleware
 app.use(helmet());
 
+// ✅ Helper function to check wildcard domains
+const isOriginAllowed = (origin, allowedOrigins, allowedDomains) => {
+  if (allowedOrigins.includes(origin)) return true;
+  if (allowedOrigins.includes("*")) return true;
+
+  return allowedDomains.some((domain) => {
+    if (domain === "*") return true;
+    if (domain === origin) return true;
+    if (domain.startsWith("*.")) {
+      const suffix = domain.substring(1);
+      return origin.endsWith(suffix);
+    }
+    return origin.includes(domain.replace("*.", ""));
+  });
+};
+
 // ✅ CORS Configuration for Vercel Deployment
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",")
@@ -49,35 +65,28 @@ const corsOptions = {
     if (!origin) {
       return callback(null, true);
     }
-    if (
-      allowedOrigins.includes(origin) ||
-      allowedOrigins.includes("*") ||
-      allowedDomains.some(
-        (domain) =>
-          origin === domain ||
-          origin.includes(domain.replace("*.", "")) ||
-          domain.includes("*")
-      )
-    ) {
+    if (isOriginAllowed(origin, allowedOrigins, allowedDomains)) {
       return callback(null, true);
     }
     if (allowedOrigins.length === 0) {
       return callback(null, true);
     }
+    console.warn(`CORS blocked origin: ${origin}`);
     return callback(new Error("Not allowed by CORS"));
   },
   credentials: true,
   // Allow PATCH for role updates and other partial updates from frontend
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   exposedHeaders: ["Authorization"],
+  maxAge: 86400,
 };
 app.use(cors(corsOptions));
 // Enable preflight responses
 app.options("*", cors(corsOptions));
 app.use(morgan("combined"));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 // Routes
 app.use("/api/auth", authRoutes);
