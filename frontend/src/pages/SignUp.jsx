@@ -17,6 +17,8 @@ const SignUp = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [profileImage, setProfileImage] = useState(null);
+  const [profileImagePreview, setProfileImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const getRedirectPath = (role) => {
@@ -54,6 +56,18 @@ const SignUp = () => {
     }, 500);
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setProfileImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleDbSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !password.trim()) {
@@ -69,15 +83,20 @@ const SignUp = () => {
     setLoading(true);
 
     try {
+      const formData = new FormData();
+      formData.append("name", name.trim());
+      formData.append("email", email.trim());
+      if (phone.trim()) {
+        formData.append("phone", phone.trim());
+      }
+      formData.append("password", password);
+      if (profileImage) {
+        formData.append("profileImage", profileImage);
+      }
+
       const response = await fetch(`${API_BASE}/auth/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          password,
-        }),
+        body: formData,
       });
 
       const data = await response.json();
@@ -138,15 +157,14 @@ const SignUp = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-3xl rounded-4xl bg-white p-8 shadow-2xl ring-1 ring-slate-200">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-amber-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-slate-100">
           <div className="mb-8 text-center">
-            <h1 className="text-3xl font-semibold text-slate-900">
-              Create your salon account
+            <h1 className="text-4xl font-bold text-slate-900 mb-2">
+              Create your account
             </h1>
-            <p className="mt-3 text-sm leading-6 text-slate-500">
-              Choose how you want to register: create a database account or use
-              a social provider like Google, Apple, or Facebook.
+            <p className="text-slate-500 text-sm">
+              Join us and book your beauty services easily
             </p>
           </div>
 
@@ -159,10 +177,10 @@ const SignUp = () => {
                 key={option.id}
                 type="button"
                 onClick={() => setMode(option.id)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                className={`rounded-lg px-6 py-2 text-sm font-semibold transition ${
                   mode === option.id
-                    ? "bg-amber-600 text-white shadow-lg"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-lg"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 {option.label}
@@ -171,108 +189,182 @@ const SignUp = () => {
           </div>
 
           {mode === "db" ? (
-            <form onSubmit={handleDbSubmit} className="space-y-5">
+            <form onSubmit={handleDbSubmit} className="space-y-6">
+              {/* Profile Image Upload */}
+              <div className="flex flex-col items-center">
+                <label className="block text-sm font-medium text-slate-700 mb-3">
+                  Profile Photo (Optional)
+                </label>
+                <div className="relative">
+                  <div className="w-24 h-24 rounded-full border-2 border-dashed border-amber-300 bg-amber-50 flex items-center justify-center overflow-hidden">
+                    {profileImagePreview ? (
+                      <img
+                        src={profileImagePreview}
+                        alt="Profile preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <svg
+                        className="w-10 h-10 text-amber-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 4v16m8-8H4"
+                        />
+                      </svg>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                </div>
+                <p className="mt-2 text-xs text-slate-500">
+                  Click to upload photo
+                </p>
+              </div>
+
+              {/* Name Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Name
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Full Name *
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
-                  placeholder="Your full name"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+                  placeholder="Enter your full name"
                   required
                 />
               </div>
 
+              {/* Email Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Email
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Email Address *
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
-                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+                  placeholder="your@email.com"
                   required
                 />
               </div>
 
+              {/* Phone Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Phone (optional)
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Phone Number *
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
-                  placeholder="Optional phone number"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+                  placeholder="Your phone number"
                 />
               </div>
 
+              {/* Password Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Password
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Password *
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
-                  placeholder="Create a password"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+                  placeholder="Create a strong password"
                   required
                 />
               </div>
 
+              {/* Confirm Password Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Confirm Password
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Confirm Password *
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
                   placeholder="Confirm your password"
                   required
                 />
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:shadow-xl hover:from-amber-700 hover:to-amber-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
               >
-                {loading ? "Creating account..." : "Create Account"}
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg
+                      className="w-4 h-4 animate-spin"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      ></path>
+                    </svg>
+                    Creating account...
+                  </span>
+                ) : (
+                  "Create Account"
+                )}
               </button>
             </form>
           ) : (
-            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
-              <SocialSignUp
-                appearance={{
-                  baseTheme: "light",
-                  elements: {
-                    formButtonPrimary:
-                      "bg-amber-600 hover:bg-amber-700 text-sm normal-case",
-                    card: "shadow-none border-0",
-                  },
-                }}
-                signInUrl="/signin"
-                redirectUrl="/signup"
-              />
+            <div className="flex justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50 p-6 shadow-sm">
+              <div className="w-full max-w-sm">
+                <SocialSignUp
+                  appearance={{
+                    baseTheme: "light",
+                    elements: {
+                      formButtonPrimary:
+                        "bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-sm normal-case font-semibold",
+                      card: "shadow-none border-0",
+                    },
+                  }}
+                  signInUrl="/signin"
+                  redirectUrl="/signup"
+                />
+              </div>
             </div>
           )}
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-8 text-center text-sm text-slate-600">
             Already have an account?{" "}
             <a
               href="/signin"
-              className="font-semibold text-amber-600 hover:text-amber-700"
+              className="font-semibold text-amber-600 hover:text-amber-700 transition"
             >
-              Sign in
+              Sign in here
             </a>
           </p>
         </div>

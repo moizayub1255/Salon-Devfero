@@ -149,15 +149,14 @@ const SignIn = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-3xl rounded-4xl bg-white p-8 shadow-2xl ring-1 ring-slate-200">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-amber-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-2xl rounded-3xl bg-white p-8 shadow-2xl ring-1 ring-slate-100">
           <div className="mb-8 text-center">
-            <h1 className="text-3xl font-semibold text-slate-900">
-              Sign in to your salon account
+            <h1 className="text-4xl font-bold text-slate-900 mb-2">
+              Welcome back
             </h1>
-            <p className="mt-3 text-sm leading-6 text-slate-500">
-              Choose your preferred login method: email/password or social login
-              with Google, Apple, or Facebook.
+            <p className="text-slate-500 text-sm">
+              Sign in to access your beauty service bookings
             </p>
           </div>
 
@@ -170,10 +169,10 @@ const SignIn = () => {
                 key={option.id}
                 type="button"
                 onClick={() => setMode(option.id)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                className={`rounded-lg px-6 py-2 text-sm font-semibold transition ${
                   mode === option.id
-                    ? "bg-amber-600 text-white shadow-lg"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-lg"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
                 {option.label}
@@ -182,67 +181,97 @@ const SignIn = () => {
           </div>
 
           {mode === "db" ? (
-            <form onSubmit={handleDbSubmit} className="space-y-5">
+            <form onSubmit={handleDbSubmit} className="space-y-6">
+              {/* Email Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Email
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Email Address *
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
-                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
+                  placeholder="your@email.com"
                   required
                 />
               </div>
 
+              {/* Password Field */}
               <div>
-                <label className="block text-sm font-medium text-slate-700">
-                  Password
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Password *
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
                   placeholder="Enter your password"
                   required
                 />
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:shadow-xl hover:from-amber-700 hover:to-amber-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
               >
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg
+                      className="w-4 h-4 animate-spin"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      ></path>
+                    </svg>
+                    Signing in...
+                  </span>
+                ) : (
+                  "Sign In"
+                )}
               </button>
             </form>
           ) : (
-            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
-              <SocialSignIn
-                appearance={{
-                  baseTheme: "light",
-                  elements: {
-                    formButtonPrimary:
-                      "bg-amber-600 hover:bg-amber-700 text-sm normal-case",
-                    card: "shadow-none border-0",
-                  },
-                }}
-                signUpUrl="/signup"
-                redirectUrl="/signin"
-              />
+            <div className="flex justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50 p-6 shadow-sm">
+              <div className="w-full max-w-sm">
+                <SocialSignIn
+                  appearance={{
+                    baseTheme: "light",
+                    elements: {
+                      formButtonPrimary:
+                        "bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-sm normal-case font-semibold",
+                      card: "shadow-none border-0",
+                    },
+                  }}
+                  signUpUrl="/signup"
+                  redirectUrl="/signin"
+                />
+              </div>
             </div>
           )}
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-8 text-center text-sm text-slate-600">
             Don't have an account?{" "}
             <a
               href="/signup"
-              className="font-semibold text-amber-600 hover:text-amber-700"
+              className="font-semibold text-amber-600 hover:text-amber-700 transition"
             >
-              Sign up
+              Sign up here
             </a>
           </p>
         </div>
