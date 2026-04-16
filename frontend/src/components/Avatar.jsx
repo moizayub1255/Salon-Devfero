@@ -132,31 +132,36 @@ const Avatar = ({
     }
   };
 
-  const [rawSrc, setRawSrc] = useState(
-    () => src || (user && user.profileImage) || "/default-avatar.svg",
+  const actualProfileImage = src || (user && user.profileImage);
+  const [rawSrc, setRawSrc] = useState(() => actualProfileImage || null);
+  const [currentSrc, setCurrentSrc] = useState(() =>
+    actualProfileImage ? buildImageSrc(actualProfileImage) : null,
   );
-  const [currentSrc, setCurrentSrc] = useState(() => buildImageSrc(rawSrc));
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
 
   // Reset image states when src or user profile changes
   useEffect(() => {
-    const p = src || (user && user.profileImage) || "/default-avatar.svg";
-    setRawSrc(p);
-    const nextSrc = buildImageSrc(p);
+    const p = src || (user && user.profileImage);
+    setRawSrc(p || null);
+    const nextSrc = p ? buildImageSrc(p) : null;
     setCurrentSrc(nextSrc);
     setHasTriedApiFallback(false);
 
-    const cacheEntry = avatarImageCache.get(nextSrc);
-    if (cacheEntry?.status === "loaded") {
+    const cacheEntry = nextSrc ? avatarImageCache.get(nextSrc) : null;
+    if (nextSrc && cacheEntry?.status === "loaded") {
       setImgLoaded(true);
       setImgError(false);
-    } else {
+    } else if (nextSrc) {
       setImgLoaded(false);
       setImgError(false);
       preloadAvatarImage(nextSrc).catch(() => {
         setImgError(true);
       });
+    } else {
+      // No image source, so no need to load anything
+      setImgLoaded(false);
+      setImgError(false);
     }
   }, [src, user && user.profileImage, refreshKey]);
 
@@ -178,7 +183,7 @@ const Avatar = ({
       !hasTriedApiFallback &&
       apiBase &&
       isRelativeUrl(rawSrc) &&
-      rawSrc !== "/default-avatar.svg"
+      rawSrc !== null
     ) {
       setHasTriedApiFallback(true);
       setCurrentSrc(buildImageSrc(rawSrc, true));
@@ -187,13 +192,12 @@ const Avatar = ({
       return;
     }
 
-    // On error, fall back to default avatar
-    setCurrentSrc(`/default-avatar.svg?v=${refreshKey}`);
-    setImgError(false); // Reset error since we're using default
+    // On error, just set error flag - the component will show initials instead
+    setImgError(true);
     setImgLoaded(false);
   };
 
-  const showImage = Boolean(currentSrc);
+  const showImage = Boolean(currentSrc) && !imgError;
 
   const commonClass = `${roundedClass} ${className}`.trim();
 
