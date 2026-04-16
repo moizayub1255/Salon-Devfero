@@ -132,10 +132,17 @@ const Avatar = ({
     }
   };
 
+  // Ensure we only consider non-empty strings as valid image sources
   const actualProfileImage = src || (user && user.profileImage);
-  const [rawSrc, setRawSrc] = useState(() => actualProfileImage || null);
+  const hasValidImage =
+    actualProfileImage &&
+    typeof actualProfileImage === "string" &&
+    actualProfileImage.trim() !== "";
+  const [rawSrc, setRawSrc] = useState(() =>
+    hasValidImage ? actualProfileImage : null,
+  );
   const [currentSrc, setCurrentSrc] = useState(() =>
-    actualProfileImage ? buildImageSrc(actualProfileImage) : null,
+    hasValidImage ? buildImageSrc(actualProfileImage) : null,
   );
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -143,8 +150,9 @@ const Avatar = ({
   // Reset image states when src or user profile changes
   useEffect(() => {
     const p = src || (user && user.profileImage);
-    setRawSrc(p || null);
-    const nextSrc = p ? buildImageSrc(p) : null;
+    const hasValidImage = p && typeof p === "string" && p.trim() !== "";
+    setRawSrc(hasValidImage ? p : null);
+    const nextSrc = hasValidImage ? buildImageSrc(p) : null;
     setCurrentSrc(nextSrc);
     setHasTriedApiFallback(false);
 
