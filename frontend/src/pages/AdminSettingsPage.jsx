@@ -3,10 +3,12 @@ import { useToast } from "../components/Toast";
 import { THEME } from "../config/theme";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
 import GeneralSettings from "../admin-dashoard/adminComp/GeneralSettings";
 import BusinessHoursSettings from "../admin-dashoard/adminComp/BusinessHoursSettings";
 import NotificationSettings from "../admin-dashoard/adminComp/NotificationSettings";
 import PaymentSettings from "../admin-dashoard/adminComp/PaymentSettings";
+import { clearLocalUser } from "../utils/auth";
 import "../admin-dashoard/adminComp/SettingsPage.css";
 
 const USER_API_BASE =
@@ -19,6 +21,7 @@ const SettingsPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const toast = useToast();
 
   // Load admin user from localStorage
@@ -104,6 +107,7 @@ const SettingsPage = () => {
           mobileOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           adminUser={adminUser}
+          onEditProfile={() => setShowEditProfile(true)}
         />
         <TopNav
           title="Settings"
@@ -130,6 +134,7 @@ const SettingsPage = () => {
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         adminUser={adminUser}
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       <TopNav
@@ -263,6 +268,13 @@ const SettingsPage = () => {
           </div>
         </div>
       </main>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={adminUser}
+      />
     </div>
   );
 };

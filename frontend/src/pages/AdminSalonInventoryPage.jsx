@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
 import SalonInventoryGrid from "../admin-dashoard/adminComp/SalonInventoryGrid";
 import AddSalonInventoryModal from "../admin-dashoard/adminComp/AddSalonInventoryModal";
 import "../admin-dashoard/adminComp/SalonInventory.css";
@@ -13,6 +14,7 @@ const SALON_INVENTORY_API_BASE =
 const AdminSalonInventoryPage = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [adminUser, setAdminUser] = useState(null);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -192,6 +194,7 @@ const AdminSalonInventoryPage = () => {
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         adminUser={adminUser}
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       {/* Top Navigation Bar */}
@@ -311,6 +314,13 @@ const AdminSalonInventoryPage = () => {
         onSave={handleSaveItem}
         itemToEdit={selectedItem}
         isLoading={saving}
+      />
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={adminUser}
       />
     </div>
   );

@@ -203,8 +203,8 @@ const Sidebar = ({
       <nav className="space-y-1">
         {items.map((it) => {
           if (it.isDropdown) {
-            const isExpanded = expandedDropdown === it.key;
             const dropdownActive = isDropdownActive(it.subItems);
+            const isExpanded = expandedDropdown === it.key || dropdownActive;
             return (
               <div key={it.key}>
                 <button

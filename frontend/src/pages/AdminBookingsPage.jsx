@@ -4,6 +4,8 @@ import TopNav from "../components/admin/TopNav";
 import Sidebar from "../admin-dashoard/Sidebar";
 import StaffCalendar from "../admin-dashoard/adminComp/StaffCalendar";
 import AdminBookings from "../admin-dashoard/adminComp/AdminBookings";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
+import { clearLocalUser } from "../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -34,6 +36,7 @@ const AdminBookingsPage = () => {
   const [staffUsers, setStaffUsers] = useState([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const toast = useToast();
@@ -353,6 +356,7 @@ const AdminBookingsPage = () => {
           (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
           JSON.parse(localStorage.getItem("user") || "null")
         }
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       <TopNav
@@ -404,6 +408,16 @@ const AdminBookingsPage = () => {
           </div>
         </main>
       </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
     </div>
   );
 };

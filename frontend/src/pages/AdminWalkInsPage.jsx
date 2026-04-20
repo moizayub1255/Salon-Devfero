@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminWalkIns from "../admin-dashoard/adminComp/AdminWalkIns";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
 import TopNav from "../components/admin/TopNav";
 import { clearLocalUser } from "../utils/auth";
 
@@ -13,6 +14,7 @@ const USER_API_BASE =
 const AdminWalkInsPage = () => {
   const [walkInCustomers, setWalkInCustomers] = useState([]);
   const [staffUsers, setStaffUsers] = useState([]);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const toast = useToast();
 
   const loadWalkInCustomers = async () => {
@@ -81,6 +83,7 @@ const AdminWalkInsPage = () => {
           (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
           JSON.parse(localStorage.getItem("user") || "null")
         }
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       <TopNav
@@ -109,6 +112,16 @@ const AdminWalkInsPage = () => {
           </div>
         </main>
       </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
     </div>
   );
 };

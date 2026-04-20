@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useToast } from "../components/Toast";
 import Sidebar from "../admin-dashoard/Sidebar";
 import AdminStaff from "../admin-dashoard/adminComp/AdminStaff";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
 import TopNav from "../components/admin/TopNav";
+import { clearLocalUser } from "../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -13,6 +15,7 @@ const AdminStaffPage = () => {
   const [services, setServices] = useState([]);
   const [usersMap, setUsersMap] = useState({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const toast = useToast();
 
   const loadCatalog = async () => {
@@ -107,6 +110,7 @@ const AdminStaffPage = () => {
           (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
           JSON.parse(localStorage.getItem("user") || "null")
         }
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       <TopNav
@@ -138,6 +142,16 @@ const AdminStaffPage = () => {
           </div>
         </main>
       </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
     </div>
   );
 };

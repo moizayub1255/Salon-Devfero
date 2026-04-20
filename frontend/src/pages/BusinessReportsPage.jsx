@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../admin-dashoard/Sidebar";
 import TopNav from "../components/admin/TopNav";
+import EditProfileModal from "../admin-dashoard/components/EditProfileModal";
 import ReportSummaryCard from "../components/admin/ReportSummaryCard";
 import RevenuePieChart from "../components/admin/RevenuePieChart";
 import RevenueTrendChart from "../components/admin/RevenueTrendChart";
 import TopServicesChart from "../components/admin/TopServicesChart";
 import ProductSalesChart from "../components/admin/ProductSalesChart";
+import { clearLocalUser } from "../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 const USER_API_BASE =
@@ -13,6 +15,7 @@ const USER_API_BASE =
 
 const BusinessReportsPage = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [services, setServices] = useState([]);
   const [products, setProducts] = useState([]);
@@ -182,6 +185,7 @@ const BusinessReportsPage = () => {
           (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
           JSON.parse(localStorage.getItem("user") || "null")
         }
+        onEditProfile={() => setShowEditProfile(true)}
       />
       <main className="admin-main">
         <TopNav
@@ -295,6 +299,16 @@ const BusinessReportsPage = () => {
           </section>
         </div>
       </main>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={
+          (JSON.parse(localStorage.getItem("user") || "null") || {}).user ||
+          JSON.parse(localStorage.getItem("user") || "null")
+        }
+      />
     </div>
   );
 };

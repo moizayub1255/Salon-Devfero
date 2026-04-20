@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import Sidebar from "./Sidebar";
 import TopNav from "../components/admin/TopNav";
+import EditProfileModal from "./components/EditProfileModal";
 import { clearLocalUser } from "../utils/auth";
 
 /**
@@ -20,6 +21,8 @@ const AdminLayout = ({
   onRejectLeave = undefined,
   onRequestRejectWithReason = undefined,
 }) => {
+  const [showEditProfile, setShowEditProfile] = useState(false);
+
   const resolvedAdminUser = React.useMemo(() => {
     if (adminUser) return adminUser;
     try {
@@ -47,6 +50,7 @@ const AdminLayout = ({
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
         adminUser={resolvedAdminUser}
+        onEditProfile={() => setShowEditProfile(true)}
       />
 
       {/* Top Navigation Bar */}
@@ -69,6 +73,13 @@ const AdminLayout = ({
           <div className="max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={resolvedAdminUser}
+      />
     </div>
   );
 };

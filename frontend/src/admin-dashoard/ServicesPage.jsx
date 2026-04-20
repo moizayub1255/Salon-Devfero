@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { clearLocalUser } from "../utils/auth";
 import AdminServices from "./adminComp/AdminServices";
+import EditProfileModal from "./components/EditProfileModal";
 import Sidebar from "./Sidebar";
 import TopNav from "../components/admin/TopNav";
 import "../components/admin/admin-dashboard.css";
@@ -17,6 +18,7 @@ const ServicesPage = () => {
   const [staffUsers, setStaffUsers] = useState([]);
   const [adminUser, setAdminUser] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [leaveRequests, setLeaveRequests] = useState([]);
   const toast = useToast();
 
@@ -440,6 +442,7 @@ const ServicesPage = () => {
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
           adminUser={adminUser}
+          onEditProfile={() => setShowEditProfile(true)}
         />
         <div className="flex-1 min-w-0 overflow-x-hidden flex flex-col">
           <TopNav
@@ -471,6 +474,13 @@ const ServicesPage = () => {
           </main>
         </div>
       </div>
+
+      {/* Edit Profile Modal */}
+      <EditProfileModal
+        isOpen={showEditProfile}
+        onClose={() => setShowEditProfile(false)}
+        initialUser={adminUser}
+      />
     </div>
   );
 };
