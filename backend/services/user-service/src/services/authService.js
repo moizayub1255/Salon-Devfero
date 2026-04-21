@@ -35,10 +35,14 @@ class AuthService {
     const normalizedEmail =
       typeof email === "string" ? email.toLowerCase().trim() : email;
 
+    // Build query for existing user - only check phone if it's provided
+    const query = { email: normalizedEmail };
+    if (phone && phone.trim()) {
+      query.$or = [{ email: normalizedEmail }, { phone: phone.trim() }];
+    }
+
     // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ email: normalizedEmail }, { phone }],
-    });
+    const existingUser = await User.findOne(query);
 
     if (existingUser) {
       throw new Error("User with this email or phone already exists");
