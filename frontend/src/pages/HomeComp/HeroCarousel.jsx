@@ -1,102 +1,65 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 
 const HeroCarousel = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  const slides = [
-    {
-      id: 1,
-      image: "/hero1.jpg",
-      title: "40+ SALONS GLOBALLY",
-      description: "Experience world-class styling at our luxury salons across the globe.",
-      buttonText: "FIND YOUR SALON",
-    },
-    {
-      id: 2,
-      image: "/hero2.jpg",
-      title: "PREMIUM SERVICES",
-      description: "Pamper yourself with our professional beauty and grooming services.",
-      buttonText: "BOOK NOW",
-    },
-    {
-      id: 3,
-      image: "/hero3.webp",
-      title: "EXCLUSIVE PRODUCTS",
-      description: "Discover our signature hair and beauty products designed for perfection.",
-      buttonText: "SHOP NOW",
-    },
-    {
-      id: 4,
-      image: "/hero4.jpg",
-      title: "EXPERT STYLISTS",
-      description: "Our skilled stylists bring your dream look to life with precision and care.",
-      buttonText: "MEET OUR TEAM",
-    },
-    {
-      id: 5,
-      image: "/hero5.jpg",
-      title: "LUXURY EXPERIENCE",
-      description: "Step into elegance and enjoy a truly relaxing salon journey.",
-      buttonText: "DISCOVER MORE",
-    },
-  ];
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [slides.length]);
-
   return (
-    <div className="relative h-[70vh] overflow-hidden">
-      {slides.map((slide, index) => (
-        <div
-          key={slide.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ${
-            index === currentSlide ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div
-            className="w-full h-full bg-cover bg-center relative"
-            style={{
-              backgroundImage: `url(${slide.image})`,
-              backgroundColor: "#F7E9E3",
-            }}
-          >
-            <div className="absolute inset-0 bg-black opacity-70"></div>
+    <section className="relative w-full overflow-hidden">
+      {/* Background Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="w-full h-[100svh] object-cover"
+      >
+        <source src="/salon.mp4" type="video/mp4" />
+      </video>
 
-            <div className="relative z-10 h-full flex flex-col items-center justify-center text-white text-center px-4">
-              <h2 className="text-4xl lg:text-7xl font-bold mb-4">
-                {slide.title}
-              </h2>
+      {/* Light Overlay */}
+      <div className="absolute inset-0 bg-black/20"></div>
 
-              <p className="max-w-2xl text-lg lg:text-xl mb-8 text-gray-200">
-                {slide.description}
-              </p>
+      {/* Content */}
+      <div className="absolute inset-0 z-20 flex items-center">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+          <div className="max-w-3xl text-white">
+            {/* Subtitle */}
+            <p className="uppercase tracking-[6px] text-[#C59D5F] text-sm mb-5">
+              Luxury Hair & Beauty
+            </p>
 
-              <button className="bg-[#C59D5F] cursor-pointer text-white px-8 py-3 rounded-full font-semibold text-lg hover:bg-amber-600 transition-colors">
-                {slide.buttonText}
+            {/* Heading */}
+            <h1 className="text-5xl sm:text-6xl lg:text-8xl font-black leading-tight mb-6">
+              EXPERIENCE <br /> TRUE LUXURY
+            </h1>
+
+            {/* Description */}
+            <p className="text-lg lg:text-xl text-gray-200 leading-relaxed max-w-2xl mb-8">
+              Step into elegance with premium salon services, expert stylists,
+              and a luxury experience crafted just for you.
+            </p>
+
+            {/* Buttons */}
+            <div className="flex flex-wrap gap-4">
+              <button className="bg-[#C59D5F] hover:bg-[#b78d4f] px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105">
+                BOOK APPOINTMENT
+              </button>
+
+              <button className="border border-white/30 backdrop-blur-md hover:bg-white hover:text-black px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300">
+                VIEW SERVICES
               </button>
             </div>
           </div>
         </div>
-      ))}
-
-      {/* Dots */}
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            className={`w-3 h-3 rounded-full transition-colors ${
-              index === currentSlide ? "bg-[#C59D5F]" : "bg-white"
-            }`}
-            onClick={() => setCurrentSlide(index)}
-          />
-        ))}
       </div>
-    </div>
+
+      {/* Scroll Indicator */}
+      {/* <div className="absolute bottom-8 left-10 z-20 hidden lg:flex flex-col items-center text-white">
+        <span className="text-xs tracking-[4px] mb-3">SCROLL</span>
+
+        <div className="w-[1px] h-20 bg-white/30 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-10 bg-[#C59D5F] animate-bounce"></div>
+        </div>
+      </div> */}
+    </section>
   );
 };
 

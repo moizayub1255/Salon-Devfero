@@ -267,180 +267,210 @@ const Booking = () => {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto p-6">
-        <h2 className="text-2xl font-bold mb-4">Make a Booking</h2>
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4 bg-white p-6 rounded shadow"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Service
-              </label>
-              <select
-                value={form.serviceId}
-                onChange={(e) => {
-                  setForm((f) => ({
-                    ...f,
-                    serviceId: e.target.value,
-                    timeSlot: "",
-                  }));
-                }}
-                className="mt-1 block w-full border rounded p-2"
-              >
-                <option value="">Select service</option>
-                {services.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.name} — ${s.price}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Staff
-              </label>
-              <select
-                value={form.staffId}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    staffId: e.target.value,
-                    timeSlot: "",
-                  }))
-                }
-                className="mt-1 block w-full border rounded p-2"
-              >
-                <option value="">Select staff</option>
-                {(() => {
-                  // Find selected service object so we can match by key or _id
-                  const selectedService = services.find(
-                    (sv) =>
-                      sv.key === form.serviceId || sv._id === form.serviceId,
-                  );
-                  const matchValues = new Set();
-                  if (form.serviceId) matchValues.add(String(form.serviceId));
-                  if (selectedService) {
-                    if (selectedService.key)
-                      matchValues.add(String(selectedService.key));
-                    if (selectedService._id)
-                      matchValues.add(String(selectedService._id));
-                  }
-
-                  return staff
-                    .filter((s) => {
-                      if (!form.serviceId) return true;
-                      const svcList = Array.isArray(s.services)
-                        ? s.services.map(String)
-                        : [];
-                      // match if any of the service identifiers line up
-                      return svcList.some((svc) => matchValues.has(svc));
-                    })
-                    .map((s) => (
-                      <option key={s.staffId} value={s.staffId}>
-                        {s.name}
-                      </option>
-                    ));
-                })()}
-              </select>
-            </div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Header Section */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-semibold text-gray-900 mb-2">
+              Book Your Appointment
+            </h1>
+            <p className="text-gray-600">
+              Reserve your spot with our expert stylists
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Date
-              </label>
-              <input
-                type="date"
-                value={form.date}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, date: e.target.value }))
-                }
-                min={new Date().toISOString().split("T")[0]}
-                className="mt-1 block w-full border rounded p-2"
-              />
-            </div>
-            <div className="md:col-span-2 flex items-end gap-2">
-              <button
-                type="button"
-                onClick={handleCheck}
-                className="bg-[#C59D5F] text-white px-4 py-2 rounded"
-              >
-                Check Availability
-              </button>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700">
-                  Time slot
-                </label>
-                <select
-                  value={form.timeSlot}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, timeSlot: e.target.value }))
-                  }
-                  className="mt-1 block w-full border rounded p-2"
-                >
-                  <option value="">Select a slot</option>
-                  {availableSlots.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                {!form.serviceId && (
-                  <div className="text-xs text-gray-500 mt-1">
-                    {/* Select a service to load slots by its duration. */}
+          {/* Main Form Card */}
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+          >
+            <div className="p-8 space-y-6">
+              {/* Service & Staff Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Select Service
+                  </label>
+                  <select
+                    value={form.serviceId}
+                    onChange={(e) => {
+                      setForm((f) => ({
+                        ...f,
+                        serviceId: e.target.value,
+                        timeSlot: "",
+                      }));
+                    }}
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                  >
+                    <option value="">Choose a service</option>
+                    {services.map((s) => (
+                      <option key={s.key} value={s.key}>
+                        {s.name} • ${s.price}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Select Stylist
+                  </label>
+                  <select
+                    value={form.staffId}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        staffId: e.target.value,
+                        timeSlot: "",
+                      }))
+                    }
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                  >
+                    <option value="">Choose a stylist</option>
+                    {(() => {
+                      const selectedService = services.find(
+                        (sv) =>
+                          sv.key === form.serviceId ||
+                          sv._id === form.serviceId,
+                      );
+                      const matchValues = new Set();
+                      if (form.serviceId)
+                        matchValues.add(String(form.serviceId));
+                      if (selectedService) {
+                        if (selectedService.key)
+                          matchValues.add(String(selectedService.key));
+                        if (selectedService._id)
+                          matchValues.add(String(selectedService._id));
+                      }
+
+                      return staff
+                        .filter((s) => {
+                          if (!form.serviceId) return true;
+                          const svcList = Array.isArray(s.services)
+                            ? s.services.map(String)
+                            : [];
+                          return svcList.some((svc) => matchValues.has(svc));
+                        })
+                        .map((s) => (
+                          <option key={s.staffId} value={s.staffId}>
+                            {s.name}
+                          </option>
+                        ));
+                    })()}
+                  </select>
+                </div>
+              </div>
+
+              {/* Date & Time Section */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Select Date
+                  </label>
+                  <input
+                    type="date"
+                    value={form.date}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, date: e.target.value }))
+                    }
+                    min={new Date().toISOString().split("T")[0]}
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-semibold text-gray-900">
+                      Select Time Slot
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleCheck}
+                      className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-[#C59D5F] hover:bg-[#B88D4F] rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:ring-offset-2"
+                    >
+                      Check Availability
+                    </button>
                   </div>
-                )}
+                  <select
+                    value={form.timeSlot}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, timeSlot: e.target.value }))
+                    }
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                  >
+                    <option value="">Choose a time slot</option>
+                    {availableSlots.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-sm font-semibold text-gray-900 mb-4">
+                  Your Information
+                </h3>
+
+                {/* Contact Fields */}
+                <div className="space-y-4">
+                  <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={form.name}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, name: e.target.value }))
+                    }
+                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input
+                      type="email"
+                      placeholder="Email Address"
+                      value={form.email}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, email: e.target.value }))
+                      }
+                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="Phone Number"
+                      value={form.phone}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, phone: e.target.value }))
+                      }
+                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                    />
+                  </div>
+
+                  <textarea
+                    placeholder="Special requests (optional)"
+                    value={form.notes}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, notes: e.target.value }))
+                    }
+                    rows="4"
+                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 resize-none"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input
-              placeholder="Full name"
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="col-span-1 md:col-span-3 border rounded p-2"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input
-              placeholder="Email"
-              value={form.email}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, email: e.target.value }))
-              }
-              className="border rounded p-2"
-            />
-            <input
-              placeholder="Phone"
-              value={form.phone}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, phone: e.target.value }))
-              }
-              className="border rounded p-2"
-            />
-          </div>
-
-          <textarea
-            placeholder="Notes (optional)"
-            value={form.notes}
-            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-            className="w-full border rounded p-2"
-          />
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="bg-gray-800 text-white px-6 py-2 rounded"
-            >
-              Complete Booking
-            </button>
-          </div>
-        </form>
+            {/* Submit Button */}
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-8 py-6 flex justify-end border-t border-gray-200">
+              <button
+                type="submit"
+                className="inline-flex items-center px-8 py-3 text-sm font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 shadow-sm hover:shadow-md"
+              >
+                Complete Booking
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </Layout>
   );

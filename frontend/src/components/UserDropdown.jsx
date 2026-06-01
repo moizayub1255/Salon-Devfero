@@ -60,6 +60,11 @@ const UserDropdown = ({ user, onLogout }) => {
   const displayName = user?.name || "User";
   const role = (user?.role || "").toLowerCase();
 
+  // Don't render if no user is logged in
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button

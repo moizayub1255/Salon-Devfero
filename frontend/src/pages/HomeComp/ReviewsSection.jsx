@@ -1,62 +1,114 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
 const ReviewsSection = () => {
   const reviews = [
     {
       id: 1,
-      rating: 66,
-      text: "I have been a customer since 2021 and I have never been disappointed! These girls do such an incredible job. I always get compliments from others about my nails. I would give 10 stars if I could! Olya always does my nails and she is so good at it, always providing the best service!",
+      rating: 5,
+      text: "The best nail salon I've ever visited. Professional service and flawless results every time.",
       author: "Elena Chavdarova",
     },
     {
       id: 2,
-      rating: 66,
-      text: "I have been a client at Yula's for almost four years now and wouldn't dream of going anywhere else. The best nails in Manchester. I get biab with gel colour and they have never once chipped. The whole team are so friendly and they always make you feel so welcome!",
+      rating: 5,
+      text: "Almost four years and counting. The BIAB with gel colour never chips. Friendly team.",
       author: "Sarah Jane Thoms",
     },
     {
       id: 3,
-      rating: 66,
-      text: "Anastasia did a wonderful job with my nails! I love them! This is the best nail salon I have been to, they are so nice and give you tea or coffee while you get your nails done. I'm so happy with my nails and will be back again soon!",
+      rating: 5,
+      text: "Anastasia did a wonderful job. They offer tea or coffee while you wait.",
       author: "Jessica Hadeshian",
+    },
+    {
+      id: 4,
+      rating: 5,
+      text: "Attention to detail is unmatched. My nails last for weeks without any issues.",
+      author: "Maria Rodriguez",
+    },
+    {
+      id: 5,
+      rating: 5,
+      text: "Clean, hygienic, and professional. The best investment in self-care I've made.",
+      author: "Sophie Williams",
+    },
+    {
+      id: 6,
+      rating: 5,
+      text: "Exceptional service from start to finish. Highly recommend to everyone.",
+      author: "Emma Thompson",
+    },
+    {
+      id: 7,
+      rating: 5,
+      text: "The technicians are true artists. Every visit exceeds my expectations.",
+      author: "Olivia Martinez",
+    },
+    {
+      id: 8,
+      rating: 5,
+      text: "Worth every penny. The quality and longevity of their work is outstanding.",
+      author: "Isabella White",
     },
   ];
 
+  // Split reviews into two rows
+  const row1Reviews = [...reviews];
+  const row2Reviews = [...reviews];
+
+  // Duplicate reviews for seamless scrolling
+  const duplicatedRow1 = [...row1Reviews, ...row1Reviews];
+  const duplicatedRow2 = [...row2Reviews, ...row2Reviews];
+
   return (
-    <section className="pb-6 bg-gradient-to-br from-white to-[#F7E9E3]">
-      <div className="container mx-auto px-4">
+    <section className="py-16 bg-gradient-to-br from-white to-[#F7E9E3] overflow-hidden">
+      <div className="container mx-auto px-4 mb-12">
         <div className="text-center mb-12 lg:mb-16">
           <h1 className="text-4xl lg:text-5xl font-bold text-[#3D3D3D] mb-4">
-            Reviews
+            Client Reviews
           </h1>
           <div className="w-20 h-1 bg-[#C59D5F] mx-auto"></div>
+          <p className="text-gray-500 mt-4 max-w-2xl mx-auto">
+            What our clients say about their experience
+          </p>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-6 max-w-6xl mx-auto">
-          {reviews.map((review, index) => (
+      {/* Row 1 - Right to Left */}
+      <div className="relative mb-8 overflow-hidden">
+        <div className="absolute left-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-r from-[#F7E9E3] to-transparent pointer-events-none"></div>
+        <div className="absolute right-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-l from-[#F7E9E3] to-transparent pointer-events-none"></div>
+        
+        <div className="animate-scroll-right-to-left inline-flex gap-6">
+          {duplicatedRow1.map((review, idx) => (
             <div
-              key={review.id}
-              className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 overflow-hidden"
+              key={`row1-${review.id}-${idx}`}
+              className="w-80 flex-shrink-0 bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border border-gray-100"
             >
-              {review.rating && (
-                <div className="bg-[#C59D5F] text-white py-3 px-6 text-center">
-                  <span className="text-2xl font-bold">66</span>
+              <div className="p-5">
+                {/* Stars */}
+                <div className="flex mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={i}
+                      className="w-4 h-4 text-[#C59D5F] fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  ))}
                 </div>
-              )}
 
-              <div className="p-6 lg:p-8">
-                <div className="flex items-center mb-4">
-                  <div className="flex text-[#C59D5F] text-lg">
-                    {"★".repeat(5)}
-                  </div>
-                </div>
-
-                <p className="text-gray-600 leading-relaxed mb-6 text-sm lg:text-base">
-                  {review.text}
+                {/* Review Text */}
+                <p className="text-gray-600 leading-relaxed text-sm mb-4 line-clamp-3">
+                  "{review.text}"
                 </p>
 
-                <div className="border-t border-gray-100 pt-4">
-                  <p className="text-[#3D3D3D] font-semibold text-sm lg:text-base">
+                {/* Author */}
+                <div className="border-t border-gray-100 pt-3">
+                  <p className="text-[#3D3D3D] font-semibold text-sm">
                     {review.author}
                   </p>
                 </div>
@@ -65,6 +117,82 @@ const ReviewsSection = () => {
           ))}
         </div>
       </div>
+
+      {/* Row 2 - Left to Right */}
+      <div className="relative overflow-hidden">
+        <div className="absolute left-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-r from-[#F7E9E3] to-transparent pointer-events-none"></div>
+        <div className="absolute right-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-l from-[#F7E9E3] to-transparent pointer-events-none"></div>
+        
+        <div className="animate-scroll-left-to-right inline-flex gap-6">
+          {duplicatedRow2.map((review, idx) => (
+            <div
+              key={`row2-${review.id}-${idx}`}
+              className="w-80 flex-shrink-0 bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 border border-gray-100"
+            >
+              <div className="p-5">
+                {/* Stars */}
+                <div className="flex mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={i}
+                      className="w-4 h-4 text-[#C59D5F] fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                    </svg>
+                  ))}
+                </div>
+
+                {/* Review Text */}
+                <p className="text-gray-600 leading-relaxed text-sm mb-4 line-clamp-3">
+                  "{review.text}"
+                </p>
+
+                {/* Author */}
+                <div className="border-t border-gray-100 pt-3">
+                  <p className="text-[#3D3D3D] font-semibold text-sm">
+                    {review.author}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes scrollRightToLeft {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+
+        @keyframes scrollLeftToRight {
+          0% {
+            transform: translateX(-50%);
+          }
+          100% {
+            transform: translateX(0);
+          }
+        }
+
+        .animate-scroll-right-to-left {
+          animation: scrollRightToLeft 25s linear infinite;
+        }
+
+        .animate-scroll-left-to-right {
+          animation: scrollLeftToRight 25s linear infinite;
+        }
+
+        .animate-scroll-right-to-left:hover,
+        .animate-scroll-left-to-right:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
     </section>
   );
 };

@@ -7,7 +7,7 @@ const Layout = ({children}) => {
   return (
     <div>
         <Header/>
-        <Navigation/>
+        <Navigation />
         <main>{children}</main>
         <Footer/>
     </div>

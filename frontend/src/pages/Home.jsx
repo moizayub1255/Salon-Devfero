@@ -8,6 +8,7 @@ import FindUs from "./HomeComp/FindUs";
 import ServicesGrid from "./HomeComp/ServicesGrid";
 import SafeHandsSection from "./HomeComp/SafeHandsSection";
 import ReviewsSection from "./HomeComp/ReviewsSection";
+import Faqs from "./HomeComp/Faqs";
 
 const Home = () => {
   return (
@@ -21,6 +22,7 @@ const Home = () => {
         <ServicesGrid/>
         <SafeHandsSection/>
         <ReviewsSection/>
+        <Faqs/>
       </main>
       <Footer/>
     </div>
