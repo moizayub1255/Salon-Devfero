@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import UserDropdown from "./UserDropdown";
 import { useSettings } from "../context/SettingsContext";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -61,7 +62,13 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 border-b border-gray-200">
+    <header
+      className="sticky top-0 z-40 backdrop-blur-xl border-b"
+      style={{
+        backgroundColor: FRONTEND_COLORS.HEADER_BG,
+        borderColor: FRONTEND_COLORS.HEADER_BORDER,
+      }}
+    >
       <div className="container mx-auto px-4 lg:px-8">
         <div
           className="flex items-center justify-between h-20"
@@ -70,7 +77,13 @@ const Header = () => {
           {/* LOGO */}
           <Link to="/" className="flex items-center gap-3 group">
             {getSalonLogo() ? (
-              <div className="w-12 h-12 rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-white">
+              <div
+                className="w-12 h-12 rounded-2xl overflow-hidden border shadow-sm"
+                style={{
+                  borderColor: FRONTEND_COLORS.HEADER_BORDER,
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                }}
+              >
                 <img
                   src={getSalonLogo()}
                   alt="Salon Logo"
@@ -78,17 +91,26 @@ const Header = () => {
                 />
               </div>
             ) : (
-              <div className="w-12 h-12 rounded-2xl bg-[#C59D5F] flex items-center justify-center text-white font-bold text-xl shadow-lg">
+              <div
+                className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-lg"
+                style={{ backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG }}
+              >
                 {getSalonName()?.charAt(0)}
               </div>
             )}
 
             <div className="flex flex-col leading-tight">
-              <span className="text-2xl font-bold text-[#222] tracking-wide">
+              <span
+                className="text-2xl font-bold tracking-wide"
+                style={{ color: FRONTEND_COLORS.HEADER_TEXT }}
+              >
                 {getSalonName()}
               </span>
 
-              <span className="text-xs uppercase tracking-[3px] text-gray-500">
+              <span
+                className="text-xs uppercase tracking-[3px]"
+                style={{ color: FRONTEND_COLORS.GRAY_500 }}
+              >
                 Luxury Salon
               </span>
             </div>
@@ -96,23 +118,32 @@ const Header = () => {
 
           {/* DESKTOP NAV */}
           <nav className="hidden lg:flex items-center gap-8">
-            {navLinks.map((item) => (
-              <Link
-                key={item.name}
-                to={item.path}
-                className={`relative font-medium transition-all duration-300 ${
-                  location.pathname === item.path
-                    ? "text-[#C59D5F]"
-                    : "text-gray-700 hover:text-[#C59D5F]"
-                }`}
-              >
-                {item.name}
+            {navLinks.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className="relative font-medium transition-all duration-300"
+                  style={{
+                    color: isActive
+                      ? FRONTEND_COLORS.NAV_ACTIVE
+                      : FRONTEND_COLORS.NAV_TEXT,
+                  }}
+                >
+                  {item.name}
 
-                {location.pathname === item.path && (
-                  <span className="absolute -bottom-2 left-0 w-full h-[2px] bg-[#C59D5F] rounded-full"></span>
-                )}
-              </Link>
-            ))}
+                  {isActive && (
+                    <span
+                      className="absolute -bottom-2 left-0 w-full h-[2px] rounded-full"
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.NAV_ACTIVE_UNDERLINE,
+                      }}
+                    ></span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* RIGHT SIDE */}
@@ -120,7 +151,17 @@ const Header = () => {
             {/* CTA BUTTON */}
             <button
               onClick={() => navigate("/booking")}
-              className="hidden md:flex items-center cursor-pointer gap-2 bg-[#C59D5F] hover:bg-[#b68a49] text-white px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              className="hidden md:flex items-center cursor-pointer gap-2 text-white px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              style={{
+                backgroundColor: FRONTEND_COLORS.HEADER_BUTTON,
+              }}
+              onMouseEnter={(e) =>
+                (e.target.style.backgroundColor =
+                  FRONTEND_COLORS.HEADER_BUTTON_HOVER)
+              }
+              onMouseLeave={(e) =>
+                (e.target.style.backgroundColor = FRONTEND_COLORS.HEADER_BUTTON)
+              }
             >
               <span>Book Now</span>
 
@@ -145,7 +186,24 @@ const Header = () => {
             ) : (
               <button
                 onClick={() => navigate("/signin")}
-                className="w-11 h-11 rounded-full border cursor-pointer border-gray-300 flex items-center justify-center hover:bg-[#C59D5F] hover:text-white hover:border-[#C59D5F] transition-all duration-300"
+                className="w-11 h-11 rounded-full border cursor-pointer flex items-center justify-center transition-all duration-300"
+                style={{
+                  borderColor: FRONTEND_COLORS.BORDER_LIGHT,
+                  color: FRONTEND_COLORS.HEADER_TEXT,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT;
+                  e.currentTarget.style.color = FRONTEND_COLORS.WHITE;
+                  e.currentTarget.style.borderColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "transparent";
+                  e.currentTarget.style.color = FRONTEND_COLORS.HEADER_TEXT;
+                  e.currentTarget.style.borderColor =
+                    FRONTEND_COLORS.BORDER_LIGHT;
+                }}
               >
                 <svg
                   className="w-5 h-5"
@@ -207,28 +265,50 @@ const Header = () => {
             mobileMenu ? "max-h-96 opacity-100 py-4" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="flex flex-col gap-3 bg-white rounded-3xl p-4 shadow-xl border border-gray-100 mb-4">
-            {navLinks.map((item) => (
-              <Link
-                key={item.name}
-                to={item.path}
-                onClick={() => setMobileMenu(false)}
-                className={`px-4 py-3 rounded-2xl font-medium transition-all duration-300 ${
-                  location.pathname === item.path
-                    ? "bg-[#C59D5F] text-white"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
+          <div
+            className="flex flex-col gap-3 rounded-3xl p-4 shadow-xl border mb-4"
+            style={{
+              backgroundColor: FRONTEND_COLORS.WHITE,
+              borderColor: FRONTEND_COLORS.BORDER_LIGHT,
+            }}
+          >
+            {navLinks.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  onClick={() => setMobileMenu(false)}
+                  className="px-4 py-3 rounded-2xl font-medium transition-all duration-300"
+                  style={{
+                    backgroundColor: isActive
+                      ? FRONTEND_COLORS.PRIMARY_ACCENT
+                      : "transparent",
+                    color: isActive
+                      ? FRONTEND_COLORS.WHITE
+                      : FRONTEND_COLORS.NAV_TEXT,
+                  }}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
 
             <button
               onClick={() => {
                 navigate("/booking");
                 setMobileMenu(false);
               }}
-              className="bg-[#C59D5F] text-white py-3 rounded-2xl font-semibold mt-2 hover:bg-[#b68a49] transition-all"
+              className="text-white py-3 rounded-2xl font-semibold mt-2 transition-all"
+              style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+              onMouseEnter={(e) =>
+                (e.target.style.backgroundColor =
+                  FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+              }
+              onMouseLeave={(e) =>
+                (e.target.style.backgroundColor =
+                  FRONTEND_COLORS.PRIMARY_ACCENT)
+              }
             >
               Book Appointment
             </button>
@@ -239,7 +319,17 @@ const Header = () => {
                   navigate("/signin");
                   setMobileMenu(false);
                 }}
-                className="bg-gray-200 text-gray-800 py-3 rounded-2xl font-semibold mt-2 hover:bg-gray-300 transition-all"
+                className="py-3 rounded-2xl font-semibold mt-2 transition-all"
+                style={{
+                  backgroundColor: FRONTEND_COLORS.GRAY_200,
+                  color: FRONTEND_COLORS.GRAY_700,
+                }}
+                onMouseEnter={(e) =>
+                  (e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_300)
+                }
+                onMouseLeave={(e) =>
+                  (e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_200)
+                }
               >
                 Sign In
               </button>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Layout from "../components/Layout";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Help = () => {
   const [activeFAQ, setActiveFAQ] = useState(null);

@@ -3,6 +3,7 @@ import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { useSettings } from "../context/SettingsContext";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 import {
   isWithinBusinessHours,
   isValidBookingDate,
@@ -267,14 +268,14 @@ const Booking = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Header Section */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-semibold text-gray-900 mb-2">
+          <div className="mb-12">
+            <h1 className="text-5xl font-bold text-gray-900 mb-3">
               Book Your Appointment
             </h1>
-            <p className="text-gray-600">
+            <p className="text-gray-600 text-lg">
               Reserve your spot with our expert stylists
             </p>
           </div>
@@ -282,13 +283,13 @@ const Booking = () => {
           {/* Main Form Card */}
           <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+            className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden transform transition-all duration-300 hover:shadow-3xl"
           >
-            <div className="p-8 space-y-6">
+            <div className="p-10 space-y-8">
               {/* Service & Staff Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  <label className="block text-sm font-bold text-gray-900 mb-3">
                     Select Service
                   </label>
                   <select
@@ -300,7 +301,19 @@ const Booking = () => {
                         timeSlot: "",
                       }));
                     }}
-                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400 shadow-sm hover:shadow-md"
+                    style={{
+                      outline: "none",
+                      borderColor: "#d1d5db",
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.boxShadow = `0 0 0 3px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`;
+                      e.target.style.borderColor = FRONTEND_COLORS.PRIMARY_ACCENT;
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.boxShadow = "none";
+                      e.target.style.borderColor = "#d1d5db";
+                    }}
                   >
                     <option value="">Choose a service</option>
                     {services.map((s) => (
@@ -312,7 +325,7 @@ const Booking = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  <label className="block text-sm font-bold text-gray-900 mb-3">
                     Select Stylist
                   </label>
                   <select
@@ -324,7 +337,20 @@ const Booking = () => {
                         timeSlot: "",
                       }))
                     }
-                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400 shadow-sm hover:shadow-md"
+                    style={{
+                      outline: "none",
+                      borderColor: "#d1d5db",
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.boxShadow = `0 0 0 3px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`;
+                      e.target.style.borderColor = FRONTEND_COLORS.PRIMARY_ACCENT;
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.boxShadow = "none";
+                      e.target.style.borderColor = "#d1d5db";
+                    }}
+                  >
                   >
                     <option value="">Choose a stylist</option>
                     {(() => {
@@ -362,9 +388,9 @@ const Booking = () => {
               </div>
 
               {/* Date & Time Section */}
-              <div className="space-y-4">
+              <div className="space-y-6 pt-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  <label className="block text-sm font-bold text-gray-900 mb-3">
                     Select Date
                   </label>
                   <input
@@ -374,19 +400,25 @@ const Booking = () => {
                       setForm((f) => ({ ...f, date: e.target.value }))
                     }
                     min={new Date().toISOString().split("T")[0]}
-                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="block text-sm font-semibold text-gray-900">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="block text-sm font-bold text-gray-900">
                       Select Time Slot
                     </label>
                     <button
                       type="button"
                       onClick={handleCheck}
-                      className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-[#C59D5F] hover:bg-[#B88D4F] rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:ring-offset-2"
+                      className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 shadow-md hover:shadow-lg"
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        focusRingColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                      onMouseEnter={(e) => (e.target.style.backgroundColor = FRONTEND_COLORS.PRIMARY_ACCENT_DARK)}
+                      onMouseLeave={(e) => (e.target.style.backgroundColor = FRONTEND_COLORS.PRIMARY_ACCENT)}
                     >
                       Check Availability
                     </button>
@@ -396,7 +428,7 @@ const Booking = () => {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, timeSlot: e.target.value }))
                     }
-                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400"
+                    className="w-full px-4 py-3 text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 appearance-none cursor-pointer hover:border-gray-400 shadow-sm hover:shadow-md"
                   >
                     <option value="">Choose a time slot</option>
                     {availableSlots.map((s) => (
@@ -409,13 +441,13 @@ const Booking = () => {
               </div>
 
               {/* Divider */}
-              <div className="border-t border-gray-200 pt-6">
-                <h3 className="text-sm font-semibold text-gray-900 mb-4">
+              <div className="border-t-2 border-gray-200 pt-8">
+                <h3 className="text-base font-bold text-gray-900 mb-6">
                   Your Information
                 </h3>
 
                 {/* Contact Fields */}
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <input
                     type="text"
                     placeholder="Full Name"
@@ -423,10 +455,10 @@ const Booking = () => {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, name: e.target.value }))
                     }
-                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
                   />
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <input
                       type="email"
                       placeholder="Email Address"
@@ -434,7 +466,7 @@ const Booking = () => {
                       onChange={(e) =>
                         setForm((f) => ({ ...f, email: e.target.value }))
                       }
-                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
                     />
                     <input
                       type="tel"
@@ -443,7 +475,7 @@ const Booking = () => {
                       onChange={(e) =>
                         setForm((f) => ({ ...f, phone: e.target.value }))
                       }
-                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 shadow-sm hover:shadow-md"
                     />
                   </div>
 
@@ -454,17 +486,17 @@ const Booking = () => {
                       setForm((f) => ({ ...f, notes: e.target.value }))
                     }
                     rows="4"
-                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 resize-none"
+                    className="w-full px-4 py-3 text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent transition-all duration-200 resize-none shadow-sm hover:shadow-md"
                   />
                 </div>
               </div>
             </div>
 
             {/* Submit Button */}
-            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-8 py-6 flex justify-end border-t border-gray-200">
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-10 py-8 flex justify-end border-t-2 border-gray-200">
               <button
                 type="submit"
-                className="inline-flex items-center px-8 py-3 text-sm font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 shadow-sm hover:shadow-md"
+                className="inline-flex items-center px-10 py-3 text-base font-bold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Complete Booking
               </button>

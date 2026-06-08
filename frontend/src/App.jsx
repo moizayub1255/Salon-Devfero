@@ -17,6 +17,7 @@ import Services from "./pages/Services";
 import AboutUs from "./pages/AboutUS";
 import Help from "./pages/Help";
 import Booking from "./pages/Booking";
+import Contact from "./pages/Contact";
 import AdminDashboard from "./admin-dashoard/AdminDashboard";
 import AdminBookingsPage from "./pages/AdminBookingsPage";
 import AdminStaffPage from "./pages/AdminStaffPage";
@@ -145,6 +146,7 @@ function App() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/debug-clerk" element={<ClerkDebug />} />

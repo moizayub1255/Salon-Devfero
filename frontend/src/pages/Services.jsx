@@ -2,6 +2,7 @@ import React from "react";
 import Layout from "../components/Layout";
 import { Link } from "react-router-dom";
 import { THEME } from "../config/theme";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Services = () => {
   const services = [
@@ -210,8 +211,9 @@ const Services = () => {
                         className="flex items-center text-gray-600"
                       >
                         <svg
-                          className="w-4 h-4 text-[#C59D5F] mr-2"
+                          className="w-4 h-4 mr-2"
                           fill="currentColor"
+                          style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
                           viewBox="0 0 20 20"
                         >
                           <path
@@ -420,11 +422,17 @@ const Services = () => {
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <div className="bg-[#F7E9E3] p-3 rounded-full mr-4">
+                  <div
+                    className="p-3 rounded-full mr-4"
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT,
+                    }}
+                  >
                     <svg
-                      className="w-6 h-6 text-[#C59D5F]"
+                      className="w-6 h-6"
                       fill="none"
                       stroke="currentColor"
+                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
                       viewBox="0 0 24 24"
                     >
                       <path

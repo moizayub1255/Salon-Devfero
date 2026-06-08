@@ -9,6 +9,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -25,7 +26,7 @@ const Footer = () => {
     },
     {
       title: "Resources",
-      items: ["FAQs", "Support", "Privacy Policy", "Terms"],
+      items: ["FAQs", "Support", "Contact Us", "Privacy Policy"],
     },
   ];
 
@@ -45,9 +46,17 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-black text-white overflow-hidden">
+    <footer
+      className="relative overflow-hidden"
+      style={{ backgroundColor: FRONTEND_COLORS.FOOTER_BG }}
+    >
       {/* BACKGROUND */}
-      <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(circle_at_top_left,#C59D5F_0%,transparent_30%),radial-gradient(circle_at_bottom_right,#C59D5F_0%,transparent_30%)]" />
+      <div
+        className="absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage: `radial-gradient(circle at top left, ${FRONTEND_COLORS.FOOTER_ACCENT} 0%, transparent 30%), radial-gradient(circle at bottom right, ${FRONTEND_COLORS.FOOTER_ACCENT} 0%, transparent 30%)`,
+        }}
+      />
 
       <div className="relative max-w-[1700px] mx-auto px-6 lg:px-10">
         {/* MAIN FOOTER */}
@@ -58,7 +67,13 @@ const Footer = () => {
               {/* BRAND */}
               <Link to="/" className="flex items-center gap-5 group">
                 {getSalonLogo() ? (
-                  <div className="w-20 h-20 rounded-[28px] overflow-hidden border border-white/10">
+                  <div
+                    className="w-20 h-20 rounded-[28px] overflow-hidden border"
+                    style={{
+                      borderColor: FRONTEND_COLORS.FOOTER_TEXT,
+                      opacity: 0.1,
+                    }}
+                  >
                     <img
                       src={getSalonLogo()}
                       alt="logo"
@@ -66,21 +81,35 @@ const Footer = () => {
                     />
                   </div>
                 ) : (
-                  <div className="w-20 h-20 rounded-[28px] bg-[#C59D5F] flex items-center justify-center text-black text-3xl font-bold">
+                  <div
+                    className="w-20 h-20 rounded-[28px] flex items-center justify-center text-black text-3xl font-bold"
+                    style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                  >
                     {getSalonName()?.charAt(0)}
                   </div>
                 )}
 
                 <div>
-                  <h2 className="text-4xl font-bold">{getSalonName()}</h2>
+                  <h2
+                    className="text-4xl font-bold"
+                    style={{ color: FRONTEND_COLORS.FOOTER_TEXT }}
+                  >
+                    {getSalonName()}
+                  </h2>
 
-                  <p className="text-[#C59D5F] tracking-[5px] uppercase text-xs mt-2">
+                  <p
+                    className="tracking-[5px] uppercase text-xs mt-2"
+                    style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                  >
                     Luxury Salon & Spa
                   </p>
                 </div>
               </Link>
 
-              <p className="text-gray-400 text-lg leading-relaxed mt-8 max-w-2xl">
+              <p
+                className="text-lg leading-relaxed mt-8 max-w-2xl"
+                style={{ color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY }}
+              >
                 Experience the perfect blend of elegance, beauty, and relaxation
                 through premium salon treatments designed to elevate your
                 confidence and style.
@@ -107,15 +136,41 @@ const Footer = () => {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="bg-white/[0.03] border border-white/10 rounded-3xl p-5 hover:border-[#C59D5F]/40 transition-all duration-300"
+                    className="border rounded-3xl p-5 transition-all duration-300"
+                    style={{
+                      backgroundColor: `${FRONTEND_COLORS.WHITE}0a`,
+                      borderColor: `${FRONTEND_COLORS.WHITE}1a`,
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = `${FRONTEND_COLORS.PRIMARY_ACCENT}66`;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
+                    }}
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-[#C59D5F]/10 text-[#C59D5F] flex items-center justify-center mb-4">
+                    <div
+                      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
+                      style={{
+                        backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}1a`,
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                    >
                       {item.icon}
                     </div>
 
-                    <h4 className="font-semibold text-lg mb-1">{item.title}</h4>
+                    <h4
+                      className="font-semibold text-lg mb-1"
+                      style={{ color: FRONTEND_COLORS.FOOTER_TEXT }}
+                    >
+                      {item.title}
+                    </h4>
 
-                    <p className="text-gray-400 text-sm">{item.text}</p>
+                    <p
+                      style={{ color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY }}
+                      className="text-sm"
+                    >
+                      {item.text}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -125,7 +180,10 @@ const Footer = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-10">
               {footerLinks.map((section, index) => (
                 <div key={index}>
-                  <h3 className="text-xl font-semibold mb-6 text-white">
+                  <h3
+                    className="text-xl font-semibold mb-6"
+                    style={{ color: FRONTEND_COLORS.FOOTER_TEXT }}
+                  >
                     {section.title}
                   </h3>
 
@@ -134,9 +192,33 @@ const Footer = () => {
                       <li key={i}>
                         <Link
                           to="/"
-                          className="text-gray-400 hover:text-[#C59D5F] transition-all duration-300 flex items-center gap-2 group"
+                          className="flex items-center gap-2 group transition-all duration-300"
+                          style={{
+                            color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY,
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color =
+                              FRONTEND_COLORS.PRIMARY_ACCENT;
+                            e.currentTarget.querySelector(
+                              ".dot",
+                            ).style.backgroundColor =
+                              FRONTEND_COLORS.PRIMARY_ACCENT;
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color =
+                              FRONTEND_COLORS.FOOTER_TEXT_SECONDARY;
+                            e.currentTarget.querySelector(
+                              ".dot",
+                            ).style.backgroundColor =
+                              `${FRONTEND_COLORS.PRIMARY_ACCENT}80`;
+                          }}
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#C59D5F]/50 group-hover:bg-[#C59D5F]" />
+                          <span
+                            className="dot w-1.5 h-1.5 rounded-full transition-colors"
+                            style={{
+                              backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}80`,
+                            }}
+                          />
                           {item}
                         </Link>
                       </li>

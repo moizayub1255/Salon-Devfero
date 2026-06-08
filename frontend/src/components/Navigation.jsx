@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Navigation = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -57,6 +58,10 @@ const Navigation = () => {
       name: "HELP",
       path: "/help",
     },
+    {
+      name: "CONTACT",
+      path: "/contact",
+    },
   ];
 
   useEffect(() => {
@@ -90,7 +95,12 @@ const Navigation = () => {
     <>
       {/* Desktop Navbar */}
       <nav
-        className={`hidden lg:block fixed top-20 left-0 w-full h-13 z-40 transition-all duration-500 bg-black/90 backdrop-blur-xl border-b border-white/10`}
+        className="hidden lg:block fixed top-20 left-0 w-full h-13 z-40 transition-all duration-500 backdrop-blur-xl"
+        style={{
+          backgroundColor: `${FRONTEND_COLORS.FOOTER_BG}e6`,
+          borderBottomColor: `${FRONTEND_COLORS.WHITE}1a`,
+          borderBottomWidth: "1px",
+        }}
       >
         <div className="max-w-7xl mx-auto px-8">
           <div className="flex justify-center items-center h-[50px]">
@@ -104,7 +114,20 @@ const Navigation = () => {
                 >
                   {item.dropdown ? (
                     <div className="relative">
-                      <button className="group flex items-center gap-1 text-white uppercase tracking-[2px] text-[14px] font-medium hover:text-[#C59D5F] transition-all duration-300">
+                      <button
+                        className="group flex items-center gap-1 uppercase tracking-[2px] text-[14px] font-medium transition-all duration-300"
+                        style={{
+                          color: FRONTEND_COLORS.FOOTER_TEXT,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color =
+                            FRONTEND_COLORS.PRIMARY_ACCENT;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color =
+                            FRONTEND_COLORS.FOOTER_TEXT;
+                        }}
+                      >
                         {item.name}
 
                         <svg
@@ -123,13 +146,26 @@ const Navigation = () => {
                           />
                         </svg>
 
-                        <span className="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#C59D5F] transition-all duration-300 group-hover:w-full"></span>
+                        <span
+                          className="absolute -bottom-2 left-0 h-[2px] transition-all duration-300"
+                          style={{
+                            width: 0,
+                            backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                          }}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.width = "100%")
+                          }
+                        ></span>
                       </button>
 
                       {/* Dropdown */}
                       {activeDropdown === index && (
                         <div
-                          className="absolute top-full left-1/2 -translate-x-1/2 mt-6 w-64 bg-white/95 backdrop-blur-2xl rounded-2xl overflow-hidden shadow-2xl border border-white/20"
+                          className="absolute top-full left-1/2 -translate-x-1/2 mt-6 w-64 rounded-2xl overflow-hidden shadow-2xl border"
+                          style={{
+                            backgroundColor: `${FRONTEND_COLORS.WHITE}f2`,
+                            borderColor: `${FRONTEND_COLORS.WHITE}33`,
+                          }}
                           onMouseEnter={() => handleDesktopMouseEnter(index)}
                           onMouseLeave={handleDesktopMouseLeave}
                         >
@@ -139,7 +175,21 @@ const Navigation = () => {
                                 <Link
                                   key={dropdownIndex}
                                   to={dropdownItem.path}
-                                  className="block px-6 py-3 text-[14px] text-[#222] hover:bg-[#C59D5F]/10 hover:text-[#C59D5F] transition-all duration-300"
+                                  className="block px-6 py-3 text-[14px] transition-all duration-300"
+                                  style={{
+                                    color: FRONTEND_COLORS.HEADER_TEXT,
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor = `${FRONTEND_COLORS.PRIMARY_ACCENT}1a`;
+                                    e.currentTarget.style.color =
+                                      FRONTEND_COLORS.PRIMARY_ACCENT;
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                      "transparent";
+                                    e.currentTarget.style.color =
+                                      FRONTEND_COLORS.HEADER_TEXT;
+                                  }}
                                 >
                                   {dropdownItem.name}
                                 </Link>
@@ -152,11 +202,31 @@ const Navigation = () => {
                   ) : (
                     <Link
                       to={item.path}
-                      className="group relative text-white uppercase tracking-[2px] text-[14px] font-medium hover:text-[#C59D5F] transition-all duration-300"
+                      className="group relative uppercase tracking-[2px] text-[14px] font-medium transition-all duration-300"
+                      style={{
+                        color: FRONTEND_COLORS.FOOTER_TEXT,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color =
+                          FRONTEND_COLORS.PRIMARY_ACCENT;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color =
+                          FRONTEND_COLORS.FOOTER_TEXT;
+                      }}
                     >
                       {item.name}
 
-                      <span className="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#C59D5F] transition-all duration-300 group-hover:w-full"></span>
+                      <span
+                        className="absolute -bottom-2 left-0 h-[2px] transition-all duration-300"
+                        style={{
+                          width: 0,
+                          backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        }}
+                        onMouseEnter={(e) =>
+                          (e.currentTarget.style.width = "100%")
+                        }
+                      ></span>
                     </Link>
                   )}
                 </li>

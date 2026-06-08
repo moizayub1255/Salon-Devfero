@@ -1,4 +1,5 @@
 import React from "react";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const HeroCarousel = () => {
   return (
@@ -22,7 +23,10 @@ const HeroCarousel = () => {
         <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
           <div className="max-w-3xl text-white">
             {/* Subtitle */}
-            <p className="uppercase tracking-[6px] text-[#C59D5F] text-sm mb-5">
+            <p
+              className="uppercase tracking-[6px] text-sm mb-5"
+              style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
+            >
               Luxury Hair & Beauty
             </p>
 
@@ -39,7 +43,18 @@ const HeroCarousel = () => {
 
             {/* Buttons */}
             <div className="flex flex-wrap gap-4">
-              <button className="bg-[#C59D5F] hover:bg-[#b78d4f] px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105">
+              <button
+                className="px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105"
+                style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                onMouseEnter={(e) =>
+                  (e.target.style.backgroundColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                }
+                onMouseLeave={(e) =>
+                  (e.target.style.backgroundColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT)
+                }
+              >
                 BOOK APPOINTMENT
               </button>
 
