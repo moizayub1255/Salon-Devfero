@@ -7,7 +7,7 @@ const ExpertsSection = () => {
   return (
     <section
       className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT }}
+      style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG }}
     >
       {/* Background Glow */}
       <div
