@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const Faqs = () => {
   const [openIndex, setOpenIndex] = useState(null);
@@ -43,27 +44,87 @@ const Faqs = () => {
   const renderFaq = (faq, index) => (
     <div
       key={index}
-      className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-5"
+      style={{
+        backgroundColor: FRONTEND_COLORS.WHITE,
+        borderRadius: "16px",
+        border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+        boxShadow: FRONTEND_COLORS.SHADOW_SM,
+        padding: "20px",
+        transition: "box-shadow 0.3s",
+        cursor: "pointer",
+      }}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.boxShadow = FRONTEND_COLORS.SHADOW_LG)
+      }
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.boxShadow = FRONTEND_COLORS.SHADOW_SM)
+      }
     >
       <button
         onClick={() => toggleFaq(index)}
-        className="w-full flex justify-between items-center gap-4 text-left"
+        style={{
+          width: "100%",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "16px",
+          textAlign: "left",
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          padding: 0,
+        }}
       >
-        <span className="text-[#1A1A1A] font-medium text-base md:text-lg group-hover:text-[#C59D5F] transition-colors">
+        <span
+          style={{
+            color: "#1A1A1A",
+            fontWeight: 500,
+            fontSize: "clamp(14px, 2vw, 18px)",
+            transition: "color 0.3s",
+          }}
+          onMouseEnter={(e) =>
+            (e.target.style.color = FRONTEND_COLORS.PRIMARY_ACCENT)
+          }
+          onMouseLeave={(e) => (e.target.style.color = "#1A1A1A")}
+        >
           {faq.question}
         </span>
 
-        <span className="flex items-center justify-center w-8 h-8 rounded-full border border-gray-200 text-[#C59D5F] text-xl leading-none shrink-0 group-hover:border-[#C59D5F] transition">
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "32px",
+            height: "32px",
+            borderRadius: "50%",
+            border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+            color: FRONTEND_COLORS.PRIMARY_ACCENT,
+            fontSize: "20px",
+            lineHeight: 1,
+            flexShrink: 0,
+            transition: "border-color 0.3s",
+          }}
+        >
           {openIndex === index ? "−" : "+"}
         </span>
       </button>
 
       <div
-        className={`overflow-hidden transition-all duration-300 ${
-          openIndex === index ? "max-h-40 mt-3" : "max-h-0"
-        }`}
+        style={{
+          overflow: "hidden",
+          transition: "all 0.3s",
+          maxHeight: openIndex === index ? "160px" : 0,
+          marginTop: openIndex === index ? "12px" : 0,
+        }}
       >
-        <p className="text-gray-500 text-sm md:text-base leading-relaxed">
+        <p
+          style={{
+            color: FRONTEND_COLORS.GRAY_500,
+            fontSize: "14px",
+            lineHeight: 1.6,
+          }}
+        >
           {faq.answer}
         </p>
       </div>
@@ -71,14 +132,30 @@ const Faqs = () => {
   );
 
   return (
-    <section className="py-24 bg-[#FAFAFA]">
+    <section
+      style={{ padding: "96px 16px", backgroundColor: FRONTEND_COLORS.GRAY_50 }}
+    >
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
-        <div className="text-center mb-14">
-          <h2 className="text-4xl md:text-5xl font-bold text-[#1A1A1A]">
+        <div style={{ textAlign: "center", marginBottom: "56px" }}>
+          <h2
+            style={{
+              fontSize: "clamp(32px, 5vw, 48px)",
+              fontWeight: "bold",
+              color: "#1A1A1A",
+            }}
+          >
             Frequently Asked Questions
           </h2>
-          <div className="w-24 h-1 bg-[#C59D5F] mx-auto mt-4 rounded-full"></div>
+          <div
+            style={{
+              width: "96px",
+              height: "4px",
+              backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+              margin: "16px auto 0",
+              borderRadius: "9999px",
+            }}
+          ></div>
         </div>
 
         {/* Grid */}
@@ -88,9 +165,7 @@ const Faqs = () => {
           </div>
 
           <div className="space-y-5">
-            {faqs.slice(3, 6).map((faq, idx) =>
-              renderFaq(faq, idx + 3)
-            )}
+            {faqs.slice(3, 6).map((faq, idx) => renderFaq(faq, idx + 3))}
           </div>
         </div>
       </div>

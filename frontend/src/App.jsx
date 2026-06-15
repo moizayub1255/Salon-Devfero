@@ -13,6 +13,7 @@ import AdminMarketingPage from "./pages/AdminMarketingPage";
 import ScrollToTop from "./components/ScrollToTop";
 import ScrollTop from "./components/ScrollTop";
 import Shop from "./pages/Shop";
+import GiftCards from "./pages/GiftCards";
 import Services from "./pages/Services";
 import AboutUs from "./pages/AboutUS";
 import Help from "./pages/Help";
@@ -39,12 +40,17 @@ import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import GroupPackages from "./pages/Group&Events/GroupPackages";
+import Packages from "./pages/Group&Events/Packages";
 import PrivateEvents from "./pages/Group&Events/PrivateEvents";
 import ExternalEvents from "./pages/Group&Events/ExternalEvents";
 import DashboardHome from "./user-dashboard/components/DashboardHome";
 import UserProfile from "./user-dashboard/components/UserProfile";
 import UserBookings from "./user-dashboard/components/UserBookings";
 import ClerkDebug from "./pages/ClerkDebug";
+import SalonNearMe from "./pages/SalonNearMe";
+
+import AboutGallery from "./pages/AboutGallery";
+import Careers from "./pages/Careers";
 
 function App() {
   const API_USER = import.meta.env.VITE_USER_API || "http://localhost:4002/api";
@@ -144,6 +150,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/gift-cards" element={<GiftCards />} />
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/contact" element={<Contact />} />
@@ -308,10 +315,14 @@ function App() {
           path="/groups-events/group-packages"
           element={<GroupPackages />}
         />
+        <Route path="/groups-events/packages" element={<Packages />} />
         <Route path="/groups-events/private" element={<PrivateEvents />} />
         <Route path="/groups-events/external" element={<ExternalEvents />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/about/gallery" element={<AboutGallery />} />
+        <Route path="/about/careers" element={<Careers />} />
         <Route path="/help" element={<Help />} />
+        <Route path="/find-salon/near-me" element={<SalonNearMe />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <ScrollToTop />

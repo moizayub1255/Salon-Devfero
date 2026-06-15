@@ -1,5 +1,14 @@
-import React, { useState } from "react";
-import { Mail, MapPin, Phone, Clock, Send, Loader } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import {
+  Mail,
+  MapPin,
+  Phone,
+  Clock,
+  Send,
+  Loader,
+  ArrowRight,
+} from "lucide-react";
+
 import Layout from "../components/Layout";
 import { FRONTEND_COLORS } from "../config/frontendColors";
 
@@ -14,538 +23,685 @@ const Contact = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [activeField, setActiveField] = useState(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const contactInfo = [
     {
-      icon: <Phone size={24} />,
-      title: "Phone",
-      details: ["+1 (555) 123-4567", "+1 (555) 987-6543"],
-      description: "Call us during business hours",
+      icon: <Phone size={32} />,
+      label: "Phone",
+      lines: ["+1 (555) 123-4567", "+1 (555) 987-6543"],
     },
     {
-      icon: <MapPin size={24} />,
-      title: "Location",
-      details: ["123 Luxury Avenue", "New York, NY 10001"],
-      description: "Visit our flagship salon",
+      icon: <MapPin size={32} />,
+      label: "Location",
+      lines: ["123 Luxury Avenue", "New York, NY 10001"],
     },
     {
-      icon: <Mail size={24} />,
-      title: "Email",
-      details: ["info@salondevfero.com", "support@salondevfero.com"],
-      description: "Send us a message",
+      icon: <Mail size={32} />,
+      label: "Email",
+      lines: ["info@salondevfero.com"],
     },
     {
-      icon: <Clock size={24} />,
-      title: "Hours",
-      details: [
-        "Mon - Fri: 9:00 AM - 8:00 PM",
-        "Sat - Sun: 10:00 AM - 6:00 PM",
-      ],
-      description: "We're open 7 days a week",
+      icon: <Clock size={32} />,
+      label: "Hours",
+      lines: ["Mon–Fri: 9:00 AM – 8:00 PM", "Sat–Sun: 10:00 AM – 6:00 PM"],
     },
   ];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
-
     try {
-      // Simulate API call - replace with your actual API endpoint
       await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      console.log("Form submitted:", formData);
       setSubmitStatus({
         type: "success",
-        message:
-          "Thank you! Your message has been sent successfully. We'll get back to you soon.",
+        message: "Message sent! We'll be in touch within 24 hours.",
       });
-
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-      });
-    } catch (error) {
+      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch {
       setSubmitStatus({
         type: "error",
-        message: "Failed to send message. Please try again.",
+        message: "Something went wrong. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const fieldStyle = (fieldName) => ({
+    width: "100%",
+    padding: "14px 16px",
+    borderRadius: "10px",
+    border: `1.5px solid ${activeField === fieldName ? FRONTEND_COLORS.PRIMARY_ACCENT : FRONTEND_COLORS.GRAY_200}`,
+    backgroundColor: FRONTEND_COLORS.WHITE,
+    color: FRONTEND_COLORS.GRAY_800,
+    outline: "none",
+    fontSize: "14px",
+    transition: "border-color 0.2s, box-shadow 0.2s",
+    boxShadow:
+      activeField === fieldName
+        ? `0 0 0 4px ${FRONTEND_COLORS.PRIMARY_ACCENT}18`
+        : "none",
+  });
+
   return (
     <Layout>
       <div
-        className="min-h-screen text-white"
-        style={{ backgroundColor: FRONTEND_COLORS.FOOTER_BG }}
+        style={{
+          backgroundColor: FRONTEND_COLORS.WHITE,
+          minHeight: "100vh",
+          color: FRONTEND_COLORS.GRAY_800,
+        }}
       >
-        {/* HERO SECTION */}
-        <section className="relative px-6 lg:px-10 pt-16 pb-20">
+        {/* ── HERO STRIP ── */}
+        <section
+          style={{
+            background: `linear-gradient(135deg, ${FRONTEND_COLORS.PRIMARY_ACCENT}14 0%, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}0a 100%)`,
+            borderBottom: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+            padding: isMobile ? "48px 20px 40px" : "72px 40px 64px",
+            textAlign: "center",
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          {/* Decorative blobs */}
           <div
-            className="absolute inset-0 opacity-[0.06]"
             style={{
-              backgroundImage: `radial-gradient(circle at top left, ${FRONTEND_COLORS.PRIMARY_ACCENT} 0%, transparent 30%), radial-gradient(circle at bottom right, ${FRONTEND_COLORS.PRIMARY_ACCENT} 0%, transparent 30%)`,
+              position: "absolute",
+              top: "-80px",
+              left: "-80px",
+              width: 320,
+              height: 320,
+              borderRadius: "50%",
+              background: `${FRONTEND_COLORS.PRIMARY_ACCENT}18`,
+              filter: "blur(80px)",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: "-60px",
+              right: "-60px",
+              width: 260,
+              height: 260,
+              borderRadius: "50%",
+              background: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}14`,
+              filter: "blur(70px)",
+              pointerEvents: "none",
             }}
           />
 
-          <div className="relative max-w-[1700px] mx-auto text-center">
-            <div className="inline-block mb-6">
-              <span
-                className="text-sm font-semibold tracking-[3px] uppercase"
-                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-              >
-                Get In Touch
-              </span>
-            </div>
+          <div
+            style={{
+              position: "relative",
+              zIndex: 1,
+              maxWidth: 680,
+              margin: "0 auto",
+            }}
+          >
+            <span
+              style={{
+                display: "inline-block",
+                padding: "6px 18px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: "2.5px",
+                textTransform: "uppercase",
+                color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}44`,
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}10`,
+                marginBottom: 24,
+              }}
+            >
+              Get In Touch
+            </span>
 
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+            <h1
+              style={{
+                fontSize: "clamp(36px, 5vw, 58px)",
+                fontWeight: 800,
+                lineHeight: 1.15,
+                marginBottom: 16,
+                color: FRONTEND_COLORS.GRAY_800,
+              }}
+            >
               Let's Talk About Your{" "}
               <span
-                className="bg-clip-text text-transparent"
                 style={{
                   backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
                 }}
               >
                 Beauty Journey
               </span>
             </h1>
 
-            <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto">
-              Have questions or want to book a service? We're here to help.
-              Reach out to us through any of our contact channels or fill out
-              the form below.
+            <p
+              style={{
+                fontSize: isMobile ? 15 : 17,
+                color: FRONTEND_COLORS.GRAY_500,
+                lineHeight: 1.7,
+              }}
+            >
+              Questions, bookings, or just want to say hello — we're here for
+              all of it.
             </p>
           </div>
         </section>
 
-        {/* CONTACT INFO CARDS */}
-        <section className="px-6 lg:px-10 py-16">
-          <div className="max-w-[1700px] mx-auto">
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {contactInfo.map((info, index) => (
+        {/* ── CONTACT CARDS ── */}
+        <section
+          style={{
+            padding: isMobile ? "40px 20px 0" : "56px 40px 0",
+            maxWidth: 1400,
+            margin: "0 auto",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: isMobile
+                ? "1fr"
+                : "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: isMobile ? 16 : 20,
+            }}
+          >
+            {contactInfo.map((info, i) => (
+              <div
+                key={i}
+                style={{
+                  padding: "28px 24px",
+                  borderRadius: 16,
+                  border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
+                  transition: "box-shadow 0.2s, transform 0.2s",
+                  cursor: "default",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow = `0 8px 28px ${FRONTEND_COLORS.PRIMARY_ACCENT}22`;
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 2px 12px rgba(0,0,0,0.04)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
                 <div
-                  key={index}
-                  className="group relative p-8 rounded-2xl bg-gradient-to-br from-white/[0.08] to-white/[0.02] border transition-all duration-500 backdrop-blur-sm"
                   style={{
-                    borderColor: `${FRONTEND_COLORS.WHITE}1a`,
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = `${FRONTEND_COLORS.PRIMARY_ACCENT}4d`;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
+                    width: 56,
+                    height: 56,
+                    borderRadius: 12,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}18`,
+                    color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                    marginBottom: 16,
                   }}
                 >
-                  {/* GLOW EFFECT */}
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 rounded-2xl blur-xl transition-opacity duration-500"
-                    style={{
-                      backgroundImage: `linear-gradient(to bottom right, ${FRONTEND_COLORS.PRIMARY_ACCENT}33, transparent)`,
-                    }}
-                  />
-
-                  <div className="relative">
-                    <div
-                      className="w-12 h-12 rounded-lg flex items-center justify-center mb-4 transition-colors duration-300"
-                      style={{
-                        backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}1a`,
-                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
-                      }}
-                    >
-                      {info.icon}
-                    </div>
-
-                    <h3 className="text-xl font-semibold mb-3">{info.title}</h3>
-
-                    <div className="space-y-1 mb-4">
-                      {info.details.map((detail, idx) => (
-                        <p
-                          key={idx}
-                          className="font-medium"
-                          style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-                        >
-                          {detail}
-                        </p>
-                      ))}
-                    </div>
-
-                    <p className="text-gray-400 text-sm">{info.description}</p>
-                  </div>
+                  {info.icon}
                 </div>
-              ))}
-            </div>
+                <p
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: "1.8px",
+                    textTransform: "uppercase",
+                    color: FRONTEND_COLORS.GRAY_500,
+                    marginBottom: 8,
+                  }}
+                >
+                  {info.label}
+                </p>
+                {info.lines.map((line, idx) => (
+                  <p
+                    key={idx}
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 500,
+                      color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      lineHeight: 1.7,
+                    }}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* CONTACT FORM & MAP SECTION */}
-        <section className="px-6 lg:px-10 py-20">
-          <div className="max-w-[1700px] mx-auto">
-            <div className="grid lg:grid-cols-2 gap-16">
-              {/* CONTACT FORM */}
-              <div>
-                <h2 className="text-3xl lg:text-4xl font-bold mb-2">
-                  Send us a Message
+        {/* ── FORM + MAP ── */}
+        <section
+          style={{
+            padding: isMobile ? "40px 20px 60px" : "56px 40px 80px",
+            maxWidth: 1400,
+            margin: "0 auto",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+              gap: isMobile ? 32 : 48,
+              alignItems: "start",
+            }}
+          >
+            {/* FORM SIDE */}
+            <div
+              style={{
+                backgroundColor: FRONTEND_COLORS.WHITE,
+                borderRadius: 20,
+                border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+                padding: isMobile ? "32px 24px" : "40px 36px",
+                boxShadow: "0 4px 24px rgba(0,0,0,0.06)",
+              }}
+            >
+              <div style={{ marginBottom: 32 }}>
+                <h2
+                  style={{
+                    fontSize: isMobile ? 24 : 28,
+                    fontWeight: 800,
+                    color: FRONTEND_COLORS.GRAY_800,
+                    marginBottom: 10,
+                  }}
+                >
+                  Send a Message
                 </h2>
                 <div
-                  className="h-1 w-16 mb-8"
                   style={{
-                    backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, transparent)`,
+                    height: 3,
+                    width: 48,
+                    borderRadius: 99,
+                    backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
                   }}
                 />
+              </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-6">
-                    {/* NAME */}
-                    <div className="sm:col-span-1">
-                      <label className="block text-sm font-medium mb-2 text-gray-300">
-                        Your Name
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="John Doe"
-                        required
-                        className="w-full px-4 py-3 rounded-lg bg-white/[0.05] border text-white placeholder-gray-500 transition-all duration-300"
-                        style={{
-                          borderColor: `${FRONTEND_COLORS.WHITE}1a`,
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor =
-                            FRONTEND_COLORS.PRIMARY_ACCENT;
-                          e.target.style.backgroundColor =
-                            "rgba(255,255,255,0.08)";
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
-                          e.target.style.backgroundColor =
-                            "rgba(255,255,255,0.05)";
-                        }}
-                      />
-                    </div>
-
-                    {/* EMAIL */}
-                    <div className="sm:col-span-1">
-                      <label className="block text-sm font-medium mb-2 text-gray-300">
-                        Your Email
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="john@example.com"
-                        required
-                        className="w-full px-4 py-3 rounded-lg bg-white/[0.05] border text-white placeholder-gray-500 transition-all duration-300"
-                        style={{
-                          borderColor: `${FRONTEND_COLORS.WHITE}1a`,
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor =
-                            FRONTEND_COLORS.PRIMARY_ACCENT;
-                          e.target.style.backgroundColor =
-                            "rgba(255,255,255,0.08)";
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
-                          e.target.style.backgroundColor =
-                            "rgba(255,255,255,0.05)";
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* PHONE */}
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-gray-300">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+1 (555) 000-0000"
-                      className="w-full px-4 py-3 rounded-lg bg-white/[0.05] border text-white placeholder-gray-500 transition-all duration-300"
+              <form
+                onSubmit={handleSubmit}
+                style={{ display: "flex", flexDirection: "column", gap: 16 }}
+              >
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+                    gap: 16,
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", flexDirection: "column", gap: 6 }}
+                  >
+                    <label
                       style={{
-                        borderColor: `${FRONTEND_COLORS.WHITE}1a`,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: FRONTEND_COLORS.GRAY_500,
+                        letterSpacing: "0.8px",
                       }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor =
-                          FRONTEND_COLORS.PRIMARY_ACCENT;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.08)";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.05)";
-                      }}
-                    />
-                  </div>
-
-                  {/* SUBJECT */}
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-gray-300">
-                      Subject
+                    >
+                      Full Name *
                     </label>
                     <input
                       type="text"
-                      name="subject"
-                      value={formData.subject}
+                      name="name"
+                      placeholder="Jane Doe"
+                      value={formData.name}
                       onChange={handleChange}
-                      placeholder="e.g., Booking Inquiry, Special Event"
                       required
-                      className="w-full px-4 py-3 rounded-lg bg-white/[0.05] border text-white placeholder-gray-500 transition-all duration-300"
-                      style={{
-                        borderColor: `${FRONTEND_COLORS.WHITE}1a`,
-                      }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor =
-                          FRONTEND_COLORS.PRIMARY_ACCENT;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.08)";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.05)";
-                      }}
+                      style={fieldStyle("name")}
+                      onFocus={() => setActiveField("name")}
+                      onBlur={() => setActiveField(null)}
                     />
                   </div>
-
-                  {/* MESSAGE */}
-                  <div>
-                    <label className="block text-sm font-medium mb-2 text-gray-300">
-                      Message
-                    </label>
-                    <textarea
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Tell us more about your inquiry..."
-                      rows="6"
-                      required
-                      className="w-full px-4 py-3 rounded-lg bg-white/[0.05] border text-white placeholder-gray-500 transition-all duration-300 resize-none"
+                  <div
+                    style={{ display: "flex", flexDirection: "column", gap: 6 }}
+                  >
+                    <label
                       style={{
-                        borderColor: `${FRONTEND_COLORS.WHITE}1a`,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: FRONTEND_COLORS.GRAY_500,
+                        letterSpacing: "0.8px",
                       }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor =
-                          FRONTEND_COLORS.PRIMARY_ACCENT;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.08)";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = `${FRONTEND_COLORS.WHITE}1a`;
-                        e.target.style.backgroundColor =
-                          "rgba(255,255,255,0.05)";
-                      }}
-                    />
-                  </div>
-
-                  {/* STATUS MESSAGE */}
-                  {submitStatus && (
-                    <div
-                      className={`p-4 rounded-lg text-sm font-medium ${
-                        submitStatus.type === "success"
-                          ? "bg-green-500/20 text-green-400 border border-green-500/30"
-                          : "bg-red-500/20 text-red-400 border border-red-500/30"
-                      }`}
                     >
-                      {submitStatus.message}
-                    </div>
-                  )}
+                      Email *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="jane@email.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      style={fieldStyle("email")}
+                      onFocus={() => setActiveField("email")}
+                      onBlur={() => setActiveField(null)}
+                    />
+                  </div>
+                </div>
 
-                  {/* SUBMIT BUTTON */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-4 px-6 rounded-lg text-black font-semibold transform hover:scale-105 transition-all duration-300 disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 6 }}
+                >
+                  <label
                     style={{
-                      backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.boxShadow = `0 0 30px ${FRONTEND_COLORS.PRIMARY_ACCENT}4d`;
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.boxShadow = "none";
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: FRONTEND_COLORS.GRAY_500,
+                      letterSpacing: "0.8px",
                     }}
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader size={18} className="animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={18} />
-                        Send Message
-                      </>
-                    )}
-                  </button>
-                </form>
-              </div>
+                    Phone
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="+1 (555) 000-0000"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    style={fieldStyle("phone")}
+                    onFocus={() => setActiveField("phone")}
+                    onBlur={() => setActiveField(null)}
+                  />
+                </div>
 
-              {/* MAP SECTION */}
-              <div>
-                <h2 className="text-3xl lg:text-4xl font-bold mb-2">
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 6 }}
+                >
+                  <label
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: FRONTEND_COLORS.GRAY_500,
+                      letterSpacing: "0.8px",
+                    }}
+                  >
+                    Subject *
+                  </label>
+                  <input
+                    type="text"
+                    name="subject"
+                    placeholder="How can we help?"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    required
+                    style={fieldStyle("subject")}
+                    onFocus={() => setActiveField("subject")}
+                    onBlur={() => setActiveField(null)}
+                  />
+                </div>
+
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 6 }}
+                >
+                  <label
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: FRONTEND_COLORS.GRAY_500,
+                      letterSpacing: "0.8px",
+                    }}
+                  >
+                    Message *
+                  </label>
+                  <textarea
+                    name="message"
+                    rows={5}
+                    placeholder="Tell us about your visit..."
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    style={{ ...fieldStyle("message"), resize: "none" }}
+                    onFocus={() => setActiveField("message")}
+                    onBlur={() => setActiveField(null)}
+                  />
+                </div>
+
+                {submitStatus && (
+                  <div
+                    style={{
+                      padding: "12px 16px",
+                      borderRadius: 10,
+                      fontSize: 13,
+                      backgroundColor:
+                        submitStatus.type === "success"
+                          ? `${FRONTEND_COLORS.SUCCESS}18`
+                          : `${FRONTEND_COLORS.ERROR}18`,
+                      color:
+                        submitStatus.type === "success"
+                          ? FRONTEND_COLORS.SUCCESS
+                          : FRONTEND_COLORS.ERROR,
+                      border: `1px solid ${submitStatus.type === "success" ? FRONTEND_COLORS.SUCCESS : FRONTEND_COLORS.ERROR}33`,
+                    }}
+                  >
+                    {submitStatus.message}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  style={{
+                    marginTop: 4,
+                    padding: isMobile ? "13px 20px" : "15px 24px",
+                    borderRadius: 12,
+                    border: "none",
+                    cursor: isSubmitting ? "not-allowed" : "pointer",
+                    fontWeight: 700,
+                    fontSize: isMobile ? 14 : 15,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    color: FRONTEND_COLORS.WHITE,
+                    backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
+                    opacity: isSubmitting ? 0.75 : 1,
+                    transition: "transform 0.15s, opacity 0.2s",
+                    transform: "scale(1)",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSubmitting)
+                      e.currentTarget.style.transform = "scale(1.02)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "scale(1)";
+                  }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader size={17} className="animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={17} /> Send Message
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            {/* MAP + INFO SIDE */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: isMobile ? 20 : 24,
+              }}
+            >
+              <div style={{ marginBottom: 4 }}>
+                <h2
+                  style={{
+                    fontSize: isMobile ? 24 : 28,
+                    fontWeight: 800,
+                    color: FRONTEND_COLORS.GRAY_800,
+                    marginBottom: 10,
+                  }}
+                >
                   Visit Us
                 </h2>
                 <div
-                  className="h-1 w-16 mb-8"
                   style={{
-                    backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, transparent)`,
-                  }}
-                />
-
-                <div
-                  className="relative h-96 lg:h-full rounded-2xl overflow-hidden border group"
-                  style={{ borderColor: `${FRONTEND_COLORS.WHITE}1a` }}
-                >
-                  {/* IFRAME MAP */}
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.2219901290355!2d-74.00601592346499!3d40.71277507137068!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25a22a3855555%3A0xe36f94f1c50c075f!2s123%20Main%20St%2C%20New%20York%2C%20NY%2010001!5e0!3m2!1sen!2sus!4v1234567890"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="group-hover:scale-105 transition-transform duration-500"
-                  />
-
-                  {/* OVERLAY INFO */}
-                  <div
-                    className="absolute bottom-0 left-0 right-0 p-6"
-                    style={{
-                      backgroundImage: `linear-gradient(to top, ${FRONTEND_COLORS.FOOTER_BG}, ${FRONTEND_COLORS.FOOTER_BG}b3, transparent)`,
-                    }}
-                  >
-                    <p
-                      className="font-semibold"
-                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-                    >
-                      Our Main Location
-                    </p>
-                    <p
-                      className="mt-1"
-                      style={{ color: FRONTEND_COLORS.WHITE }}
-                    >
-                      123 Luxury Avenue, New York, NY 10001
-                    </p>
-                  </div>
-                </div>
-
-                {/* QUICK RESPONSE INFO */}
-                <div
-                  className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-white/[0.08] to-white/[0.02] border"
-                  style={{ borderColor: `${FRONTEND_COLORS.WHITE}1a` }}
-                >
-                  <p
-                    className="mb-4"
-                    style={{ color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY }}
-                  >
-                    <span
-                      className="font-semibold"
-                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-                    >
-                      Quick Response Time
-                    </span>
-                  </p>
-                  <ul
-                    className="space-y-2 text-sm"
-                    style={{ color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY }}
-                  >
-                    <li className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
-                        }}
-                      />
-                      Email responses within 24 hours
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
-                        }}
-                      />
-                      Phone support during business hours
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
-                        }}
-                      />
-                      Live chat available on our website
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA SECTION */}
-        <section className="px-6 lg:px-10 py-20">
-          <div className="max-w-[1700px] mx-auto">
-            <div
-              className="relative p-12 rounded-3xl border overflow-hidden"
-              style={{
-                backgroundImage: `linear-gradient(to bottom right, ${FRONTEND_COLORS.PRIMARY_ACCENT}33, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}1a)`,
-                borderColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}4d`,
-              }}
-            >
-              <div
-                className="absolute inset-0 opacity-[0.05]"
-                style={{
-                  backgroundImage: `radial-gradient(circle at top left, ${FRONTEND_COLORS.PRIMARY_ACCENT} 0%, transparent 30%)`,
-                }}
-              />
-
-              <div className="relative text-center max-w-2xl mx-auto">
-                <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-                  Ready to Transform?
-                </h2>
-                <p
-                  className="mb-8"
-                  style={{ color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY }}
-                >
-                  Our expert team is ready to help you discover your best self.
-                  Book a consultation with us today.
-                </p>
-                <button
-                  className="px-8 py-4 rounded-lg text-black font-semibold transform hover:scale-105 transition-all duration-300"
-                  style={{
+                    height: 3,
+                    width: 48,
+                    borderRadius: 99,
                     backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = `0 0 30px ${FRONTEND_COLORS.PRIMARY_ACCENT}4d`;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = "none";
+                />
+              </div>
+
+              {/* Map */}
+              <div
+                style={{
+                  borderRadius: 20,
+                  overflow: "hidden",
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+                  boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
+                  height: isMobile ? 250 : 320,
+                }}
+              >
+                <iframe
+                  title="Salon Devfero Location"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.2219901290355!2d-74.00601!3d40.71728!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25a22a3855555%3A0xYourLocationCode!2s123%20Luxury%20Avenue%2C%20New%20York%2C%20NY%2010001!5e0!3m2!1sen!2sus!4v1625097600000"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0, display: "block" }}
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              {/* Response time card */}
+              <div
+                style={{
+                  padding: isMobile ? "24px 20px" : "28px 28px",
+                  borderRadius: 16,
+                  border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+                  backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}08`,
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: isMobile ? 14 : 15,
+                    fontWeight: 700,
+                    color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                    marginBottom: 16,
                   }}
                 >
-                  Book a Consultation
+                  Response Times
+                </h3>
+                {[
+                  "Email replies within 24 hours",
+                  "Phone support during business hours",
+                  "Live chat available on website",
+                ].map((item, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      padding: "9px 0",
+                      borderBottom:
+                        i < 2
+                          ? `1px solid ${FRONTEND_COLORS.GRAY_200}`
+                          : "none",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: "50%",
+                        flexShrink: 0,
+                        backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                    />
+                    <span
+                      style={{ fontSize: 14, color: FRONTEND_COLORS.GRAY_600 }}
+                    >
+                      {item}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA card */}
+              <div
+                style={{
+                  padding: isMobile ? "28px 24px" : "32px 28px",
+                  borderRadius: 16,
+                  backgroundImage: `linear-gradient(135deg, ${FRONTEND_COLORS.PRIMARY_ACCENT}18, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}10)`,
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12,
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: isMobile ? 18 : 20,
+                    fontWeight: 800,
+                    color: FRONTEND_COLORS.GRAY_800,
+                  }}
+                >
+                  Ready to Transform?
+                </h3>
+                <p
+                  style={{
+                    fontSize: isMobile ? 13 : 14,
+                    color: FRONTEND_COLORS.GRAY_600,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Our expert team is ready to help you discover your best self.
+                </p>
+                <button
+                  style={{
+                    alignSelf: "flex-start",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: isMobile ? "10px 18px" : "11px 22px",
+                    borderRadius: 10,
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: isMobile ? 13 : 14,
+                    fontWeight: 700,
+                    color: FRONTEND_COLORS.WHITE,
+                    backgroundImage: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK})`,
+                    transition: "transform 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "scale(1.03)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "scale(1)";
+                  }}
+                >
+                  Book a Consultation <ArrowRight size={15} />
                 </button>
               </div>
             </div>

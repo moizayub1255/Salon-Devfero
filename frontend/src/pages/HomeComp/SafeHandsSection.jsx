@@ -1,4 +1,5 @@
 import React from "react";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const SafeHandsSection = () => {
   const features = [
@@ -27,7 +28,13 @@ const SafeHandsSection = () => {
           {/* Image Section */}
           <div className="order-2 lg:order-1">
             <div className="relative">
-              <div className="bg-[#F5EDE6] rounded-2xl overflow-hidden">
+              <div
+                style={{
+                  backgroundColor: "#F5EDE6",
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                }}
+              >
                 <div className="w-full aspect-square">
                   <img
                     src="/founder.jpg"
@@ -43,24 +50,53 @@ const SafeHandsSection = () => {
           <div className="order-1 lg:order-2">
             <div className="lg:pr-8">
               {/* Label */}
-              <div className="mb-6">
-                <span className="text-sm font-medium text-[#C59D5F] uppercase tracking-wider">
+              <div style={{ marginBottom: "24px" }}>
+                <span
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 500,
+                    color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                  }}
+                >
                   Our Promise
                 </span>
               </div>
 
               {/* Headings */}
-              <div className="mb-6">
-                <h2 className="text-3xl lg:text-4xl font-light text-gray-800 mb-2">
+              <div style={{ marginBottom: "24px" }}>
+                <h2
+                  style={{
+                    fontSize: "clamp(28px, 5vw, 40px)",
+                    fontWeight: 300,
+                    color: FRONTEND_COLORS.GRAY_600,
+                    marginBottom: "8px",
+                  }}
+                >
                   You're in{" "}
-                  <span className="text-3xl lg:text-4xl font-bold text-[#C59D5F] tracking-tight">
+                  <span
+                    style={{
+                      fontSize: "clamp(28px, 5vw, 40px)",
+                      fontWeight: 700,
+                      color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
                     Safe Hands
                   </span>
                 </h2>
               </div>
 
               {/* Divider */}
-              <div className="w-16 h-px bg-[#C59D5F] mb-8"></div>
+              <div
+                style={{
+                  width: "64px",
+                  height: "1px",
+                  backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                  marginBottom: "32px",
+                }}
+              ></div>
 
               {/* Description */}
               <div className="space-y-5 text-gray-600 leading-relaxed mb-10">
@@ -82,7 +118,13 @@ const SafeHandsSection = () => {
               {/* Features Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
                 {features.map((feature, index) => (
-                  <div key={index} className="border-l-2 border-[#C59D5F] pl-4">
+                  <div
+                    key={index}
+                    style={{
+                      borderLeft: `2px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}`,
+                      paddingLeft: "16px",
+                    }}
+                  >
                     <h4 className="font-semibold text-gray-800 mb-1">
                       {feature.title}
                     </h4>

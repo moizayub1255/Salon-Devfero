@@ -1,5 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import {
   Instagram,
   Facebook,
@@ -12,21 +13,37 @@ import { useSettings } from "../context/SettingsContext";
 import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Footer = () => {
+  const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
   const { getSalonName, getSalonLogo } = useSettings();
 
   const footerLinks = [
     {
       title: "Company",
-      items: ["About Us", "Our Experts", "Pricing", "Careers"],
+      items: [
+        { label: "About Us", to: "/about" },
+        { label: "Our Experts", to: "/about" },
+        { label: "Pricing", to: "/services" },
+        { label: "Careers", to: "/about" },
+      ],
     },
     {
       title: "Services",
-      items: ["Hair Styling", "Facials", "Bridal Makeup", "Spa Therapy"],
+      items: [
+        { label: "Hair Styling", to: "/services" },
+        { label: "Facials", to: "/services" },
+        { label: "Bridal Makeup", to: "/services" },
+        { label: "Spa Therapy", to: "/services" },
+      ],
     },
     {
       title: "Resources",
-      items: ["FAQs", "Support", "Contact Us", "Privacy Policy"],
+      items: [
+        { label: "FAQs", to: "/help" },
+        { label: "Support", to: "/help" },
+        { label: "Contact Us", to: "/contact" },
+        { label: "Privacy Policy", to: "/help" },
+      ],
     },
   ];
 
@@ -71,7 +88,7 @@ const Footer = () => {
                     className="w-20 h-20 rounded-[28px] overflow-hidden border"
                     style={{
                       borderColor: FRONTEND_COLORS.FOOTER_TEXT,
-                      opacity: 0.1,
+                      // opacity: 0.1,
                     }}
                   >
                     <img
@@ -191,10 +208,17 @@ const Footer = () => {
                     {section.items.map((item, i) => (
                       <li key={i}>
                         <Link
-                          to="/"
+                          to={item.to}
                           className="flex items-center gap-2 group transition-all duration-300"
                           style={{
                             color: FRONTEND_COLORS.FOOTER_TEXT_SECONDARY,
+                          }}
+                          onClick={(e) => {
+                            // Prevent the “same page” feel when navigating between routes
+                            // from a scrolled position inside the footer.
+                            e.preventDefault();
+                            navigate(item.to, { replace: false });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.color =
@@ -219,7 +243,7 @@ const Footer = () => {
                               backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}80`,
                             }}
                           />
-                          {item}
+                          {item.label}
                         </Link>
                       </li>
                     ))}

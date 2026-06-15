@@ -334,92 +334,296 @@ const Help = () => {
 
   return (
     <Layout>
-      <section className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-[#3D3D3D] text-white py-20">
-        <div className="absolute inset-0 bg-black opacity-40"></div>
-        <div className="relative container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">
+      <section
+        style={{
+          position: "relative",
+          background: `linear-gradient(to bottom right, ${FRONTEND_COLORS.GRAY_900}, ${FRONTEND_COLORS.GRAY_800}, ${FRONTEND_COLORS.GRAY_700})`,
+          color: FRONTEND_COLORS.WHITE,
+          padding: "80px 20px 80px",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundColor: FRONTEND_COLORS.BLACK,
+            opacity: 0.4,
+          }}
+        ></div>
+        <div
+          style={{
+            position: "relative",
+            zIndex: 1,
+            maxWidth: "900px",
+            margin: "0 auto",
+          }}
+        >
+          <h1
+            style={{
+              fontSize: "clamp(32px, 6vw, 56px)",
+              fontWeight: "bold",
+              marginBottom: 24,
+            }}
+          >
             How Can We Help?
           </h1>
-          <p className="text-xl md:text-2xl max-w-3xl mx-auto mb-8">
+          <p
+            style={{
+              fontSize: "clamp(18px, 4vw, 24px)",
+              maxWidth: "800px",
+              margin: "0 auto 32px",
+              lineHeight: 1.6,
+            }}
+          >
             Comprehensive support for all your grooming needs across 40+ global
             locations
           </p>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-wrap justify-center gap-4 mb-12">
+      <section
+        style={{ padding: "64px 20px", backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
+        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 16,
+              marginBottom: 48,
+            }}
+          >
             <button
               onClick={() => setActiveTab("faq")}
-              className={`px-8 py-4 rounded-lg font-semibold transition-all duration-300 ${
-                activeTab === "faq"
-                  ? "bg-[#C59D5F] text-white shadow-lg"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              style={{
+                padding: "16px 32px",
+                borderRadius: 8,
+                fontWeight: 600,
+                border: "none",
+                cursor: "pointer",
+                transition: "all 0.3s",
+                backgroundColor:
+                  activeTab === "faq"
+                    ? FRONTEND_COLORS.PRIMARY_ACCENT
+                    : FRONTEND_COLORS.GRAY_100,
+                color:
+                  activeTab === "faq"
+                    ? FRONTEND_COLORS.WHITE
+                    : FRONTEND_COLORS.GRAY_700,
+                boxShadow:
+                  activeTab === "faq"
+                    ? `0 4px 12px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`
+                    : "none",
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== "faq") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_200;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== "faq") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_100;
+                }
+              }}
             >
               FAQ & Support
             </button>
             <button
               onClick={() => setActiveTab("contact")}
-              className={`px-8 py-4 rounded-lg font-semibold transition-all duration-300 ${
-                activeTab === "contact"
-                  ? "bg-[#C59D5F] text-white shadow-lg"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              style={{
+                padding: "16px 32px",
+                borderRadius: 8,
+                fontWeight: 600,
+                border: "none",
+                cursor: "pointer",
+                transition: "all 0.3s",
+                backgroundColor:
+                  activeTab === "contact"
+                    ? FRONTEND_COLORS.PRIMARY_ACCENT
+                    : FRONTEND_COLORS.GRAY_100,
+                color:
+                  activeTab === "contact"
+                    ? FRONTEND_COLORS.WHITE
+                    : FRONTEND_COLORS.GRAY_700,
+                boxShadow:
+                  activeTab === "contact"
+                    ? `0 4px 12px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`
+                    : "none",
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== "contact") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_200;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== "contact") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_100;
+                }
+              }}
             >
               Contact & Locations
             </button>
             <button
               onClick={() => setActiveTab("locations")}
-              className={`px-8 py-4 rounded-lg font-semibold transition-all duration-300 ${
-                activeTab === "locations"
-                  ? "bg-[#C59D5F] text-white shadow-lg"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              style={{
+                padding: "16px 32px",
+                borderRadius: 8,
+                fontWeight: 600,
+                border: "none",
+                cursor: "pointer",
+                transition: "all 0.3s",
+                backgroundColor:
+                  activeTab === "locations"
+                    ? FRONTEND_COLORS.PRIMARY_ACCENT
+                    : FRONTEND_COLORS.GRAY_100,
+                color:
+                  activeTab === "locations"
+                    ? FRONTEND_COLORS.WHITE
+                    : FRONTEND_COLORS.GRAY_700,
+                boxShadow:
+                  activeTab === "locations"
+                    ? `0 4px 12px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`
+                    : "none",
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== "locations") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_200;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== "locations") {
+                  e.target.style.backgroundColor = FRONTEND_COLORS.GRAY_100;
+                }
+              }}
             >
               Find Salons
             </button>
           </div>
 
           {activeTab === "faq" && (
-            <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-12 text-center">
+            <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+              <h2
+                style={{
+                  fontSize: "clamp(28px, 5vw, 40px)",
+                  fontWeight: 800,
+                  color: FRONTEND_COLORS.GRAY_800,
+                  marginBottom: 48,
+                  textAlign: "center",
+                }}
+              >
                 Frequently Asked Questions
               </h2>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))",
+                  gap: 32,
+                }}
+              >
                 {faqCategories.map((category) => (
                   <div
                     key={category.id}
-                    className="bg-white rounded-2xl shadow-lg border border-gray-100"
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.WHITE,
+                      borderRadius: 16,
+                      boxShadow: FRONTEND_COLORS.SHADOW_SM,
+                      border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+                      overflow: "hidden",
+                    }}
                   >
-                    <div className="flex items-center p-6 bg-gradient-to-r from-[#F7E9E3] to-white rounded-t-2xl">
-                      <div className="flex items-center justify-center w-12 h-12 bg-[#C59D5F] rounded-lg text-white mr-4">
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        padding: 24,
+                        background: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, ${FRONTEND_COLORS.WHITE})`,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 48,
+                          height: 48,
+                          backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG,
+                          borderRadius: 8,
+                          color: FRONTEND_COLORS.WHITE,
+                          marginRight: 16,
+                          flexShrink: 0,
+                        }}
+                      >
                         {category.icon}
                       </div>
-                      <h3 className="text-2xl font-bold text-gray-800">
+                      <h3
+                        style={{
+                          fontSize: 20,
+                          fontWeight: 700,
+                          color: FRONTEND_COLORS.GRAY_800,
+                        }}
+                      >
                         {category.title}
                       </h3>
                     </div>
 
-                    <div className="p-6 space-y-4">
+                    <div
+                      style={{
+                        padding: 24,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 16,
+                      }}
+                    >
                       {category.questions.map((item) => (
                         <div
                           key={item.id}
-                          className="border-b border-gray-100 last:border-b-0"
+                          style={{
+                            borderBottom: `1px solid ${FRONTEND_COLORS.GRAY_100}`,
+                            paddingBottom: 16,
+                          }}
                         >
                           <button
                             onClick={() => toggleFAQ(item.id)}
-                            className="flex justify-between items-center w-full text-left py-4 font-semibold text-gray-800 hover:text-[#C59D5F] transition-colors duration-300"
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              width: "100%",
+                              textAlign: "left",
+                              padding: "16px 0",
+                              fontWeight: 600,
+                              color: FRONTEND_COLORS.GRAY_800,
+                              border: "none",
+                              backgroundColor: "transparent",
+                              cursor: "pointer",
+                              fontSize: 14,
+                              transition: "color 0.3s",
+                            }}
+                            onMouseEnter={(e) =>
+                              (e.target.style.color =
+                                FRONTEND_COLORS.HEADER_LOGO_BG)
+                            }
+                            onMouseLeave={(e) =>
+                              (e.target.style.color = FRONTEND_COLORS.GRAY_800)
+                            }
                           >
-                            <span className="text-left pr-4">
+                            <span style={{ paddingRight: 16 }}>
                               {item.question}
                             </span>
                             <svg
-                              className={`w-5 h-5 transition-transform duration-300 flex-shrink-0 ${
-                                activeFAQ === item.id ? "rotate-180" : ""
-                              }`}
+                              style={{
+                                width: 20,
+                                height: 20,
+                                transition: "transform 0.3s",
+                                transform:
+                                  activeFAQ === item.id
+                                    ? "rotate(180deg)"
+                                    : "rotate(0deg)",
+                                flexShrink: 0,
+                              }}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -434,7 +638,14 @@ const Help = () => {
                           </button>
 
                           {activeFAQ === item.id && (
-                            <div className="pb-4 text-gray-600 leading-relaxed animate-fadeIn">
+                            <div
+                              style={{
+                                paddingBottom: 16,
+                                color: FRONTEND_COLORS.GRAY_600,
+                                lineHeight: 1.6,
+                                fontSize: 14,
+                              }}
+                            >
                               {item.answer}
                             </div>
                           )}
@@ -448,38 +659,130 @@ const Help = () => {
           )}
 
           {activeTab === "contact" && (
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-12 text-center">
+            <div style={{ maxWidth: "1400px", margin: "0 auto" }}>
+              <h2
+                style={{
+                  fontSize: "clamp(28px, 5vw, 40px)",
+                  fontWeight: 800,
+                  color: FRONTEND_COLORS.GRAY_800,
+                  marginBottom: 48,
+                  textAlign: "center",
+                }}
+              >
                 Contact Us & Visit Our Salons
               </h2>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))",
+                  gap: 48,
+                  marginBottom: 64,
+                }}
+              >
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-800 mb-8">
+                  <h3
+                    style={{
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: FRONTEND_COLORS.GRAY_800,
+                      marginBottom: 32,
+                    }}
+                  >
                     Get In Touch
                   </h3>
-                  <div className="space-y-6">
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 24,
+                    }}
+                  >
                     {contactMethods.map((method, index) => (
                       <div
                         key={index}
-                        className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300"
+                        style={{
+                          backgroundColor: FRONTEND_COLORS.WHITE,
+                          padding: 24,
+                          borderRadius: 16,
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                          border: `1px solid ${FRONTEND_COLORS.GRAY_200}`,
+                          transition: "box-shadow 0.3s",
+                        }}
+                        onMouseEnter={(e) =>
+                          (e.currentTarget.style.boxShadow =
+                            FRONTEND_COLORS.SHADOW_XL)
+                        }
+                        onMouseLeave={(e) =>
+                          (e.currentTarget.style.boxShadow =
+                            FRONTEND_COLORS.SHADOW_SM)
+                        }
                       >
-                        <div className="flex items-start space-x-4">
-                          <div className="w-12 h-12 bg-[#C59D5F] rounded-full flex items-center justify-center text-white flex-shrink-0">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: 16,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 48,
+                              height: 48,
+                              backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG,
+                              borderRadius: "50%",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: FRONTEND_COLORS.WHITE,
+                              flexShrink: 0,
+                            }}
+                          >
                             {method.icon}
                           </div>
                           <div>
-                            <h4 className="text-xl font-bold text-gray-800 mb-2">
+                            <h4
+                              style={{
+                                fontSize: 18,
+                                fontWeight: 700,
+                                color: FRONTEND_COLORS.GRAY_800,
+                                marginBottom: 8,
+                              }}
+                            >
                               {method.title}
                             </h4>
-                            <p className="text-gray-600 mb-3">
+                            <p
+                              style={{
+                                color: FRONTEND_COLORS.GRAY_600,
+                                marginBottom: 12,
+                                fontSize: 14,
+                              }}
+                            >
                               {method.description}
                             </p>
-                            <div className="bg-gray-50 p-3 rounded-lg">
-                              <p className="font-semibold text-gray-800">
+                            <div
+                              style={{
+                                backgroundColor: FRONTEND_COLORS.GRAY_50,
+                                padding: 12,
+                                borderRadius: 8,
+                              }}
+                            >
+                              <p
+                                style={{
+                                  fontWeight: 600,
+                                  color: FRONTEND_COLORS.GRAY_800,
+                                  fontSize: 14,
+                                }}
+                              >
                                 {method.details}
                               </p>
-                              <p className="text-sm text-gray-600 mt-1">
+                              <p
+                                style={{
+                                  fontSize: 12,
+                                  color: FRONTEND_COLORS.GRAY_600,
+                                  marginTop: 4,
+                                }}
+                              >
                                 {method.availability}
                               </p>
                             </div>
@@ -489,50 +792,177 @@ const Help = () => {
                     ))}
                   </div>
 
-                  <div className="bg-gradient-to-br from-[#F7E9E3] to-white rounded-2xl shadow-lg p-8 mt-8">
-                    <h3 className="text-2xl font-bold text-gray-800 mb-6">
+                  <div
+                    style={{
+                      background: `linear-gradient(to bottom right, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, ${FRONTEND_COLORS.WHITE})`,
+                      borderRadius: 16,
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                      padding: 32,
+                      marginTop: 32,
+                    }}
+                  >
+                    <h3
+                      style={{
+                        fontSize: 24,
+                        fontWeight: 700,
+                        color: FRONTEND_COLORS.GRAY_800,
+                        marginBottom: 24,
+                      }}
+                    >
                       Send us a Message
                     </h3>
-                    <form className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <form
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 24,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns:
+                            "repeat(auto-fit, minmax(200px, 1fr))",
+                          gap: 24,
+                        }}
+                      >
                         <div>
-                          <label className="block text-gray-700 font-semibold mb-2">
+                          <label
+                            style={{
+                              display: "block",
+                              color: FRONTEND_COLORS.GRAY_700,
+                              fontWeight: 600,
+                              marginBottom: 8,
+                              fontSize: 14,
+                            }}
+                          >
                             Full Name *
                           </label>
                           <input
                             type="text"
                             required
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent"
+                            style={{
+                              width: "100%",
+                              padding: "12px 16px",
+                              border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                              borderRadius: 8,
+                              fontSize: 14,
+                              outline: "none",
+                              transition: "all 0.3s",
+                            }}
+                            onFocus={(e) =>
+                              (e.target.style.borderColor =
+                                FRONTEND_COLORS.HEADER_LOGO_BG)
+                            }
+                            onBlur={(e) =>
+                              (e.target.style.borderColor =
+                                FRONTEND_COLORS.GRAY_300)
+                            }
                             placeholder="Enter your full name"
                           />
                         </div>
                         <div>
-                          <label className="block text-gray-700 font-semibold mb-2">
+                          <label
+                            style={{
+                              display: "block",
+                              color: FRONTEND_COLORS.GRAY_700,
+                              fontWeight: 600,
+                              marginBottom: 8,
+                              fontSize: 14,
+                            }}
+                          >
                             Email Address *
                           </label>
                           <input
                             type="email"
                             required
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent"
+                            style={{
+                              width: "100%",
+                              padding: "12px 16px",
+                              border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                              borderRadius: 8,
+                              fontSize: 14,
+                              outline: "none",
+                              transition: "all 0.3s",
+                            }}
+                            onFocus={(e) =>
+                              (e.target.style.borderColor =
+                                FRONTEND_COLORS.HEADER_LOGO_BG)
+                            }
+                            onBlur={(e) =>
+                              (e.target.style.borderColor =
+                                FRONTEND_COLORS.GRAY_300)
+                            }
                             placeholder="Enter your email"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-gray-700 font-semibold mb-2">
+                        <label
+                          style={{
+                            display: "block",
+                            color: FRONTEND_COLORS.GRAY_700,
+                            fontWeight: 600,
+                            marginBottom: 8,
+                            fontSize: 14,
+                          }}
+                        >
                           Phone Number
                         </label>
                         <input
                           type="tel"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent"
+                          style={{
+                            width: "100%",
+                            padding: "12px 16px",
+                            border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                            borderRadius: 8,
+                            fontSize: 14,
+                            outline: "none",
+                            transition: "all 0.3s",
+                          }}
+                          onFocus={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.HEADER_LOGO_BG)
+                          }
+                          onBlur={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.GRAY_300)
+                          }
                           placeholder="+44 123 456 7890"
                         />
                       </div>
                       <div>
-                        <label className="block text-gray-700 font-semibold mb-2">
+                        <label
+                          style={{
+                            display: "block",
+                            color: FRONTEND_COLORS.GRAY_700,
+                            fontWeight: 600,
+                            marginBottom: 8,
+                            fontSize: 14,
+                          }}
+                        >
                           Subject *
                         </label>
-                        <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent">
+                        <select
+                          style={{
+                            width: "100%",
+                            padding: "12px 16px",
+                            border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                            borderRadius: 8,
+                            fontSize: 14,
+                            outline: "none",
+                            transition: "all 0.3s",
+                            backgroundColor: FRONTEND_COLORS.WHITE,
+                          }}
+                          onFocus={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.HEADER_LOGO_BG)
+                          }
+                          onBlur={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.GRAY_300)
+                          }
+                        >
                           <option>General Inquiry</option>
                           <option>Booking Assistance</option>
                           <option>Service Feedback</option>
@@ -542,19 +972,64 @@ const Help = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-gray-700 font-semibold mb-2">
+                        <label
+                          style={{
+                            display: "block",
+                            color: FRONTEND_COLORS.GRAY_700,
+                            fontWeight: 600,
+                            marginBottom: 8,
+                            fontSize: 14,
+                          }}
+                        >
                           Message *
                         </label>
                         <textarea
                           rows="5"
                           required
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent"
+                          style={{
+                            width: "100%",
+                            padding: "12px 16px",
+                            border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                            borderRadius: 8,
+                            fontSize: 14,
+                            outline: "none",
+                            transition: "all 0.3s",
+                            fontFamily: "inherit",
+                            resize: "none",
+                          }}
+                          onFocus={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.HEADER_LOGO_BG)
+                          }
+                          onBlur={(e) =>
+                            (e.target.style.borderColor =
+                              FRONTEND_COLORS.GRAY_300)
+                          }
                           placeholder="Please describe your issue or question in detail..."
                         ></textarea>
                       </div>
                       <button
                         type="submit"
-                        className="w-full bg-[#C59D5F] text-white py-4 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300"
+                        style={{
+                          width: "100%",
+                          backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG,
+                          color: FRONTEND_COLORS.WHITE,
+                          padding: 16,
+                          borderRadius: 8,
+                          fontWeight: 600,
+                          border: "none",
+                          cursor: "pointer",
+                          transition: "all 0.3s",
+                          fontSize: 16,
+                        }}
+                        onMouseEnter={(e) =>
+                          (e.target.style.backgroundColor =
+                            FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                        }
+                        onMouseLeave={(e) =>
+                          (e.target.style.backgroundColor =
+                            FRONTEND_COLORS.HEADER_LOGO_BG)
+                        }
                       >
                         Send Message
                       </button>
@@ -563,11 +1038,25 @@ const Help = () => {
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-800 mb-6">
+                  <h3
+                    style={{
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: FRONTEND_COLORS.GRAY_800,
+                      marginBottom: 24,
+                    }}
+                  >
                     Visit Our Manchester Flagship
                   </h3>
-                  <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-                    <div className="h-96 w-full">
+                  <div
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.WHITE,
+                      borderRadius: 16,
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div style={{ height: "400px", width: "100%" }}>
                       <iframe
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2374.355646055203!2d-2.247226123027993!3d53.48138747223848!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487bb1c16ecb7cd7%3A0x35dcb3bed8a2f5f1!2sManchester%2C%20UK!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
                         width="100%"
@@ -579,11 +1068,26 @@ const Help = () => {
                         title="Manchester Salon Location"
                       ></iframe>
                     </div>
-                    <div className="p-6">
-                      <h4 className="text-xl font-bold text-gray-800 mb-4">
+                    <div style={{ padding: 24 }}>
+                      <h4
+                        style={{
+                          fontSize: 18,
+                          fontWeight: 700,
+                          color: FRONTEND_COLORS.GRAY_800,
+                          marginBottom: 16,
+                        }}
+                      >
                         Manchester City Centre Flagship
                       </h4>
-                      <div className="space-y-2 text-gray-600">
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 8,
+                          color: FRONTEND_COLORS.GRAY_600,
+                          fontSize: 14,
+                        }}
+                      >
                         <p>📍 12 King Street, Manchester M2 6AW</p>
                         <p>📞 +44 161 123 4567</p>
                         <p>🕒 Mon-Sat: 9AM-8PM, Sun: 10AM-6PM</p>
@@ -598,15 +1102,42 @@ const Help = () => {
           )}
 
           {activeTab === "locations" && (
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-12 text-center">
+            <div style={{ maxWidth: "1400px", margin: "0 auto" }}>
+              <h2
+                style={{
+                  fontSize: "clamp(28px, 5vw, 40px)",
+                  fontWeight: 800,
+                  color: FRONTEND_COLORS.GRAY_800,
+                  marginBottom: 48,
+                  textAlign: "center",
+                }}
+              >
                 Find Your Perfect Salon Experience
               </h2>
 
-              <div className="bg-white rounded-2xl shadow-lg p-8 mb-12">
-                <div className="flex items-center mb-6">
+              <div
+                style={{
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                  borderRadius: 16,
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                  padding: 32,
+                  marginBottom: 48,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    marginBottom: 24,
+                  }}
+                >
                   <svg
-                    className="w-8 h-8 text-[#C59D5F] mr-3"
+                    style={{
+                      width: 32,
+                      height: 32,
+                      color: FRONTEND_COLORS.HEADER_LOGO_BG,
+                      marginRight: 12,
+                    }}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -624,27 +1155,89 @@ const Help = () => {
                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  <h3 className="text-2xl font-bold text-gray-800">
+                  <h3
+                    style={{
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: FRONTEND_COLORS.GRAY_800,
+                    }}
+                  >
                     Global Salon Locator
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+                    gap: 24,
+                    marginBottom: 24,
+                  }}
+                >
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-2">
+                    <label
+                      style={{
+                        display: "block",
+                        color: FRONTEND_COLORS.GRAY_700,
+                        fontWeight: 600,
+                        marginBottom: 8,
+                        fontSize: 14,
+                      }}
+                    >
                       City, Postcode or Region
                     </label>
                     <input
                       type="text"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent"
+                      style={{
+                        width: "100%",
+                        padding: "12px 16px",
+                        border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                        borderRadius: 8,
+                        fontSize: 14,
+                        outline: "none",
+                        transition: "all 0.3s",
+                      }}
+                      onFocus={(e) =>
+                        (e.target.style.borderColor =
+                          FRONTEND_COLORS.HEADER_LOGO_BG)
+                      }
+                      onBlur={(e) =>
+                        (e.target.style.borderColor = FRONTEND_COLORS.GRAY_300)
+                      }
                       placeholder="e.g., Manchester, M2 6AW, or UK"
                     />
                   </div>
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-2">
+                    <label
+                      style={{
+                        display: "block",
+                        color: FRONTEND_COLORS.GRAY_700,
+                        fontWeight: 600,
+                        marginBottom: 8,
+                        fontSize: 14,
+                      }}
+                    >
                       Services Needed
                     </label>
-                    <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent">
+                    <select
+                      style={{
+                        width: "100%",
+                        padding: "12px 16px",
+                        border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                        borderRadius: 8,
+                        fontSize: 14,
+                        outline: "none",
+                        transition: "all 0.3s",
+                        backgroundColor: FRONTEND_COLORS.WHITE,
+                      }}
+                      onFocus={(e) =>
+                        (e.target.style.borderColor =
+                          FRONTEND_COLORS.HEADER_LOGO_BG)
+                      }
+                      onBlur={(e) =>
+                        (e.target.style.borderColor = FRONTEND_COLORS.GRAY_300)
+                      }
+                    >
                       <option>All Services</option>
                       <option>Haircut & Styling</option>
                       <option>Hair Coloring</option>
@@ -656,10 +1249,36 @@ const Help = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-2">
+                    <label
+                      style={{
+                        display: "block",
+                        color: FRONTEND_COLORS.GRAY_700,
+                        fontWeight: 600,
+                        marginBottom: 8,
+                        fontSize: 14,
+                      }}
+                    >
                       Salon Features
                     </label>
-                    <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C59D5F] focus:border-transparent">
+                    <select
+                      style={{
+                        width: "100%",
+                        padding: "12px 16px",
+                        border: `1px solid ${FRONTEND_COLORS.GRAY_300}`,
+                        borderRadius: 8,
+                        fontSize: 14,
+                        outline: "none",
+                        transition: "all 0.3s",
+                        backgroundColor: FRONTEND_COLORS.WHITE,
+                      }}
+                      onFocus={(e) =>
+                        (e.target.style.borderColor =
+                          FRONTEND_COLORS.HEADER_LOGO_BG)
+                      }
+                      onBlur={(e) =>
+                        (e.target.style.borderColor = FRONTEND_COLORS.GRAY_300)
+                      }
+                    >
                       <option>Any Features</option>
                       <option>Parking Available</option>
                       <option>Wheelchair Access</option>
@@ -671,29 +1290,108 @@ const Help = () => {
                   </div>
                 </div>
 
-                <button className="w-full bg-[#C59D5F] text-white py-4 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300 text-lg">
+                <button
+                  style={{
+                    width: "100%",
+                    backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG,
+                    color: FRONTEND_COLORS.WHITE,
+                    padding: 16,
+                    borderRadius: 8,
+                    fontWeight: 600,
+                    border: "none",
+                    cursor: "pointer",
+                    transition: "all 0.3s",
+                    fontSize: 16,
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.target.style.backgroundColor =
+                      FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                  }
+                  onMouseLeave={(e) =>
+                    (e.target.style.backgroundColor =
+                      FRONTEND_COLORS.HEADER_LOGO_BG)
+                  }
+                >
                   Search 40+ Salons Worldwide
                 </button>
               </div>
 
-              <div className="mb-12">
-                <h3 className="text-3xl font-bold text-gray-800 mb-8 text-center">
+              <div style={{ marginBottom: 48 }}>
+                <h3
+                  style={{
+                    fontSize: "clamp(24px, 5vw, 32px)",
+                    fontWeight: 800,
+                    color: FRONTEND_COLORS.GRAY_800,
+                    marginBottom: 32,
+                    textAlign: "center",
+                  }}
+                >
                   Manchester Locations
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                    gap: 32,
+                  }}
+                >
                   {manchesterSalons.map((salon, index) => (
                     <div
                       key={index}
-                      className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.WHITE,
+                        borderRadius: 16,
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                        overflow: "hidden",
+                        transition: "all 0.3s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow =
+                          "0 12px 24px rgba(0,0,0,0.12)";
+                        e.currentTarget.style.transform = "translateY(-8px)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow =
+                          "0 4px 12px rgba(0,0,0,0.08)";
+                        e.currentTarget.style.transform = "translateY(0)";
+                      }}
                     >
-                      <div className="p-6">
-                        <h4 className="text-xl font-bold text-gray-800 mb-3">
+                      <div style={{ padding: 24 }}>
+                        <h4
+                          style={{
+                            fontSize: 18,
+                            fontWeight: 700,
+                            color: FRONTEND_COLORS.GRAY_800,
+                            marginBottom: 12,
+                          }}
+                        >
                           {salon.name}
                         </h4>
-                        <div className="space-y-3 mb-4">
-                          <p className="text-gray-600 flex items-start">
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 12,
+                            marginBottom: 16,
+                          }}
+                        >
+                          <p
+                            style={{
+                              color: FRONTEND_COLORS.GRAY_600,
+                              display: "flex",
+                              alignItems: "flex-start",
+                              fontSize: 14,
+                            }}
+                          >
                             <svg
-                              className="w-5 h-5 text-[#C59D5F] mr-2 mt-0.5 flex-shrink-0"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                color: FRONTEND_COLORS.HEADER_LOGO_BG,
+                                marginRight: 8,
+                                marginTop: 2,
+                                flexShrink: 0,
+                              }}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -707,9 +1405,23 @@ const Help = () => {
                             </svg>
                             {salon.address}
                           </p>
-                          <p className="text-gray-600 flex items-start">
+                          <p
+                            style={{
+                              color: FRONTEND_COLORS.GRAY_600,
+                              display: "flex",
+                              alignItems: "flex-start",
+                              fontSize: 14,
+                            }}
+                          >
                             <svg
-                              className="w-5 h-5 text-[#C59D5F] mr-2 mt-0.5 flex-shrink-0"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                color: FRONTEND_COLORS.HEADER_LOGO_BG,
+                                marginRight: 8,
+                                marginTop: 2,
+                                flexShrink: 0,
+                              }}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -723,9 +1435,23 @@ const Help = () => {
                             </svg>
                             {salon.phone}
                           </p>
-                          <p className="text-gray-600 flex items-start">
+                          <p
+                            style={{
+                              color: FRONTEND_COLORS.GRAY_600,
+                              display: "flex",
+                              alignItems: "flex-start",
+                              fontSize: 14,
+                            }}
+                          >
                             <svg
-                              className="w-5 h-5 text-[#C59D5F] mr-2 mt-0.5 flex-shrink-0"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                color: FRONTEND_COLORS.HEADER_LOGO_BG,
+                                marginRight: 8,
+                                marginTop: 2,
+                                flexShrink: 0,
+                              }}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -740,15 +1466,35 @@ const Help = () => {
                             {salon.hours}
                           </p>
                         </div>
-                        <div className="mb-4">
-                          <h5 className="font-semibold text-gray-800 mb-2">
+                        <div style={{ marginBottom: 16 }}>
+                          <h5
+                            style={{
+                              fontWeight: 600,
+                              color: FRONTEND_COLORS.GRAY_800,
+                              marginBottom: 8,
+                              fontSize: 14,
+                            }}
+                          >
                             Services:
                           </h5>
-                          <div className="flex flex-wrap gap-1">
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: 4,
+                            }}
+                          >
                             {salon.services.map((service, i) => (
                               <span
                                 key={i}
-                                className="bg-[#F7E9E3] text-gray-700 px-2 py-1 rounded text-sm"
+                                style={{
+                                  backgroundColor:
+                                    FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG,
+                                  color: FRONTEND_COLORS.GRAY_700,
+                                  padding: "6px 12px",
+                                  borderRadius: 4,
+                                  fontSize: 12,
+                                }}
                               >
                                 {service}
                               </span>
@@ -756,14 +1502,33 @@ const Help = () => {
                           </div>
                         </div>
                         <div>
-                          <h5 className="font-semibold text-gray-800 mb-2">
+                          <h5
+                            style={{
+                              fontWeight: 600,
+                              color: FRONTEND_COLORS.GRAY_800,
+                              marginBottom: 8,
+                              fontSize: 14,
+                            }}
+                          >
                             Features:
                           </h5>
-                          <div className="flex flex-wrap gap-1">
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: 4,
+                            }}
+                          >
                             {salon.features.map((feature, i) => (
                               <span
                                 key={i}
-                                className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-sm"
+                                style={{
+                                  backgroundColor: FRONTEND_COLORS.GRAY_100,
+                                  color: FRONTEND_COLORS.GRAY_600,
+                                  padding: "6px 12px",
+                                  borderRadius: 4,
+                                  fontSize: 12,
+                                }}
                               >
                                 {feature}
                               </span>
@@ -771,8 +1536,34 @@ const Help = () => {
                           </div>
                         </div>
                       </div>
-                      <div className="border-t border-gray-100 p-4">
-                        <button className="w-full bg-[#C59D5F] text-white py-2 rounded-lg font-semibold hover:bg-[#b38d4f] transition-colors duration-300">
+                      <div
+                        style={{
+                          borderTop: `1px solid ${FRONTEND_COLORS.GRAY_100}`,
+                          padding: 16,
+                        }}
+                      >
+                        <button
+                          style={{
+                            width: "100%",
+                            backgroundColor: FRONTEND_COLORS.HEADER_LOGO_BG,
+                            color: FRONTEND_COLORS.WHITE,
+                            padding: 12,
+                            borderRadius: 8,
+                            fontWeight: 600,
+                            border: "none",
+                            cursor: "pointer",
+                            transition: "all 0.3s",
+                            fontSize: 14,
+                          }}
+                          onMouseEnter={(e) =>
+                            (e.target.style.backgroundColor =
+                              FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                          }
+                          onMouseLeave={(e) =>
+                            (e.target.style.backgroundColor =
+                              FRONTEND_COLORS.HEADER_LOGO_BG)
+                          }
+                        >
                           Book This Location
                         </button>
                       </div>
@@ -781,37 +1572,72 @@ const Help = () => {
                 </div>
               </div>
 
-              <div className="text-center bg-gradient-to-r from-[#F7E9E3] to-white rounded-2xl p-8">
-                <h3 className="text-2xl font-bold text-gray-800 mb-4">
+              <div
+                style={{
+                  textAlign: "center",
+                  background: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, ${FRONTEND_COLORS.WHITE})`,
+                  borderRadius: 16,
+                  padding: 32,
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: 24,
+                    fontWeight: 800,
+                    color: FRONTEND_COLORS.GRAY_800,
+                    marginBottom: 16,
+                  }}
+                >
                   Global Presence
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p
+                  style={{
+                    color: FRONTEND_COLORS.GRAY_600,
+                    marginBottom: 24,
+                    fontSize: 16,
+                    lineHeight: 1.6,
+                  }}
+                >
                   With 40+ salons across 15 countries, we bring world-class
                   grooming experiences to major cities worldwide.
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div className="bg-white p-4 rounded-lg shadow">
-                    <div className="font-semibold text-[#C59D5F]">
-                      United Kingdom
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                    gap: 16,
+                  }}
+                >
+                  {[
+                    { title: "United Kingdom", count: "8 Locations" },
+                    { title: "United States", count: "12 Locations" },
+                    { title: "Canada", count: "5 Locations" },
+                    { title: "Australia", count: "4 Locations" },
+                  ].map((location, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.WHITE,
+                        padding: 16,
+                        borderRadius: 8,
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+                        fontSize: 14,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          color: FRONTEND_COLORS.HEADER_LOGO_BG,
+                          marginBottom: 4,
+                        }}
+                      >
+                        {location.title}
+                      </div>
+                      <div style={{ color: FRONTEND_COLORS.GRAY_600 }}>
+                        {location.count}
+                      </div>
                     </div>
-                    <div className="text-gray-600">8 Locations</div>
-                  </div>
-                  <div className="bg-white p-4 rounded-lg shadow">
-                    <div className="font-semibold text-[#C59D5F]">
-                      United States
-                    </div>
-                    <div className="text-gray-600">12 Locations</div>
-                  </div>
-                  <div className="bg-white p-4 rounded-lg shadow">
-                    <div className="font-semibold text-[#C59D5F]">Canada</div>
-                    <div className="text-gray-600">5 Locations</div>
-                  </div>
-                  <div className="bg-white p-4 rounded-lg shadow">
-                    <div className="font-semibold text-[#C59D5F]">
-                      Australia
-                    </div>
-                    <div className="text-gray-600">4 Locations</div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>

@@ -1,87 +1,100 @@
 import React from "react";
+import { FRONTEND_COLORS } from "../../../config/frontendColors";
+import { FaHeart, FaPalette, FaUsers } from "react-icons/fa";
 
 const PrivateHuman = () => {
+  const sections = [
+    {
+      id: 1,
+      title: "The Human Touch of Beauty",
+      icon: FaHeart,
+      text: "Every gathering at our salon is more than just a service — it's a shared experience of care, connection, and confidence. Our expert stylists bring warmth and skill to every touch, ensuring your group leaves glowing inside and out.",
+      image: "/groups/group3.jpg",
+      imageFirst: true,
+    },
+    {
+      id: 2,
+      title: "Make It Your Own",
+      icon: FaPalette,
+      text: "Whether it's Bespoke Nail Art, adding vinyls to our windows or using our kiosks and iPads to add that personal touch, we offer a flexible event service with you in mind.",
+      image: "/groups/group5.jpg",
+      imageFirst: false,
+    },
+    {
+      id: 3,
+      title: "Why Saloon & Nails",
+      icon: FaUsers,
+      text: "Every gathering at our salon is more than just a service — it's a shared experience of care, connection, and confidence. Our expert stylists bring warmth and skill to every touch, ensuring your group leaves glowing inside and out.",
+      image: "/groups/group4.jpg",
+      imageFirst: true,
+    },
+  ];
+
   return (
-    <section className="bg-[#FFFFFF] py-16 px-6">
-      {/* Main Container */}
-      <div className="max-w-7xl mx-auto flex flex-col gap-10 ">
-        {/* Grid Section */}
-        <div className="mx-9 grid md:grid-cols-2 gap-10 items-center mb-4">
-          {/* Left Image */}
-          <div className="relative">
-            <img
-              src="/groups/group3.jpg" 
-              alt="Salon Group Experience"
-              className="w-full h-[500px] bg-cover rounded-2xl shadow-md"
-            />
-            {/* <div className="absolute inset-0 bg-[#F7E9E3]/20 rounded-2xl"></div> */}
-          </div>
+    <section
+      className="py-20 px-6"
+      style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+    >
+      <div className="max-w-7xl mx-auto flex flex-col gap-20">
+        {sections.map((section) => {
+          const Icon = section.icon;
+          return (
+            <div
+              key={section.id}
+              className="grid md:grid-cols-2 gap-12 items-center"
+            >
+              {/* Image */}
+              <div
+                className={`relative group ${!section.imageFirst ? "md:order-2" : ""}`}
+              >
+                <div
+                  className="absolute inset-0 rounded-3xl blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"
+                  style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                ></div>
+                <img
+                  src={section.image}
+                  alt={section.title}
+                  className="w-full h-[500px] object-cover rounded-3xl shadow-xl group-hover:shadow-2xl transition-all duration-500 relative z-10"
+                />
+              </div>
 
-          {/* Right Text */}
-          <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-[#3D3D3D] mb-4 tracking-widest">
-              The Human Touch of Beauty
-            </h2>
-            <p className="text-[#3D3D3D]/90 text-base md:text-lg leading-relaxed">
-              Every gathering at our salon is more than just a service — it’s a
-              shared experience of care, connection, and confidence. Our expert
-              stylists bring warmth and skill to every touch, ensuring your
-              group leaves glowing inside and out.
-            </p>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto flex flex-col gap-12">
-          {/* Grid Section */}
-          <div className=" mx-9 my-4 grid md:grid-cols-2 gap-10 items-center mb-4">
-            {/* Left Text */}
-            <div>
-              <h2 className="text-3xl md:text-4xl font-semibold text-[#3D3D3D] mb-4 tracking-widest">
-                MAKE IT YOUR OWN
-              </h2>
-              <p className="text-[#3D3D3D]/90 text-base md:text-lg leading-relaxed">
-                Whether its Bespoke Nail Art, adding vinyls to our windows or
-                using our kiosks and iPads to add that personal touch, we offer
-                a flexible event service with you in mind.
-              </p>
+              {/* Text */}
+              <div className={section.imageFirst ? "" : "md:order-1"}>
+                <div className="flex items-center gap-4 mb-6">
+                  <div
+                    className="p-4 rounded-2xl"
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT,
+                    }}
+                  >
+                    <Icon
+                      size={28}
+                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                    />
+                  </div>
+                  <h2
+                    className="text-4xl md:text-5xl font-bold tracking-tight"
+                    style={{ color: FRONTEND_COLORS.GRAY_900 }}
+                  >
+                    {section.title}
+                  </h2>
+                </div>
+                <p
+                  className="text-lg md:text-xl leading-relaxed"
+                  style={{ color: FRONTEND_COLORS.GRAY_600 }}
+                >
+                  {section.text}
+                </p>
+                <div className="mt-8 flex gap-4">
+                  <div
+                    className="w-2 h-16 rounded-full"
+                    style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                  ></div>
+                </div>
+              </div>
             </div>
-
-            {/* Right Image */}
-            <div className="relative">
-              <img
-                src="/groups/group5.jpg"
-                alt="Salon Experience"
-                className="w-full h-[500px] object-cover rounded-2xl shadow-md"
-              />
-              {/* <div className="absolute inset-0 bg-[#F7E9E3]/20 rounded-2xl"></div> */}
-            </div>
-          </div>
-        </div>
-
-        {/* Grid Section */}
-        <div className="mx-9 grid md:grid-cols-2 gap-10 items-center mb-4">
-          {/* Left Image */}
-          <div className="relative">
-            <img
-              src="/groups/group4.jpg"
-              alt="Salon Group Experience"
-              className="w-full h-[500px] bg-cover rounded-2xl shadow-md"
-            />
-            {/* <div className="absolute inset-0 bg-[#F7E9E3]/20 rounded-2xl"></div> */}
-          </div>
-
-          {/* Right Text */}
-          <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-[#3D3D3D] mb-4 tracking-widest">
-              Why Saloon & Nails
-            </h2>
-            <p className="text-[#3D3D3D]/90 text-base md:text-lg leading-relaxed">
-              Every gathering at our salon is more than just a service — it’s a
-              shared experience of care, connection, and confidence. Our expert
-              stylists bring warmth and skill to every touch, ensuring your
-              group leaves glowing inside and out.
-            </p>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </section>
   );

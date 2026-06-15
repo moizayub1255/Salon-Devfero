@@ -1,4 +1,5 @@
 import React from "react";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const FindUs = () => {
   const openingHours = [
@@ -12,12 +13,58 @@ const FindUs = () => {
   ];
 
   return (
-    <section className="relative bg-gradient-to-b from-[#F7E9E3] via-[#fffaf7] to-white">
+    <section
+      style={{
+        position: "relative",
+        background: `linear-gradient(to bottom, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, #fffaf7, ${FRONTEND_COLORS.WHITE})`,
+      }}
+    >
       {/* Decorative background */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#C59D5F]/20 blur-3xl" />
-        <div className="absolute -bottom-32 -right-24 w-80 h-80 rounded-full bg-pink-200/25 blur-3xl" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full bg-white/40 blur-3xl" />
+      <div
+        style={{
+          pointerEvents: "none",
+          position: "absolute",
+          inset: 0,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: "-96px",
+            left: "-96px",
+            width: "288px",
+            height: "288px",
+            borderRadius: "50%",
+            backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+            filter: "blur(96px)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-128px",
+            right: "-96px",
+            width: "320px",
+            height: "320px",
+            borderRadius: "50%",
+            backgroundColor: "rgba(236, 122, 177, 0.25)",
+            filter: "blur(96px)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: "33.333%",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "640px",
+            height: "640px",
+            borderRadius: "50%",
+            backgroundColor: "rgba(255, 255, 255, 0.4)",
+            filter: "blur(96px)",
+          }}
+        />
       </div>
 
       <div className="relative">
@@ -26,18 +73,42 @@ const FindUs = () => {
           <div className="container mx-auto px-4">
             <div className="flex flex-col items-center text-center">
               {/* <div className="inline-flex items-center gap-2 bg-white/70 backdrop-blur px-4 py-2 rounded-full border border-white/60 shadow-sm">
-                <span className="inline-flex w-2 h-2 rounded-full bg-[#C59D5F]" />
-                <span className="text-sm font-semibold tracking-wide text-[#2c2c2c]">
+                <span style={{ display: 'inline-flex', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }} />
+                <span style={{ fontSize: '14px', fontWeight: 600, letterSpacing: '0.05em', color: FRONTEND_COLORS.GRAY_700 }}>
                   Visit our Manchester salon
                 </span>
               </div> */}
 
-              <h1 className="mt-5 text-4xl lg:text-6xl font-black text-[#2c2c2c] leading-tight tracking-tight">
+              <h1
+                style={{
+                  marginTop: "20px",
+                  fontSize: "clamp(32px, 8vw, 48px)",
+                  fontWeight: 900,
+                  color: FRONTEND_COLORS.GRAY_700,
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.02em",
+                }}
+              >
                 How to find us?
               </h1>
-              <div className="mt-4 w-24 h-1.5 bg-[#C59D5F] rounded-full" />
+              <div
+                style={{
+                  marginTop: "16px",
+                  width: "96px",
+                  height: "6px",
+                  backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                  borderRadius: "9999px",
+                }}
+              />
 
-              <p className="mt-6 text-lg text-gray-600 max-w-2xl">
+              <p
+                style={{
+                  marginTop: "24px",
+                  fontSize: "18px",
+                  color: FRONTEND_COLORS.GRAY_500,
+                  maxWidth: "672px",
+                }}
+              >
                 Visit our luxurious salon in the heart of Manchester for an
                 unforgettable beauty experience.
               </p>
@@ -53,9 +124,26 @@ const FindUs = () => {
               {/* Address card */}
               <div className="group bg-white/70 backdrop-blur rounded-3xl border border-white/70 shadow-[0_18px_60px_-35px_rgba(0,0,0,0.45)] hover:shadow-[0_22px_70px_-38px_rgba(0,0,0,0.55)] transition-shadow p-7 lg:p-8">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-full bg-[#F7E9E3] border border-[#C59D5F]/25 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <div
+                    style={{
+                      width: "48px",
+                      height: "48px",
+                      borderRadius: "50%",
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG,
+                      border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}40`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      boxShadow: FRONTEND_COLORS.SHADOW_SM,
+                    }}
+                  >
                     <svg
-                      className="w-6 h-6 text-[#C59D5F]"
+                      style={{
+                        width: "24px",
+                        height: "24px",
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -75,17 +163,42 @@ const FindUs = () => {
                     </svg>
                   </div>
 
-                  <div className="min-w-0">
-                    <h2 className="text-2xl font-bold text-[#2c2c2c] mb-1">
+                  <div style={{ minWidth: 0 }}>
+                    <h2
+                      style={{
+                        fontSize: "24px",
+                        fontWeight: "bold",
+                        color: FRONTEND_COLORS.GRAY_700,
+                        marginBottom: "4px",
+                      }}
+                    >
                       Janea Nails & Beauty
                     </h2>
-                    <p className="text-gray-700 text-lg leading-relaxed">
+                    <p
+                      style={{
+                        color: FRONTEND_COLORS.GRAY_600,
+                        fontSize: "18px",
+                        lineHeight: 1.6,
+                      }}
+                    >
                       15-17 Chapel Walks, Manchester M2 1HN
                     </p>
 
-                    <div className="mt-5 flex items-center gap-3 text-gray-800">
+                    <div
+                      style={{
+                        marginTop: "20px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "12px",
+                        color: FRONTEND_COLORS.GRAY_600,
+                      }}
+                    >
                       <svg
-                        className="w-5 h-5 text-[#C59D5F]"
+                        style={{
+                          width: "20px",
+                          height: "20px",
+                          color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        }}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -110,10 +223,35 @@ const FindUs = () => {
 
               {/* Opening hours card */}
               <div className="bg-white/70 backdrop-blur rounded-3xl border border-white/70 shadow-[0_14px_50px_-40px_rgba(0,0,0,0.45)] p-7 lg:p-8">
-                <h3 className="text-2xl font-bold text-[#2c2c2c] mb-5 flex items-center gap-3">
-                  <span className="inline-flex w-10 h-10 rounded-2xl bg-[#F7E9E3] border border-[#C59D5F]/20 items-center justify-center">
+                <h3
+                  style={{
+                    fontSize: "24px",
+                    fontWeight: "bold",
+                    color: FRONTEND_COLORS.GRAY_700,
+                    marginBottom: "20px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      width: "40px",
+                      height: "40px",
+                      borderRadius: "16px",
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG,
+                      border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
                     <svg
-                      className="w-6 h-6 text-[#C59D5F]"
+                      style={{
+                        width: "24px",
+                        height: "24px",
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -137,20 +275,24 @@ const FindUs = () => {
                         className="flex items-center justify-between py-3.5 px-5"
                       >
                         <span
-                          className={`font-semibold ${
-                            item.day === "Sunday"
-                              ? "text-red-500"
-                              : "text-gray-800"
-                          }`}
+                          style={{
+                            fontWeight: 600,
+                            color:
+                              item.day === "Sunday"
+                                ? "#ef4444"
+                                : FRONTEND_COLORS.GRAY_800,
+                          }}
                         >
                           {item.day}
                         </span>
                         <span
-                          className={`font-bold ${
-                            item.hours === "CLOSED"
-                              ? "text-red-500"
-                              : "text-[#C59D5F]"
-                          }`}
+                          style={{
+                            fontWeight: 700,
+                            color:
+                              item.hours === "CLOSED"
+                                ? "#ef4444"
+                                : FRONTEND_COLORS.PRIMARY_ACCENT,
+                          }}
                         >
                           {item.hours}
                         </span>
@@ -170,7 +312,15 @@ const FindUs = () => {
               {/* Map */}
               <div className="bg-white/70 backdrop-blur rounded-3xl border border-white/70 shadow-[0_14px_55px_-45px_rgba(0,0,0,0.45)] overflow-hidden">
                 <div className="p-3 bg-gradient-to-r from-[#C59D5F]/20 via-white/40 to-transparent">
-                  <div className="h-96 lg:h-[440px] rounded-2xl overflow-hidden border border-[#C59D5F]/20 shadow-sm">
+                  <div
+                    style={{
+                      height: "384px",
+                      borderRadius: "16px",
+                      overflow: "hidden",
+                      border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+                      boxShadow: FRONTEND_COLORS.SHADOW_SM,
+                    }}
+                  >
                     <iframe
                       src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d151986.11818208304!2d-2.3882716442229968!3d53.47233644543175!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487a4d4c5226f5db%3A0xd9be143804fe6baa!2sManchester%2C%20UK!5e0!3m2!1sen!2s!4v1760720054307!5m2!1sen!2s"
                       width="100%"
@@ -195,14 +345,54 @@ const FindUs = () => {
               {/* Rating / brand card */}
               <div className="relative bg-white/70 backdrop-blur rounded-3xl border border-white/70 shadow-[0_14px_55px_-45px_rgba(0,0,0,0.45)] p-7 lg:p-8 overflow-hidden">
                 {/* Decorative blobs */}
-                <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-[#C59D5F]/25 blur-2xl" />
-                <div className="pointer-events-none absolute -bottom-16 -left-16 w-52 h-52 rounded-full bg-pink-200/30 blur-2xl" />
+                <div
+                  style={{
+                    pointerEvents: "none",
+                    position: "absolute",
+                    top: "-64px",
+                    right: "-64px",
+                    width: "176px",
+                    height: "176px",
+                    borderRadius: "50%",
+                    backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}40`,
+                    filter: "blur(32px)",
+                  }}
+                />
+                <div
+                  style={{
+                    pointerEvents: "none",
+                    position: "absolute",
+                    bottom: "-64px",
+                    left: "-64px",
+                    width: "208px",
+                    height: "208px",
+                    borderRadius: "50%",
+                    backgroundColor: "rgba(236, 122, 177, 0.48)",
+                    filter: "blur(32px)",
+                  }}
+                />
 
                 <div className="relative">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-[#F7E9E3] border border-[#C59D5F]/20 rounded-full flex items-center justify-center">
+                    <div
+                      style={{
+                        width: "48px",
+                        height: "48px",
+                        backgroundColor:
+                          FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG,
+                        border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}33`,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
                       <svg
-                        className="w-6 h-6 text-[#C59D5F]"
+                        style={{
+                          width: "24px",
+                          height: "24px",
+                          color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        }}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -217,7 +407,13 @@ const FindUs = () => {
                     </div>
 
                     <div>
-                      <h4 className="text-xl font-bold text-[#2c2c2c]">
+                      <h4
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "bold",
+                          color: FRONTEND_COLORS.GRAY_700,
+                        }}
+                      >
                         Jones Nails & Beauty
                       </h4>
                       <p className="text-gray-600">
@@ -227,10 +423,23 @@ const FindUs = () => {
                   </div>
 
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center gap-0.5 text-[#C59D5F]">
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2px",
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                    >
                       {"★".repeat(5)}
                     </div>
-                    <span className="text-lg font-extrabold text-[#2c2c2c]">
+                    <span
+                      style={{
+                        fontSize: "18px",
+                        fontWeight: 900,
+                        color: FRONTEND_COLORS.GRAY_700,
+                      }}
+                    >
                       4.6
                     </span>
                     <span className="text-gray-500 text-sm">(240 reviews)</span>
@@ -241,7 +450,13 @@ const FindUs = () => {
                     services in the heart of Manchester city center.
                   </p>
 
-                  <div className="mt-5 h-px bg-gradient-to-r from-[#C59D5F]/0 via-[#C59D5F]/40 to-[#C59D5F]/0" />
+                  <div
+                    style={{
+                      marginTop: "20px",
+                      height: "1px",
+                      background: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT}00, ${FRONTEND_COLORS.PRIMARY_ACCENT}66, ${FRONTEND_COLORS.PRIMARY_ACCENT}00)`,
+                    }}
+                  />
                 </div>
               </div>
             </div>

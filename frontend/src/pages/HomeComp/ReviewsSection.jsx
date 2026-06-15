@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const ReviewsSection = () => {
   const reviews = [
@@ -62,13 +63,33 @@ const ReviewsSection = () => {
   const duplicatedRow2 = [...row2Reviews, ...row2Reviews];
 
   return (
-    <section className="py-16 bg-gradient-to-br from-white to-[#F7E9E3] overflow-hidden">
+    <section
+      style={{
+        padding: "64px 16px",
+        background: `linear-gradient(to bottom right, ${FRONTEND_COLORS.WHITE}, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG})`,
+        overflow: "hidden",
+      }}
+    >
       <div className="container mx-auto px-4 mb-12">
         <div className="text-center mb-12 lg:mb-16">
-          <h1 className="text-4xl lg:text-5xl font-bold text-[#3D3D3D] mb-4">
+          <h1
+            style={{
+              fontSize: "clamp(32px, 5vw, 48px)",
+              fontWeight: "bold",
+              color: "#3D3D3D",
+              marginBottom: "16px",
+            }}
+          >
             Client Reviews
           </h1>
-          <div className="w-20 h-1 bg-[#C59D5F] mx-auto"></div>
+          <div
+            style={{
+              width: "80px",
+              height: "4px",
+              backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+              margin: "0 auto",
+            }}
+          ></div>
           <p className="text-gray-500 mt-4 max-w-2xl mx-auto">
             What our clients say about their experience
           </p>
@@ -77,9 +98,31 @@ const ReviewsSection = () => {
 
       {/* Row 1 - Right to Left */}
       <div className="relative mb-8 overflow-hidden">
-        <div className="absolute left-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-r from-[#F7E9E3] to-transparent pointer-events-none"></div>
-        <div className="absolute right-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-l from-[#F7E9E3] to-transparent pointer-events-none"></div>
-        
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: "128px",
+            zIndex: 10,
+            background: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, transparent)`,
+            pointerEvents: "none",
+          }}
+        ></div>
+        <div
+          style={{
+            position: "absolute",
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: "128px",
+            zIndex: 10,
+            background: `linear-gradient(to left, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, transparent)`,
+            pointerEvents: "none",
+          }}
+        ></div>
+
         <div className="animate-scroll-right-to-left inline-flex gap-6">
           {duplicatedRow1.map((review, idx) => (
             <div
@@ -92,7 +135,12 @@ const ReviewsSection = () => {
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}
-                      className="w-4 h-4 text-[#C59D5F] fill-current"
+                      style={{
+                        width: "16px",
+                        height: "16px",
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        fill: "currentColor",
+                      }}
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                     >
@@ -120,9 +168,31 @@ const ReviewsSection = () => {
 
       {/* Row 2 - Left to Right */}
       <div className="relative overflow-hidden">
-        <div className="absolute left-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-r from-[#F7E9E3] to-transparent pointer-events-none"></div>
-        <div className="absolute right-0 top-0 bottom-0 w-32 z-10 bg-gradient-to-l from-[#F7E9E3] to-transparent pointer-events-none"></div>
-        
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: "128px",
+            zIndex: 10,
+            background: `linear-gradient(to right, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, transparent)`,
+            pointerEvents: "none",
+          }}
+        ></div>
+        <div
+          style={{
+            position: "absolute",
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: "128px",
+            zIndex: 10,
+            background: `linear-gradient(to left, ${FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT_BG}, transparent)`,
+            pointerEvents: "none",
+          }}
+        ></div>
+
         <div className="animate-scroll-left-to-right inline-flex gap-6">
           {duplicatedRow2.map((review, idx) => (
             <div
@@ -135,7 +205,12 @@ const ReviewsSection = () => {
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}
-                      className="w-4 h-4 text-[#C59D5F] fill-current"
+                      style={{
+                        width: "16px",
+                        height: "16px",
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                        fill: "currentColor",
+                      }}
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 20 20"
                     >

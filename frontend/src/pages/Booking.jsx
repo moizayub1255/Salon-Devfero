@@ -351,7 +351,6 @@ const Booking = () => {
                       e.target.style.borderColor = "#d1d5db";
                     }}
                   >
-                  >
                     <option value="">Choose a stylist</option>
                     {(() => {
                       const selectedService = services.find(
@@ -498,7 +497,7 @@ const Booking = () => {
                 type="submit"
                 className="inline-flex items-center px-10 py-3 text-base font-bold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
-                Complete Booking
+                Book Appointment
               </button>
             </div>
           </form>

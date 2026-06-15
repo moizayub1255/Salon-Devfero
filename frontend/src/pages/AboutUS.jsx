@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Layout from "../components/Layout";
-import { THEME } from "../config/theme";
+import { FRONTEND_COLORS } from "../config/frontendColors";
 import ServicesGrid from "./HomeComp/ServicesGrid";
 
 const AboutUs = () => {
@@ -226,8 +226,8 @@ const AboutUs = () => {
     "Premium Product Certification",
   ];
 
-  const ACCENT = "#ebeddf";
-  const ACCENT_DARK = "#ebeddf";
+  const ACCENT = FRONTEND_COLORS.PRIMARY_ACCENT;
+  const ACCENT_DARK = FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
 
   return (
     <Layout>
@@ -236,8 +236,7 @@ const AboutUs = () => {
         <div
           className="absolute inset-0"
           style={{
-            background:
-              "linear-gradient(135deg, ##ebeddf, #ebeddf, #ebeddf)",
+            background: `linear-gradient(135deg, ${FRONTEND_COLORS.GRAY_50}, ${FRONTEND_COLORS.GRAY_50}, ${FRONTEND_COLORS.GRAY_50})`,
           }}
         />
 
@@ -252,7 +251,9 @@ const AboutUs = () => {
           />
           <div
             className="absolute top-40 right-20 w-64 h-64 rounded-full blur-3xl"
-            style={{ backgroundColor: "rgba(197,157,95,0.35)" }}
+            style={{
+              backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}59`,
+            }}
           />
         </div>
 
@@ -311,7 +312,12 @@ const AboutUs = () => {
             </div>
 
             <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-tr from-[rgba(197,157,95,0.35)] via-transparent to-transparent rounded-[2rem] blur-2xl" />
+              <div
+                className="absolute -inset-4 bg-gradient-to-tr from-[rgba(197,157,95,0.35)] via-transparent to-transparent rounded-[2rem] blur-2xl"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}59 0%, transparent 50%, transparent 100%)`,
+                }}
+              />
               <div className="relative rounded-[2rem] overflow-hidden border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl">
                 <div
                   className="h-80 sm:h-96 bg-cover bg-center"
@@ -372,7 +378,7 @@ const AboutUs = () => {
       <section
         className="py-16 text-white"
         style={{
-          background: `linear-gradient(135deg, #000000, #1a1a1a)`,
+          background: `linear-gradient(135deg, ${FRONTEND_COLORS.BLACK}, ${FRONTEND_COLORS.GRAY_900})`,
         }}
       >
         <div className="container mx-auto px-4">
@@ -381,7 +387,7 @@ const AboutUs = () => {
               <div key={index} className="text-center">
                 <div
                   className="text-4xl md:text-5xl font-bold mb-2"
-                  style={{ color: "#C59D5F" }}
+                  style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 >
                   {stat.number}
                 </div>
@@ -394,17 +400,22 @@ const AboutUs = () => {
       </section>
 
       {/* MISSION & VISION */}
-      <section className="py-24" style={{ backgroundColor: "#FFFFFF" }}>
+      <section
+        className="py-24"
+        style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="space-y-8">
               <div>
                 <div
                   className="inline-block mb-4 px-4 py-2 rounded-full"
-                  style={{ backgroundColor: `#C59D5F20` }}
+                  style={{
+                    backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+                  }}
                 >
                   <span
-                    style={{ color: "#C59D5F" }}
+                    style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                     className="font-semibold text-sm"
                   >
                     OUR MISSION
@@ -426,16 +437,18 @@ const AboutUs = () => {
               <div
                 className="p-8 rounded-2xl border-l-4"
                 style={{
-                  backgroundColor: "#F8F8F8",
-                  borderLeftColor: "#C59D5F",
+                  backgroundColor: FRONTEND_COLORS.GRAY_100,
+                  borderLeftColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
                 }}
               >
                 <div
                   className="inline-block mb-4 px-4 py-2 rounded-full"
-                  style={{ backgroundColor: `#C59D5F20` }}
+                  style={{
+                    backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+                  }}
                 >
                   <span
-                    style={{ color: "#C59D5F" }}
+                    style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                     className="font-semibold text-sm"
                   >
                     OUR VISION
@@ -474,15 +487,20 @@ const AboutUs = () => {
       </section>
 
       {/* WHY CHOOSE US */}
-      <section className="py-24" style={{ backgroundColor: "#FFFFFF" }}>
+      <section
+        className="py-24"
+        style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
-              style={{ backgroundColor: `#C59D5F20` }}
+              style={{
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+              }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 WHY CHOOSE US
@@ -502,13 +520,16 @@ const AboutUs = () => {
                 key={index}
                 className="p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
                 style={{
-                  backgroundColor: "#F8F8F8",
-                  border: `1px solid #C59D5F40`,
+                  backgroundColor: FRONTEND_COLORS.GRAY_100,
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
                 }}
               >
                 <div
                   className="inline-block px-3 py-1 rounded-full mb-4"
-                  style={{ backgroundColor: "#C59D5F", color: "white" }}
+                  style={{
+                    backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
+                    color: FRONTEND_COLORS.WHITE,
+                  }}
                 >
                   <span className="text-lg font-bold">{index + 1}</span>
                 </div>
@@ -525,15 +546,20 @@ const AboutUs = () => {
       </section>
 
       {/* CORE VALUES */}
-      <section className="py-24" style={{ backgroundColor: "#F5F5F5" }}>
+      <section
+        className="py-24"
+        style={{ backgroundColor: FRONTEND_COLORS.GRAY_50 }}
+      >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
-              style={{ backgroundColor: `#C59D5F20` }}
+              style={{
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+              }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 OUR VALUES
@@ -554,8 +580,8 @@ const AboutUs = () => {
                 key={index}
                 className="flex items-start space-x-6 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group"
                 style={{
-                  background: `linear-gradient(135deg, #FFFFFF, #F8F8F8)`,
-                  border: `1px solid #C59D5F40`,
+                  background: `linear-gradient(135deg, ${FRONTEND_COLORS.WHITE}, ${FRONTEND_COLORS.GRAY_100})`,
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-8px)";
@@ -566,7 +592,9 @@ const AboutUs = () => {
               >
                 <div
                   className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-white text-lg"
-                  style={{ backgroundColor: "#C59D5F" }}
+                  style={{
+                    backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
+                  }}
                 >
                   {index + 1}
                 </div>
@@ -585,15 +613,20 @@ const AboutUs = () => {
       </section>
 
       {/* TIMELINE */}
-      <section className="py-24" style={{ backgroundColor: "#FFFFFF" }}>
+      <section
+        className="py-24"
+        style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
-              style={{ backgroundColor: `#C59D5F20` }}
+              style={{
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+              }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 OUR JOURNEY
@@ -610,21 +643,25 @@ const AboutUs = () => {
                 <div className="flex flex-col items-center">
                   <div
                     className="w-16 h-16 rounded-full flex items-center justify-center text-lg font-bold text-black shadow-lg"
-                    style={{ backgroundColor: "#C59D5F" }}
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
+                    }}
                   >
                     {index + 1}
                   </div>
                   {index < timeline.length - 1 && (
                     <div
                       className="w-1 h-20 mt-4"
-                      style={{ backgroundColor: "#C59D5F" }}
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
+                      }}
                     ></div>
                   )}
                 </div>
                 <div className="pt-2">
                   <div
                     className="text-2xl font-bold"
-                    style={{ color: "#C59D5F" }}
+                    style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                   >
                     {item.year}
                   </div>
@@ -640,15 +677,15 @@ const AboutUs = () => {
       </section>
 
       {/* LEADERSHIP TEAM */}
-      {/* <section className="py-24" style={{ backgroundColor: "#F5F5F5" }}>
+      {/* <section className="py-24" style={{ backgroundColor: FRONTEND_COLORS.GRAY_50 }}>
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
-              style={{ backgroundColor: `#C59D5F20` }}
+              style={{ backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20` }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 OUR TEAM
@@ -674,8 +711,8 @@ const AboutUs = () => {
                 <div
                   className="rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-4"
                   style={{
-                    backgroundColor: "#FFFFFF",
-                    border: `1px solid #C59D5F40`,
+                    backgroundColor: FRONTEND_COLORS.WHITE,
+                    border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
                   }}
                 >
                   <div className="relative overflow-hidden">
@@ -686,7 +723,7 @@ const AboutUs = () => {
                     <div
                       className="absolute inset-0 bg-gradient-to-t opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                       style={{
-                        background: `linear-gradient(to top, #C59D5F, transparent)`,
+                        background: `linear-gradient(to top, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}, transparent)`,
                       }}
                     ></div>
 
@@ -715,19 +752,19 @@ const AboutUs = () => {
                     </h3>
                     <p
                       className="font-semibold mb-4"
-                      style={{ color: "#C59D5F" }}
+                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                     >
                       {member.position}
                     </p>
 
                     <div
                       className="space-y-3 mb-4 pb-4"
-                      style={{ borderBottom: `1px solid #C59D5F40` }}
+                      style={{ borderBottom: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40` }}
                     >
                       <div className="flex items-start gap-2 text-sm text-gray-700">
                         <span
                           className="mt-0.5 font-bold"
-                          style={{ color: "#C59D5F" }}
+                          style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                         >
                           •
                         </span>
@@ -738,7 +775,7 @@ const AboutUs = () => {
                       <div className="flex items-start gap-2 text-sm text-gray-700">
                         <span
                           className="mt-0.5 font-bold"
-                          style={{ color: "#C59D5F" }}
+                          style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                         >
                           •
                         </span>
@@ -760,18 +797,18 @@ const AboutUs = () => {
       </section> */}
 
       {/* TESTIMONIALS */}
-      <section className="" style={{ backgroundColor: "#FFFFFF" }}>
+      <section className="" style={{ backgroundColor: FRONTEND_COLORS.WHITE }}>
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
               style={{
-                backgroundColor: `#C59D5F40`,
-                border: `1px solid #C59D5F`,
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
+                border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}`,
               }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 CLIENT STORIES
@@ -792,8 +829,8 @@ const AboutUs = () => {
                 key={index}
                 className="p-8 rounded-2xl hover:shadow-xl transition-all duration-300"
                 style={{
-                  backgroundColor: "#F8F8F8",
-                  border: `1px solid #C59D5F40`,
+                  backgroundColor: FRONTEND_COLORS.GRAY_100,
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
                 }}
               >
                 <div className="flex items-center mb-6">
@@ -801,7 +838,7 @@ const AboutUs = () => {
                     className="w-14 h-14 rounded-full bg-cover bg-center mr-4 border-2"
                     style={{
                       backgroundImage: `url(${testimonial.image})`,
-                      borderColor: "#C59D5F",
+                      borderColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
                     }}
                   ></div>
                   <div>
@@ -815,7 +852,10 @@ const AboutUs = () => {
                 </div>
                 <div className="flex items-center gap-1 mb-4">
                   {[...Array(testimonial.rating)].map((_, i) => (
-                    <span key={i} style={{ color: "#C59D5F" }}>
+                    <span
+                      key={i}
+                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
+                    >
                       ★
                     </span>
                   ))}
@@ -830,15 +870,20 @@ const AboutUs = () => {
       <ServicesGrid />
 
       {/* CERTIFICATIONS */}
-      <section className="py-24" style={{ backgroundColor: "#F5F5F5" }}>
+      <section
+        className="py-24"
+        style={{ backgroundColor: FRONTEND_COLORS.GRAY_50 }}
+      >
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <div
               className="inline-block mb-4 px-4 py-2 rounded-full"
-              style={{ backgroundColor: `#C59D5F20` }}
+              style={{
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}20`,
+              }}
             >
               <span
-                style={{ color: "#C59D5F" }}
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 className="font-semibold text-sm"
               >
                 CERTIFICATIONS
@@ -859,15 +904,15 @@ const AboutUs = () => {
                 key={index}
                 className="flex items-center p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
                 style={{
-                  backgroundColor: "#FFFFFF",
-                  borderTopColor: "#C59D5F",
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                  borderTopColor: FRONTEND_COLORS.PRIMARY_ACCENT_DARK,
                   borderTopWidth: "3px",
-                  border: `1px solid #C59D5F40`,
+                  border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}40`,
                 }}
               >
                 <span
                   className="text-2xl mr-4 flex-shrink-0 font-bold"
-                  style={{ color: "#C59D5F" }}
+                  style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT_DARK }}
                 >
                   ✓
                 </span>
@@ -882,13 +927,13 @@ const AboutUs = () => {
       <section
         className="relative py-24 text-white overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, #C59D5F, #b78d4f)`,
+          background: `linear-gradient(135deg, ${FRONTEND_COLORS.PRIMARY_ACCENT_DARK}, ${FRONTEND_COLORS.PRIMARY_ACCENT})`,
         }}
       >
         <div className="absolute inset-0 opacity-20">
           <div
             className="absolute top-10 right-20 w-64 h-64 rounded-full mix-blend-multiply filter blur-3xl"
-            style={{ backgroundColor: "#000000" }}
+            style={{ backgroundColor: FRONTEND_COLORS.BLACK }}
           ></div>
         </div>
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Layout from "../components/Layout";
 import { useToast } from "../components/Toast";
-import { THEME } from "../config/theme";
 import { FRONTEND_COLORS } from "../config/frontendColors";
 
 const Shop = () => {
@@ -202,7 +201,10 @@ const Shop = () => {
           {/* Controls */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10">
             <div className="text-sm text-gray-600">
-              <span style={{ color: THEME.PRIMARY }} className="font-semibold">
+              <span
+                style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                className="font-semibold"
+              >
                 {products.length} Products
               </span>
             </div>
@@ -244,7 +246,9 @@ const Shop = () => {
                       <div className="absolute top-3 left-3">
                         <span
                           className="text-xs font-semibold px-3 py-1 rounded text-white"
-                          style={{ backgroundColor: THEME.PRIMARY }}
+                          style={{
+                            backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                          }}
                         >
                           {product.badge}
                         </span>
@@ -266,7 +270,7 @@ const Shop = () => {
                       )}
                       <span
                         className="text-lg font-bold"
-                        style={{ color: THEME.PRIMARY }}
+                        style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
                       >
                         {product.price}
                       </span>
@@ -275,12 +279,16 @@ const Shop = () => {
                     <button
                       onClick={() => handleBuyProduct(product)}
                       className="w-full py-2 rounded text-sm font-semibold text-white transition-all"
-                      style={{ backgroundColor: THEME.PRIMARY }}
+                      style={{
+                        backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
                       onMouseOver={(e) =>
-                        (e.target.style.backgroundColor = THEME.PRIMARY_DARK)
+                        (e.target.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
                       }
                       onMouseOut={(e) =>
-                        (e.target.style.backgroundColor = THEME.PRIMARY)
+                        (e.target.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT)
                       }
                     >
                       Add to Cart

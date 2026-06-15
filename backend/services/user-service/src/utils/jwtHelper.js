@@ -7,7 +7,7 @@ const generateToken = (userId, userRole = null) => {
     payload.role = userRole;
   }
   return jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN,
+    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   });
 };
 

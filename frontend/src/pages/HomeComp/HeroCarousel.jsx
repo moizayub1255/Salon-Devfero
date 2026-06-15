@@ -1,7 +1,19 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { FRONTEND_COLORS } from "../../config/frontendColors";
+import { Calendar, Scissors } from "lucide-react";
 
 const HeroCarousel = () => {
+  const navigate = useNavigate();
+
+  const handleBooking = () => {
+    navigate("/booking");
+  };
+
+  const handleServices = () => {
+    navigate("/services");
+  };
+
   return (
     <section className="relative w-full overflow-hidden">
       {/* Background Video */}
@@ -44,8 +56,12 @@ const HeroCarousel = () => {
             {/* Buttons */}
             <div className="flex flex-wrap gap-4">
               <button
-                className="px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105"
-                style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                onClick={handleBooking}
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 hover:scale-105"
+                style={{
+                  backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                  color: "white",
+                }}
                 onMouseEnter={(e) =>
                   (e.target.style.backgroundColor =
                     FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
@@ -55,10 +71,15 @@ const HeroCarousel = () => {
                     FRONTEND_COLORS.PRIMARY_ACCENT)
                 }
               >
+                <Calendar size={20} />
                 BOOK APPOINTMENT
               </button>
 
-              <button className="border border-white/30 backdrop-blur-md hover:bg-white hover:text-black px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300">
+              <button
+                onClick={handleServices}
+                className="inline-flex items-center justify-center gap-2 border border-white/30 backdrop-blur-md hover:bg-white hover:text-black px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 text-white"
+              >
+                <Scissors size={20} />
                 VIEW SERVICES
               </button>
             </div>

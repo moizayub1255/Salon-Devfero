@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { FRONTEND_COLORS } from "../../config/frontendColors";
 
 const ServicesGrid = () => {
   const services = [
@@ -45,7 +46,29 @@ const ServicesGrid = () => {
               <h2 className="text-white text-xl md:text-2xl lg:text-3xl font-bold uppercase leading-tight drop-shadow-lg">
                 {service.title}
               </h2>
-              <button className="mt-3 bg-[#C59D5F] hover:bg-[#b88c49] text-white px-5 py-2 uppercase tracking-wider font-semibold text-sm transition-all duration-300">
+              <button
+                style={{
+                  marginTop: "12px",
+                  backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                  color: FRONTEND_COLORS.WHITE,
+                  padding: "8px 20px",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.125em",
+                  fontWeight: 600,
+                  fontSize: "14px",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.3s",
+                }}
+                onMouseEnter={(e) =>
+                  (e.target.style.backgroundColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                }
+                onMouseLeave={(e) =>
+                  (e.target.style.backgroundColor =
+                    FRONTEND_COLORS.PRIMARY_ACCENT)
+                }
+              >
                 {service.buttonText}
               </button>
             </div>

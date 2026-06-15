@@ -1,244 +1,436 @@
-import React from "react";
+import React, { useState } from "react";
 import Layout from "../components/Layout";
 import { Link } from "react-router-dom";
 import { THEME } from "../config/theme";
 import { FRONTEND_COLORS } from "../config/frontendColors";
+import {
+  Scissors,
+  Droplet,
+  Wind,
+  Sparkles,
+  Clock,
+  Star,
+  Check,
+  ArrowRight,
+  Zap,
+} from "lucide-react";
 
 const Services = () => {
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [hoveredCard, setHoveredCard] = useState(null);
+
+  const serviceCategories = [
+    { id: "all", label: "All Services", icon: <Zap size={18} /> },
+    { id: "hair", label: "Hair", icon: <Scissors size={18} /> },
+    { id: "color", label: "Coloring", icon: <Droplet size={18} /> },
+    { id: "beard", label: "Beard", icon: <Wind size={18} /> },
+    { id: "facials", label: "Facials", icon: <Sparkles size={18} /> },
+  ];
+
   const services = [
     {
       id: 1,
+      category: "hair",
       title: "Signature Haircuts",
-      description:
-        "Expert precision cuts tailored to your face shape and personal style",
+      description: "Expert precision cuts tailored to your face shape",
       price: "$45-$85",
       duration: "45-60 min",
-      features: [
-        "Consultation included",
-        "Style advice",
-        "Hot towel treatment",
-        "Finishing products",
-      ],
+      features: ["Consultation", "Style advice", "Hot towel", "Products"],
       image:
         "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Scissors size={24} />,
     },
     {
       id: 2,
+      category: "color",
       title: "Premium Hair Coloring",
-      description:
-        "Professional coloring services using premium, ammonia-free products",
+      description: "Professional coloring with ammonia-free products",
       price: "$75-$200",
       duration: "90-180 min",
-      features: [
-        "Color consultation",
-        "Strand test",
-        "Root touch-up",
-        "Color protection treatment",
-      ],
+      features: ["Consultation", "Strand test", "Touch-up", "Protection"],
       image:
         "https://images.unsplash.com/photo-1562322140-8baeececf3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Droplet size={24} />,
     },
     {
       id: 3,
+      category: "beard",
       title: "Beard Grooming",
-      description:
-        "Complete beard care including trimming, shaping, and conditioning",
+      description: "Complete beard care with precision trimming",
       price: "$35-$60",
       duration: "30-45 min",
-      features: [
-        "Beard analysis",
-        "Precision trimming",
-        "Hot towel steam",
-        "Beard oil application",
-      ],
+      features: ["Beard analysis", "Trimming", "Steam", "Oil treatment"],
       image:
         "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Wind size={24} />,
     },
     {
       id: 4,
+      category: "facials",
       title: "Facial Treatments",
-      description: "Revitalizing facials designed specifically for men's skin",
+      description: "Revitalizing facials for men's skin",
       price: "$65-$120",
       duration: "60-75 min",
-      features: [
-        "Skin analysis",
-        "Deep cleansing",
-        "Exfoliation",
-        "Hydrating mask",
-      ],
+      features: ["Analysis", "Cleansing", "Exfoliation", "Hydrating mask"],
       image:
         "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Sparkles size={24} />,
     },
     {
       id: 5,
+      category: "hair",
       title: "Traditional Shaves",
-      description: "Classic straight razor shave with traditional techniques",
+      description: "Classic straight razor shave experience",
       price: "$40-$65",
       duration: "45 min",
-      features: [
-        "Pre-shave oil",
-        "Hot lather",
-        "Straight razor shave",
-        "Post-shave balm",
-      ],
+      features: ["Pre-shave oil", "Hot lather", "Razor shave", "Balm"],
       image:
         "https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Scissors size={24} />,
     },
     {
       id: 6,
+      category: "hair",
       title: "Hair Treatments",
-      description: "Specialized treatments for damaged, dry, or thinning hair",
+      description: "Specialized treatments for hair health",
       price: "$50-$95",
       duration: "30-60 min",
       features: [
         "Scalp analysis",
         "Custom treatment",
-        "Deep conditioning",
-        "Hair health advice",
+        "Conditioning",
+        "Advice",
       ],
       image:
         "https://images.unsplash.com/photo-1595475884562-073c30d45670?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+      icon: <Sparkles size={24} />,
     },
   ];
 
+  const filteredServices =
+    activeCategory === "all"
+      ? services
+      : services.filter((s) => s.category === activeCategory);
+
   const packages = [
     {
+      id: 1,
       name: "Essential Package",
       price: "$120",
+      priceDetail: "Perfect start",
       services: ["Signature Haircut", "Beard Trim", "Classic Shave"],
-      description: "Perfect for maintaining your regular grooming routine",
+      description: "Ideal for regular grooming maintenance",
+      badge: "Popular",
+      featured: false,
     },
     {
+      id: 2,
       name: "Premium Package",
       price: "$220",
+      priceDetail: "Full experience",
       services: [
-        "Signature Haircut",
+        "Haircut",
         "Hair Coloring",
         "Facial Treatment",
         "Beard Grooming",
       ],
-      description: "Complete transformation with premium services",
+      description: "Complete transformation package",
+      badge: "Best Value",
+      featured: true,
     },
     {
+      id: 3,
       name: "Executive Package",
       price: "$180",
+      priceDetail: "Ultimate relaxation",
       services: [
-        "Signature Haircut",
+        "Haircut",
         "Traditional Shave",
         "Hair Treatment",
-        "Hot Towel Service",
+        "Spa Service",
       ],
-      description: "Ultimate relaxation and grooming experience",
+      description: "Premium relaxation experience",
+      badge: "Luxury",
+      featured: false,
     },
   ];
 
   return (
     <Layout>
-      <section className="relative bg-gray-900 text-white py-20">
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* MODERN HERO SECTION */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="relative pt-32 pb-20 md:pt-40 md:pb-32 text-white overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, ${FRONTEND_COLORS.GRAY_900} 0%, ${FRONTEND_COLORS.GRAY_800} 100%)`,
+        }}
+      >
+        {/* Animated gradient overlay */}
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-70"
+          className="absolute inset-0 opacity-20"
           style={{
-            backgroundImage:
-              "url(https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80)",
+            background: `linear-gradient(45deg, ${FRONTEND_COLORS.PRIMARY_ACCENT} 0%, transparent 100%)`,
           }}
         ></div>
+
         <div className="relative container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">Our Services</h1>
-          <p className="text-xl md:text-2xl max-w-2xl mx-auto">
-            Premium grooming experiences tailored for the modern gentleman
+          <div className="inline-block mb-6">
+            <span
+              className="px-4 py-2 rounded-full text-sm font-semibold"
+              style={{
+                backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}20`,
+                color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                border: `1px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}40`,
+              }}
+            >
+              Premium Grooming Experience
+            </span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+            Elevate Your
+            <br />
+            <span style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}>
+              Grooming Ritual
+            </span>
+          </h1>
+          <p className="text-xl md:text-2xl max-w-2xl mx-auto opacity-90 mb-8">
+            Discover our curated collection of premium services designed for the
+            modern gentleman
           </p>
+          <Link
+            to="/booking"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-lg font-semibold transition-all duration-300 text-white"
+            style={{
+              backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor =
+                FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
+              e.currentTarget.style.transform = "translateY(-2px)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor =
+                FRONTEND_COLORS.PRIMARY_ACCENT;
+              e.currentTarget.style.transform = "translateY(0)";
+            }}
+          >
+            Book Your First Service <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-            Expert Grooming Services
-          </h2>
-          <p className="text-gray-600 max-w-3xl mx-auto text-lg">
-            At our salon, we combine traditional techniques with modern trends
-            to deliver exceptional grooming experiences. Our master stylists are
-            trained in the latest international methods to ensure you receive
-            world-class service.
-          </p>
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* SERVICE CATEGORIES (FILTERS) */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="py-12"
+        style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
+        <div className="container mx-auto px-4">
+          <div className="flex flex-wrap justify-center gap-3">
+            {serviceCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className="px-6 py-3 rounded-full font-semibold transition-all duration-300 flex items-center gap-2"
+                style={{
+                  backgroundColor:
+                    activeCategory === cat.id
+                      ? FRONTEND_COLORS.PRIMARY_ACCENT
+                      : FRONTEND_COLORS.GRAY_100,
+                  color:
+                    activeCategory === cat.id
+                      ? FRONTEND_COLORS.WHITE
+                      : FRONTEND_COLORS.GRAY_700,
+                  border:
+                    activeCategory === cat.id
+                      ? `2px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}`
+                      : `2px solid ${FRONTEND_COLORS.GRAY_200}`,
+                }}
+                onMouseEnter={(e) => {
+                  if (activeCategory !== cat.id) {
+                    e.currentTarget.style.backgroundColor =
+                      FRONTEND_COLORS.GRAY_200;
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeCategory !== cat.id) {
+                    e.currentTarget.style.backgroundColor =
+                      FRONTEND_COLORS.GRAY_100;
+                  }
+                }}
+              >
+                {cat.icon}
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="py-16" style={{ backgroundColor: THEME.BG_LIGHT }}>
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* SERVICES GRID */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="py-20"
+        style={{ backgroundColor: `${FRONTEND_COLORS.GRAY_50}` }}
+      >
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service) => (
+            {filteredServices.map((service) => (
               <div
                 key={service.id}
-                className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                onMouseEnter={() => setHoveredCard(service.id)}
+                onMouseLeave={() => setHoveredCard(null)}
+                className="group rounded-2xl overflow-hidden transition-all duration-300"
+                style={{
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                  boxShadow:
+                    hoveredCard === service.id
+                      ? `0 20px 40px ${FRONTEND_COLORS.SHADOW_LG}`
+                      : `0 10px 20px ${FRONTEND_COLORS.SHADOW_MD}`,
+                  transform:
+                    hoveredCard === service.id
+                      ? "translateY(-8px)"
+                      : "translateY(0)",
+                }}
               >
-                <div
-                  className="h-48 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${service.image})` }}
-                ></div>
+                {/* Image Container */}
+                <div className="relative h-56 overflow-hidden">
+                  <div
+                    className="h-full w-full bg-cover bg-center transition-transform duration-300"
+                    style={{
+                      backgroundImage: `url(${service.image})`,
+                      transform:
+                        hoveredCard === service.id ? "scale(1.1)" : "scale(1)",
+                    }}
+                  ></div>
+                  <div
+                    className="absolute inset-0 transition-opacity duration-300"
+                    style={{
+                      backgroundColor:
+                        hoveredCard === service.id
+                          ? `${FRONTEND_COLORS.BLACK}40`
+                          : "transparent",
+                    }}
+                  ></div>
+                </div>
+
+                {/* Content */}
                 <div className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-xl font-bold text-gray-800">
-                      {service.title}
-                    </h3>
-                    <span
-                      className="font-bold text-lg"
-                      style={{ color: THEME.PRIMARY }}
+                  <div className="flex items-center gap-3 mb-4">
+                    <div
+                      className="p-3 rounded-xl transition-all duration-300"
+                      style={{
+                        backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}15`,
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
                     >
-                      {service.price}
+                      {service.icon}
+                    </div>
+                    <span
+                      className="text-sm font-semibold px-3 py-1 rounded-full"
+                      style={{
+                        backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}10`,
+                        color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                    >
+                      {
+                        serviceCategories.find((c) => c.id === service.category)
+                          ?.label
+                      }
                     </span>
                   </div>
-                  <p className="text-gray-600 mb-4">{service.description}</p>
-                  <div className="flex items-center text-gray-500 mb-4">
-                    <svg
-                      className="w-4 h-4 mr-2"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                      style={{ color: THEME.PRIMARY }}
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span>{service.duration}</span>
-                  </div>
+
+                  <h3
+                    className="text-2xl font-bold mb-2 transition-colors duration-300"
+                    style={{ color: FRONTEND_COLORS.GRAY_900 }}
+                  >
+                    {service.title}
+                  </h3>
+                  <p
+                    className="mb-4"
+                    style={{ color: FRONTEND_COLORS.GRAY_600 }}
+                  >
+                    {service.description}
+                  </p>
+
+                  {/* Features */}
                   <ul className="space-y-2 mb-6">
-                    {service.features.map((feature, index) => (
+                    {service.features.slice(0, 3).map((feature, idx) => (
                       <li
-                        key={index}
-                        className="flex items-center text-gray-600"
+                        key={idx}
+                        className="flex items-center gap-2"
+                        style={{ color: FRONTEND_COLORS.GRAY_600 }}
                       >
-                        <svg
-                          className="w-4 h-4 mr-2"
-                          fill="currentColor"
+                        <Check
+                          size={16}
                           style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
+                        />
                         {feature}
                       </li>
                     ))}
                   </ul>
+
+                  {/* Price & Duration */}
+                  <div
+                    className="flex justify-between items-center mb-6 pb-6 border-b"
+                    style={{ borderColor: FRONTEND_COLORS.GRAY_200 }}
+                  >
+                    <div>
+                      <p
+                        style={{
+                          color: FRONTEND_COLORS.GRAY_600,
+                          fontSize: "12px",
+                        }}
+                      >
+                        Starting from
+                      </p>
+                      <p
+                        className="text-2xl font-bold"
+                        style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
+                      >
+                        {service.price}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <Clock
+                        size={18}
+                        style={{
+                          color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                          marginBottom: "4px",
+                        }}
+                      />
+                      <p
+                        style={{
+                          color: FRONTEND_COLORS.GRAY_600,
+                          fontSize: "12px",
+                        }}
+                      >
+                        {service.duration}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* CTA Button */}
                   <Link
                     to="/booking"
-                    className="w-full inline-block text-white py-3 rounded-lg font-semibold transition-colors duration-300 text-center"
-                    style={{ backgroundColor: THEME.PRIMARY }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.backgroundColor =
-                        THEME.PRIMARY_DARK)
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
-                    }
+                    className="w-full py-3 rounded-lg font-semibold transition-all duration-300 text-center flex items-center justify-center gap-2"
+                    style={{
+                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
+                      color: FRONTEND_COLORS.WHITE,
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor =
+                        FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor =
+                        FRONTEND_COLORS.PRIMARY_ACCENT;
+                    }}
                   >
-                    Book Now
+                    Book Now <ArrowRight size={16} />
                   </Link>
                 </div>
               </div>
@@ -247,224 +439,360 @@ const Services = () => {
         </div>
       </section>
 
-      <section className="py-16 bg-white">
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* PREMIUM PACKAGES SECTION */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="py-20"
+        style={{ backgroundColor: FRONTEND_COLORS.WHITE }}
+      >
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-              Service Packages
+          <div className="text-center mb-16">
+            <h2
+              className="text-4xl md:text-5xl font-bold mb-4"
+              style={{ color: FRONTEND_COLORS.GRAY_900 }}
+            >
+              Curated Service Packages
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Curated packages combining our most popular services for the
-              ultimate grooming experience
+            <p
+              className="text-xl max-w-2xl mx-auto"
+              style={{ color: FRONTEND_COLORS.GRAY_600 }}
+            >
+              Handpicked combinations designed to transform your grooming
+              routine
             </p>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {packages.map((pkg, index) => (
+            {packages.map((pkg, idx) => (
               <div
-                key={index}
-                className={`rounded-lg p-8 text-center transform transition-all duration-300 hover:scale-105 ${
-                  index === 1
-                    ? "text-white transform scale-105 shadow-2xl"
-                    : "text-gray-800 shadow-lg"
-                }`}
+                key={pkg.id}
+                className="relative rounded-2xl overflow-hidden transition-all duration-300"
                 style={{
-                  backgroundColor: index === 1 ? THEME.PRIMARY : THEME.BG_LIGHT,
-                  color: index === 1 ? "white" : "inherit",
+                  backgroundColor: pkg.featured
+                    ? FRONTEND_COLORS.PRIMARY_ACCENT
+                    : FRONTEND_COLORS.GRAY_50,
+                  transform: pkg.featured ? "scale(1.05)" : "scale(1)",
+                  boxShadow: pkg.featured
+                    ? `0 25px 50px ${FRONTEND_COLORS.SHADOW_XL}`
+                    : `0 10px 20px ${FRONTEND_COLORS.SHADOW_MD}`,
+                }}
+                onMouseEnter={(e) => {
+                  if (!pkg.featured) {
+                    e.currentTarget.style.transform = "translateY(-8px)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!pkg.featured) {
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }
                 }}
               >
-                <h3 className="text-2xl font-bold mb-4">{pkg.name}</h3>
-                <div
-                  className="text-4xl font-bold mb-6"
-                  style={{ color: index === 1 ? "white" : THEME.PRIMARY }}
-                >
-                  {pkg.price}
-                </div>
-                <ul className="space-y-3 mb-6">
-                  {pkg.services.map((service, idx) => (
-                    <li key={idx} className="flex items-center justify-center">
-                      <svg
-                        className="w-4 h-4 mr-2"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                        style={{ color: index === 1 ? "white" : THEME.PRIMARY }}
+                {/* Badge */}
+                {pkg.badge && (
+                  <div
+                    className="absolute top-6 right-6 px-4 py-2 rounded-full text-sm font-bold"
+                    style={{
+                      backgroundColor: pkg.featured
+                        ? `${FRONTEND_COLORS.WHITE}30`
+                        : FRONTEND_COLORS.PRIMARY_ACCENT,
+                      color: pkg.featured
+                        ? FRONTEND_COLORS.WHITE
+                        : FRONTEND_COLORS.WHITE,
+                    }}
+                  >
+                    {pkg.badge}
+                  </div>
+                )}
+
+                <div className="p-8">
+                  {/* Header */}
+                  <h3
+                    className="text-2xl font-bold mb-2"
+                    style={{
+                      color: pkg.featured
+                        ? FRONTEND_COLORS.WHITE
+                        : FRONTEND_COLORS.GRAY_900,
+                    }}
+                  >
+                    {pkg.name}
+                  </h3>
+                  <p
+                    className="mb-6 text-sm"
+                    style={{
+                      color: pkg.featured
+                        ? `${FRONTEND_COLORS.WHITE}90`
+                        : FRONTEND_COLORS.GRAY_600,
+                    }}
+                  >
+                    {pkg.priceDetail}
+                  </p>
+
+                  {/* Price */}
+                  <div className="mb-8">
+                    <span
+                      className="text-5xl font-bold"
+                      style={{
+                        color: pkg.featured
+                          ? FRONTEND_COLORS.WHITE
+                          : FRONTEND_COLORS.PRIMARY_ACCENT,
+                      }}
+                    >
+                      {pkg.price}
+                    </span>
+                    <p
+                      className="text-sm"
+                      style={{
+                        color: pkg.featured
+                          ? `${FRONTEND_COLORS.WHITE}70`
+                          : FRONTEND_COLORS.GRAY_600,
+                      }}
+                    >
+                      one-time investment
+                    </p>
+                  </div>
+
+                  {/* Divider */}
+                  <div
+                    className="mb-8"
+                    style={{
+                      borderTop: `2px solid ${pkg.featured ? `${FRONTEND_COLORS.WHITE}20` : FRONTEND_COLORS.GRAY_200}`,
+                    }}
+                  ></div>
+
+                  {/* Services List */}
+                  <ul className="space-y-4 mb-8">
+                    {pkg.services.map((service, sIdx) => (
+                      <li
+                        key={sIdx}
+                        className="flex items-center gap-3"
+                        style={{
+                          color: pkg.featured
+                            ? `${FRONTEND_COLORS.WHITE}90`
+                            : FRONTEND_COLORS.GRAY_700,
+                        }}
                       >
-                        <path
-                          fillRule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clipRule="evenodd"
+                        <Check
+                          size={20}
+                          style={{
+                            color: pkg.featured
+                              ? FRONTEND_COLORS.WHITE
+                              : FRONTEND_COLORS.PRIMARY_ACCENT,
+                          }}
                         />
-                      </svg>
-                      {service}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-sm mb-6 opacity-80">{pkg.description}</p>
-                <Link
-                  to="/booking"
-                  className="w-full inline-block py-3 rounded-lg cursor-pointer font-semibold transition-colors duration-300 text-center"
-                  style={{
-                    backgroundColor: index === 1 ? THEME.PRIMARY : "#1f2937",
-                    color: "white",
-                  }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.backgroundColor =
-                      index === 1 ? THEME.PRIMARY_DARK : "#0f172a")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.backgroundColor =
-                      index === 1 ? THEME.PRIMARY : "#1f2937")
-                  }
-                >
-                  Book Package
-                </Link>
+                        {service}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Description */}
+                  <p
+                    className="text-sm mb-8 italic"
+                    style={{
+                      color: pkg.featured
+                        ? `${FRONTEND_COLORS.WHITE}70`
+                        : FRONTEND_COLORS.GRAY_600,
+                    }}
+                  >
+                    "{pkg.description}"
+                  </p>
+
+                  {/* CTA Button */}
+                  <Link
+                    to="/booking"
+                    className="w-full p-4 rounded-xl font-semibold transition-all duration-300 text-center"
+                    style={{
+                      backgroundColor: pkg.featured
+                        ? FRONTEND_COLORS.WHITE
+                        : FRONTEND_COLORS.PRIMARY_ACCENT,
+                      color: pkg.featured
+                        ? FRONTEND_COLORS.PRIMARY_ACCENT
+                        : FRONTEND_COLORS.WHITE,
+                    }}
+                    onMouseEnter={(e) => {
+                      if (pkg.featured) {
+                        e.currentTarget.style.backgroundColor = `${FRONTEND_COLORS.WHITE}90`;
+                      } else {
+                        e.currentTarget.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (pkg.featured) {
+                        e.currentTarget.style.backgroundColor =
+                          FRONTEND_COLORS.WHITE;
+                      } else {
+                        e.currentTarget.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT;
+                      }
+                    }}
+                  >
+                    Reserve Package
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-gray-800 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Ready for Your Transformation?
-          </h2>
-          <p className="text-xl max-w-2xl mx-auto mb-8 opacity-90">
-            Book your appointment today and experience world-class grooming
-            services
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              to="/booking"
-              className="cursor-pointer text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300"
-              style={{ backgroundColor: THEME.PRIMARY }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = THEME.PRIMARY_DARK)
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = THEME.PRIMARY)
-              }
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* WHY CHOOSE US - FEATURES SECTION */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="py-20"
+        style={{ backgroundColor: FRONTEND_COLORS.GRAY_50 }}
+      >
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2
+              className="text-4xl md:text-5xl font-bold mb-4"
+              style={{ color: FRONTEND_COLORS.GRAY_900 }}
             >
-              Book Appointment
-            </Link>
-            <button className="bg-transparent cursor-pointer border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-gray-800 transition-colors duration-300">
-              Contact Us
-            </button>
+              Why Salon Devfero?
+            </h2>
+            <p
+              className="text-lg max-w-2xl mx-auto"
+              style={{ color: FRONTEND_COLORS.GRAY_600 }}
+            >
+              Excellence is not just a service; it's our commitment to you
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              {
+                icon: <Star size={32} />,
+                title: "Expert Stylists",
+                desc: "Internationally trained & certified professionals",
+              },
+              {
+                icon: <Zap size={32} />,
+                title: "Premium Quality",
+                desc: "Only premium, professional-grade products",
+              },
+              {
+                icon: <Clock size={32} />,
+                title: "Flexible Hours",
+                desc: "Open 7 days with extended availability",
+              },
+              {
+                icon: <Sparkles size={32} />,
+                title: "Luxury Experience",
+                desc: "World-class amenities & comfort",
+              },
+            ].map((feature, idx) => (
+              <div
+                key={idx}
+                className="text-center p-8 rounded-xl transition-all duration-300"
+                style={{
+                  backgroundColor: FRONTEND_COLORS.WHITE,
+                  boxShadow: `0 5px 15px ${FRONTEND_COLORS.SHADOW_SM}`,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-8px)";
+                  e.currentTarget.style.boxShadow = `0 15px 35px ${FRONTEND_COLORS.SHADOW_MD}`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = `0 5px 15px ${FRONTEND_COLORS.SHADOW_SM}`;
+                }}
+              >
+                <div
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style={{
+                    backgroundColor: `${FRONTEND_COLORS.PRIMARY_ACCENT}15`,
+                    color: FRONTEND_COLORS.PRIMARY_ACCENT,
+                  }}
+                >
+                  {feature.icon}
+                </div>
+                <h3
+                  className="text-xl font-bold mb-2"
+                  style={{ color: FRONTEND_COLORS.GRAY_900 }}
+                >
+                  {feature.title}
+                </h3>
+                <p style={{ color: FRONTEND_COLORS.GRAY_600 }}>
+                  {feature.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* FINAL CTA SECTION */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <section
+        className="py-20 relative overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, ${FRONTEND_COLORS.GRAY_900} 0%, ${FRONTEND_COLORS.GRAY_800} 100%)`,
+        }}
+      >
+        <div
+          className="absolute inset-0 opacity-10"
+          style={{
+            background: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C59D5F'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        ></div>
 
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-800 mb-6">
-                Why Choose Our Salon?
-              </h2>
-              <div className="space-y-4">
-                <div className="flex items-start">
-                  <div
-                    className="p-3 rounded-full mr-4"
-                    style={{ backgroundColor: THEME.BG_LIGHT }}
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      style={{ color: THEME.PRIMARY }}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-800 mb-2">
-                      Certified Professionals
-                    </h3>
-                    <p className="text-gray-600">
-                      Our stylists are internationally trained and certified in
-                      the latest techniques
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start">
-                  <div
-                    className="p-3 rounded-full mr-4"
-                    style={{ backgroundColor: THEME.BG_LIGHT }}
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      style={{ color: THEME.PRIMARY }}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-800 mb-2">
-                      Premium Products
-                    </h3>
-                    <p className="text-gray-600">
-                      We use only the highest quality, professional-grade
-                      products
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start">
-                  <div
-                    className="p-3 rounded-full mr-4"
-                    style={{
-                      backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT_LIGHT,
-                    }}
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-gray-800 mb-2">
-                      Flexible Scheduling
-                    </h3>
-                    <p className="text-gray-600">
-                      Open 7 days a week with extended hours to fit your busy
-                      schedule
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div
-                className="h-96 rounded-lg bg-cover bg-center shadow-lg"
-                style={{
-                  backgroundImage:
-                    "url(https://images.unsplash.com/photo-1599351431202-1e0f0137899a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80)",
-                }}
-              ></div>
-            </div>
+        <div className="relative container mx-auto px-4 text-center">
+          <h2 className="text-5xl md:text-6xl font-bold mb-6 text-white leading-tight">
+            Ready to Transform <br />
+            <span style={{ color: FRONTEND_COLORS.PRIMARY_ACCENT }}>
+              Your Grooming Ritual?
+            </span>
+          </h2>
+
+          <p className="text-xl md:text-2xl mb-12 max-w-2xl mx-auto opacity-90 text-white">
+            Join hundreds of satisfied clients who've experienced the Salon
+            Devfero difference
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Link
+              to="/booking"
+              className="inline-flex items-center gap-2 px-10 py-4 rounded-lg font-semibold transition-all duration-300 text-white"
+              style={{ backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor =
+                  FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
+                e.currentTarget.style.transform = "translateY(-2px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor =
+                  FRONTEND_COLORS.PRIMARY_ACCENT;
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              Book Your Service <ArrowRight size={20} />
+            </Link>
+
+            <button
+              className="px-10 py-4 rounded-lg font-semibold transition-all duration-300"
+              style={{
+                backgroundColor: "transparent",
+                border: `2px solid ${FRONTEND_COLORS.PRIMARY_ACCENT}`,
+                color: FRONTEND_COLORS.PRIMARY_ACCENT,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = `${FRONTEND_COLORS.PRIMARY_ACCENT}20`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
+            >
+              Contact Us
+            </button>
           </div>
+
+          <p
+            className="mt-8 text-sm opacity-70 text-white"
+            style={{ color: `${FRONTEND_COLORS.WHITE}70` }}
+          >
+            💬 Questions? Our team is available 24/7 to help
+          </p>
         </div>
       </section>
     </Layout>

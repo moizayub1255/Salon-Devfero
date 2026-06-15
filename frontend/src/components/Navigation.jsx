@@ -7,36 +7,36 @@ const Navigation = () => {
 
   const navItems = [
     {
+      name: "SERVICES",
+      path: "/services",
+    },
+    {
       name: "SHOP",
       path: "/shop",
       dropdown: [
         { name: "Book Services", path: "/booking" },
         { name: "Shop Products", path: "/shop" },
-        { name: "Gift Cards", path: "/shop/gift-cards" },
+        { name: "Gift Cards", path: "/gift-cards" },
       ],
     },
-    {
-      name: "SERVICES",
-      path: "/services",
-    },
-    {
-      name: "FIND A SALON",
-      path: "/find-salon",
-      dropdown: [
-        { name: "Salons Near Me", path: "/find-salon/near-me" },
-        { name: "All Locations", path: "/find-salon/all-locations" },
-        { name: "Book Appointment", path: "/booking" },
-      ],
-    },
-    {
-      name: "LOOKBOOK",
-      path: "/lookbook",
-      dropdown: [
-        { name: "Hair Styles", path: "/lookbook/hair" },
-        { name: "Nail Art", path: "/lookbook/nails" },
-        { name: "Color Library", path: "/lookbook/colors" },
-      ],
-    },
+    // {
+    //   name: "FIND A SALON",
+    //   path: "/find-salon",
+    //   dropdown: [
+    //     { name: "Salons Near Me", path: "/find-salon/near-me" },
+    //     { name: "All Locations", path: "/find-salon/all-locations" },
+    //     { name: "Book Appointment", path: "/booking" },
+    //   ],
+    // },
+    // {
+    //   name: "LOOKBOOK",
+    //   path: "/lookbook",
+    //   dropdown: [
+    //     { name: "Hair Styles", path: "/lookbook/hair" },
+    //     { name: "Nail Art", path: "/lookbook/nails" },
+    //     { name: "Color Library", path: "/lookbook/colors" },
+    //   ],
+    // },
     {
       name: "GROUPS & EVENTS",
       path: "/groups-events",
