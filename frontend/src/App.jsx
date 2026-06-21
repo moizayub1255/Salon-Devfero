@@ -37,8 +37,7 @@ import ManagerStaffPage from "./pages/ManagerStaffPage";
 import ManagerLeaveRequestsPage from "./pages/ManagerLeaveRequestsPage";
 import UserDashboard from "./user-dashboard/UserDashboard";
 import WorkerDashboard from "./worker-dashboard/WorkerDashboard";
-import SignIn from "./pages/SignIn";
-import SignUp from "./pages/SignUp";
+import Auth from "./pages/Auth";
 import GroupPackages from "./pages/Group&Events/GroupPackages";
 import Packages from "./pages/Group&Events/Packages";
 import PrivateEvents from "./pages/Group&Events/PrivateEvents";
@@ -46,7 +45,7 @@ import ExternalEvents from "./pages/Group&Events/ExternalEvents";
 import DashboardHome from "./user-dashboard/components/DashboardHome";
 import UserProfile from "./user-dashboard/components/UserProfile";
 import UserBookings from "./user-dashboard/components/UserBookings";
-import ClerkDebug from "./pages/ClerkDebug";
+
 import SalonNearMe from "./pages/SalonNearMe";
 
 import AboutGallery from "./pages/AboutGallery";
@@ -154,9 +153,9 @@ function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/signin" element={<SignIn />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/debug-clerk" element={<ClerkDebug />} />
+        <Route path="/signin" element={<Auth />} />
+        <Route path="/signup" element={<Auth />} />
+        <Route path="/auth" element={<Auth />} />
 
         <Route
           path="/admin"

@@ -37,17 +37,7 @@ export const clearLocalUser = () => {
   }
 };
 
-export const safeLogout = async ({ signOut, redirectTo = "/signin" } = {}) => {
+export const safeLogout = async ({ redirectTo = "/signin" } = {}) => {
   clearLocalUser();
-
-  if (typeof signOut === "function") {
-    try {
-      await signOut({ redirectUrl: redirectTo });
-      return;
-    } catch (error) {
-      console.error("Clerk sign-out failed", error);
-    }
-  }
-
   window.location.href = redirectTo;
 };

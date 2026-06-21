@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useClerk } from "@clerk/react";
 import { useToast } from "./Toast";
 import Avatar from "./Avatar";
 import { THEME } from "../config/theme";
@@ -11,13 +10,12 @@ const UserDropdown = ({ user, onLogout }) => {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const toast = useToast();
-  const { signOut } = useClerk();
 
   const handleLogout = async () => {
     try {
       toast.push("Signed out successfully!", "success");
       setIsOpen(false);
-      await safeLogout({ signOut, redirectTo: "/signin" });
+      await safeLogout({ redirectTo: "/signin" });
     } catch (error) {
       console.error("Logout error:", error);
       toast.push("Error logging out", "error");

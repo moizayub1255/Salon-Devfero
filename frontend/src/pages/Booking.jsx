@@ -14,6 +14,9 @@ import {
   getClosureReason,
 } from "../utils/businessHoursUtils";
 
+const ACCENT = FRONTEND_COLORS.PRIMARY_ACCENT;
+const ACCENT_DARK = FRONTEND_COLORS.PRIMARY_ACCENT_DARK;
+
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4001/api";
 
 const Booking = () => {
@@ -308,7 +311,8 @@ const Booking = () => {
                     }}
                     onFocus={(e) => {
                       e.target.style.boxShadow = `0 0 0 3px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`;
-                      e.target.style.borderColor = FRONTEND_COLORS.PRIMARY_ACCENT;
+                      e.target.style.borderColor =
+                        FRONTEND_COLORS.PRIMARY_ACCENT;
                     }}
                     onBlur={(e) => {
                       e.target.style.boxShadow = "none";
@@ -344,7 +348,8 @@ const Booking = () => {
                     }}
                     onFocus={(e) => {
                       e.target.style.boxShadow = `0 0 0 3px ${FRONTEND_COLORS.PRIMARY_ACCENT}40`;
-                      e.target.style.borderColor = FRONTEND_COLORS.PRIMARY_ACCENT;
+                      e.target.style.borderColor =
+                        FRONTEND_COLORS.PRIMARY_ACCENT;
                     }}
                     onBlur={(e) => {
                       e.target.style.boxShadow = "none";
@@ -416,8 +421,14 @@ const Booking = () => {
                         backgroundColor: FRONTEND_COLORS.PRIMARY_ACCENT,
                         focusRingColor: FRONTEND_COLORS.PRIMARY_ACCENT,
                       }}
-                      onMouseEnter={(e) => (e.target.style.backgroundColor = FRONTEND_COLORS.PRIMARY_ACCENT_DARK)}
-                      onMouseLeave={(e) => (e.target.style.backgroundColor = FRONTEND_COLORS.PRIMARY_ACCENT)}
+                      onMouseEnter={(e) =>
+                        (e.target.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT_DARK)
+                      }
+                      onMouseLeave={(e) =>
+                        (e.target.style.backgroundColor =
+                          FRONTEND_COLORS.PRIMARY_ACCENT)
+                      }
                     >
                       Check Availability
                     </button>

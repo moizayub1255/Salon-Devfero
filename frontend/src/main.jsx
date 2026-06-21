@@ -7,7 +7,7 @@ import App from "./App.jsx";
 import { ToastProvider } from "./components/Toast";
 import { SettingsProvider } from "./context/SettingsContext";
 import { THEME } from "./config/theme";
-import { ClerkProvider } from "@clerk/react";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
 // Inject theme colors into CSS variables - theme.js is now the single source of truth
 const injectThemeVariables = () => {
@@ -48,14 +48,16 @@ injectThemeVariables();
 // Also inject after React mounts to ensure DOM is ready
 setTimeout(injectThemeVariables, 0);
 
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
+    <GoogleOAuthProvider clientId={googleClientId || "your_google_client_id"}>
       <SettingsProvider>
         <ToastProvider>
           <App />
         </ToastProvider>
       </SettingsProvider>
-    </ClerkProvider>
+    </GoogleOAuthProvider>
   </StrictMode>,
 );
