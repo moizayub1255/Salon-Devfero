@@ -67,8 +67,8 @@ const UserDropdown = ({ user, onLogout }) => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        style={{ color: THEME.PRIMARY }}
-        className="flex items-center space-x-2 text-[#3D3D3D] transition-colors duration-300"
+        // style={{ color: THEME.PRIMARY }}
+        className="flex items-center space-x-2 cursor-pointer text-[#3D3D3D] transition-colors duration-300"
       >
         <Avatar user={user} size="md" className="hover:opacity-80" />
         <span className="font-medium hidden sm:inline">{displayName}</span>
@@ -90,7 +90,7 @@ const UserDropdown = ({ user, onLogout }) => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-50 border border-gray-200">
+        <div className="absolute right-0 mt-2 w-48 bg-white shadow-lg rounded-lg py-2 z-9999 border border-gray-200">
           {/* Profile header with name and email */}
           <div className="px-4 py-3 border-b border-gray-100">
             <div className="font-semibold text-[#3D3D3D] text-sm mb-1 truncate">
@@ -102,8 +102,8 @@ const UserDropdown = ({ user, onLogout }) => {
           </div>
           <button
             onClick={handleDashboard}
-            style={{ color: THEME.PRIMARY }}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
+            // style={{ color: THEME.PRIMARY }}
+            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors cursor-pointer duration-200 hover:bg-gray-50"
           >
             {role === "admin"
               ? "Admin Dashboard"
@@ -115,8 +115,8 @@ const UserDropdown = ({ user, onLogout }) => {
           </button>
           <button
             onClick={handleLogout}
-            style={{ color: THEME.PRIMARY }}
-            className="w-full text-left px-4 py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
+            // style={{ color: THEME.PRIMARY }}
+            className="w-full text-left px-4 cursor-pointer py-2 text-sm text-[#3D3D3D] transition-colors duration-200 hover:bg-gray-50"
           >
             Sign Out
           </button>

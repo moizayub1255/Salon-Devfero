@@ -95,7 +95,7 @@ const Navigation = () => {
     <>
       {/* Desktop Navbar */}
       <nav
-        className="hidden lg:block fixed top-20 left-0 w-full h-13 z-40 transition-all duration-500 backdrop-blur-xl"
+        className="hidden lg:block fixed top-20 left-0 w-full h-13 z-39 transition-all duration-500 backdrop-blur-xl"
         style={{
           backgroundColor: `${FRONTEND_COLORS.FOOTER_BG}e6`,
           borderBottomColor: `${FRONTEND_COLORS.WHITE}1a`,
